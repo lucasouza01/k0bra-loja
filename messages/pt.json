@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "K0bra — Streetwear de Futebol e Lifestyle",
+    "description": "A K0bra cria o seu próprio streetwear com ADN de futebol. Drops originais, equipamentos de inspiração retro e essenciais de bancada, com envio para todo o mundo."
+  },
+  "a11y": {
+    "skip": "Saltar para o conteúdo"
+  },
+  "announcement": {
+    "message": "Envio para todo o mundo $5 · Devoluções em 14 dias"
+  },
+  "nav": {
+    "primary": "Principal",
+    "menuLabel": "Menu de navegação",
+    "openMenu": "Abrir menu",
+    "close": "Fechar menu",
+    "search": "Pesquisar",
+    "account": "Conta",
+    "cartLabel": "{count, plural, =0 {Carrinho, vazio} one {Carrinho, # artigo} other {Carrinho, # artigos}}",
+    "links": {
+      "drops": "Drops",
+      "retro": "Retro",
+      "nations": "Nações",
+      "jackets": "Casacos",
+      "essentials": "Essenciais",
+      "sale": "Saldos"
+    }
+  },
+  "selector": {
+    "trigger": "Mudar idioma e moeda",
+    "language": "Idioma",
+    "currency": "Moeda"
+  },
+  "hero": {
+    "eyebrow": "Nova temporada · Mundial",
+    "supporting": "A K0bra cria o seu próprio vestuário com ADN de futebol — drops originais, camisolas de corte retro e essenciais de bancada. Sem clubes, sem cópias.",
+    "ctaPrimary": "Comprar o Drop",
+    "ctaSecondary": "Explorar Retro"
+  },
+  "collections": {
+    "eyebrow": "Coleções",
+    "title": "Comprar por Coleção",
+    "items": {
+      "drops": "O lançamento mais recente",
+      "retro": "Clássicos de corte retro",
+      "nations": "Nações de bancada",
+      "jackets": "Corta-ventos e casacos",
+      "essentials": "Básicos do dia a dia",
+      "sale": "Última oportunidade"
+    }
+  },
+  "bestSellers": {
+    "eyebrow": "Mais procurados",
+    "title": "Mais Vendidos",
+    "viewAll": "Ver tudo"
+  },
+  "badges": {
+    "new": "Novo",
+    "sale": "Saldo",
+    "hot": "Popular"
+  },
+  "manifesto": {
+    "eyebrow": "O nosso manifesto",
+    "heading": "Feito por adeptos, para as bancadas.",
+    "body1": "A K0bra nasceu de uma ideia simples: a cultura do futebol merece o seu próprio guarda-roupa. Cada peça é desenhada internamente, inspirada nas cores, nos cânticos e no caos do jogo — nunca copiada de ninguém.",
+    "body2": "Sem emblemas de clubes. Sem cópias. Apenas designs originais, tecidos encorpados e detalhes feitos para durar além da época. As lendas nunca desaparecem, e o que vestes fora do campo também não devia."
+  },
+  "reviews": {
+    "eyebrow": "A voz da bancada",
+    "title": "O Que Dizem",
+    "ratingLabel": "Avaliado com {rating} de 5",
+    "items": {
+      "one": {
+        "quote": "O hoodie encorpado é incrível — tecido a sério e o corte é perfeito. O envio também foi mais rápido do que esperava.",
+        "location": "Lisboa"
+      },
+      "two": {
+        "quote": "Finalmente uma marca a fazer peças inspiradas no futebol sem copiar clubes reais. A camisola retro faz-me parar na rua todas as vezes.",
+        "location": "Berlim"
+      },
+      "three": {
+        "quote": "Comprei o casaco de bancada para os jogos fora. Quente, elegante e mais ninguém o tem. É mesmo essa a ideia.",
+        "location": "Manchester"
+      }
+    }
+  },
+  "trust": {
+    "shipping": {
+      "title": "Envio mundial",
+      "subtitle": "$5 fixos para qualquer parte do mundo."
+    },
+    "returns": {
+      "title": "Devoluções em 14 dias",
+      "subtitle": "Mudaste de ideias? Devolve."
+    },
+    "secure": {
+      "title": "Pagamento seguro",
+      "subtitle": "Checkout encriptado em todas as encomendas."
+    }
+  },
+  "newsletter": {
+    "eyebrow": "Junta-te à claque",
+    "title": "Acesso Antecipado aos Drops",
+    "subtitle": "Subscreve para teres prioridade em lançamentos, reposições e ofertas exclusivas.",
+    "disclaimer": "Sem spam. Cancela quando quiseres.",
+    "label": "Endereço de e-mail",
+    "placeholder": "tu@email.com",
+    "submit": "Subscrever",
+    "success": "Estás dentro. Fica atento ao e-mail."
+  },
+  "footer": {
+    "newsletterTitle": "Junta-te à claque",
+    "columns": {
+      "shop": "Loja",
+      "help": "Ajuda",
+      "legal": "Legal"
+    },
+    "links": {
+      "shipping": "Envios",
+      "returns": "Devoluções",
+      "faq": "FAQ",
+      "contact": "Contacto",
+      "terms": "Termos",
+      "privacy": "Privacidade",
+      "cookies": "Cookies"
+    },
+    "rights": "Todos os direitos reservados."
+  },
+  "pages": {
+    "groups": {
+      "legal": "Legal",
+      "help": "Ajuda"
+    },
+    "placeholderNote": "Esta página é um placeholder da Fase 1. O conteúdo completo chega em breve.",
+    "backHome": "Voltar ao início",
+    "terms": {
+      "title": "Termos e Condições",
+      "lead": "Os termos que regem a utilização da loja K0bra e qualquer compra que faças."
+    },
+    "privacy": {
+      "title": "Política de Privacidade",
+      "lead": "Como a K0bra recolhe, utiliza e protege os teus dados pessoais."
+    },
+    "cookies": {
+      "title": "Política de Cookies",
+      "lead": "Como e porquê a K0bra utiliza cookies e tecnologias semelhantes."
+    },
+    "shipping": {
+      "title": "Envios",
+      "lead": "Prazos de entrega, custos e informação de envio para todo o mundo."
+    },
+    "returns": {
+      "title": "Devoluções",
+      "lead": "O nosso processo de devolução em 14 dias e como iniciá-lo."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Respostas às perguntas que nos fazem com mais frequência."
+    },
+    "contact": {
+      "title": "Contacto",
+      "lead": "Fala com a equipa K0bra — normalmente respondemos no prazo de um dia."
+    }
+  },
+  "collectionPage": {
+    "eyebrow": "Coleção",
+    "empty": "Esta coleção chega em breve.",
+    "note": "A navegação de produtos é um placeholder da Fase 1 — as coleções e páginas de produto completas chegam numa fase posterior."
+  }
+}

@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * K0bra design system
+ * -------------------
+ * Tokens are declared in Tailwind's `@theme` so they are available both as
+ * utility classes (bg-ink, text-bone, text-venom, font-display, font-mono...)
+ * and as raw CSS variables (var(--color-ink) etc.). The storefront is dark,
+ * raw and high-contrast: near-black background, bone text, a venom-green
+ * accent, and terrace orange used sparingly. Borders are 1px; radius is zero.
+ */
+@theme {
+  /* Surfaces */
+  --color-ink: #0a0a0a; /* near-black page background */
+  --color-ink-800: #121211; /* raised surfaces / cards */
+  --color-ink-700: #1a1a18; /* hover surfaces */
+
+  /* Text */
+  --color-bone: #ece5d5; /* primary text */
+  --color-bone-dim: #9d978a; /* secondary / muted text */
+  --color-bone-faint: #8a847a; /* tertiary text (kept >= 4.5:1 on ink for AA) */
+
+  /* Accents */
+  --color-venom: #b7ff2e; /* primary accent (K0bra venom green) */
+  --color-venom-dark: #94d618; /* accent, pressed */
+  --color-terrace: #ff5a1f; /* secondary accent, used sparingly */
+
+  /* Lines */
+  --color-line: #2a2a27; /* default 1px borders */
+  --color-line-bright: #3d3d38;
+
+  /* Typefaces (wired to next/font CSS variables) */
+  --font-display: var(--font-display), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Zero radius everywhere */
+  --radius-sm: 0px;
+  --radius: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-full: 9999px; /* kept for the cart counter dot only */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle film-grain overlay for the raw, high-contrast look. Non-interactive
+   and decorative, so it is hidden from assistive tech and pointer events. */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Visible, consistent focus ring for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-venom);
+  outline-offset: 2px;
+}
+
+/* Condensed, uppercase display headlines. */
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }

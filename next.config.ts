@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Tailwind v4 is wired through the Turbopack CSS loader (added by create-next-app).
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +13,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // NOTE: create-next-app enabled the experimental `cacheComponents` /
+  // `partialPrefetching` flags. They make every request dynamic-by-default and
+  // complicate next-intl's locale resolution without benefiting a largely
+  // static Phase 1 marketing site, so they are intentionally left off here.
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

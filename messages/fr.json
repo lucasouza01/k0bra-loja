@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "K0bra — Streetwear Football & Lifestyle",
+    "description": "K0bra conçoit son propre streetwear à l'ADN football. Des drops originaux, des maillots d'inspiration rétro et des essentiels de tribune, expédiés dans le monde entier."
+  },
+  "a11y": {
+    "skip": "Aller au contenu"
+  },
+  "announcement": {
+    "message": "Livraison mondiale $5 · Retours sous 14 jours"
+  },
+  "nav": {
+    "primary": "Principal",
+    "menuLabel": "Menu de navigation",
+    "openMenu": "Ouvrir le menu",
+    "close": "Fermer le menu",
+    "search": "Rechercher",
+    "account": "Compte",
+    "cartLabel": "{count, plural, =0 {Panier, vide} one {Panier, # article} other {Panier, # articles}}",
+    "links": {
+      "drops": "Drops",
+      "retro": "Rétro",
+      "nations": "Nations",
+      "jackets": "Vestes",
+      "essentials": "Essentiels",
+      "sale": "Soldes"
+    }
+  },
+  "selector": {
+    "trigger": "Changer de langue et de devise",
+    "language": "Langue",
+    "currency": "Devise"
+  },
+  "hero": {
+    "eyebrow": "Nouvelle saison · Mondial",
+    "supporting": "K0bra conçoit ses propres vêtements à l'ADN football : drops originaux, maillots de coupe rétro et essentiels de tribune. Pas de clubs, pas de copies.",
+    "ctaPrimary": "Voir le Drop",
+    "ctaSecondary": "Explorer le Rétro"
+  },
+  "collections": {
+    "eyebrow": "Collections",
+    "title": "Acheter par Collection",
+    "items": {
+      "drops": "La dernière sortie",
+      "retro": "Classiques de coupe rétro",
+      "nations": "Nations de tribune",
+      "jackets": "Coupe-vent et vestes",
+      "essentials": "Basiques du quotidien",
+      "sale": "Dernière chance"
+    }
+  },
+  "bestSellers": {
+    "eyebrow": "Les plus demandés",
+    "title": "Meilleures Ventes",
+    "viewAll": "Tout voir"
+  },
+  "badges": {
+    "new": "Nouveau",
+    "sale": "Promo",
+    "hot": "Populaire"
+  },
+  "manifesto": {
+    "eyebrow": "Notre manifeste",
+    "heading": "Créé par les fans, pour les tribunes.",
+    "body1": "K0bra est née d'une idée simple : la culture football mérite sa propre garde-robe. Chaque pièce est conçue en interne, inspirée des couleurs, des chants et du chaos du jeu, jamais empruntée à qui que ce soit.",
+    "body2": "Pas d'écussons de clubs. Pas de copies. Juste des designs originaux, des tissus épais et des détails faits pour durer au-delà de la saison. Les légendes ne s'effacent jamais, et ce que vous portez en dehors du terrain non plus."
+  },
+  "reviews": {
+    "eyebrow": "La voix de la tribune",
+    "title": "Ce Qu'ils Disent",
+    "ratingLabel": "Noté {rating} sur 5",
+    "items": {
+      "one": {
+        "quote": "Le hoodie épais est incroyable : du vrai tissu et la coupe est parfaite. La livraison a aussi été plus rapide que prévu.",
+        "location": "Lisbonne"
+      },
+      "two": {
+        "quote": "Enfin une marque qui fait du vêtement inspiré du football sans copier de vrais clubs. Le maillot rétro, on m'arrête dans la rue à chaque fois.",
+        "location": "Berlin"
+      },
+      "three": {
+        "quote": "J'ai commandé la veste de tribune pour les déplacements. Chaude, stylée, et personne d'autre ne l'a. C'est tout l'intérêt.",
+        "location": "Manchester"
+      }
+    }
+  },
+  "trust": {
+    "shipping": {
+      "title": "Livraison mondiale",
+      "subtitle": "$5 fixes partout dans le monde."
+    },
+    "returns": {
+      "title": "Retours sous 14 jours",
+      "subtitle": "Changé d'avis ? Renvoyez-le."
+    },
+    "secure": {
+      "title": "Paiement sécurisé",
+      "subtitle": "Paiement chiffré à chaque commande."
+    }
+  },
+  "newsletter": {
+    "eyebrow": "Rejoignez le clan",
+    "title": "Accès Anticipé aux Drops",
+    "subtitle": "Inscrivez-vous pour être prioritaire sur les sorties, les réassorts et les offres exclusives.",
+    "disclaimer": "Pas de spam. Désabonnement à tout moment.",
+    "label": "Adresse e-mail",
+    "placeholder": "vous@email.com",
+    "submit": "S'inscrire",
+    "success": "C'est bon. Surveillez votre boîte mail."
+  },
+  "footer": {
+    "newsletterTitle": "Rejoignez le clan",
+    "columns": {
+      "shop": "Boutique",
+      "help": "Aide",
+      "legal": "Légal"
+    },
+    "links": {
+      "shipping": "Livraison",
+      "returns": "Retours",
+      "faq": "FAQ",
+      "contact": "Contact",
+      "terms": "Conditions",
+      "privacy": "Confidentialité",
+      "cookies": "Cookies"
+    },
+    "rights": "Tous droits réservés."
+  },
+  "pages": {
+    "groups": {
+      "legal": "Légal",
+      "help": "Aide"
+    },
+    "placeholderNote": "Cette page est un espace réservé de la Phase 1. Le contenu complet arrive bientôt.",
+    "backHome": "Retour à l'accueil",
+    "terms": {
+      "title": "Conditions Générales",
+      "lead": "Les conditions qui régissent votre utilisation de la boutique K0bra et tout achat que vous effectuez."
+    },
+    "privacy": {
+      "title": "Politique de Confidentialité",
+      "lead": "Comment K0bra collecte, utilise et protège vos données personnelles."
+    },
+    "cookies": {
+      "title": "Politique de Cookies",
+      "lead": "Comment et pourquoi K0bra utilise des cookies et technologies similaires."
+    },
+    "shipping": {
+      "title": "Livraison",
+      "lead": "Délais de livraison, coûts et informations d'expédition dans le monde entier."
+    },
+    "returns": {
+      "title": "Retours",
+      "lead": "Notre processus de retour sous 14 jours et comment le lancer."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Les réponses aux questions qu'on nous pose le plus souvent."
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Contactez l'équipe K0bra — nous répondons généralement sous un jour."
+    }
+  },
+  "collectionPage": {
+    "eyebrow": "Collection",
+    "empty": "Cette collection arrive très bientôt.",
+    "note": "La navigation produits est un espace réservé de la Phase 1 — les collections et les pages produit complètes arriveront dans une phase ultérieure."
+  }
+}

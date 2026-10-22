@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# K0bra — Phase 1
 
-## Getting Started
+Global streetwear storefront for **K0bra**, a brand with its own football-lifestyle
+designs. Phase 1 is the foundation and brand identity: a localised marketing
+front end with static placeholder content. No commerce back end yet.
 
-First, run the development server:
+- **Next.js 16** (App Router, TypeScript)
+- **Tailwind CSS v4** (design tokens via `@theme`)
+- **next-intl** (en / pt / es / fr, browser auto-detection)
+- Runs on a **standard Node server** (`next build` + `next start`, e.g. Hostinger)
+
+See [`CLAUDE.md`](./CLAUDE.md) for the brand/design system and conventions.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000  (redirects to your browser's locale)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # eslint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Routes
 
-## Learn More
+- `/` — homepage (English, the default locale, served without a prefix)
+- `/pt`, `/es`, `/fr` — localised homepages
+- `/drops`, `/retro`, `/nations`, `/jackets`, `/essentials`, `/sale` — collection
+  placeholder pages (prefixed per locale, e.g. `/es/retro`)
+- `/terms`, `/privacy`, `/cookies`, `/shipping`, `/returns`, `/faq`, `/contact`
+  — placeholder pages, present in every locale
 
-To learn more about Next.js, take a look at the following resources:
+First visit is redirected to the locale from the `Accept-Language` header.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+messages/{en,pt,es,fr}.json   All user-facing copy (brand lines stay English)
+src/
+  app/[locale]/               Localised App Router routes
+  components/ui/              Button, ProductCard, SectionHeader, Badge, Container, Icons
+  components/layout/          AnnouncementBar, Navbar, MobileMenu, LocaleCurrencySelector, Footer, …
+  components/home/            Hero, CollectionGrid, BestSellers, Manifesto, Reviews, TrustStrip, Newsletter
+  data/placeholder.ts         Static placeholder collections / products / reviews
+  i18n/                       next-intl routing, request config, navigation helpers
+  lib/                        fonts, design helpers, currency store
+  proxy.ts                    Locale detection middleware (Next 16 "proxy")
+```
 
-## Deploy on Vercel
+## Phase 1 scope
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Placeholder / UI-only:** all product, collection and review content; the search,
+account and cart controls (cart counter is a static `0`); the newsletter form; and
+the currency selector (it only *stores* the choice — prices stay in their base
+currency, no conversion).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Not built yet** (later phases): database, product data model, cart, checkout,
+currency conversion, dashboard.
+
+## Content rules
+
+Only invented product/collection names and generic imagery. No real clubs, crests,
+national teams, federations, sponsors or sportswear brands anywhere.

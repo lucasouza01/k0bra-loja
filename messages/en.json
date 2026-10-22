@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "K0bra — Football Lifestyle Streetwear",
+    "description": "K0bra designs its own football-lifestyle streetwear. Original drops, retro-inspired kits and terrace essentials, shipped worldwide."
+  },
+  "a11y": {
+    "skip": "Skip to content"
+  },
+  "announcement": {
+    "message": "Worldwide shipping $5 · 14-day returns"
+  },
+  "nav": {
+    "primary": "Primary",
+    "menuLabel": "Navigation menu",
+    "openMenu": "Open menu",
+    "close": "Close menu",
+    "search": "Search",
+    "account": "Account",
+    "cartLabel": "{count, plural, =0 {Cart, empty} one {Cart, # item} other {Cart, # items}}",
+    "links": {
+      "drops": "Drops",
+      "retro": "Retro",
+      "nations": "Nations",
+      "jackets": "Jackets",
+      "essentials": "Essentials",
+      "sale": "Sale"
+    }
+  },
+  "selector": {
+    "trigger": "Change language and currency",
+    "language": "Language",
+    "currency": "Currency"
+  },
+  "hero": {
+    "eyebrow": "New season · Worldwide",
+    "supporting": "K0bra designs its own football-lifestyle gear — original drops, retro-cut jerseys and terrace essentials. No clubs, no copies.",
+    "ctaPrimary": "Shop the Drop",
+    "ctaSecondary": "Explore Retro"
+  },
+  "collections": {
+    "eyebrow": "Collections",
+    "title": "Shop by Collection",
+    "items": {
+      "drops": "The latest release",
+      "retro": "Retro-cut classics",
+      "nations": "Terrace nations",
+      "jackets": "Shells & track tops",
+      "essentials": "Everyday staples",
+      "sale": "Last chance"
+    }
+  },
+  "bestSellers": {
+    "eyebrow": "Most wanted",
+    "title": "Best Sellers",
+    "viewAll": "View all"
+  },
+  "badges": {
+    "new": "New",
+    "sale": "Sale",
+    "hot": "Hot"
+  },
+  "manifesto": {
+    "eyebrow": "Our manifesto",
+    "heading": "Built by fans, for the terraces.",
+    "body1": "K0bra started with a simple idea: football culture deserves its own wardrobe. Every piece is designed in-house, inspired by the colours, chants and chaos of the game — never borrowed from anyone else.",
+    "body2": "No club badges. No copies. Just original designs, heavyweight fabrics and details made to outlast the season. Legends never fade, and neither should the kit you wear off the pitch."
+  },
+  "reviews": {
+    "eyebrow": "Word on the terrace",
+    "title": "What People Say",
+    "ratingLabel": "Rated {rating} out of 5",
+    "items": {
+      "one": {
+        "quote": "The heavyweight hoodie is unreal — proper fabric and the fit is spot on. Shipping was quicker than I expected too.",
+        "location": "Lisbon"
+      },
+      "two": {
+        "quote": "Finally a brand doing football-inspired gear without ripping off real clubs. The retro jersey gets stopped in the street every time.",
+        "location": "Berlin"
+      },
+      "three": {
+        "quote": "Ordered the terrace jacket for away days. Warm, sharp, and nobody else has it. That's the point.",
+        "location": "Manchester"
+      }
+    }
+  },
+  "trust": {
+    "shipping": {
+      "title": "Worldwide shipping",
+      "subtitle": "Flat $5 to anywhere on earth."
+    },
+    "returns": {
+      "title": "14-day returns",
+      "subtitle": "Changed your mind? Send it back."
+    },
+    "secure": {
+      "title": "Secure payment",
+      "subtitle": "Encrypted checkout, every order."
+    }
+  },
+  "newsletter": {
+    "eyebrow": "Join the firm",
+    "title": "Get Early Access to Drops",
+    "subtitle": "Sign up for first dibs on new releases, restocks and terrace-only deals.",
+    "disclaimer": "No spam. Unsubscribe anytime.",
+    "label": "Email address",
+    "placeholder": "you@email.com",
+    "submit": "Sign up",
+    "success": "You're in. Watch your inbox."
+  },
+  "footer": {
+    "newsletterTitle": "Join the firm",
+    "columns": {
+      "shop": "Shop",
+      "help": "Help",
+      "legal": "Legal"
+    },
+    "links": {
+      "shipping": "Shipping",
+      "returns": "Returns",
+      "faq": "FAQ",
+      "contact": "Contact",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "cookies": "Cookies"
+    },
+    "rights": "All rights reserved."
+  },
+  "pages": {
+    "groups": {
+      "legal": "Legal",
+      "help": "Help"
+    },
+    "placeholderNote": "This page is a Phase 1 placeholder. Full content is coming soon.",
+    "backHome": "Back to home",
+    "terms": {
+      "title": "Terms & Conditions",
+      "lead": "The terms that govern your use of the K0bra store and any purchase you make."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "lead": "How K0bra collects, uses and protects your personal data."
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "lead": "How and why K0bra uses cookies and similar technologies."
+    },
+    "shipping": {
+      "title": "Shipping",
+      "lead": "Delivery times, costs and worldwide shipping information."
+    },
+    "returns": {
+      "title": "Returns",
+      "lead": "Our 14-day returns process and how to start one."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Answers to the questions we get asked the most."
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Get in touch with the K0bra team — we usually reply within a day."
+    }
+  },
+  "collectionPage": {
+    "eyebrow": "Collection",
+    "empty": "This collection is dropping soon.",
+    "note": "Product browsing is a Phase 1 placeholder — full collections and product pages arrive in a later phase."
+  }
+}

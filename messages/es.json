@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "K0bra — Streetwear de Fútbol y Lifestyle",
+    "description": "K0bra crea su propio streetwear con ADN futbolero. Drops originales, equipaciones de inspiración retro y esenciales de grada, con envío a todo el mundo."
+  },
+  "a11y": {
+    "skip": "Saltar al contenido"
+  },
+  "announcement": {
+    "message": "Envío a todo el mundo $5 · Devoluciones en 14 días"
+  },
+  "nav": {
+    "primary": "Principal",
+    "menuLabel": "Menú de navegación",
+    "openMenu": "Abrir menú",
+    "close": "Cerrar menú",
+    "search": "Buscar",
+    "account": "Cuenta",
+    "cartLabel": "{count, plural, =0 {Cesta, vacía} one {Cesta, # artículo} other {Cesta, # artículos}}",
+    "links": {
+      "drops": "Drops",
+      "retro": "Retro",
+      "nations": "Naciones",
+      "jackets": "Chaquetas",
+      "essentials": "Esenciales",
+      "sale": "Rebajas"
+    }
+  },
+  "selector": {
+    "trigger": "Cambiar idioma y moneda",
+    "language": "Idioma",
+    "currency": "Moneda"
+  },
+  "hero": {
+    "eyebrow": "Nueva temporada · Mundial",
+    "supporting": "K0bra crea su propia ropa con ADN futbolero: drops originales, camisetas de corte retro y esenciales de grada. Sin clubes, sin copias.",
+    "ctaPrimary": "Comprar el Drop",
+    "ctaSecondary": "Explorar Retro"
+  },
+  "collections": {
+    "eyebrow": "Colecciones",
+    "title": "Comprar por Colección",
+    "items": {
+      "drops": "El último lanzamiento",
+      "retro": "Clásicos de corte retro",
+      "nations": "Naciones de grada",
+      "jackets": "Cortavientos y chaquetas",
+      "essentials": "Básicos del día a día",
+      "sale": "Última oportunidad"
+    }
+  },
+  "bestSellers": {
+    "eyebrow": "Los más buscados",
+    "title": "Más Vendidos",
+    "viewAll": "Ver todo"
+  },
+  "badges": {
+    "new": "Nuevo",
+    "sale": "Rebaja",
+    "hot": "Popular"
+  },
+  "manifesto": {
+    "eyebrow": "Nuestro manifiesto",
+    "heading": "Hecho por aficionados, para las gradas.",
+    "body1": "K0bra nació de una idea simple: la cultura del fútbol merece su propio vestuario. Cada pieza se diseña internamente, inspirada en los colores, los cánticos y el caos del juego, nunca copiada de nadie.",
+    "body2": "Sin escudos de clubes. Sin copias. Solo diseños originales, tejidos robustos y detalles hechos para durar más que la temporada. Las leyendas nunca se desvanecen, y tampoco debería hacerlo lo que vistes fuera del campo."
+  },
+  "reviews": {
+    "eyebrow": "La voz de la grada",
+    "title": "Lo Que Dicen",
+    "ratingLabel": "Valorado con {rating} de 5",
+    "items": {
+      "one": {
+        "quote": "La sudadera gruesa es una locura: tejido de verdad y el corte es perfecto. El envío también fue más rápido de lo que esperaba.",
+        "location": "Lisboa"
+      },
+      "two": {
+        "quote": "Por fin una marca que hace ropa inspirada en el fútbol sin copiar a clubes reales. La camiseta retro hace que me pare la gente por la calle siempre.",
+        "location": "Berlín"
+      },
+      "three": {
+        "quote": "Pedí la chaqueta de grada para los partidos de visitante. Abriga, es elegante y nadie más la tiene. De eso se trata.",
+        "location": "Mánchester"
+      }
+    }
+  },
+  "trust": {
+    "shipping": {
+      "title": "Envío mundial",
+      "subtitle": "$5 fijos a cualquier parte del mundo."
+    },
+    "returns": {
+      "title": "Devoluciones en 14 días",
+      "subtitle": "¿Cambiaste de opinión? Devuélvelo."
+    },
+    "secure": {
+      "title": "Pago seguro",
+      "subtitle": "Pago cifrado en cada pedido."
+    }
+  },
+  "newsletter": {
+    "eyebrow": "Únete a la hinchada",
+    "title": "Acceso Anticipado a los Drops",
+    "subtitle": "Suscríbete para tener prioridad en lanzamientos, reposiciones y ofertas exclusivas.",
+    "disclaimer": "Sin spam. Cancela cuando quieras.",
+    "label": "Correo electrónico",
+    "placeholder": "tu@email.com",
+    "submit": "Suscribirse",
+    "success": "Ya estás dentro. Revisa tu correo."
+  },
+  "footer": {
+    "newsletterTitle": "Únete a la hinchada",
+    "columns": {
+      "shop": "Tienda",
+      "help": "Ayuda",
+      "legal": "Legal"
+    },
+    "links": {
+      "shipping": "Envíos",
+      "returns": "Devoluciones",
+      "faq": "FAQ",
+      "contact": "Contacto",
+      "terms": "Términos",
+      "privacy": "Privacidad",
+      "cookies": "Cookies"
+    },
+    "rights": "Todos los derechos reservados."
+  },
+  "pages": {
+    "groups": {
+      "legal": "Legal",
+      "help": "Ayuda"
+    },
+    "placeholderNote": "Esta página es un marcador de posición de la Fase 1. El contenido completo llegará pronto.",
+    "backHome": "Volver al inicio",
+    "terms": {
+      "title": "Términos y Condiciones",
+      "lead": "Las condiciones que rigen el uso de la tienda K0bra y cualquier compra que realices."
+    },
+    "privacy": {
+      "title": "Política de Privacidad",
+      "lead": "Cómo K0bra recopila, utiliza y protege tus datos personales."
+    },
+    "cookies": {
+      "title": "Política de Cookies",
+      "lead": "Cómo y por qué K0bra utiliza cookies y tecnologías similares."
+    },
+    "shipping": {
+      "title": "Envíos",
+      "lead": "Plazos de entrega, costes e información de envío a todo el mundo."
+    },
+    "returns": {
+      "title": "Devoluciones",
+      "lead": "Nuestro proceso de devolución en 14 días y cómo iniciarlo."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Respuestas a las preguntas que más nos hacen."
+    },
+    "contact": {
+      "title": "Contacto",
+      "lead": "Ponte en contacto con el equipo de K0bra: solemos responder en un día."
+    }
+  },
+  "collectionPage": {
+    "eyebrow": "Colección",
+    "empty": "Esta colección llega muy pronto.",
+    "note": "La navegación de productos es un marcador de posición de la Fase 1: las colecciones y las páginas de producto completas llegarán en una fase posterior."
+  }
+}
