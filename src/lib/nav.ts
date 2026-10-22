@@ -1,6 +1,6 @@
 /**
- * Primary navigation. Each `key` maps to a label under `nav.links` in the
- * message catalogues; `slug` is the locale-aware listing path.
+ * Primary navigation. Each `key` maps to a label under `nav.links`; `slug` is
+ * the locale-aware listing path.
  */
 export const NAV_LINKS = [
   { key: "new", slug: "new-arrivals" },
@@ -10,12 +10,15 @@ export const NAV_LINKS = [
   { key: "retro", slug: "retro" },
 ] as const;
 
-/** Footer helper columns. Each key maps to a label + a placeholder page route. */
-export const FOOTER_HELP = [
+/** Footer support column. Labels live under `footer.links`. */
+export const FOOTER_SUPPORT = [
+  { key: "contact", slug: "contact" },
+  { key: "about", slug: "about" },
+  { key: "faq", slug: "faq" },
+  { key: "sizeGuide", slug: "size-guide" },
   { key: "shipping", slug: "shipping" },
   { key: "returns", slug: "returns" },
-  { key: "faq", slug: "faq" },
-  { key: "contact", slug: "contact" },
+  { key: "track", slug: "track-order" },
 ] as const;
 
 export const FOOTER_LEGAL = [

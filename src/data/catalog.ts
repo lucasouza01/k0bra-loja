@@ -1,10 +1,13 @@
 /**
  * Static mock catalogue for the visual storefront. Everything here is invented:
- * no real clubs, national teams, crests, federations, sponsors or brands, and
- * no claims about licensing, authenticity, stock or performance. Human-readable
- * labels that are translated (categories, kit names, section copy) live in the
- * message files; this module holds stable, non-translated data (ids, slugs,
- * prices, colourways). Team/jersey names are brand copy, shown as-is.
+ * no real clubs, national teams, crests, federations, sponsors or brands, and no
+ * claims about licensing, authenticity, stock accuracy or product performance.
+ * This is demonstration data only — NOT a secure, persistent database. Prices,
+ * stock and product copy are illustrative.
+ *
+ * UI labels (categories, kit names, section copy, filters, patch names) are
+ * translated via the message files. Product-level copy (team, title, season,
+ * description) is kept here as base English brand copy, shown as-is.
  */
 
 export type Pattern = "plain" | "stripes" | "hoops" | "sash" | "halves";
@@ -18,177 +21,145 @@ export type Colorway = {
 };
 
 export type Kit = "home" | "away" | "third" | "retro";
-export type CategoryId = "club" | "national" | "retro" | "training";
+export type CategoryId = "club" | "national" | "retro";
+export type PatchId = "none" | "local" | "continental";
 
 export type Jersey = {
   id: string;
-  /** Invented team or nation (brand copy). */
-  team: string;
   slug: string;
+  title: string;
+  team: string;
+  description: string;
   category: CategoryId;
   kit: Kit;
+  season: string;
   priceEur: number;
   sizes: string[];
+  /** Illustrative inventory count — mock data, not authoritative. */
+  stock: number;
   isNew: boolean;
   colorway: Colorway;
 };
 
-const SIZES = ["S", "M", "L", "XL"];
+export const SIZES = ["S", "M", "L", "XL", "2XL"];
+
+/** Patch add-ons. Free (no invented charges). Labels come from the messages. */
+export const PATCH_OPTIONS: { id: PatchId; priceEur: number }[] = [
+  { id: "none", priceEur: 0 },
+  { id: "local", priceEur: 0 },
+  { id: "continental", priceEur: 0 },
+];
+
+/** Category filter pills shown above the catalogue. */
+export const FILTERS: ("all" | CategoryId)[] = ["all", "club", "national", "retro"];
 
 export const jerseys: Jersey[] = [
+  // ---- Club (7) ----
   {
-    id: "verde-home",
-    team: "Athletic Verde",
-    slug: "athletic-verde-home",
-    category: "club",
-    kit: "home",
-    priceEur: 92,
-    sizes: SIZES,
-    isNew: true,
+    id: "verde-home-2526", slug: "athletic-verde-home-2526", title: "Athletic Verde Home 25/26", team: "Athletic Verde",
+    description: "The home shirt in Athletic Verde's core green and gold, with a ribbed crew collar and tonal side panels.",
+    category: "club", kit: "home", season: "25/26", priceEur: 92, sizes: SIZES, stock: 48, isNew: true,
     colorway: { primary: "#15402b", secondary: "#e8c558", number: "9", numberColor: "#f6f5f1", pattern: "plain" },
   },
   {
-    id: "nord-home",
-    team: "Nord FC",
-    slug: "nord-fc-home",
-    category: "club",
-    kit: "home",
-    priceEur: 90,
-    sizes: SIZES,
-    isNew: true,
+    id: "nord-home-2526", slug: "nord-fc-home-2526", title: "Nord FC Home 25/26", team: "Nord FC",
+    description: "Classic vertical stripes in navy and bone, finished with a button placket and woven back-neck tab.",
+    category: "club", kit: "home", season: "25/26", priceEur: 90, sizes: SIZES, stock: 35, isNew: true,
     colorway: { primary: "#17233f", secondary: "#f6f5f1", number: "7", numberColor: "#f6f5f1", pattern: "stripes" },
   },
   {
-    id: "serrano-away",
-    team: "Serrano CF",
-    slug: "serrano-cf-away",
-    category: "club",
-    kit: "away",
-    priceEur: 92,
-    sizes: SIZES,
-    isNew: false,
+    id: "serrano-away-2526", slug: "serrano-cf-away-2526", title: "Serrano CF Away 25/26", team: "Serrano CF",
+    description: "A crimson away design with cream trim, a sharp V-neck and a subtle tonal crest.",
+    category: "club", kit: "away", season: "25/26", priceEur: 92, sizes: SIZES, stock: 22, isNew: false,
     colorway: { primary: "#8f1d2a", secondary: "#efe9db", number: "10", numberColor: "#efe9db", pattern: "plain" },
   },
   {
-    id: "olympia-home",
-    team: "Olympia Rovers",
-    slug: "olympia-rovers-home",
-    category: "club",
-    kit: "home",
-    priceEur: 88,
-    sizes: SIZES,
-    isNew: false,
+    id: "olympia-home-2526", slug: "olympia-rovers-home-2526", title: "Olympia Rovers Home 25/26", team: "Olympia Rovers",
+    description: "Split royal-and-white halves with contrast sleeves and a modern athletic cut.",
+    category: "club", kit: "home", season: "25/26", priceEur: 88, sizes: SIZES, stock: 40, isNew: false,
     colorway: { primary: "#1b3a8f", secondary: "#f6f5f1", number: "4", numberColor: "#f6f5f1", pattern: "halves" },
   },
   {
-    id: "lumen-third",
-    team: "Lumen AC",
-    slug: "lumen-ac-third",
-    category: "club",
-    kit: "third",
-    priceEur: 95,
-    sizes: SIZES,
-    isNew: true,
+    id: "lumen-third-2526", slug: "lumen-ac-third-2526", title: "Lumen AC Third 25/26", team: "Lumen AC",
+    description: "A blackout third kit cut by a bold diagonal sash in signal orange.",
+    category: "club", kit: "third", season: "25/26", priceEur: 95, sizes: SIZES, stock: 15, isNew: true,
     colorway: { primary: "#1c1c1c", secondary: "#e8641f", number: "11", numberColor: "#e8641f", pattern: "sash" },
   },
   {
-    id: "boreal-home",
-    team: "Boreal United",
-    slug: "boreal-united-home",
-    category: "club",
-    kit: "home",
-    priceEur: 90,
-    sizes: SIZES,
-    isNew: false,
+    id: "boreal-home-2526", slug: "boreal-united-home-2526", title: "Boreal United Home 25/26", team: "Boreal United",
+    description: "Sky-blue hoops over a deep navy base, with a ribbed collar and tonal cuffs.",
+    category: "club", kit: "home", season: "25/26", priceEur: 90, sizes: SIZES, stock: 30, isNew: false,
     colorway: { primary: "#2f80c4", secondary: "#10203f", number: "8", numberColor: "#f6f5f1", pattern: "hoops" },
   },
   {
-    id: "veloria-home",
-    team: "Veloria",
-    slug: "veloria-home",
-    category: "national",
-    kit: "home",
-    priceEur: 98,
-    sizes: SIZES,
-    isNew: true,
+    id: "granite-away-2526", slug: "granite-city-away-2526", title: "Granite City Away 25/26", team: "Granite City",
+    description: "An understated charcoal away shirt with silver detailing and a clean crew neck.",
+    category: "club", kit: "away", season: "25/26", priceEur: 89, sizes: SIZES, stock: 18, isNew: false,
+    colorway: { primary: "#30333a", secondary: "#c9ccd2", number: "5", numberColor: "#c9ccd2", pattern: "plain" },
+  },
+
+  // ---- National (5) ----
+  {
+    id: "veloria-home-2526", slug: "veloria-home-2526", title: "Veloria Home 25/26", team: "Veloria",
+    description: "The national home shirt in bold red with a bone collar and tonal sleeve trims.",
+    category: "national", kit: "home", season: "25/26", priceEur: 98, sizes: SIZES, stock: 50, isNew: true,
     colorway: { primary: "#c0392b", secondary: "#f6f5f1", number: "10", numberColor: "#f6f5f1", pattern: "plain" },
   },
   {
-    id: "montara-home",
-    team: "Montara",
-    slug: "montara-home",
-    category: "national",
-    kit: "home",
-    priceEur: 98,
-    sizes: SIZES,
-    isNew: false,
+    id: "montara-home-2526", slug: "montara-home-2526", title: "Montara Home 25/26", team: "Montara",
+    description: "A teal home jersey with crisp white accents and a streamlined athletic fit.",
+    category: "national", kit: "home", season: "25/26", priceEur: 98, sizes: SIZES, stock: 44, isNew: false,
     colorway: { primary: "#0e6e63", secondary: "#f6f5f1", number: "7", numberColor: "#f6f5f1", pattern: "plain" },
   },
   {
-    id: "avalon-away",
-    team: "Avalon",
-    slug: "avalon-away",
-    category: "national",
-    kit: "away",
-    priceEur: 98,
-    sizes: SIZES,
-    isNew: false,
+    id: "avalon-away-2526", slug: "avalon-away-2526", title: "Avalon Away 25/26", team: "Avalon",
+    description: "Pinstriped cream away shirt with navy trim and a heritage-inspired collar.",
+    category: "national", kit: "away", season: "25/26", priceEur: 98, sizes: SIZES, stock: 26, isNew: false,
     colorway: { primary: "#f0ece1", secondary: "#17233f", number: "9", numberColor: "#17233f", pattern: "stripes" },
   },
   {
-    id: "serrano-94",
-    team: "Serrano '94",
-    slug: "serrano-94-retro",
-    category: "retro",
-    kit: "retro",
-    priceEur: 85,
-    sizes: SIZES,
-    isNew: false,
+    id: "nortmark-home-2526", slug: "nortmark-home-2526", title: "Nortmark Home 25/26", team: "Nortmark",
+    description: "Deep navy with gold detailing and a tonal badge for a refined national look.",
+    category: "national", kit: "home", season: "25/26", priceEur: 100, sizes: SIZES, stock: 33, isNew: false,
+    colorway: { primary: "#17233f", secondary: "#e8c558", number: "6", numberColor: "#e8c558", pattern: "plain" },
+  },
+  {
+    id: "serravia-away-2526", slug: "serravia-away-2526", title: "Serravia Away 25/26", team: "Serravia",
+    description: "A clean white away jersey broken by a single green chest band and tonal cuffs.",
+    category: "national", kit: "away", season: "25/26", priceEur: 98, sizes: SIZES, stock: 20, isNew: true,
+    colorway: { primary: "#f3f1ea", secondary: "#1f7a46", number: "8", numberColor: "#1f7a46", pattern: "hoops" },
+  },
+
+  // ---- Retro (5) ----
+  {
+    id: "serrano-94", slug: "serrano-94-retro", title: "Serrano '94 Retro", team: "Serrano '94",
+    description: "A faithful reissue of the '94 classic: mustard hoops over green, with a vintage collar.",
+    category: "retro", kit: "retro", season: "1994", priceEur: 85, sizes: SIZES, stock: 12, isNew: false,
     colorway: { primary: "#d8a52a", secondary: "#1f5130", number: "9", numberColor: "#1f5130", pattern: "hoops" },
   },
   {
-    id: "nord-88",
-    team: "Nord '88",
-    slug: "nord-88-retro",
-    category: "retro",
-    kit: "retro",
-    priceEur: 85,
-    sizes: SIZES,
-    isNew: true,
+    id: "nord-88", slug: "nord-88-retro", title: "Nord '88 Retro", team: "Nord '88",
+    description: "The cult '88 away shirt in maroon with a sky-blue trim and period-correct cut.",
+    category: "retro", kit: "retro", season: "1988", priceEur: 85, sizes: SIZES, stock: 10, isNew: true,
     colorway: { primary: "#5e1f2a", secondary: "#7fb0d6", number: "6", numberColor: "#7fb0d6", pattern: "plain" },
   },
   {
-    id: "olympia-82",
-    team: "Olympia '82",
-    slug: "olympia-82-retro",
-    category: "retro",
-    kit: "retro",
-    priceEur: 85,
-    sizes: SIZES,
-    isNew: false,
+    id: "olympia-82", slug: "olympia-82-retro", title: "Olympia '82 Retro", team: "Olympia '82",
+    description: "An '82 throwback in royal blue with a gold diagonal sash and ribbed collar.",
+    category: "retro", kit: "retro", season: "1982", priceEur: 88, sizes: SIZES, stock: 8, isNew: false,
     colorway: { primary: "#1b3a8f", secondary: "#e8c558", number: "11", numberColor: "#e8c558", pattern: "sash" },
   },
   {
-    id: "training-core",
-    team: "K0bra Core",
-    slug: "kobra-core-training",
-    category: "training",
-    kit: "home",
-    priceEur: 64,
-    sizes: SIZES,
-    isNew: true,
-    colorway: { primary: "#2a2d33", secondary: "#c6e84f", number: "01", numberColor: "#c6e84f", pattern: "plain" },
+    id: "veloria-98", slug: "veloria-98-retro", title: "Veloria '98 Retro", team: "Veloria '98",
+    description: "The '98 national home shirt reissued in classic red with a bone winged collar.",
+    category: "retro", kit: "retro", season: "1998", priceEur: 86, sizes: SIZES, stock: 14, isNew: false,
+    colorway: { primary: "#c0392b", secondary: "#efe9db", number: "10", numberColor: "#efe9db", pattern: "plain" },
   },
   {
-    id: "training-strike",
-    team: "K0bra Strike",
-    slug: "kobra-strike-training",
-    category: "training",
-    kit: "home",
-    priceEur: 68,
-    sizes: SIZES,
-    isNew: false,
-    colorway: { primary: "#3a3f45", secondary: "#f6f5f1", number: "02", numberColor: "#f6f5f1", pattern: "plain" },
+    id: "boreal-90", slug: "boreal-90-retro", title: "Boreal '90 Retro", team: "Boreal '90",
+    description: "A 1990 favourite: sky-blue with navy hoops and a boxy vintage silhouette.",
+    category: "retro", kit: "retro", season: "1990", priceEur: 85, sizes: SIZES, stock: 9, isNew: false,
+    colorway: { primary: "#2f80c4", secondary: "#10203f", number: "8", numberColor: "#f6f5f1", pattern: "hoops" },
   },
 ];
 
@@ -196,16 +167,10 @@ export const CATEGORIES: { id: CategoryId; slug: string; colorway: Colorway }[] 
   { id: "club", slug: "clubs", colorway: { primary: "#1b3a8f", secondary: "#f6f5f1", number: "7", numberColor: "#f6f5f1", pattern: "stripes" } },
   { id: "national", slug: "national-teams", colorway: { primary: "#c0392b", secondary: "#f6f5f1", number: "10", numberColor: "#f6f5f1", pattern: "plain" } },
   { id: "retro", slug: "retro", colorway: { primary: "#d8a52a", secondary: "#1f5130", number: "9", numberColor: "#1f5130", pattern: "hoops" } },
-  { id: "training", slug: "training", colorway: { primary: "#2a2d33", secondary: "#c6e84f", number: "01", numberColor: "#c6e84f", pattern: "plain" } },
 ];
 
-/** Discovery section: browse by team / nation (original monogram crests). */
 export const featuredTeams: {
-  id: string;
-  name: string;
-  type: "club" | "national";
-  initials: string;
-  colors: { bg: string; fg: string };
+  id: string; name: string; type: "club" | "national"; initials: string; colors: { bg: string; fg: string };
 }[] = [
   { id: "verde", name: "Athletic Verde", type: "club", initials: "AV", colors: { bg: "#15402b", fg: "#e8c558" } },
   { id: "nord", name: "Nord FC", type: "club", initials: "NF", colors: { bg: "#17233f", fg: "#f6f5f1" } },
@@ -217,11 +182,28 @@ export const featuredTeams: {
   { id: "boreal", name: "Boreal United", type: "club", initials: "BU", colors: { bg: "#2f80c4", fg: "#10203f" } },
 ];
 
+export const CAT_SLUG: Record<CategoryId, string> = {
+  club: "clubs",
+  national: "national-teams",
+  retro: "retro",
+};
+
 export function formatPrice(priceEur: number): string {
   return `€${priceEur.toFixed(0)}`;
 }
 
-/** Map a listing slug to the jerseys it shows. */
+export function getJersey(slug: string): Jersey | undefined {
+  return jerseys.find((j) => j.slug === slug);
+}
+
+/** Related jerseys: same category first, then same kit, excluding the source. */
+export function relatedJerseys(source: Jersey, count = 4): Jersey[] {
+  const pool = jerseys.filter((j) => j.id !== source.id);
+  const sameCat = pool.filter((j) => j.category === source.category);
+  const rest = pool.filter((j) => j.category !== source.category);
+  return [...sameCat, ...rest].slice(0, count);
+}
+
 export function jerseysForSlug(slug: string): Jersey[] {
   switch (slug) {
     case "new-arrivals":
@@ -234,8 +216,6 @@ export function jerseysForSlug(slug: string): Jersey[] {
       return jerseys.filter((j) => j.category === "national");
     case "retro":
       return jerseys.filter((j) => j.category === "retro");
-    case "training":
-      return jerseys.filter((j) => j.category === "training");
     default:
       return [];
   }
@@ -247,5 +227,4 @@ export const LISTING_SLUGS = [
   "clubs",
   "national-teams",
   "retro",
-  "training",
 ] as const;

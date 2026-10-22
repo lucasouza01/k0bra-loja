@@ -8,6 +8,8 @@ import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
 import { MobileMenu } from "./MobileMenu";
 import { SearchIcon, UserIcon, CartIcon, MenuIcon } from "@/components/ui/Icons";
+import { useCart } from "@/cart/useCart";
+import { cartCount, openCart } from "@/cart/store";
 
 const iconBtn =
   "inline-flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-cloud";
@@ -21,7 +23,8 @@ const iconBtn =
 export function Navbar() {
   const t = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const bagCount = 0;
+  const cart = useCart();
+  const bagCount = cartCount(cart);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
@@ -66,14 +69,21 @@ export function Navbar() {
             >
               <UserIcon />
             </button>
-            <button type="button" aria-label={t("cartLabel", { count: bagCount })} className={`${iconBtn} relative`}>
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={t("cartLabel", { count: bagCount })}
+              className={`${iconBtn} relative`}
+            >
               <CartIcon />
-              <span
-                aria-hidden="true"
-                className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] font-bold leading-none text-on-ink"
-              >
-                {bagCount}
-              </span>
+              {bagCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] font-bold leading-none text-on-ink"
+                >
+                  {bagCount}
+                </span>
+              )}
             </button>
           </div>
         </div>

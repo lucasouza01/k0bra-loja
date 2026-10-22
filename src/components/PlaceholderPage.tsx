@@ -12,9 +12,10 @@ export type PageKey =
   | "shipping"
   | "returns"
   | "faq"
-  | "contact";
+  | "contact"
+  | "about";
 
-export type PageGroup = "legal" | "help";
+export type PageGroup = "legal" | "help" | "company";
 
 /**
  * Shared Phase 1 placeholder page. Every legal/help route renders this with its

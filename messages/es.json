@@ -3,8 +3,12 @@
     "title": "K0bra — Camisetas de Fútbol, Hechas para el Juego",
     "description": "K0bra crea camisetas de fútbol originales — equipaciones de club, camisetas de selección, clásicos retro y ropa de entrenamiento. Hechas por amor al juego, con envío a todo el mundo."
   },
-  "a11y": { "skip": "Saltar al contenido" },
-  "announcement": { "message": "Envío gratis desde 90 € · Devoluciones en 30 días · Entrega mundial" },
+  "a11y": {
+    "skip": "Saltar al contenido"
+  },
+  "announcement": {
+    "message": "Envío gratis desde 90 € · Devoluciones en 30 días · Entrega mundial"
+  },
   "nav": {
     "primary": "Principal",
     "menuLabel": "Menú de navegación",
@@ -21,7 +25,10 @@
       "retro": "Retro"
     }
   },
-  "selector": { "trigger": "Cambiar idioma", "language": "Idioma" },
+  "selector": {
+    "trigger": "Cambiar idioma",
+    "language": "Idioma"
+  },
   "hero": {
     "eyebrow": "Nueva temporada · Mundial",
     "supporting": "Equipaciones de club, camisetas de selección y clásicos retro — diseñados internamente y hechos para vestir, no para enmarcar.",
@@ -38,12 +45,23 @@
       "training": "Ropa de Entrenamiento"
     }
   },
-  "featured": { "eyebrow": "Las más buscadas", "title": "Camisetas Destacadas", "viewAll": "Ver todo" },
-  "latest": { "eyebrow": "Recién llegadas", "title": "Novedades", "viewAll": "Ver todo" },
+  "featured": {
+    "eyebrow": "Las más buscadas",
+    "title": "Camisetas Destacadas",
+    "viewAll": "Ver todo"
+  },
+  "latest": {
+    "eyebrow": "Recién llegadas",
+    "title": "Novedades",
+    "viewAll": "Ver todo"
+  },
   "teams": {
     "eyebrow": "Explorar por equipo",
     "title": "Clubes y Selecciones Destacados",
-    "type": { "club": "Club", "national": "Selección" }
+    "type": {
+      "club": "Club",
+      "national": "Selección"
+    }
   },
   "retroEditorial": {
     "eyebrow": "Herencia del fútbol",
@@ -56,8 +74,17 @@
     "statement": "Cada camiseta es una historia. Diseñamos camisetas para los aficionados que viven el juego — en el campo, en la grada y en todo lo que hay en medio.",
     "body": "K0bra crea camisetas de fútbol originales de forma interna. Sin clubes reales, sin copias — solo diseños honestos, tejidos de calidad y un amor por el juego presente en cada puntada."
   },
-  "product": { "new": "Nuevo", "jersey": "Camiseta" },
-  "kit": { "home": "Local", "away": "Visitante", "third": "Tercera", "retro": "Retro" },
+  "product": {
+    "new": "Nuevo",
+    "jersey": "Camiseta",
+    "viewDetails": "Ver detalles"
+  },
+  "kit": {
+    "home": "Local",
+    "away": "Visitante",
+    "third": "Tercera",
+    "retro": "Retro"
+  },
   "newsletter": {
     "label": "Correo electrónico",
     "placeholder": "tu@email.com",
@@ -66,41 +93,244 @@
   },
   "footer": {
     "newsletterTitle": "Únete al equipo",
-    "columns": { "shop": "Tienda", "help": "Ayuda", "legal": "Legal" },
+    "columns": {
+      "shop": "Tienda",
+      "help": "Ayuda",
+      "legal": "Legal",
+      "support": "Soporte"
+    },
     "links": {
       "shipping": "Envíos",
-      "returns": "Devoluciones",
+      "returns": "Cambios y Devoluciones",
       "faq": "FAQ",
       "contact": "Contacto",
       "terms": "Términos",
       "privacy": "Privacidad",
-      "cookies": "Cookies"
+      "cookies": "Cookies",
+      "about": "Sobre Nosotros",
+      "sizeGuide": "Guía de Tallas",
+      "track": "Seguir Pedido"
     },
     "rights": "Todos los derechos reservados."
   },
   "pages": {
-    "groups": { "legal": "Legal", "help": "Ayuda" },
+    "groups": {
+      "legal": "Legal",
+      "help": "Ayuda",
+      "company": "Empresa"
+    },
     "placeholderNote": "Esta página es un marcador de posición de esta fase. El contenido completo llegará pronto.",
     "backHome": "Volver al inicio",
-    "terms": { "title": "Términos y Condiciones", "lead": "Las condiciones que rigen el uso de la tienda K0bra y cualquier compra que realices." },
-    "privacy": { "title": "Política de Privacidad", "lead": "Cómo K0bra recopila, utiliza y protege tus datos personales." },
-    "cookies": { "title": "Política de Cookies", "lead": "Cómo y por qué K0bra utiliza cookies y tecnologías similares." },
-    "shipping": { "title": "Envíos", "lead": "Plazos de entrega, costes e información de envío a todo el mundo." },
-    "returns": { "title": "Devoluciones", "lead": "Nuestro proceso de devolución en 30 días y cómo iniciarlo." },
-    "faq": { "title": "FAQ", "lead": "Respuestas a las preguntas que más nos hacen." },
-    "contact": { "title": "Contacto", "lead": "Ponte en contacto con el equipo de K0bra: solemos responder en un día." }
+    "terms": {
+      "title": "Términos y Condiciones",
+      "lead": "Las condiciones que rigen el uso de la tienda K0bra y cualquier compra que realices."
+    },
+    "privacy": {
+      "title": "Política de Privacidad",
+      "lead": "Cómo K0bra recopila, utiliza y protege tus datos personales."
+    },
+    "cookies": {
+      "title": "Política de Cookies",
+      "lead": "Cómo y por qué K0bra utiliza cookies y tecnologías similares."
+    },
+    "shipping": {
+      "title": "Envíos",
+      "lead": "Plazos de entrega, costes e información de envío a todo el mundo."
+    },
+    "returns": {
+      "title": "Devoluciones",
+      "lead": "Nuestro proceso de devolución en 30 días y cómo iniciarlo."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Respuestas a las preguntas que más nos hacen."
+    },
+    "contact": {
+      "title": "Contacto",
+      "lead": "Ponte en contacto con el equipo de K0bra: solemos responder en un día."
+    },
+    "about": {
+      "title": "Sobre K0bra",
+      "lead": "La historia detrás de K0bra y las camisetas de fútbol originales que diseñamos internamente."
+    }
   },
   "listings": {
-    "new-arrivals": { "title": "Novedades", "lead": "Las camisetas más recientes en llegar a K0bra." },
-    "jerseys": { "title": "Todas las Camisetas", "lead": "Todas las equipaciones de la colección — club, selección, retro y entrenamiento." },
-    "clubs": { "title": "Camisetas de Club", "lead": "Equipaciones local, visitante y tercera de nuestros clubes inventados." },
-    "national-teams": { "title": "Selecciones", "lead": "Camisetas internacionales de nuestras selecciones de fútbol originales." },
-    "retro": { "title": "Camisetas Retro", "lead": "Cortes clásicos y colores de herencia, reeditados para hoy." },
-    "training": { "title": "Ropa de Entrenamiento", "lead": "Camisetas de entrenamiento listas para jugar, hechas para cada sesión." }
+    "new-arrivals": {
+      "title": "Novedades",
+      "lead": "Las camisetas más recientes en llegar a K0bra."
+    },
+    "jerseys": {
+      "title": "Todas las Camisetas",
+      "lead": "Todas las equipaciones de la colección — club, selección, retro y entrenamiento."
+    },
+    "clubs": {
+      "title": "Camisetas de Club",
+      "lead": "Equipaciones local, visitante y tercera de nuestros clubes inventados."
+    },
+    "national-teams": {
+      "title": "Selecciones",
+      "lead": "Camisetas internacionales de nuestras selecciones de fútbol originales."
+    },
+    "retro": {
+      "title": "Camisetas Retro",
+      "lead": "Cortes clásicos y colores de herencia, reeditados para hoy."
+    },
+    "training": {
+      "title": "Ropa de Entrenamiento",
+      "lead": "Camisetas de entrenamiento listas para jugar, hechas para cada sesión."
+    }
   },
   "listingPage": {
     "eyebrow": "Colección",
     "empty": "Esta colección llega muy pronto.",
     "note": "Esta es una fase visual de la tienda — las páginas de producto, la bolsa y el pago llegarán más tarde. El contenido mostrado son datos de ejemplo."
+  },
+  "catalog": {
+    "eyebrow": "La colección",
+    "title": "Comprar Todas las Camisetas",
+    "filterLabel": "Filtrar por categoría"
+  },
+  "filters": {
+    "all": "Todas",
+    "club": "Club",
+    "national": "Selecciones",
+    "retro": "Retro"
+  },
+  "cart": {
+    "title": "Tu Bolsa",
+    "close": "Cerrar bolsa",
+    "empty": "Tu bolsa está vacía.",
+    "continue": "Seguir comprando",
+    "size": "Talla",
+    "remove": "Quitar artículo",
+    "decrease": "Disminuir cantidad",
+    "increase": "Aumentar cantidad",
+    "subtotal": "Subtotal",
+    "note": "Envío calculado en el pago.",
+    "checkout": "Finalizar compra"
+  },
+  "pdp": {
+    "home": "Inicio",
+    "size": "Talla",
+    "sizeGuide": "Guía de tallas",
+    "selectSize": "Por favor selecciona una talla",
+    "patch": "Parche",
+    "quantity": "Cantidad",
+    "decrease": "Disminuir cantidad",
+    "increase": "Aumentar cantidad",
+    "addToCart": "Añadir a la Bolsa",
+    "quickBuy": "Compra Rápida",
+    "inStock": "En stock",
+    "outOfStock": "Agotado",
+    "demoData": "El inventario son datos de demostración",
+    "views": {
+      "front": "Frente",
+      "back": "Espalda",
+      "detail": "Tejido"
+    }
+  },
+  "patch": {
+    "none": "Sin Parches",
+    "local": "Liga Nacional",
+    "continental": "Liga Continental"
+  },
+  "sizeGuide": {
+    "eyebrow": "Tallas",
+    "title": "Guía de Tallas",
+    "intro": "Medidas en centímetros con la prenda plana. Úsalas como guía y compáralas con una camiseta que ya tengas.",
+    "size": "Talla",
+    "chest": "Pecho (cm)",
+    "length": "Largo (cm)",
+    "note": "Esto es solo una guía; el ajuste puede variar según el corte y la preferencia.",
+    "close": "Cerrar"
+  },
+  "faq": {
+    "eyebrow": "Ayuda",
+    "title": "Preguntas Frecuentes",
+    "items": {
+      "sizeGuide": {
+        "q": "¿Cómo encuentro mi talla?",
+        "a": "Cada página de producto enlaza a una guía de tallas con medidas en centímetros. Compáralas con una camiseta que ya tengas para elegir tu ajuste."
+      },
+      "shipping": {
+        "q": "¿Cuáles son las opciones de envío?",
+        "a": "Las opciones y los costes de envío se muestran en el pago según tu destino. Las tarifas y los plazos concretos aparecen cuando la integración con el transportista esté conectada."
+      },
+      "exchanges": {
+        "q": "¿Puedo cambiar un artículo?",
+        "a": "Los cambios se gestionan mediante el proceso de devolución: inicia una devolución y realiza un nuevo pedido de la talla o equipación que quieras."
+      },
+      "returns": {
+        "q": "¿Cuál es la política de devoluciones y reembolsos?",
+        "a": "Las devoluciones y reembolsos siguen la política de la página de Devoluciones. Los reembolsos se emiten al método de pago original una vez recibido y revisado el artículo."
+      },
+      "payment": {
+        "q": "¿Qué métodos de pago se aceptan?",
+        "a": "Los métodos de pago aceptados aparecen en el pago cuando las integraciones de pago estén conectadas. No se cobra nada hasta que el proveedor de pago confirme el pedido."
+      },
+      "tracking": {
+        "q": "¿Cómo sigo mi pedido?",
+        "a": "Cuando un pedido se envía, el seguimiento está disponible en la página Seguir Pedido. Los detalles aparecen cuando la integración con el transportista esté conectada."
+      }
+    }
+  },
+  "related": {
+    "eyebrow": "Más para explorar",
+    "title": "También Te Puede Gustar"
+  },
+  "checkout": {
+    "eyebrow": "Pago",
+    "title": "Finalizar Compra",
+    "previewBanner": "Vista previa del pago — la integración de pago no está configurada, así que no se puede realizar ningún pedido.",
+    "empty": "Tu bolsa está vacía.",
+    "browse": "Ver camisetas",
+    "shipping": "Información de envío",
+    "fields": {
+      "firstName": "Nombre",
+      "lastName": "Apellidos",
+      "email": "Correo electrónico",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "postal": "Código postal",
+      "country": "País"
+    },
+    "delivery": "Método de entrega",
+    "deliveryOptions": {
+      "standard": {
+        "name": "Estándar",
+        "note": "Tarifas mostradas cuando el transportista esté conectado"
+      },
+      "express": {
+        "name": "Exprés",
+        "note": "Tarifas mostradas cuando el transportista esté conectado"
+      }
+    },
+    "rateTbd": "—",
+    "payment": "Pago",
+    "paymentNotConfigured": "El pago no está configurado.",
+    "paymentNote": "Los métodos de pago admitidos (como tarjeta y carteras digitales) aparecerán aquí cuando las integraciones de pago estén conectadas. No se puede procesar ningún pago en esta vista previa.",
+    "summary": "Resumen del pedido",
+    "subtotal": "Subtotal",
+    "shippingLine": "Envío",
+    "total": "Total",
+    "placeOrderDisabled": "Pago no configurado",
+    "previewNote": "Esta es una vista previa visual del pago. No se realiza ningún pedido ni se cobra ningún pago."
+  },
+  "track": {
+    "eyebrow": "Pedidos",
+    "title": "Seguir Pedido",
+    "lead": "Introduce tu número de pedido para ver su estado.",
+    "label": "Número de pedido",
+    "placeholder": "ej. K0-10482",
+    "cta": "Seguir",
+    "notConfigured": "El seguimiento de pedidos aún no está configurado.",
+    "note": "Esto es un marcador de demostración. El seguimiento en vivo aparecerá cuando la integración con el transportista esté conectada."
+  },
+  "shipped": {
+    "eyebrow": "Logística",
+    "title": "Enviados Recientemente",
+    "demoBadge": "Datos demo",
+    "trackCta": "Seguir un pedido",
+    "status": "Enviado"
   }
 }

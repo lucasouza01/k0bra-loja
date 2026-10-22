@@ -72,16 +72,34 @@ Only **invented** team/nation/jersey names and **original** imagery. No real
 clubs, crests, national teams, federations, sponsors, sportswear brands or logos.
 No claims about official licensing, authenticity, stock or product performance.
 
-## Scope (visual storefront phase)
+## Shopping experience (frontend-only)
 
-Built: design system, layout, localised homepage (7 sections), listing pages
-(`/new-arrivals`, `/jerseys`, `/clubs`, `/national-teams`, `/retro`, `/training`),
-placeholder legal/help pages — all from static mock data.
+Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
 
-**Not built** (do not add unless asked): product database/backend, product detail
-pages, real cart/bag, checkout, payments, auth/accounts, inventory, orders. The
-bag counter stays a visual `0`; product cards link to their listing as a stand-in
-for a future PDP.
+- **Catalog** with instant client-side category filter pills (`ProductCatalog`,
+  directly beneath the hero). Listing pages at `/new-arrivals`, `/jerseys`,
+  `/clubs`, `/national-teams`, `/retro`.
+- **Product detail** at `/product/[slug]`: gallery, size (S–2XL), patch
+  (none/local/continental, free — no invented charges), quantity, size-guide
+  modal, Add to Bag, Quick Buy, FAQ accordion, "You May Also Like".
+- **Cart/bag**: client-only store in `src/cart/` (`store.ts` +
+  `useCart()` via `useSyncExternalStore`, localStorage-backed — **not** a secure
+  or server-validated cart). Mini-cart drawer in `src/components/cart`.
+- **Checkout** at `/checkout`: shipping form, delivery options, order summary,
+  price breakdown. **No payment integration** → it is a clearly-labelled preview;
+  the place-order button is disabled and **no payment is ever simulated**.
+- `/track-order` (labelled placeholder), `/faq`, `/size-guide`, `/about`, and a
+  mock-labelled "Recently Shipped" homepage section.
+
+### Honesty rules (keep these)
+
+Do **not** fabricate licensing claims, real reviews, real orders, delivery
+confirmations, inventory availability, delivery times, charges, or successful
+payments. Mock data must stay labelled as such. Validate configs/prices/
+inventory server-side if/when real functionality is added.
+
+**Still not built** (do not add unless asked): any backend / database, real
+payment processing, real inventory & order management, authentication / accounts.
 
 ## Commands
 

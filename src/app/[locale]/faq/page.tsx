@@ -1,27 +1,30 @@
-import { setRequestLocale } from "next-intl/server";
-import {
-  PlaceholderBody,
-  placeholderMetadata,
-} from "@/components/PlaceholderPage";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Container } from "@/components/ui/Container";
+import { FaqAccordion } from "@/components/product/FaqAccordion";
+import { routing } from "@/i18n/routing";
 
-const KEY = "faq" as const;
-const GROUP = "help" as const;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return placeholderMetadata(locale, KEY);
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "faq" });
+  return { title: t("title") };
+}
+
+export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderBody pageKey={KEY} group={GROUP} />;
+  const t = await getTranslations({ locale, namespace: "faq" });
+
+  return (
+    <section className="py-16">
+      <Container className="max-w-3xl">
+        <p className="eyebrow mb-3 text-mute">{t("eyebrow")}</p>
+        <h1 className="display mb-8 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
+        <FaqAccordion />
+      </Container>
+    </section>
+  );
 }

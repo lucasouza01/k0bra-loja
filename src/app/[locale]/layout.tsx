@@ -8,6 +8,7 @@ import { archivo, inter, jetbrainsMono } from "@/lib/fonts";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { CartDrawer } from "@/components/cart/CartDrawer";
 import "../globals.css";
 
 type LayoutParams = { params: Promise<{ locale: string }> };
@@ -60,6 +61,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <Footer />
+          <CartDrawer />
         </NextIntlClientProvider>
       </body>
     </html>

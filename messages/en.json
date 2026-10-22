@@ -3,8 +3,12 @@
     "title": "K0bra — Football Jerseys, Built for the Game",
     "description": "K0bra designs original football jerseys — club kits, national team shirts, retro classics and training wear. Built for the love of the game, shipped worldwide."
   },
-  "a11y": { "skip": "Skip to content" },
-  "announcement": { "message": "Free shipping over €90 · 30-day returns · Worldwide delivery" },
+  "a11y": {
+    "skip": "Skip to content"
+  },
+  "announcement": {
+    "message": "Free shipping over €90 · 30-day returns · Worldwide delivery"
+  },
   "nav": {
     "primary": "Primary",
     "menuLabel": "Navigation menu",
@@ -21,7 +25,10 @@
       "retro": "Retro"
     }
   },
-  "selector": { "trigger": "Change language", "language": "Language" },
+  "selector": {
+    "trigger": "Change language",
+    "language": "Language"
+  },
   "hero": {
     "eyebrow": "New season · Worldwide",
     "supporting": "Original club kits, national shirts and retro classics — designed in-house and made to be worn, not framed.",
@@ -38,12 +45,23 @@
       "training": "Training Wear"
     }
   },
-  "featured": { "eyebrow": "Most wanted", "title": "Featured Jerseys", "viewAll": "View all" },
-  "latest": { "eyebrow": "Just landed", "title": "Latest Arrivals", "viewAll": "View all" },
+  "featured": {
+    "eyebrow": "Most wanted",
+    "title": "Featured Jerseys",
+    "viewAll": "View all"
+  },
+  "latest": {
+    "eyebrow": "Just landed",
+    "title": "Latest Arrivals",
+    "viewAll": "View all"
+  },
   "teams": {
     "eyebrow": "Browse by team",
     "title": "Featured Clubs & Countries",
-    "type": { "club": "Club", "national": "Nation" }
+    "type": {
+      "club": "Club",
+      "national": "Nation"
+    }
   },
   "retroEditorial": {
     "eyebrow": "Football heritage",
@@ -56,8 +74,17 @@
     "statement": "Every shirt is a story. We design jerseys for the fans who live the game — on the pitch, in the stands, and everywhere in between.",
     "body": "K0bra builds original football jerseys in-house. No real clubs, no copies — just honest designs, quality fabrics, and a love for the game that runs through every stitch."
   },
-  "product": { "new": "New", "jersey": "Jersey" },
-  "kit": { "home": "Home", "away": "Away", "third": "Third", "retro": "Retro" },
+  "product": {
+    "new": "New",
+    "jersey": "Jersey",
+    "viewDetails": "View details"
+  },
+  "kit": {
+    "home": "Home",
+    "away": "Away",
+    "third": "Third",
+    "retro": "Retro"
+  },
   "newsletter": {
     "label": "Email address",
     "placeholder": "you@email.com",
@@ -66,41 +93,244 @@
   },
   "footer": {
     "newsletterTitle": "Join the squad",
-    "columns": { "shop": "Shop", "help": "Help", "legal": "Legal" },
+    "columns": {
+      "shop": "Shop",
+      "help": "Help",
+      "legal": "Legal",
+      "support": "Support"
+    },
     "links": {
       "shipping": "Shipping",
-      "returns": "Returns",
+      "returns": "Exchanges & Returns",
       "faq": "FAQ",
       "contact": "Contact",
       "terms": "Terms",
       "privacy": "Privacy",
-      "cookies": "Cookies"
+      "cookies": "Cookies",
+      "about": "About Us",
+      "sizeGuide": "Size Guide",
+      "track": "Track Order"
     },
     "rights": "All rights reserved."
   },
   "pages": {
-    "groups": { "legal": "Legal", "help": "Help" },
+    "groups": {
+      "legal": "Legal",
+      "help": "Help",
+      "company": "Company"
+    },
     "placeholderNote": "This page is a placeholder for this phase. Full content is coming soon.",
     "backHome": "Back to home",
-    "terms": { "title": "Terms & Conditions", "lead": "The terms that govern your use of the K0bra store and any purchase you make." },
-    "privacy": { "title": "Privacy Policy", "lead": "How K0bra collects, uses and protects your personal data." },
-    "cookies": { "title": "Cookie Policy", "lead": "How and why K0bra uses cookies and similar technologies." },
-    "shipping": { "title": "Shipping", "lead": "Delivery times, costs and worldwide shipping information." },
-    "returns": { "title": "Returns", "lead": "Our 30-day returns process and how to start one." },
-    "faq": { "title": "FAQ", "lead": "Answers to the questions we get asked the most." },
-    "contact": { "title": "Contact", "lead": "Get in touch with the K0bra team — we usually reply within a day." }
+    "terms": {
+      "title": "Terms & Conditions",
+      "lead": "The terms that govern your use of the K0bra store and any purchase you make."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "lead": "How K0bra collects, uses and protects your personal data."
+    },
+    "cookies": {
+      "title": "Cookie Policy",
+      "lead": "How and why K0bra uses cookies and similar technologies."
+    },
+    "shipping": {
+      "title": "Shipping",
+      "lead": "Delivery times, costs and worldwide shipping information."
+    },
+    "returns": {
+      "title": "Returns",
+      "lead": "Our 30-day returns process and how to start one."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Answers to the questions we get asked the most."
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Get in touch with the K0bra team — we usually reply within a day."
+    },
+    "about": {
+      "title": "About K0bra",
+      "lead": "The story behind K0bra and the original football jerseys we design in-house."
+    }
   },
   "listings": {
-    "new-arrivals": { "title": "New Arrivals", "lead": "The latest jerseys to land at K0bra." },
-    "jerseys": { "title": "All Jerseys", "lead": "Every kit in the collection — club, national, retro and training." },
-    "clubs": { "title": "Club Jerseys", "lead": "Home, away and third kits from our invented clubs." },
-    "national-teams": { "title": "National Teams", "lead": "International shirts for our original football nations." },
-    "retro": { "title": "Retro Jerseys", "lead": "Classic cuts and heritage colours, reissued for today." },
-    "training": { "title": "Training Wear", "lead": "Match-ready training tops built for every session." }
+    "new-arrivals": {
+      "title": "New Arrivals",
+      "lead": "The latest jerseys to land at K0bra."
+    },
+    "jerseys": {
+      "title": "All Jerseys",
+      "lead": "Every kit in the collection — club, national, retro and training."
+    },
+    "clubs": {
+      "title": "Club Jerseys",
+      "lead": "Home, away and third kits from our invented clubs."
+    },
+    "national-teams": {
+      "title": "National Teams",
+      "lead": "International shirts for our original football nations."
+    },
+    "retro": {
+      "title": "Retro Jerseys",
+      "lead": "Classic cuts and heritage colours, reissued for today."
+    },
+    "training": {
+      "title": "Training Wear",
+      "lead": "Match-ready training tops built for every session."
+    }
   },
   "listingPage": {
     "eyebrow": "Collection",
     "empty": "This collection is landing soon.",
     "note": "This is a visual storefront phase — product pages, bag and checkout arrive later. Content shown is placeholder data."
+  },
+  "catalog": {
+    "eyebrow": "The collection",
+    "title": "Shop All Jerseys",
+    "filterLabel": "Filter by category"
+  },
+  "filters": {
+    "all": "All Jerseys",
+    "club": "Club Jerseys",
+    "national": "National Teams",
+    "retro": "Retro Jerseys"
+  },
+  "cart": {
+    "title": "Your Bag",
+    "close": "Close bag",
+    "empty": "Your bag is empty.",
+    "continue": "Continue shopping",
+    "size": "Size",
+    "remove": "Remove item",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "subtotal": "Subtotal",
+    "note": "Shipping calculated at checkout.",
+    "checkout": "Checkout"
+  },
+  "pdp": {
+    "home": "Home",
+    "size": "Size",
+    "sizeGuide": "Size guide",
+    "selectSize": "Please select a size",
+    "patch": "Patch",
+    "quantity": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "addToCart": "Add to Bag",
+    "quickBuy": "Quick Buy",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "demoData": "Inventory is demonstration data",
+    "views": {
+      "front": "Front",
+      "back": "Back",
+      "detail": "Fabric"
+    }
+  },
+  "patch": {
+    "none": "No Patches",
+    "local": "Local League",
+    "continental": "Continental League"
+  },
+  "sizeGuide": {
+    "eyebrow": "Fit",
+    "title": "Size Guide",
+    "intro": "Measurements in centimetres for a flat garment. Use them as a guide and compare against a shirt you already own.",
+    "size": "Size",
+    "chest": "Chest (cm)",
+    "length": "Length (cm)",
+    "note": "This is a guide only; fit may vary by cut and personal preference.",
+    "close": "Close"
+  },
+  "faq": {
+    "eyebrow": "Help",
+    "title": "Frequently Asked Questions",
+    "items": {
+      "sizeGuide": {
+        "q": "How do I find my size?",
+        "a": "Every product page links to a size guide with measurements in centimetres. Compare them against a shirt you already own to choose your fit."
+      },
+      "shipping": {
+        "q": "What are the shipping options?",
+        "a": "Shipping options and costs are shown at checkout based on your destination. Specific rates and delivery times appear once carrier integration is connected."
+      },
+      "exchanges": {
+        "q": "Can I exchange an item?",
+        "a": "Exchanges are handled through the returns process: start a return and place a new order for the size or kit you want."
+      },
+      "returns": {
+        "q": "What is the returns and refund policy?",
+        "a": "Returns and refunds follow the policy on the Returns page. Refunds are issued to the original payment method once the item is received and checked."
+      },
+      "payment": {
+        "q": "Which payment methods are accepted?",
+        "a": "Accepted payment methods appear at checkout once payment integrations are connected. No charge is taken until an order is confirmed by the payment provider."
+      },
+      "tracking": {
+        "q": "How do I track my order?",
+        "a": "When an order ships, tracking is available on the Track Order page. Tracking details appear once carrier integration is connected."
+      }
+    }
+  },
+  "related": {
+    "eyebrow": "More to explore",
+    "title": "You May Also Like"
+  },
+  "checkout": {
+    "eyebrow": "Checkout",
+    "title": "Checkout",
+    "previewBanner": "Checkout preview — payment integration is not configured, so no order can be placed.",
+    "empty": "Your bag is empty.",
+    "browse": "Shop jerseys",
+    "shipping": "Shipping information",
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "address": "Address",
+      "city": "City",
+      "postal": "Postal code",
+      "country": "Country"
+    },
+    "delivery": "Delivery method",
+    "deliveryOptions": {
+      "standard": {
+        "name": "Standard",
+        "note": "Rates shown when carrier is connected"
+      },
+      "express": {
+        "name": "Express",
+        "note": "Rates shown when carrier is connected"
+      }
+    },
+    "rateTbd": "—",
+    "payment": "Payment",
+    "paymentNotConfigured": "Payment is not configured.",
+    "paymentNote": "Supported payment methods (such as card and wallet options) will appear here once payment integrations are connected. No payment can be processed in this preview.",
+    "summary": "Order summary",
+    "subtotal": "Subtotal",
+    "shippingLine": "Shipping",
+    "total": "Total",
+    "placeOrderDisabled": "Payment not configured",
+    "previewNote": "This is a visual checkout preview. No order is placed and no payment is taken."
+  },
+  "track": {
+    "eyebrow": "Orders",
+    "title": "Track Order",
+    "lead": "Enter your order number to check its status.",
+    "label": "Order number",
+    "placeholder": "e.g. K0-10482",
+    "cta": "Track",
+    "notConfigured": "Order tracking is not configured yet.",
+    "note": "This is a demonstration placeholder. Live tracking will appear once carrier integration is connected."
+  },
+  "shipped": {
+    "eyebrow": "Fulfilment",
+    "title": "Recently Shipped",
+    "demoBadge": "Demo data",
+    "trackCta": "Track an order",
+    "status": "Shipped"
   }
 }

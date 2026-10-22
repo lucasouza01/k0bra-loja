@@ -3,8 +3,12 @@
     "title": "K0bra — Maillots de Football, Faits pour le Jeu",
     "description": "K0bra crée des maillots de football originaux — maillots de club, maillots de sélection, classiques rétro et vêtements d'entraînement. Faits par amour du jeu, expédiés dans le monde entier."
   },
-  "a11y": { "skip": "Aller au contenu" },
-  "announcement": { "message": "Livraison offerte dès 90 € · Retours sous 30 jours · Livraison mondiale" },
+  "a11y": {
+    "skip": "Aller au contenu"
+  },
+  "announcement": {
+    "message": "Livraison offerte dès 90 € · Retours sous 30 jours · Livraison mondiale"
+  },
   "nav": {
     "primary": "Principal",
     "menuLabel": "Menu de navigation",
@@ -21,7 +25,10 @@
       "retro": "Rétro"
     }
   },
-  "selector": { "trigger": "Changer de langue", "language": "Langue" },
+  "selector": {
+    "trigger": "Changer de langue",
+    "language": "Langue"
+  },
   "hero": {
     "eyebrow": "Nouvelle saison · Mondial",
     "supporting": "Maillots de club, maillots de sélection et classiques rétro — conçus en interne et faits pour être portés, pas encadrés.",
@@ -38,12 +45,23 @@
       "training": "Vêtements d'Entraînement"
     }
   },
-  "featured": { "eyebrow": "Les plus demandés", "title": "Maillots en Vedette", "viewAll": "Tout voir" },
-  "latest": { "eyebrow": "Tout juste arrivés", "title": "Nouveautés", "viewAll": "Tout voir" },
+  "featured": {
+    "eyebrow": "Les plus demandés",
+    "title": "Maillots en Vedette",
+    "viewAll": "Tout voir"
+  },
+  "latest": {
+    "eyebrow": "Tout juste arrivés",
+    "title": "Nouveautés",
+    "viewAll": "Tout voir"
+  },
   "teams": {
     "eyebrow": "Explorer par équipe",
     "title": "Clubs et Sélections en Vedette",
-    "type": { "club": "Club", "national": "Sélection" }
+    "type": {
+      "club": "Club",
+      "national": "Sélection"
+    }
   },
   "retroEditorial": {
     "eyebrow": "Héritage du football",
@@ -56,8 +74,17 @@
     "statement": "Chaque maillot est une histoire. Nous dessinons des maillots pour les supporters qui vivent le jeu — sur le terrain, dans les tribunes, et partout entre les deux.",
     "body": "K0bra crée des maillots de football originaux en interne. Pas de vrais clubs, pas de copies — juste des designs honnêtes, des tissus de qualité et un amour du jeu présent dans chaque couture."
   },
-  "product": { "new": "Nouveau", "jersey": "Maillot" },
-  "kit": { "home": "Domicile", "away": "Extérieur", "third": "Troisième", "retro": "Rétro" },
+  "product": {
+    "new": "Nouveau",
+    "jersey": "Maillot",
+    "viewDetails": "Voir les détails"
+  },
+  "kit": {
+    "home": "Domicile",
+    "away": "Extérieur",
+    "third": "Troisième",
+    "retro": "Rétro"
+  },
   "newsletter": {
     "label": "Adresse e-mail",
     "placeholder": "vous@email.com",
@@ -66,41 +93,244 @@
   },
   "footer": {
     "newsletterTitle": "Rejoignez l'équipe",
-    "columns": { "shop": "Boutique", "help": "Aide", "legal": "Légal" },
+    "columns": {
+      "shop": "Boutique",
+      "help": "Aide",
+      "legal": "Légal",
+      "support": "Assistance"
+    },
     "links": {
       "shipping": "Livraison",
-      "returns": "Retours",
+      "returns": "Échanges et Retours",
       "faq": "FAQ",
       "contact": "Contact",
       "terms": "Conditions",
       "privacy": "Confidentialité",
-      "cookies": "Cookies"
+      "cookies": "Cookies",
+      "about": "À Propos",
+      "sizeGuide": "Guide des Tailles",
+      "track": "Suivre la Commande"
     },
     "rights": "Tous droits réservés."
   },
   "pages": {
-    "groups": { "legal": "Légal", "help": "Aide" },
+    "groups": {
+      "legal": "Légal",
+      "help": "Aide",
+      "company": "Entreprise"
+    },
     "placeholderNote": "Cette page est un espace réservé pour cette phase. Le contenu complet arrive bientôt.",
     "backHome": "Retour à l'accueil",
-    "terms": { "title": "Conditions Générales", "lead": "Les conditions qui régissent votre utilisation de la boutique K0bra et tout achat que vous effectuez." },
-    "privacy": { "title": "Politique de Confidentialité", "lead": "Comment K0bra collecte, utilise et protège vos données personnelles." },
-    "cookies": { "title": "Politique de Cookies", "lead": "Comment et pourquoi K0bra utilise des cookies et technologies similaires." },
-    "shipping": { "title": "Livraison", "lead": "Délais de livraison, coûts et informations d'expédition dans le monde entier." },
-    "returns": { "title": "Retours", "lead": "Notre processus de retour sous 30 jours et comment le lancer." },
-    "faq": { "title": "FAQ", "lead": "Les réponses aux questions qu'on nous pose le plus souvent." },
-    "contact": { "title": "Contact", "lead": "Contactez l'équipe K0bra — nous répondons généralement sous un jour." }
+    "terms": {
+      "title": "Conditions Générales",
+      "lead": "Les conditions qui régissent votre utilisation de la boutique K0bra et tout achat que vous effectuez."
+    },
+    "privacy": {
+      "title": "Politique de Confidentialité",
+      "lead": "Comment K0bra collecte, utilise et protège vos données personnelles."
+    },
+    "cookies": {
+      "title": "Politique de Cookies",
+      "lead": "Comment et pourquoi K0bra utilise des cookies et technologies similaires."
+    },
+    "shipping": {
+      "title": "Livraison",
+      "lead": "Délais de livraison, coûts et informations d'expédition dans le monde entier."
+    },
+    "returns": {
+      "title": "Retours",
+      "lead": "Notre processus de retour sous 30 jours et comment le lancer."
+    },
+    "faq": {
+      "title": "FAQ",
+      "lead": "Les réponses aux questions qu'on nous pose le plus souvent."
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Contactez l'équipe K0bra — nous répondons généralement sous un jour."
+    },
+    "about": {
+      "title": "À Propos de K0bra",
+      "lead": "L'histoire de K0bra et des maillots de football originaux que nous concevons en interne."
+    }
   },
   "listings": {
-    "new-arrivals": { "title": "Nouveautés", "lead": "Les maillots les plus récents arrivés chez K0bra." },
-    "jerseys": { "title": "Tous les Maillots", "lead": "Tous les maillots de la collection — club, sélection, rétro et entraînement." },
-    "clubs": { "title": "Maillots de Club", "lead": "Maillots domicile, extérieur et troisième de nos clubs inventés." },
-    "national-teams": { "title": "Sélections", "lead": "Maillots internationaux de nos sélections de football originales." },
-    "retro": { "title": "Maillots Rétro", "lead": "Coupes classiques et couleurs patrimoniales, rééditées pour aujourd'hui." },
-    "training": { "title": "Vêtements d'Entraînement", "lead": "Hauts d'entraînement prêts à jouer, faits pour chaque séance." }
+    "new-arrivals": {
+      "title": "Nouveautés",
+      "lead": "Les maillots les plus récents arrivés chez K0bra."
+    },
+    "jerseys": {
+      "title": "Tous les Maillots",
+      "lead": "Tous les maillots de la collection — club, sélection, rétro et entraînement."
+    },
+    "clubs": {
+      "title": "Maillots de Club",
+      "lead": "Maillots domicile, extérieur et troisième de nos clubs inventés."
+    },
+    "national-teams": {
+      "title": "Sélections",
+      "lead": "Maillots internationaux de nos sélections de football originales."
+    },
+    "retro": {
+      "title": "Maillots Rétro",
+      "lead": "Coupes classiques et couleurs patrimoniales, rééditées pour aujourd'hui."
+    },
+    "training": {
+      "title": "Vêtements d'Entraînement",
+      "lead": "Hauts d'entraînement prêts à jouer, faits pour chaque séance."
+    }
   },
   "listingPage": {
     "eyebrow": "Collection",
     "empty": "Cette collection arrive très bientôt.",
     "note": "Ceci est une phase visuelle de la boutique — les pages produit, le panier et le paiement arriveront plus tard. Le contenu affiché est fictif."
+  },
+  "catalog": {
+    "eyebrow": "La collection",
+    "title": "Voir Tous les Maillots",
+    "filterLabel": "Filtrer par catégorie"
+  },
+  "filters": {
+    "all": "Tous",
+    "club": "Club",
+    "national": "Sélections",
+    "retro": "Rétro"
+  },
+  "cart": {
+    "title": "Votre Panier",
+    "close": "Fermer le panier",
+    "empty": "Votre panier est vide.",
+    "continue": "Continuer les achats",
+    "size": "Taille",
+    "remove": "Retirer l'article",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "subtotal": "Sous-total",
+    "note": "Livraison calculée au paiement.",
+    "checkout": "Paiement"
+  },
+  "pdp": {
+    "home": "Accueil",
+    "size": "Taille",
+    "sizeGuide": "Guide des tailles",
+    "selectSize": "Veuillez sélectionner une taille",
+    "patch": "Badge",
+    "quantity": "Quantité",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "addToCart": "Ajouter au Panier",
+    "quickBuy": "Achat Rapide",
+    "inStock": "En stock",
+    "outOfStock": "Épuisé",
+    "demoData": "Le stock est une donnée de démonstration",
+    "views": {
+      "front": "Avant",
+      "back": "Dos",
+      "detail": "Tissu"
+    }
+  },
+  "patch": {
+    "none": "Sans Badges",
+    "local": "Ligue Nationale",
+    "continental": "Ligue Continentale"
+  },
+  "sizeGuide": {
+    "eyebrow": "Tailles",
+    "title": "Guide des Tailles",
+    "intro": "Mesures en centimètres, vêtement à plat. Utilisez-les comme guide et comparez avec un maillot que vous possédez déjà.",
+    "size": "Taille",
+    "chest": "Poitrine (cm)",
+    "length": "Longueur (cm)",
+    "note": "Ceci est un guide ; la coupe peut varier selon le modèle et les préférences.",
+    "close": "Fermer"
+  },
+  "faq": {
+    "eyebrow": "Aide",
+    "title": "Questions Fréquentes",
+    "items": {
+      "sizeGuide": {
+        "q": "Comment trouver ma taille ?",
+        "a": "Chaque page produit renvoie à un guide des tailles avec des mesures en centimètres. Comparez-les à un maillot que vous possédez déjà pour choisir votre coupe."
+      },
+      "shipping": {
+        "q": "Quelles sont les options de livraison ?",
+        "a": "Les options et les frais de livraison s'affichent au paiement selon votre destination. Les tarifs et délais précis apparaissent une fois l'intégration du transporteur connectée."
+      },
+      "exchanges": {
+        "q": "Puis-je échanger un article ?",
+        "a": "Les échanges passent par le processus de retour : lancez un retour et passez une nouvelle commande pour la taille ou le maillot souhaité."
+      },
+      "returns": {
+        "q": "Quelle est la politique de retours et remboursements ?",
+        "a": "Les retours et remboursements suivent la politique de la page Retours. Les remboursements sont émis sur le moyen de paiement d'origine une fois l'article reçu et vérifié."
+      },
+      "payment": {
+        "q": "Quels moyens de paiement sont acceptés ?",
+        "a": "Les moyens de paiement acceptés apparaissent au paiement une fois les intégrations connectées. Aucun montant n'est prélevé tant que la commande n'est pas confirmée par le prestataire de paiement."
+      },
+      "tracking": {
+        "q": "Comment suivre ma commande ?",
+        "a": "Lorsqu'une commande est expédiée, le suivi est disponible sur la page Suivre la Commande. Les détails apparaissent une fois l'intégration du transporteur connectée."
+      }
+    }
+  },
+  "related": {
+    "eyebrow": "À découvrir",
+    "title": "Vous Aimerez Aussi"
+  },
+  "checkout": {
+    "eyebrow": "Paiement",
+    "title": "Paiement",
+    "previewBanner": "Aperçu du paiement — l'intégration de paiement n'est pas configurée, aucune commande ne peut donc être passée.",
+    "empty": "Votre panier est vide.",
+    "browse": "Voir les maillots",
+    "shipping": "Informations de livraison",
+    "fields": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "E-mail",
+      "address": "Adresse",
+      "city": "Ville",
+      "postal": "Code postal",
+      "country": "Pays"
+    },
+    "delivery": "Mode de livraison",
+    "deliveryOptions": {
+      "standard": {
+        "name": "Standard",
+        "note": "Tarifs affichés une fois le transporteur connecté"
+      },
+      "express": {
+        "name": "Express",
+        "note": "Tarifs affichés une fois le transporteur connecté"
+      }
+    },
+    "rateTbd": "—",
+    "payment": "Paiement",
+    "paymentNotConfigured": "Le paiement n'est pas configuré.",
+    "paymentNote": "Les moyens de paiement pris en charge (carte et portefeuilles) apparaîtront ici une fois les intégrations connectées. Aucun paiement ne peut être traité dans cet aperçu.",
+    "summary": "Récapitulatif",
+    "subtotal": "Sous-total",
+    "shippingLine": "Livraison",
+    "total": "Total",
+    "placeOrderDisabled": "Paiement non configuré",
+    "previewNote": "Ceci est un aperçu visuel du paiement. Aucune commande n'est passée et aucun paiement n'est prélevé."
+  },
+  "track": {
+    "eyebrow": "Commandes",
+    "title": "Suivre la Commande",
+    "lead": "Saisissez votre numéro de commande pour voir son statut.",
+    "label": "Numéro de commande",
+    "placeholder": "ex. K0-10482",
+    "cta": "Suivre",
+    "notConfigured": "Le suivi des commandes n'est pas encore configuré.",
+    "note": "Ceci est un espace réservé de démonstration. Le suivi en direct apparaîtra une fois l'intégration du transporteur connectée."
+  },
+  "shipped": {
+    "eyebrow": "Logistique",
+    "title": "Récemment Expédiés",
+    "demoBadge": "Données démo",
+    "trackCta": "Suivre une commande",
+    "status": "Expédié"
   }
 }

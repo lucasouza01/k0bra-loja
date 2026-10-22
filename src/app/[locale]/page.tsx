@@ -1,10 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
-import { CategoryGrid } from "@/components/home/CategoryGrid";
-import { FeaturedJerseys } from "@/components/home/FeaturedJerseys";
+import { ProductCatalog } from "@/components/catalog/ProductCatalog";
 import { FeaturedTeams } from "@/components/home/FeaturedTeams";
 import { RetroEditorial } from "@/components/home/RetroEditorial";
-import { LatestArrivals } from "@/components/home/LatestArrivals";
+import { RecentlyShipped } from "@/components/home/RecentlyShipped";
 import { BrandStatement } from "@/components/home/BrandStatement";
 
 export default async function HomePage({
@@ -18,11 +17,10 @@ export default async function HomePage({
   return (
     <>
       <Hero />
-      <CategoryGrid />
-      <FeaturedJerseys />
+      <ProductCatalog />
       <FeaturedTeams />
       <RetroEditorial />
-      <LatestArrivals />
+      <RecentlyShipped />
       <BrandStatement />
     </>
   );

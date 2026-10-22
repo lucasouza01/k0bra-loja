@@ -2,28 +2,22 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { JerseyGraphic } from "./JerseyGraphic";
 import { Badge } from "./Badge";
-import { formatPrice, type CategoryId, type Jersey } from "@/data/catalog";
-
-/** Category id -> listing slug (cards link to the listing as a placeholder PDP). */
-const CAT_SLUG: Record<CategoryId, string> = {
-  club: "clubs",
-  national: "national-teams",
-  retro: "retro",
-  training: "training",
-};
+import { ArrowRightIcon } from "./Icons";
+import { formatPrice, type Jersey } from "@/data/catalog";
 
 /**
- * Jersey product card: original jersey graphic on a neutral backdrop, team name,
- * kit label, size run and price, with a subtle hover zoom. Links to the relevant
- * listing (stands in for a future product detail page).
+ * Jersey product card: original jersey graphic, team, category / kit / season,
+ * price, and a "View Details" link to the product page. Subtle hover zoom.
  */
 export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const t = useTranslations("product");
   const tkit = useTranslations("kit");
+  const tcat = useTranslations("categories.items");
+  const href = `/product/${jersey.slug}`;
 
   return (
-    <article className="group">
-      <Link href={`/${CAT_SLUG[jersey.category]}`} className="block focus-visible:outline-none">
+    <article className="group flex flex-col">
+      <Link href={href} className="block focus-visible:outline-none" aria-label={jersey.title}>
         <div className="relative aspect-[4/5] overflow-hidden border border-line bg-cloud">
           <JerseyGraphic
             colorway={jersey.colorway}
@@ -39,19 +33,26 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
             <Badge tone="muted">{tkit(jersey.kit)}</Badge>
           </div>
         </div>
-
-        <div className="flex items-start justify-between gap-3 pt-4">
-          <div>
-            <h3 className="text-sm font-semibold leading-snug text-ink">{jersey.team}</h3>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-              {t("jersey")} · {jersey.sizes.join(" ")}
-            </p>
-          </div>
-          <span className="shrink-0 font-mono text-sm text-ink">
-            {formatPrice(jersey.priceEur)}
-          </span>
-        </div>
       </Link>
+
+      <div className="flex flex-1 flex-col pt-4">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-sm font-semibold leading-snug text-ink">
+            <Link href={href} className="transition-colors hover:text-mute">{jersey.team}</Link>
+          </h3>
+          <span className="shrink-0 font-mono text-sm text-ink">{formatPrice(jersey.priceEur)}</span>
+        </div>
+        <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+          {tcat(jersey.category)} · {jersey.season}
+        </p>
+        <Link
+          href={href}
+          className="group/btn mt-3 inline-flex h-10 items-center justify-center gap-2 self-start border border-line-strong px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+        >
+          {t("viewDetails")}
+          <ArrowRightIcon width={14} height={14} className="transition-transform group-hover/btn:translate-x-1" />
+        </Link>
+      </div>
     </article>
   );
 }

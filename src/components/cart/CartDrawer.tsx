@@ -1,0 +1,162 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/Icons";
+import { useCart } from "@/cart/useCart";
+import { cartSubtotal, closeCart, removeLine, setLineQty } from "@/cart/store";
+import { formatPrice } from "@/data/catalog";
+import { cn } from "@/lib/cn";
+
+/** Slide-in mini-cart (bag) drawer. Global; opens when items are added. */
+export function CartDrawer() {
+  const t = useTranslations("cart");
+  const tkit = useTranslations("kit");
+  const tpatch = useTranslations("patch");
+  const { lines, open } = useCart();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") closeCart();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!open) return null;
+  const subtotal = cartSubtotal({ lines, open });
+
+  return (
+    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={t("title")}>
+      <button
+        type="button"
+        aria-label={t("close")}
+        onClick={closeCart}
+        className="absolute inset-0 bg-ink/40"
+        tabIndex={-1}
+      />
+      <div className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-mono text-sm uppercase tracking-[0.16em] text-ink">
+            {t("title")} ({lines.reduce((n, l) => n + l.quantity, 0)})
+          </h2>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={closeCart}
+            aria-label={t("close")}
+            className="inline-flex h-10 w-10 items-center justify-center text-ink hover:bg-cloud"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+
+        {lines.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+            <p className="text-mute">{t("empty")}</p>
+            <button
+              type="button"
+              onClick={closeCart}
+              className="border border-line-strong px-5 py-3 font-mono text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              {t("continue")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
+              {lines.map((line) => (
+                <li key={line.lineId} className="flex gap-4 py-5">
+                  <div className="h-24 w-20 shrink-0 border border-line bg-cloud">
+                    <JerseyGraphic colorway={line.colorway} seed={line.lineId} className="h-full w-full p-2" />
+                  </div>
+                  <div className="flex flex-1 flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{line.team}</p>
+                        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+                          {tkit(line.kit)} · {line.season}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+                          {t("size")} {line.size} · {tpatch(line.patch)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeLine(line.lineId)}
+                        aria-label={t("remove")}
+                        className="text-faint transition-colors hover:text-ink"
+                      >
+                        <TrashIcon width={16} height={16} />
+                      </button>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between pt-3">
+                      <div className="inline-flex items-center border border-line">
+                        <button
+                          type="button"
+                          onClick={() => setLineQty(line.lineId, line.quantity - 1)}
+                          disabled={line.quantity <= 1}
+                          aria-label={t("decrease")}
+                          className="inline-flex h-8 w-8 items-center justify-center text-ink disabled:opacity-30 hover:bg-cloud"
+                        >
+                          <MinusIcon width={14} height={14} />
+                        </button>
+                        <span className="w-8 text-center font-mono text-sm">{line.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => setLineQty(line.lineId, line.quantity + 1)}
+                          aria-label={t("increase")}
+                          className="inline-flex h-8 w-8 items-center justify-center text-ink hover:bg-cloud"
+                        >
+                          <PlusIcon width={14} height={14} />
+                        </button>
+                      </div>
+                      <span className="font-mono text-sm text-ink">
+                        {formatPrice(line.priceEur * line.quantity)}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="border-t border-line px-5 py-5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase tracking-[0.14em] text-mute">{t("subtotal")}</span>
+                <span className="font-mono text-lg text-ink">{formatPrice(subtotal)}</span>
+              </div>
+              <p className="mt-2 text-xs text-faint">{t("note")}</p>
+              <Link
+                href="/checkout"
+                onClick={closeCart}
+                className={cn(
+                  "mt-4 flex h-12 w-full items-center justify-center font-mono text-xs uppercase tracking-[0.16em] transition-colors",
+                  "bg-ink text-on-ink hover:bg-ink-2",
+                )}
+              >
+                {t("checkout")}
+              </Link>
+              <button
+                type="button"
+                onClick={closeCart}
+                className="mt-3 w-full text-center font-mono text-[11px] uppercase tracking-[0.14em] text-mute underline underline-offset-4 hover:text-ink"
+              >
+                {t("continue")}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
