@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type BadgeTone = "venom" | "terrace" | "bone";
+type BadgeTone = "accent" | "accent-muted" | "bone";
 
 const TONES: Record<BadgeTone, string> = {
-  venom: "bg-venom text-ink",
-  terrace: "bg-terrace text-ink",
+  accent: "bg-accent text-ink",
+  "accent-muted": "bg-accent-muted text-ink",
   bone: "bg-transparent text-bone border border-line-bright",
 };
 
 /** Small uppercase mono label (e.g. "New", "Sale"). Zero radius, high contrast. */
 export function Badge({
   children,
-  tone = "venom",
+  tone = "accent",
   className,
 }: {
   children: ReactNode;

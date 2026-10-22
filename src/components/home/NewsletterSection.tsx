@@ -9,7 +9,7 @@ export function NewsletterSection() {
   return (
     <section className="grain relative overflow-hidden py-24">
       <Container className="relative z-10 flex max-w-2xl flex-col items-center text-center">
-        <p className="mb-4 font-mono text-xs uppercase tracking-[0.28em] text-venom">
+        <p className="mb-4 font-mono text-xs uppercase tracking-[0.28em] text-bone-dim">
           {t("eyebrow")}
         </p>
         <h2 className="display text-4xl text-bone sm:text-5xl">{t("title")}</h2>

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 export function AnnouncementBar() {
   const t = useTranslations("announcement");
   return (
-    <div className="bg-venom text-ink">
+    <div className="bg-accent text-ink">
       <p className="mx-auto max-w-[1440px] px-4 py-1.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] sm:text-xs">
         {t("message")}
       </p>

@@ -58,7 +58,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
               <Link
                 href={`/${link.slug}`}
                 onClick={onClose}
-                className="display flex items-center justify-between py-4 text-3xl text-bone transition-colors hover:text-venom"
+                className="display flex items-center justify-between py-4 text-3xl text-bone transition-colors hover:text-accent"
               >
                 {t(`links.${link.key}`)}
               </Link>
@@ -70,13 +70,13 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
         <div className="mt-8 flex flex-col gap-4">
           <button
             type="button"
-            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.12em] text-bone transition-colors hover:text-venom"
+            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.12em] text-bone transition-colors hover:text-accent"
           >
             <SearchIcon /> {t("search")}
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.12em] text-bone transition-colors hover:text-venom"
+            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.12em] text-bone transition-colors hover:text-accent"
           >
             <UserIcon /> {t("account")}
           </button>

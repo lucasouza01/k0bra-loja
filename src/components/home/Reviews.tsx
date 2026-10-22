@@ -12,7 +12,7 @@ function Stars({ rating }: { rating: number }) {
           key={i}
           width={14}
           height={14}
-          className={i < rating ? "text-venom" : "text-line-bright"}
+          className={i < rating ? "text-accent" : "text-line-bright"}
         />
       ))}
     </div>

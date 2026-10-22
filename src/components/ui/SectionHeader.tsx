@@ -23,7 +23,7 @@ export function SectionHeader({ eyebrow, title, link, className }: SectionHeader
     >
       <div>
         {eyebrow && (
-          <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-venom">
+          <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-bone-dim">
             {eyebrow}
           </p>
         )}
@@ -32,7 +32,7 @@ export function SectionHeader({ eyebrow, title, link, className }: SectionHeader
       {link && (
         <Link
           href={link.href}
-          className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-bone-dim transition-colors hover:text-venom"
+          className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-bone-dim transition-colors hover:text-accent"
         >
           {link.label}
           <ArrowRightIcon

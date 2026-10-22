@@ -18,7 +18,7 @@ export function TrustStrip() {
         <ul className="grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {ITEMS.map(({ key, Icon }) => (
             <li key={key} className="flex items-center gap-4 py-7 sm:px-6 sm:first:pl-0">
-              <Icon width={28} height={28} className="shrink-0 text-venom" />
+              <Icon width={28} height={28} className="shrink-0 text-accent" />
               <div>
                 <p className="font-mono text-xs uppercase tracking-[0.12em] text-bone">
                   {t(`${key}.title`)}

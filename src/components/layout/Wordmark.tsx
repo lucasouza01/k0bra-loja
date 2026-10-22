@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Text-based K0bra wordmark. The `0` is treated as a graphic detail, rendered
- * in the venom accent. Links home. `aria-label` keeps the accessible name as
+ * in the venom-free monochrome accent. Links home. `aria-label` keeps the accessible name as
  * the real brand name "K0bra".
  */
 export function Wordmark({
@@ -24,7 +24,7 @@ export function Wordmark({
       )}
     >
       <span aria-hidden="true">
-        K<span className="text-venom">0</span>BRA
+        K<span className="text-accent">0</span>BRA
       </span>
     </Link>
   );

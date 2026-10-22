@@ -1,33 +1,34 @@
 @import "tailwindcss";
 
 /*
- * K0bra design system
- * -------------------
- * Tokens are declared in Tailwind's `@theme` so they are available both as
- * utility classes (bg-ink, text-bone, text-venom, font-display, font-mono...)
- * and as raw CSS variables (var(--color-ink) etc.). The storefront is dark,
- * raw and high-contrast: near-black background, bone text, a venom-green
- * accent, and terrace orange used sparingly. Borders are 1px; radius is zero.
+ * K0bra design system — elegant monochrome (dark)
+ * ------------------------------------------------
+ * Refined, high-end dark theme. Near-black surfaces, warm off-white text, a
+ * pure-white accent used sparingly for emphasis and calls to action. No
+ * coloured accents — colour comes only from product imagery. Tokens are
+ * declared in Tailwind's `@theme` so they are available both as utilities
+ * (bg-ink, text-bone, text-accent, font-display, font-mono...) and as raw CSS
+ * variables. Borders are 1px; radius is zero.
  */
 @theme {
   /* Surfaces */
-  --color-ink: #0a0a0a; /* near-black page background */
-  --color-ink-800: #121211; /* raised surfaces / cards */
-  --color-ink-700: #1a1a18; /* hover surfaces */
+  --color-ink: #0c0c0d; /* page background (near-black) */
+  --color-ink-800: #161618; /* cards / raised surfaces */
+  --color-ink-700: #202023; /* hover surfaces */
 
   /* Text */
-  --color-bone: #ece5d5; /* primary text */
-  --color-bone-dim: #9d978a; /* secondary / muted text */
-  --color-bone-faint: #8a847a; /* tertiary text (kept >= 4.5:1 on ink for AA) */
+  --color-bone: #ece8e0; /* primary text (warm off-white) */
+  --color-bone-dim: #9a948a; /* secondary / muted text + eyebrows */
+  --color-bone-faint: #847f76; /* tertiary text (kept >= 4.5:1 on ink for AA) */
 
-  /* Accents */
-  --color-venom: #b7ff2e; /* primary accent (K0bra venom green) */
-  --color-venom-dark: #94d618; /* accent, pressed */
-  --color-terrace: #ff5a1f; /* secondary accent, used sparingly */
+  /* Accent — monochrome. Pure white, used sparingly. */
+  --color-accent: #ffffff; /* primary accent / CTA fill */
+  --color-accent-dim: #d7d3ca; /* accent, pressed / hover */
+  --color-accent-muted: #b0aba1; /* neutral grey chip (e.g. sale badge) */
 
   /* Lines */
-  --color-line: #2a2a27; /* default 1px borders */
-  --color-line-bright: #3d3d38;
+  --color-line: #242427; /* default 1px borders */
+  --color-line-bright: #37373b;
 
   /* Typefaces (wired to next/font CSS variables) */
   --font-display: var(--font-display), "Arial Narrow", sans-serif;
@@ -56,23 +57,23 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle film-grain overlay for the raw, high-contrast look. Non-interactive
-   and decorative, so it is hidden from assistive tech and pointer events. */
+/* Very subtle film grain for depth. Decorative, non-interactive, and kept
+   light so the theme reads refined rather than raw. */
 .grain::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.4;
-  mix-blend-mode: overlay;
+  opacity: 0.1;
+  mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  background-size: 200px 200px;
 }
 
 /* Visible, consistent focus ring for keyboard users. */
 :focus-visible {
-  outline: 2px solid var(--color-venom);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 

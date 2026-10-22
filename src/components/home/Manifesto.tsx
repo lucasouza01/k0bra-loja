@@ -10,7 +10,7 @@ export function Manifesto() {
       <Container>
         <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
           <div>
-            <p className="mb-5 font-mono text-xs uppercase tracking-[0.28em] text-venom">
+            <p className="mb-5 font-mono text-xs uppercase tracking-[0.28em] text-bone-dim">
               {t("eyebrow")}
             </p>
             <h2 className="display text-4xl text-bone sm:text-5xl md:text-6xl">

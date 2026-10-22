@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/Icons";
 
 const iconButton =
-  "inline-flex h-10 w-10 items-center justify-center border border-transparent text-bone transition-colors hover:border-line-bright hover:text-venom";
+  "inline-flex h-10 w-10 items-center justify-center border border-transparent text-bone transition-colors hover:border-line-bright hover:text-accent";
 
 /**
  * Fully sticky top navigation. Wordmark left, collection links centred (desktop),
@@ -57,7 +57,7 @@ export function Navbar() {
                 <li key={link.key}>
                   <Link
                     href={`/${link.slug}`}
-                    className="font-mono text-xs uppercase tracking-[0.14em] text-bone-dim transition-colors hover:text-venom"
+                    className="font-mono text-xs uppercase tracking-[0.14em] text-bone-dim transition-colors hover:text-accent"
                   >
                     {t(`links.${link.key}`)}
                   </Link>
@@ -94,7 +94,7 @@ export function Navbar() {
               <CartIcon />
               <span
                 aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-venom px-1 font-mono text-[10px] font-bold leading-none text-ink"
+                className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold leading-none text-ink"
               >
                 {cartCount}
               </span>

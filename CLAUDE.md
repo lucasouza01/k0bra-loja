@@ -11,27 +11,36 @@ and localised with **next-intl**. It is built to run on a **standard Node server
 
 ## Brand & design system
 
-Dark, raw, high-contrast. Oversized condensed headlines, 1px borders, **zero
-radius**, subtle film grain. Design tokens live in `src/app/globals.css` under
-Tailwind's `@theme` (so they are both utilities and CSS variables):
+Elegant **monochrome dark** theme. Near-black surfaces, warm off-white text, a
+**pure-white accent used sparingly** for emphasis and CTAs — no coloured accents;
+colour comes only from product imagery. Oversized condensed headlines, 1px
+borders, **zero radius**, very subtle film grain. Tokens live in
+`src/app/globals.css` under Tailwind's `@theme` (so they are both utilities and
+CSS variables):
 
-| Token            | Value       | Use                                   |
-| ---------------- | ----------- | ------------------------------------- |
-| `--color-ink`    | `#0a0a0a`   | page background (near-black)          |
-| `--color-ink-800`| `#121211`   | cards / raised surfaces               |
-| `--color-bone`   | `#ece5d5`   | primary text                          |
-| `--color-bone-dim`| `#9d978a`  | secondary text                        |
-| `--color-venom`  | `#b7ff2e`   | primary accent (venom green)          |
-| `--color-terrace`| `#ff5a1f`   | secondary accent — **use sparingly**  |
-| `--color-line`   | `#2a2a27`   | 1px borders                           |
+| Token                | Value       | Use                                     |
+| -------------------- | ----------- | --------------------------------------- |
+| `--color-ink`        | `#0c0c0d`   | page background (near-black)            |
+| `--color-ink-800`    | `#161618`   | cards / raised surfaces                 |
+| `--color-bone`       | `#ece8e0`   | primary text (warm off-white)           |
+| `--color-bone-dim`   | `#9a948a`   | secondary text + eyebrows               |
+| `--color-bone-faint` | `#847f76`   | tertiary text (AA-safe on ink)          |
+| `--color-accent`     | `#ffffff`   | primary accent / CTA fill — sparingly   |
+| `--color-accent-dim` | `#d7d3ca`   | accent hover/pressed                    |
+| `--color-accent-muted`| `#b0aba1`  | neutral grey chip (e.g. sale badge)     |
+| `--color-line`       | `#242427`   | 1px borders                             |
+
+> History: Phase 1 shipped with a venom-green/terrace-orange accent; it was
+> changed to this monochrome scheme on request. The old `venom`/`terrace` token
+> names were renamed to `accent`/`accent-muted`.
 
 Typefaces (via `next/font`, see `src/lib/fonts.ts`):
 **Anton** → display headlines (`font-display` / `.display`),
 **Inter** → body/UI (`font-sans`),
 **JetBrains Mono** → prices & technical labels (`font-mono`).
 
-The wordmark is text-based **K0bra** — the `0` is treated as a graphic detail
-(rendered in the venom accent).
+The wordmark is text-based **K0bra** — the `0` is a graphic detail (rendered in
+the pure-white accent, a subtle brightness lift over the off-white text).
 
 ## Conventions
 

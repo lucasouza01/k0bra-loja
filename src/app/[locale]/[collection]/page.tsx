@@ -38,7 +38,7 @@ function CollectionView({ slug }: { slug: string }) {
   return (
     <section className="py-20">
       <Container>
-        <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-venom">
+        <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-bone-dim">
           {t("eyebrow")}
         </p>
         <h1 className="display text-5xl text-bone sm:text-6xl">{tnav(slug)}</h1>

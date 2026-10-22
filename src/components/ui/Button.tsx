@@ -6,15 +6,15 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  // Venom accent, ink text — the main call to action.
+  // White accent, ink text — the main call to action.
   primary:
-    "bg-venom text-ink border border-venom hover:bg-venom-dark hover:border-venom-dark",
+    "bg-accent text-ink border border-accent hover:bg-accent-dim hover:border-accent-dim",
   // Thin bone border on transparent — secondary actions.
   secondary:
     "bg-transparent text-bone border border-line-bright hover:border-bone hover:bg-ink-700",
   // Inline text link with an underline on hover.
   ghost:
-    "bg-transparent text-bone border border-transparent px-0 underline-offset-4 hover:underline hover:text-venom",
+    "bg-transparent text-bone border border-transparent px-0 underline-offset-4 hover:underline hover:text-accent",
 };
 
 const SIZES: Record<Size, string> = {

@@ -52,7 +52,7 @@ export function Footer() {
               Original football-lifestyle designs, built in-house and shipped
               worldwide. No clubs, no copies — only K0bra.
             </p>
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-venom">
+            <p className="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-bone-dim">
               {t("newsletterTitle")}
             </p>
             <div className="mt-3">
@@ -70,7 +70,7 @@ export function Footer() {
                 <li key={link.key}>
                   <Link
                     href={`/${link.slug}`}
-                    className="text-sm text-bone-dim transition-colors hover:text-venom"
+                    className="text-sm text-bone-dim transition-colors hover:text-accent"
                   >
                     {tnav(`links.${link.key}`)}
                   </Link>
@@ -89,7 +89,7 @@ export function Footer() {
                 <li key={link.key}>
                   <Link
                     href={`/${link.slug}`}
-                    className="text-sm text-bone-dim transition-colors hover:text-venom"
+                    className="text-sm text-bone-dim transition-colors hover:text-accent"
                   >
                     {t(`links.${link.key}`)}
                   </Link>
@@ -108,7 +108,7 @@ export function Footer() {
                 <li key={link.key}>
                   <Link
                     href={`/${link.slug}`}
-                    className="text-sm text-bone-dim transition-colors hover:text-venom"
+                    className="text-sm text-bone-dim transition-colors hover:text-accent"
                   >
                     {t(`links.${link.key}`)}
                   </Link>

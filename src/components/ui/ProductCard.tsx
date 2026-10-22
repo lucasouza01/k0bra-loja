@@ -26,7 +26,7 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, href, badgeLabel, ctaLabel }: ProductCardProps) {
-  const badgeTone = product.badge === "sale" ? "terrace" : "venom";
+  const badgeTone = product.badge === "sale" ? "accent-muted" : "accent";
 
   return (
     <article className="group relative border border-line bg-ink-800 transition-colors hover:border-line-bright">
@@ -49,7 +49,7 @@ export function ProductCard({ product, href, badgeLabel, ctaLabel }: ProductCard
 
         <div className="flex items-start justify-between gap-3 border-t border-line p-4">
           <div>
-            <h3 className="text-sm font-medium leading-snug text-bone transition-colors group-hover:text-venom">
+            <h3 className="text-sm font-medium leading-snug text-bone transition-colors group-hover:text-accent">
               {product.name}
             </h3>
             {ctaLabel && (

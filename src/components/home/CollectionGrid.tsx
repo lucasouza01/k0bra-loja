@@ -30,11 +30,11 @@ export function CollectionGrid() {
               >
                 <span
                   aria-hidden="true"
-                  className="display pointer-events-none absolute -right-2 -top-6 select-none text-[7rem] leading-none text-bone/[0.04] transition-colors group-hover:text-venom/[0.08]"
+                  className="display pointer-events-none absolute -right-2 -top-6 select-none text-[7rem] leading-none text-bone/[0.04] transition-colors group-hover:text-accent/[0.08]"
                 >
                   {tnav(collection.id).slice(0, 2)}
                 </span>
-                <h3 className="display text-3xl text-bone transition-colors group-hover:text-venom">
+                <h3 className="display text-3xl text-bone transition-colors group-hover:text-accent">
                   {tnav(collection.id)}
                 </h3>
                 <p className="mt-1 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-bone-dim">

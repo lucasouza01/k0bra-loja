@@ -33,7 +33,7 @@ export function PlaceholderBody({
   return (
     <section className="py-20">
       <Container className="max-w-3xl">
-        <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-venom">
+        <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-bone-dim">
           {t(`groups.${group}`)}
         </p>
         <h1 className="display text-4xl text-bone sm:text-5xl">

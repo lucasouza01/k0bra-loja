@@ -109,7 +109,7 @@ export function LocaleCurrencySelector({ className }: { className?: string }) {
           className="absolute right-0 z-50 mt-2 w-64 border border-line-bright bg-ink-800 p-4 shadow-2xl shadow-black/60"
         >
           <fieldset className="mb-4">
-            <legend className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-venom">
+            <legend className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-bone-dim">
               {t("language")}
             </legend>
             <ul className="flex flex-col">
@@ -129,7 +129,7 @@ export function LocaleCurrencySelector({ className }: { className?: string }) {
                       {LOCALE_LABELS[loc]}
                     </span>
                     {loc === locale && (
-                      <CheckIcon width={16} height={16} className="text-venom" />
+                      <CheckIcon width={16} height={16} className="text-accent" />
                     )}
                   </button>
                 </li>
@@ -138,7 +138,7 @@ export function LocaleCurrencySelector({ className }: { className?: string }) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-venom">
+            <legend className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-bone-dim">
               {t("currency")}
             </legend>
             <div className="grid grid-cols-3 gap-2">
@@ -152,7 +152,7 @@ export function LocaleCurrencySelector({ className }: { className?: string }) {
                   className={cn(
                     "border px-2 py-2 font-mono text-xs transition-colors",
                     cur === currency
-                      ? "border-venom bg-venom text-ink"
+                      ? "border-accent bg-accent text-ink"
                       : "border-line-bright text-bone hover:border-bone",
                   )}
                 >

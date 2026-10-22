@@ -16,10 +16,10 @@ export function Hero() {
       {/* Accent glow behind the headline. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-venom/10 blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]"
       />
       <Container className="relative z-10 flex min-h-[78vh] flex-col justify-center py-24">
-        <p className="mb-5 font-mono text-xs uppercase tracking-[0.28em] text-venom">
+        <p className="mb-5 font-mono text-xs uppercase tracking-[0.28em] text-bone-dim">
           {t("eyebrow")}
         </p>
 

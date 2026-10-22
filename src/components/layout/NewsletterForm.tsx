@@ -30,7 +30,7 @@ export function NewsletterForm({
       <p
         role="status"
         className={cn(
-          "inline-flex items-center gap-2 font-mono text-sm text-venom",
+          "inline-flex items-center gap-2 font-mono text-sm text-accent",
           className,
         )}
       >
@@ -60,7 +60,7 @@ export function NewsletterForm({
           className={cn(
             "inline-flex h-12 shrink-0 items-center justify-center gap-2 px-4 font-mono text-xs uppercase tracking-[0.12em] transition-colors",
             variant === "dark"
-              ? "bg-venom text-ink hover:bg-venom-dark"
+              ? "bg-accent text-ink hover:bg-accent-dim"
               : "bg-bone text-ink hover:bg-white",
           )}
         >
