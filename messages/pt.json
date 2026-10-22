@@ -1,14 +1,10 @@
 {
   "meta": {
-    "title": "K0bra — Streetwear de Futebol e Lifestyle",
-    "description": "A K0bra cria o seu próprio streetwear com ADN de futebol. Drops originais, equipamentos de inspiração retro e essenciais de bancada, com envio para todo o mundo."
+    "title": "K0bra — Camisolas de Futebol, Feitas para o Jogo",
+    "description": "A K0bra cria camisolas de futebol originais — equipamentos de clube, camisolas de seleção, clássicos retro e vestuário de treino. Feitas pelo amor ao jogo, com envio para todo o mundo."
   },
-  "a11y": {
-    "skip": "Saltar para o conteúdo"
-  },
-  "announcement": {
-    "message": "Envio para todo o mundo $5 · Devoluções em 14 dias"
-  },
+  "a11y": { "skip": "Saltar para o conteúdo" },
+  "announcement": { "message": "Envio grátis acima de €90 · Devoluções em 30 dias · Entrega mundial" },
   "nav": {
     "primary": "Principal",
     "menuLabel": "Menu de navegação",
@@ -16,105 +12,61 @@
     "close": "Fechar menu",
     "search": "Pesquisar",
     "account": "Conta",
-    "cartLabel": "{count, plural, =0 {Carrinho, vazio} one {Carrinho, # artigo} other {Carrinho, # artigos}}",
+    "cartLabel": "{count, plural, =0 {Saco, vazio} one {Saco, # artigo} other {Saco, # artigos}}",
     "links": {
-      "drops": "Drops",
-      "retro": "Retro",
-      "nations": "Nações",
-      "jackets": "Casacos",
-      "essentials": "Essenciais",
-      "sale": "Saldos"
+      "new": "Novidades",
+      "jerseys": "Camisolas",
+      "clubs": "Clubes",
+      "national": "Seleções",
+      "retro": "Retro"
     }
   },
-  "selector": {
-    "trigger": "Mudar idioma e moeda",
-    "language": "Idioma",
-    "currency": "Moeda"
-  },
+  "selector": { "trigger": "Mudar idioma", "language": "Idioma" },
   "hero": {
     "eyebrow": "Nova temporada · Mundial",
-    "supporting": "A K0bra cria o seu próprio vestuário com ADN de futebol — drops originais, camisolas de corte retro e essenciais de bancada. Sem clubes, sem cópias.",
-    "ctaPrimary": "Comprar o Drop",
-    "ctaSecondary": "Explorar Retro"
+    "supporting": "Equipamentos de clube, camisolas de seleção e clássicos retro — desenhados internamente e feitos para vestir, não para emoldurar.",
+    "ctaPrimary": "Comprar Camisolas",
+    "ctaSecondary": "Descobrir Retro"
   },
-  "collections": {
+  "categories": {
     "eyebrow": "Coleções",
-    "title": "Comprar por Coleção",
+    "title": "Comprar por Categoria",
     "items": {
-      "drops": "O lançamento mais recente",
-      "retro": "Clássicos de corte retro",
-      "nations": "Nações de bancada",
-      "jackets": "Corta-ventos e casacos",
-      "essentials": "Básicos do dia a dia",
-      "sale": "Última oportunidade"
+      "club": "Camisolas de Clube",
+      "national": "Seleções",
+      "retro": "Camisolas Retro",
+      "training": "Vestuário de Treino"
     }
   },
-  "bestSellers": {
-    "eyebrow": "Mais procurados",
-    "title": "Mais Vendidos",
-    "viewAll": "Ver tudo"
+  "featured": { "eyebrow": "Mais procuradas", "title": "Camisolas em Destaque", "viewAll": "Ver tudo" },
+  "latest": { "eyebrow": "Acabadas de chegar", "title": "Novidades", "viewAll": "Ver tudo" },
+  "teams": {
+    "eyebrow": "Explorar por equipa",
+    "title": "Clubes e Seleções em Destaque",
+    "type": { "club": "Clube", "national": "Seleção" }
   },
-  "badges": {
-    "new": "Novo",
-    "sale": "Saldo",
-    "hot": "Popular"
+  "retroEditorial": {
+    "eyebrow": "Herança do futebol",
+    "title": "Cultura Retro do Futebol",
+    "body": "Os equipamentos que definiram uma era, reeditados para hoje. Cortes clássicos, cores de herança e os detalhes que os tornaram inesquecíveis — uma homenagem às camisolas que nunca saem de moda.",
+    "cta": "Explorar Retro"
   },
-  "manifesto": {
-    "eyebrow": "O nosso manifesto",
-    "heading": "Feito por adeptos, para as bancadas.",
-    "body1": "A K0bra nasceu de uma ideia simples: a cultura do futebol merece o seu próprio guarda-roupa. Cada peça é desenhada internamente, inspirada nas cores, nos cânticos e no caos do jogo — nunca copiada de ninguém.",
-    "body2": "Sem emblemas de clubes. Sem cópias. Apenas designs originais, tecidos encorpados e detalhes feitos para durar além da época. As lendas nunca desaparecem, e o que vestes fora do campo também não devia."
+  "brand": {
+    "eyebrow": "A nossa história",
+    "statement": "Cada camisola é uma história. Desenhamos camisolas para os adeptos que vivem o jogo — no relvado, nas bancadas e em tudo o que está pelo meio.",
+    "body": "A K0bra cria camisolas de futebol originais internamente. Sem clubes reais, sem cópias — apenas designs honestos, tecidos de qualidade e um amor pelo jogo presente em cada ponto."
   },
-  "reviews": {
-    "eyebrow": "A voz da bancada",
-    "title": "O Que Dizem",
-    "ratingLabel": "Avaliado com {rating} de 5",
-    "items": {
-      "one": {
-        "quote": "O hoodie encorpado é incrível — tecido a sério e o corte é perfeito. O envio também foi mais rápido do que esperava.",
-        "location": "Lisboa"
-      },
-      "two": {
-        "quote": "Finalmente uma marca a fazer peças inspiradas no futebol sem copiar clubes reais. A camisola retro faz-me parar na rua todas as vezes.",
-        "location": "Berlim"
-      },
-      "three": {
-        "quote": "Comprei o casaco de bancada para os jogos fora. Quente, elegante e mais ninguém o tem. É mesmo essa a ideia.",
-        "location": "Manchester"
-      }
-    }
-  },
-  "trust": {
-    "shipping": {
-      "title": "Envio mundial",
-      "subtitle": "$5 fixos para qualquer parte do mundo."
-    },
-    "returns": {
-      "title": "Devoluções em 14 dias",
-      "subtitle": "Mudaste de ideias? Devolve."
-    },
-    "secure": {
-      "title": "Pagamento seguro",
-      "subtitle": "Checkout encriptado em todas as encomendas."
-    }
-  },
+  "product": { "new": "Novo", "jersey": "Camisola" },
+  "kit": { "home": "Principal", "away": "Alternativo", "third": "Terceiro", "retro": "Retro" },
   "newsletter": {
-    "eyebrow": "Junta-te à claque",
-    "title": "Acesso Antecipado aos Drops",
-    "subtitle": "Subscreve para teres prioridade em lançamentos, reposições e ofertas exclusivas.",
-    "disclaimer": "Sem spam. Cancela quando quiseres.",
     "label": "Endereço de e-mail",
     "placeholder": "tu@email.com",
     "submit": "Subscrever",
     "success": "Estás dentro. Fica atento ao e-mail."
   },
   "footer": {
-    "newsletterTitle": "Junta-te à claque",
-    "columns": {
-      "shop": "Loja",
-      "help": "Ajuda",
-      "legal": "Legal"
-    },
+    "newsletterTitle": "Junta-te à equipa",
+    "columns": { "shop": "Loja", "help": "Ajuda", "legal": "Legal" },
     "links": {
       "shipping": "Envios",
       "returns": "Devoluções",
@@ -127,48 +79,28 @@
     "rights": "Todos os direitos reservados."
   },
   "pages": {
-    "groups": {
-      "legal": "Legal",
-      "help": "Ajuda"
-    },
-    "placeholderNote": "Esta página é um placeholder da Fase 1. O conteúdo completo chega em breve.",
+    "groups": { "legal": "Legal", "help": "Ajuda" },
+    "placeholderNote": "Esta página é um placeholder desta fase. O conteúdo completo chega em breve.",
     "backHome": "Voltar ao início",
-    "terms": {
-      "title": "Termos e Condições",
-      "lead": "Os termos que regem a utilização da loja K0bra e qualquer compra que faças."
-    },
-    "privacy": {
-      "title": "Política de Privacidade",
-      "lead": "Como a K0bra recolhe, utiliza e protege os teus dados pessoais."
-    },
-    "cookies": {
-      "title": "Política de Cookies",
-      "lead": "Como e porquê a K0bra utiliza cookies e tecnologias semelhantes."
-    },
-    "shipping": {
-      "title": "Envios",
-      "lead": "Prazos de entrega, custos e informação de envio para todo o mundo."
-    },
-    "returns": {
-      "title": "Devoluções",
-      "lead": "O nosso processo de devolução em 14 dias e como iniciá-lo."
-    },
-    "faq": {
-      "title": "FAQ",
-      "lead": "Respostas às perguntas que nos fazem com mais frequência."
-    },
-    "contact": {
-      "title": "Contacto",
-      "lead": "Fala com a equipa K0bra — normalmente respondemos no prazo de um dia."
-    }
+    "terms": { "title": "Termos e Condições", "lead": "Os termos que regem a utilização da loja K0bra e qualquer compra que faças." },
+    "privacy": { "title": "Política de Privacidade", "lead": "Como a K0bra recolhe, utiliza e protege os teus dados pessoais." },
+    "cookies": { "title": "Política de Cookies", "lead": "Como e porquê a K0bra utiliza cookies e tecnologias semelhantes." },
+    "shipping": { "title": "Envios", "lead": "Prazos de entrega, custos e informação de envio para todo o mundo." },
+    "returns": { "title": "Devoluções", "lead": "O nosso processo de devolução em 30 dias e como iniciá-lo." },
+    "faq": { "title": "FAQ", "lead": "Respostas às perguntas que nos fazem com mais frequência." },
+    "contact": { "title": "Contacto", "lead": "Fala com a equipa K0bra — normalmente respondemos no prazo de um dia." }
   },
-  "collectionPage": {
+  "listings": {
+    "new-arrivals": { "title": "Novidades", "lead": "As camisolas mais recentes a chegar à K0bra." },
+    "jerseys": { "title": "Todas as Camisolas", "lead": "Todos os equipamentos da coleção — clube, seleção, retro e treino." },
+    "clubs": { "title": "Camisolas de Clube", "lead": "Equipamentos principais, alternativos e terceiros dos nossos clubes inventados." },
+    "national-teams": { "title": "Seleções", "lead": "Camisolas internacionais das nossas seleções de futebol originais." },
+    "retro": { "title": "Camisolas Retro", "lead": "Cortes clássicos e cores de herança, reeditados para hoje." },
+    "training": { "title": "Vestuário de Treino", "lead": "Tops de treino prontos para jogar, feitos para cada sessão." }
+  },
+  "listingPage": {
     "eyebrow": "Coleção",
     "empty": "Esta coleção chega em breve.",
-    "note": "A navegação de produtos é um placeholder da Fase 1 — as coleções e páginas de produto completas chegam numa fase posterior."
-  },
-  "carousel": {
-    "prev": "Anterior",
-    "next": "Seguinte"
+    "note": "Esta é uma fase visual da loja — as páginas de produto, o saco e o checkout chegam mais tarde. O conteúdo mostrado são dados de exemplo."
   }
 }

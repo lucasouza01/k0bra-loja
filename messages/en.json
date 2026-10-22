@@ -1,14 +1,10 @@
 {
   "meta": {
-    "title": "K0bra — Football Lifestyle Streetwear",
-    "description": "K0bra designs its own football-lifestyle streetwear. Original drops, retro-inspired kits and terrace essentials, shipped worldwide."
+    "title": "K0bra — Football Jerseys, Built for the Game",
+    "description": "K0bra designs original football jerseys — club kits, national team shirts, retro classics and training wear. Built for the love of the game, shipped worldwide."
   },
-  "a11y": {
-    "skip": "Skip to content"
-  },
-  "announcement": {
-    "message": "Worldwide shipping $5 · 14-day returns"
-  },
+  "a11y": { "skip": "Skip to content" },
+  "announcement": { "message": "Free shipping over €90 · 30-day returns · Worldwide delivery" },
   "nav": {
     "primary": "Primary",
     "menuLabel": "Navigation menu",
@@ -16,105 +12,61 @@
     "close": "Close menu",
     "search": "Search",
     "account": "Account",
-    "cartLabel": "{count, plural, =0 {Cart, empty} one {Cart, # item} other {Cart, # items}}",
+    "cartLabel": "{count, plural, =0 {Bag, empty} one {Bag, # item} other {Bag, # items}}",
     "links": {
-      "drops": "Drops",
-      "retro": "Retro",
-      "nations": "Nations",
-      "jackets": "Jackets",
-      "essentials": "Essentials",
-      "sale": "Sale"
+      "new": "New Arrivals",
+      "jerseys": "Jerseys",
+      "clubs": "Clubs",
+      "national": "National Teams",
+      "retro": "Retro"
     }
   },
-  "selector": {
-    "trigger": "Change language and currency",
-    "language": "Language",
-    "currency": "Currency"
-  },
+  "selector": { "trigger": "Change language", "language": "Language" },
   "hero": {
     "eyebrow": "New season · Worldwide",
-    "supporting": "K0bra designs its own football-lifestyle gear — original drops, retro-cut jerseys and terrace essentials. No clubs, no copies.",
-    "ctaPrimary": "Shop the Drop",
-    "ctaSecondary": "Explore Retro"
+    "supporting": "Original club kits, national shirts and retro classics — designed in-house and made to be worn, not framed.",
+    "ctaPrimary": "Shop Jerseys",
+    "ctaSecondary": "Discover Retro"
   },
-  "collections": {
+  "categories": {
     "eyebrow": "Collections",
-    "title": "Shop by Collection",
+    "title": "Shop by Category",
     "items": {
-      "drops": "The latest release",
-      "retro": "Retro-cut classics",
-      "nations": "Terrace nations",
-      "jackets": "Shells & track tops",
-      "essentials": "Everyday staples",
-      "sale": "Last chance"
+      "club": "Club Jerseys",
+      "national": "National Teams",
+      "retro": "Retro Jerseys",
+      "training": "Training Wear"
     }
   },
-  "bestSellers": {
-    "eyebrow": "Most wanted",
-    "title": "Best Sellers",
-    "viewAll": "View all"
+  "featured": { "eyebrow": "Most wanted", "title": "Featured Jerseys", "viewAll": "View all" },
+  "latest": { "eyebrow": "Just landed", "title": "Latest Arrivals", "viewAll": "View all" },
+  "teams": {
+    "eyebrow": "Browse by team",
+    "title": "Featured Clubs & Countries",
+    "type": { "club": "Club", "national": "Nation" }
   },
-  "badges": {
-    "new": "New",
-    "sale": "Sale",
-    "hot": "Hot"
+  "retroEditorial": {
+    "eyebrow": "Football heritage",
+    "title": "Retro Football Culture",
+    "body": "The kits that defined an era, reissued for today. Classic cuts, heritage colours and the details that made them unforgettable — a tribute to the shirts that never go out of style.",
+    "cta": "Explore Retro"
   },
-  "manifesto": {
-    "eyebrow": "Our manifesto",
-    "heading": "Built by fans, for the terraces.",
-    "body1": "K0bra started with a simple idea: football culture deserves its own wardrobe. Every piece is designed in-house, inspired by the colours, chants and chaos of the game — never borrowed from anyone else.",
-    "body2": "No club badges. No copies. Just original designs, heavyweight fabrics and details made to outlast the season. Legends never fade, and neither should the kit you wear off the pitch."
+  "brand": {
+    "eyebrow": "Our story",
+    "statement": "Every shirt is a story. We design jerseys for the fans who live the game — on the pitch, in the stands, and everywhere in between.",
+    "body": "K0bra builds original football jerseys in-house. No real clubs, no copies — just honest designs, quality fabrics, and a love for the game that runs through every stitch."
   },
-  "reviews": {
-    "eyebrow": "Word on the terrace",
-    "title": "What People Say",
-    "ratingLabel": "Rated {rating} out of 5",
-    "items": {
-      "one": {
-        "quote": "The heavyweight hoodie is unreal — proper fabric and the fit is spot on. Shipping was quicker than I expected too.",
-        "location": "Lisbon"
-      },
-      "two": {
-        "quote": "Finally a brand doing football-inspired gear without ripping off real clubs. The retro jersey gets stopped in the street every time.",
-        "location": "Berlin"
-      },
-      "three": {
-        "quote": "Ordered the terrace jacket for away days. Warm, sharp, and nobody else has it. That's the point.",
-        "location": "Manchester"
-      }
-    }
-  },
-  "trust": {
-    "shipping": {
-      "title": "Worldwide shipping",
-      "subtitle": "Flat $5 to anywhere on earth."
-    },
-    "returns": {
-      "title": "14-day returns",
-      "subtitle": "Changed your mind? Send it back."
-    },
-    "secure": {
-      "title": "Secure payment",
-      "subtitle": "Encrypted checkout, every order."
-    }
-  },
+  "product": { "new": "New", "jersey": "Jersey" },
+  "kit": { "home": "Home", "away": "Away", "third": "Third", "retro": "Retro" },
   "newsletter": {
-    "eyebrow": "Join the firm",
-    "title": "Get Early Access to Drops",
-    "subtitle": "Sign up for first dibs on new releases, restocks and terrace-only deals.",
-    "disclaimer": "No spam. Unsubscribe anytime.",
     "label": "Email address",
     "placeholder": "you@email.com",
     "submit": "Sign up",
     "success": "You're in. Watch your inbox."
   },
   "footer": {
-    "newsletterTitle": "Join the firm",
-    "columns": {
-      "shop": "Shop",
-      "help": "Help",
-      "legal": "Legal"
-    },
+    "newsletterTitle": "Join the squad",
+    "columns": { "shop": "Shop", "help": "Help", "legal": "Legal" },
     "links": {
       "shipping": "Shipping",
       "returns": "Returns",
@@ -127,48 +79,28 @@
     "rights": "All rights reserved."
   },
   "pages": {
-    "groups": {
-      "legal": "Legal",
-      "help": "Help"
-    },
-    "placeholderNote": "This page is a Phase 1 placeholder. Full content is coming soon.",
+    "groups": { "legal": "Legal", "help": "Help" },
+    "placeholderNote": "This page is a placeholder for this phase. Full content is coming soon.",
     "backHome": "Back to home",
-    "terms": {
-      "title": "Terms & Conditions",
-      "lead": "The terms that govern your use of the K0bra store and any purchase you make."
-    },
-    "privacy": {
-      "title": "Privacy Policy",
-      "lead": "How K0bra collects, uses and protects your personal data."
-    },
-    "cookies": {
-      "title": "Cookie Policy",
-      "lead": "How and why K0bra uses cookies and similar technologies."
-    },
-    "shipping": {
-      "title": "Shipping",
-      "lead": "Delivery times, costs and worldwide shipping information."
-    },
-    "returns": {
-      "title": "Returns",
-      "lead": "Our 14-day returns process and how to start one."
-    },
-    "faq": {
-      "title": "FAQ",
-      "lead": "Answers to the questions we get asked the most."
-    },
-    "contact": {
-      "title": "Contact",
-      "lead": "Get in touch with the K0bra team — we usually reply within a day."
-    }
+    "terms": { "title": "Terms & Conditions", "lead": "The terms that govern your use of the K0bra store and any purchase you make." },
+    "privacy": { "title": "Privacy Policy", "lead": "How K0bra collects, uses and protects your personal data." },
+    "cookies": { "title": "Cookie Policy", "lead": "How and why K0bra uses cookies and similar technologies." },
+    "shipping": { "title": "Shipping", "lead": "Delivery times, costs and worldwide shipping information." },
+    "returns": { "title": "Returns", "lead": "Our 30-day returns process and how to start one." },
+    "faq": { "title": "FAQ", "lead": "Answers to the questions we get asked the most." },
+    "contact": { "title": "Contact", "lead": "Get in touch with the K0bra team — we usually reply within a day." }
   },
-  "collectionPage": {
+  "listings": {
+    "new-arrivals": { "title": "New Arrivals", "lead": "The latest jerseys to land at K0bra." },
+    "jerseys": { "title": "All Jerseys", "lead": "Every kit in the collection — club, national, retro and training." },
+    "clubs": { "title": "Club Jerseys", "lead": "Home, away and third kits from our invented clubs." },
+    "national-teams": { "title": "National Teams", "lead": "International shirts for our original football nations." },
+    "retro": { "title": "Retro Jerseys", "lead": "Classic cuts and heritage colours, reissued for today." },
+    "training": { "title": "Training Wear", "lead": "Match-ready training tops built for every session." }
+  },
+  "listingPage": {
     "eyebrow": "Collection",
-    "empty": "This collection is dropping soon.",
-    "note": "Product browsing is a Phase 1 placeholder — full collections and product pages arrive in a later phase."
-  },
-  "carousel": {
-    "prev": "Previous",
-    "next": "Next"
+    "empty": "This collection is landing soon.",
+    "note": "This is a visual storefront phase — product pages, bag and checkout arrive later. Content shown is placeholder data."
   }
 }

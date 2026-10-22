@@ -6,58 +6,47 @@ import { Link } from "@/i18n/navigation";
 import { NAV_LINKS } from "@/lib/nav";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
-import { LocaleCurrencySelector } from "./LocaleCurrencySelector";
 import { MobileMenu } from "./MobileMenu";
-import {
-  SearchIcon,
-  UserIcon,
-  CartIcon,
-  MenuIcon,
-} from "@/components/ui/Icons";
+import { SearchIcon, UserIcon, CartIcon, MenuIcon } from "@/components/ui/Icons";
 
-const iconButton =
-  "inline-flex h-10 w-10 items-center justify-center border border-transparent text-bone transition-colors hover:border-line-bright hover:text-accent";
+const iconBtn =
+  "inline-flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-cloud";
 
 /**
- * Fully sticky top navigation. Wordmark left, collection links centred (desktop),
- * utility icons right. On mobile the links collapse into a full-screen menu.
- * Search / account are UI-only placeholders in Phase 1; the cart shows a static
- * counter of 0.
+ * Sticky top navigation. Wordmark left, listing links centred (desktop),
+ * search / account / bag on the right. Search and account are UI-only in this
+ * phase; the bag shows a static counter of 0. Links collapse into a full-screen
+ * menu on mobile. Stays readable while scrolling (opaque paper + bottom border).
  */
 export function Navbar() {
   const t = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const cartCount = 0;
+  const bagCount = 0;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-ink/90 backdrop-blur-md">
-      <Container as="div">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
+      <Container>
         <div className="flex h-16 items-center gap-4">
-          {/* Left: hamburger (mobile) + wordmark */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label={t("openMenu")}
               aria-expanded={mobileOpen}
-              className={`${iconButton} lg:hidden`}
+              className={`${iconBtn} -ml-2 lg:hidden`}
             >
               <MenuIcon />
             </button>
             <Wordmark />
           </div>
 
-          {/* Centre: collection links (desktop) */}
-          <nav
-            aria-label={t("primary")}
-            className="hidden flex-1 justify-center lg:flex"
-          >
-            <ul className="flex items-center gap-7">
+          <nav aria-label={t("primary")} className="hidden flex-1 justify-center lg:flex">
+            <ul className="flex items-center gap-8">
               {NAV_LINKS.map((link) => (
                 <li key={link.key}>
                   <Link
                     href={`/${link.slug}`}
-                    className="font-mono text-xs uppercase tracking-[0.14em] text-bone-dim transition-colors hover:text-accent"
+                    className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink transition-colors hover:text-mute"
                   >
                     {t(`links.${link.key}`)}
                   </Link>
@@ -66,37 +55,24 @@ export function Navbar() {
             </ul>
           </nav>
 
-          {/* Right: utilities */}
-          <div className="ml-auto flex items-center gap-1 lg:ml-0">
-            <button
-              type="button"
-              aria-label={t("search")}
-              className={`${iconButton} hidden sm:inline-flex`}
-            >
+          <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
+            <button type="button" aria-label={t("search")} className={iconBtn}>
               <SearchIcon />
             </button>
-
-            <LocaleCurrencySelector className="hidden sm:block" />
-
             <button
               type="button"
               aria-label={t("account")}
-              className={`${iconButton} hidden sm:inline-flex`}
+              className={`${iconBtn} hidden sm:inline-flex`}
             >
               <UserIcon />
             </button>
-
-            <button
-              type="button"
-              aria-label={t("cartLabel", { count: cartCount })}
-              className={`${iconButton} relative`}
-            >
+            <button type="button" aria-label={t("cartLabel", { count: bagCount })} className={`${iconBtn} relative`}>
               <CartIcon />
               <span
                 aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold leading-none text-ink"
+                className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] font-bold leading-none text-on-ink"
               >
-                {cartCount}
+                {bagCount}
               </span>
             </button>
           </div>

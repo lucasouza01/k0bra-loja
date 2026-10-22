@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const out = '/tmp/claude-0/-home-user/b8045627-904f-5916-a2fc-d4ad7f8b509c/scratchpad';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(800);
+await p.screenshot({ path: `${out}/home-desktop.png`, fullPage: true });
+const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+await m.goto('http://localhost:3000/', { waitUntil: 'networkidle' });
+await m.waitForTimeout(800);
+await m.screenshot({ path: `${out}/home-mobile.png`, fullPage: true });
+await b.close();
+console.log('done');

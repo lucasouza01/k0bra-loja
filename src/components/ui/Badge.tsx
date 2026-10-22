@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type BadgeTone = "accent" | "accent-muted" | "bone";
+type BadgeTone = "solid" | "outline" | "muted";
 
 const TONES: Record<BadgeTone, string> = {
-  accent: "bg-accent text-ink",
-  "accent-muted": "bg-accent-muted text-ink",
-  bone: "bg-transparent text-bone border border-line-bright",
+  solid: "bg-ink text-on-ink",
+  outline: "bg-transparent text-ink border border-line-strong",
+  muted: "bg-cloud text-ink",
 };
 
-/** Small uppercase mono label (e.g. "New", "Sale"). Zero radius, high contrast. */
+/** Small uppercase mono label (kit name, "New", etc.). Zero radius. */
 export function Badge({
   children,
-  tone = "accent",
+  tone = "outline",
   className,
 }: {
   children: ReactNode;
@@ -22,7 +22,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] leading-none",
+        "inline-flex items-center px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] leading-none",
         TONES[tone],
         className,
       )}

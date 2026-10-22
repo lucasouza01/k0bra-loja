@@ -1,83 +1,63 @@
 @import "tailwindcss";
 
 /*
- * K0bra design system — elegant monochrome (dark)
- * ------------------------------------------------
- * Refined, high-end dark theme. Near-black surfaces, warm off-white text, a
- * pure-white accent used sparingly for emphasis and calls to action. No
- * coloured accents — colour comes only from product imagery. Tokens are
- * declared in Tailwind's `@theme` so they are available both as utilities
- * (bg-ink, text-bone, text-accent, font-display, font-mono...) and as raw CSS
- * variables. Borders are 1px; radius is zero.
+ * K0bra design system — premium football jersey store (light)
+ * -----------------------------------------------------------
+ * Porcelain / off-white surfaces, charcoal text, restrained neutral greys.
+ * Monochrome: the only "accent" is charcoal black used for CTAs and emphasis;
+ * colour comes from the jerseys. Generous whitespace, 1px dividers, minimal
+ * borders, zero radius, no heavy shadows or gradients. Tokens are declared in
+ * Tailwind's `@theme` so they are both utilities and raw CSS variables.
  */
 @theme {
   /* Surfaces */
-  --color-ink: #0c0c0d; /* page background (near-black) */
-  --color-ink-800: #161618; /* cards / raised surfaces */
-  --color-ink-700: #202023; /* hover surfaces */
+  --color-paper: #f6f5f1; /* page background (porcelain / off-white) */
+  --color-card: #ffffff; /* product cards */
+  --color-cloud: #eceae3; /* product-image backdrop / subtle panels */
+  --color-cloud-2: #e4e1d8; /* slightly deeper panel */
+  --color-ink: #141414; /* charcoal — primary text, buttons, dark sections */
+  --color-ink-2: #262626; /* dark surface variant */
 
   /* Text */
-  --color-bone: #ece8e0; /* primary text (warm off-white) */
-  --color-bone-dim: #9a948a; /* secondary / muted text + eyebrows */
-  --color-bone-faint: #847f76; /* tertiary text (kept >= 4.5:1 on ink for AA) */
-
-  /* Accent — monochrome. Pure white, used sparingly. */
-  --color-accent: #ffffff; /* primary accent / CTA fill */
-  --color-accent-dim: #d7d3ca; /* accent, pressed / hover */
-  --color-accent-muted: #b0aba1; /* neutral grey chip (e.g. sale badge) */
+  --color-fg: #141414; /* primary text on light */
+  --color-mute: #595953; /* secondary text (AA on paper) */
+  --color-faint: #76756e; /* tertiary text (AA on paper) */
+  --color-on-ink: #f6f5f1; /* text on charcoal surfaces */
+  --color-on-ink-mute: #b9b7ae; /* secondary text on charcoal */
 
   /* Lines */
-  --color-line: #242427; /* default 1px borders */
-  --color-line-bright: #37373b;
+  --color-line: #e2e0d8; /* 1px dividers on light */
+  --color-line-strong: #141414; /* emphasis dividers / outlined buttons */
+  --color-line-dark: #343431; /* dividers on charcoal surfaces */
 
   /* Typefaces (wired to next/font CSS variables) */
   --font-display: var(--font-display), "Arial Narrow", sans-serif;
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  /* Zero radius everywhere */
+  /* Zero radius (sharp, editorial) */
   --radius-sm: 0px;
   --radius: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
   --radius-xl: 0px;
   --radius-2xl: 0px;
-  --radius-full: 9999px; /* kept for the cart counter dot only */
+  --radius-full: 9999px; /* bag counter dot only */
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background-color: var(--color-ink);
-  color: var(--color-bone);
+  background-color: var(--color-paper);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Very subtle film grain for depth. Decorative, non-interactive, and kept
-   light so the theme reads refined rather than raw. */
-.grain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.1;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-}
-
-/* Visible, consistent focus ring for keyboard users. */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-/* Heavy grotesque uppercase display headlines (Nike-style). */
+/* Heavy grotesque, uppercase display headlines. */
 .display {
   font-family: var(--font-display);
   font-weight: 800;
@@ -86,7 +66,15 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* Horizontal product carousels: scroll without a visible scrollbar. */
+/* Small uppercase mono "eyebrow" / label. */
+.eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.6875rem;
+}
+
+/* Horizontal product rails: scroll without a visible scrollbar. */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -95,11 +83,18 @@ body {
   display: none;
 }
 
+/* Visible, consistent focus ring for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

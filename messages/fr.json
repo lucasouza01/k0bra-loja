@@ -1,14 +1,10 @@
 {
   "meta": {
-    "title": "K0bra — Streetwear Football & Lifestyle",
-    "description": "K0bra conçoit son propre streetwear à l'ADN football. Des drops originaux, des maillots d'inspiration rétro et des essentiels de tribune, expédiés dans le monde entier."
+    "title": "K0bra — Maillots de Football, Faits pour le Jeu",
+    "description": "K0bra crée des maillots de football originaux — maillots de club, maillots de sélection, classiques rétro et vêtements d'entraînement. Faits par amour du jeu, expédiés dans le monde entier."
   },
-  "a11y": {
-    "skip": "Aller au contenu"
-  },
-  "announcement": {
-    "message": "Livraison mondiale $5 · Retours sous 14 jours"
-  },
+  "a11y": { "skip": "Aller au contenu" },
+  "announcement": { "message": "Livraison offerte dès 90 € · Retours sous 30 jours · Livraison mondiale" },
   "nav": {
     "primary": "Principal",
     "menuLabel": "Menu de navigation",
@@ -18,103 +14,59 @@
     "account": "Compte",
     "cartLabel": "{count, plural, =0 {Panier, vide} one {Panier, # article} other {Panier, # articles}}",
     "links": {
-      "drops": "Drops",
-      "retro": "Rétro",
-      "nations": "Nations",
-      "jackets": "Vestes",
-      "essentials": "Essentiels",
-      "sale": "Soldes"
+      "new": "Nouveautés",
+      "jerseys": "Maillots",
+      "clubs": "Clubs",
+      "national": "Sélections",
+      "retro": "Rétro"
     }
   },
-  "selector": {
-    "trigger": "Changer de langue et de devise",
-    "language": "Langue",
-    "currency": "Devise"
-  },
+  "selector": { "trigger": "Changer de langue", "language": "Langue" },
   "hero": {
     "eyebrow": "Nouvelle saison · Mondial",
-    "supporting": "K0bra conçoit ses propres vêtements à l'ADN football : drops originaux, maillots de coupe rétro et essentiels de tribune. Pas de clubs, pas de copies.",
-    "ctaPrimary": "Voir le Drop",
-    "ctaSecondary": "Explorer le Rétro"
+    "supporting": "Maillots de club, maillots de sélection et classiques rétro — conçus en interne et faits pour être portés, pas encadrés.",
+    "ctaPrimary": "Voir les Maillots",
+    "ctaSecondary": "Découvrir le Rétro"
   },
-  "collections": {
+  "categories": {
     "eyebrow": "Collections",
-    "title": "Acheter par Collection",
+    "title": "Acheter par Catégorie",
     "items": {
-      "drops": "La dernière sortie",
-      "retro": "Classiques de coupe rétro",
-      "nations": "Nations de tribune",
-      "jackets": "Coupe-vent et vestes",
-      "essentials": "Basiques du quotidien",
-      "sale": "Dernière chance"
+      "club": "Maillots de Club",
+      "national": "Sélections",
+      "retro": "Maillots Rétro",
+      "training": "Vêtements d'Entraînement"
     }
   },
-  "bestSellers": {
-    "eyebrow": "Les plus demandés",
-    "title": "Meilleures Ventes",
-    "viewAll": "Tout voir"
+  "featured": { "eyebrow": "Les plus demandés", "title": "Maillots en Vedette", "viewAll": "Tout voir" },
+  "latest": { "eyebrow": "Tout juste arrivés", "title": "Nouveautés", "viewAll": "Tout voir" },
+  "teams": {
+    "eyebrow": "Explorer par équipe",
+    "title": "Clubs et Sélections en Vedette",
+    "type": { "club": "Club", "national": "Sélection" }
   },
-  "badges": {
-    "new": "Nouveau",
-    "sale": "Promo",
-    "hot": "Populaire"
+  "retroEditorial": {
+    "eyebrow": "Héritage du football",
+    "title": "Culture Rétro du Football",
+    "body": "Les maillots qui ont marqué une époque, réédités pour aujourd'hui. Coupes classiques, couleurs patrimoniales et les détails qui les ont rendus inoubliables — un hommage aux maillots qui ne se démodent jamais.",
+    "cta": "Explorer le Rétro"
   },
-  "manifesto": {
-    "eyebrow": "Notre manifeste",
-    "heading": "Créé par les fans, pour les tribunes.",
-    "body1": "K0bra est née d'une idée simple : la culture football mérite sa propre garde-robe. Chaque pièce est conçue en interne, inspirée des couleurs, des chants et du chaos du jeu, jamais empruntée à qui que ce soit.",
-    "body2": "Pas d'écussons de clubs. Pas de copies. Juste des designs originaux, des tissus épais et des détails faits pour durer au-delà de la saison. Les légendes ne s'effacent jamais, et ce que vous portez en dehors du terrain non plus."
+  "brand": {
+    "eyebrow": "Notre histoire",
+    "statement": "Chaque maillot est une histoire. Nous dessinons des maillots pour les supporters qui vivent le jeu — sur le terrain, dans les tribunes, et partout entre les deux.",
+    "body": "K0bra crée des maillots de football originaux en interne. Pas de vrais clubs, pas de copies — juste des designs honnêtes, des tissus de qualité et un amour du jeu présent dans chaque couture."
   },
-  "reviews": {
-    "eyebrow": "La voix de la tribune",
-    "title": "Ce Qu'ils Disent",
-    "ratingLabel": "Noté {rating} sur 5",
-    "items": {
-      "one": {
-        "quote": "Le hoodie épais est incroyable : du vrai tissu et la coupe est parfaite. La livraison a aussi été plus rapide que prévu.",
-        "location": "Lisbonne"
-      },
-      "two": {
-        "quote": "Enfin une marque qui fait du vêtement inspiré du football sans copier de vrais clubs. Le maillot rétro, on m'arrête dans la rue à chaque fois.",
-        "location": "Berlin"
-      },
-      "three": {
-        "quote": "J'ai commandé la veste de tribune pour les déplacements. Chaude, stylée, et personne d'autre ne l'a. C'est tout l'intérêt.",
-        "location": "Manchester"
-      }
-    }
-  },
-  "trust": {
-    "shipping": {
-      "title": "Livraison mondiale",
-      "subtitle": "$5 fixes partout dans le monde."
-    },
-    "returns": {
-      "title": "Retours sous 14 jours",
-      "subtitle": "Changé d'avis ? Renvoyez-le."
-    },
-    "secure": {
-      "title": "Paiement sécurisé",
-      "subtitle": "Paiement chiffré à chaque commande."
-    }
-  },
+  "product": { "new": "Nouveau", "jersey": "Maillot" },
+  "kit": { "home": "Domicile", "away": "Extérieur", "third": "Troisième", "retro": "Rétro" },
   "newsletter": {
-    "eyebrow": "Rejoignez le clan",
-    "title": "Accès Anticipé aux Drops",
-    "subtitle": "Inscrivez-vous pour être prioritaire sur les sorties, les réassorts et les offres exclusives.",
-    "disclaimer": "Pas de spam. Désabonnement à tout moment.",
     "label": "Adresse e-mail",
     "placeholder": "vous@email.com",
     "submit": "S'inscrire",
     "success": "C'est bon. Surveillez votre boîte mail."
   },
   "footer": {
-    "newsletterTitle": "Rejoignez le clan",
-    "columns": {
-      "shop": "Boutique",
-      "help": "Aide",
-      "legal": "Légal"
-    },
+    "newsletterTitle": "Rejoignez l'équipe",
+    "columns": { "shop": "Boutique", "help": "Aide", "legal": "Légal" },
     "links": {
       "shipping": "Livraison",
       "returns": "Retours",
@@ -127,48 +79,28 @@
     "rights": "Tous droits réservés."
   },
   "pages": {
-    "groups": {
-      "legal": "Légal",
-      "help": "Aide"
-    },
-    "placeholderNote": "Cette page est un espace réservé de la Phase 1. Le contenu complet arrive bientôt.",
+    "groups": { "legal": "Légal", "help": "Aide" },
+    "placeholderNote": "Cette page est un espace réservé pour cette phase. Le contenu complet arrive bientôt.",
     "backHome": "Retour à l'accueil",
-    "terms": {
-      "title": "Conditions Générales",
-      "lead": "Les conditions qui régissent votre utilisation de la boutique K0bra et tout achat que vous effectuez."
-    },
-    "privacy": {
-      "title": "Politique de Confidentialité",
-      "lead": "Comment K0bra collecte, utilise et protège vos données personnelles."
-    },
-    "cookies": {
-      "title": "Politique de Cookies",
-      "lead": "Comment et pourquoi K0bra utilise des cookies et technologies similaires."
-    },
-    "shipping": {
-      "title": "Livraison",
-      "lead": "Délais de livraison, coûts et informations d'expédition dans le monde entier."
-    },
-    "returns": {
-      "title": "Retours",
-      "lead": "Notre processus de retour sous 14 jours et comment le lancer."
-    },
-    "faq": {
-      "title": "FAQ",
-      "lead": "Les réponses aux questions qu'on nous pose le plus souvent."
-    },
-    "contact": {
-      "title": "Contact",
-      "lead": "Contactez l'équipe K0bra — nous répondons généralement sous un jour."
-    }
+    "terms": { "title": "Conditions Générales", "lead": "Les conditions qui régissent votre utilisation de la boutique K0bra et tout achat que vous effectuez." },
+    "privacy": { "title": "Politique de Confidentialité", "lead": "Comment K0bra collecte, utilise et protège vos données personnelles." },
+    "cookies": { "title": "Politique de Cookies", "lead": "Comment et pourquoi K0bra utilise des cookies et technologies similaires." },
+    "shipping": { "title": "Livraison", "lead": "Délais de livraison, coûts et informations d'expédition dans le monde entier." },
+    "returns": { "title": "Retours", "lead": "Notre processus de retour sous 30 jours et comment le lancer." },
+    "faq": { "title": "FAQ", "lead": "Les réponses aux questions qu'on nous pose le plus souvent." },
+    "contact": { "title": "Contact", "lead": "Contactez l'équipe K0bra — nous répondons généralement sous un jour." }
   },
-  "collectionPage": {
+  "listings": {
+    "new-arrivals": { "title": "Nouveautés", "lead": "Les maillots les plus récents arrivés chez K0bra." },
+    "jerseys": { "title": "Tous les Maillots", "lead": "Tous les maillots de la collection — club, sélection, rétro et entraînement." },
+    "clubs": { "title": "Maillots de Club", "lead": "Maillots domicile, extérieur et troisième de nos clubs inventés." },
+    "national-teams": { "title": "Sélections", "lead": "Maillots internationaux de nos sélections de football originales." },
+    "retro": { "title": "Maillots Rétro", "lead": "Coupes classiques et couleurs patrimoniales, rééditées pour aujourd'hui." },
+    "training": { "title": "Vêtements d'Entraînement", "lead": "Hauts d'entraînement prêts à jouer, faits pour chaque séance." }
+  },
+  "listingPage": {
     "eyebrow": "Collection",
     "empty": "Cette collection arrive très bientôt.",
-    "note": "La navigation produits est un espace réservé de la Phase 1 — les collections et les pages produit complètes arriveront dans une phase ultérieure."
-  },
-  "carousel": {
-    "prev": "Précédent",
-    "next": "Suivant"
+    "note": "Ceci est une phase visuelle de la boutique — les pages produit, le panier et le paiement arriveront plus tard. Le contenu affiché est fictif."
   }
 }

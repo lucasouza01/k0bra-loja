@@ -31,20 +31,18 @@ export function PlaceholderBody({
   const t = useTranslations("pages");
 
   return (
-    <section className="py-20">
+    <section className="py-16">
       <Container className="max-w-3xl">
-        <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-bone-dim">
-          {t(`groups.${group}`)}
-        </p>
-        <h1 className="display text-4xl text-bone sm:text-5xl">
+        <p className="eyebrow mb-4 text-mute">{t(`groups.${group}`)}</p>
+        <h1 className="display text-4xl text-ink sm:text-5xl">
           {t(`${pageKey}.title`)}
         </h1>
-        <p className="mt-6 text-base leading-relaxed text-bone-dim">
+        <p className="mt-6 text-base leading-relaxed text-mute">
           {t(`${pageKey}.lead`)}
         </p>
 
-        <div className="mt-10 border border-line bg-ink-800 p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-bone-faint">
+        <div className="mt-10 border border-line bg-cloud p-6">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-faint">
             {t("placeholderNote")}
           </p>
         </div>

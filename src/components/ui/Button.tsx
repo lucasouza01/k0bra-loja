@@ -2,28 +2,27 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "onDark" | "ghost";
 type Size = "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  // White accent, ink text — the main call to action.
-  primary:
-    "bg-accent text-ink border border-accent hover:bg-accent-dim hover:border-accent-dim",
-  // Thin bone border on transparent — secondary actions.
-  secondary:
-    "bg-transparent text-bone border border-line-bright hover:border-bone hover:bg-ink-700",
-  // Inline text link with an underline on hover.
-  ghost:
-    "bg-transparent text-bone border border-transparent px-0 underline-offset-4 hover:underline hover:text-accent",
+  // Solid charcoal, the main CTA on light surfaces.
+  primary: "bg-ink text-on-ink border border-ink hover:bg-ink-2",
+  // Outlined charcoal on light surfaces.
+  secondary: "bg-transparent text-ink border border-line-strong hover:bg-ink hover:text-on-ink",
+  // Solid light button for use on charcoal sections.
+  onDark: "bg-paper text-ink border border-paper hover:bg-cloud",
+  // Inline text link with an animated underline.
+  ghost: "bg-transparent text-ink border border-transparent px-0 underline underline-offset-[6px] decoration-1 hover:decoration-2",
 };
 
 const SIZES: Record<Size, string> = {
-  md: "h-11 px-5 text-sm",
-  lg: "h-14 px-7 text-base",
+  md: "h-11 px-6 text-xs",
+  lg: "h-14 px-8 text-sm",
 };
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 font-mono uppercase tracking-[0.12em] font-medium transition-colors select-none disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 font-mono uppercase tracking-[0.14em] font-medium transition-colors select-none disabled:opacity-50 disabled:pointer-events-none";
 
 type CommonProps = {
   variant?: Variant;
@@ -37,21 +36,14 @@ type ButtonAsButton = CommonProps &
     href?: undefined;
   };
 
-type ButtonAsLink = CommonProps & {
-  /** When provided, the button renders as a locale-aware link. */
-  href: string;
-};
+type ButtonAsLink = CommonProps & { href: string };
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
-/**
- * Shared button. Renders a locale-aware `<Link>` when `href` is set, otherwise
- * a native `<button>`. Ghost variant drops horizontal padding so it reads as an
- * inline text link.
- */
+/** Shared button. Renders a locale-aware link when `href` is set. */
 export function Button(props: ButtonProps) {
   const { variant = "primary", size = "md", className, children } = props;
-  const classes = cn(BASE, SIZES[size], VARIANTS[variant], className);
+  const classes = cn(BASE, variant !== "ghost" && SIZES[size], VARIANTS[variant], className);
 
   if (props.href !== undefined) {
     return (
@@ -61,7 +53,6 @@ export function Button(props: ButtonProps) {
     );
   }
 
-  // Strip component-only props, pass the rest through to the native button.
   const rest = { ...props } as Record<string, unknown>;
   delete rest.variant;
   delete rest.size;

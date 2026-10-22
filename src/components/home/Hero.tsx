@@ -1,56 +1,60 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import type { Colorway } from "@/data/catalog";
+
+const HERO_FRONT: Colorway = { primary: "#c0392b", secondary: "#f6f5f1", number: "10", numberColor: "#f6f5f1", pattern: "plain" };
+const HERO_BACK: Colorway = { primary: "#15402b", secondary: "#e8c558", number: "9", numberColor: "#f6f5f1", pattern: "plain" };
 
 /**
- * Full-bleed homepage hero (Nike-style): a big edge-to-edge backdrop with the
- * oversized bold headline and CTAs anchored to the bottom. The headline
- * "Legends Never Fade." is a brand line and stays English in every locale;
- * supporting copy and CTAs are translated. Imagery is generic (no real brands).
+ * Editorial campaign hero on a charcoal full-bleed panel. The headline
+ * "Built for the love of the game." is a brand line and stays English in every
+ * locale; supporting copy and CTAs are translated. Visual is original jersey
+ * artwork (no real campaign imagery or brands).
  */
 export function Hero() {
   const t = useTranslations("hero");
 
   return (
-    <section className="grain relative flex min-h-[90vh] items-end overflow-hidden border-b border-line bg-ink">
-      {/* Generic full-bleed backdrop (no real imagery). */}
-      <div aria-hidden="true" className="absolute inset-0">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(120% 90% at 70% 15%, #26262b 0%, #141417 45%, #0c0c0d 100%)",
-          }}
-        />
-        <span className="display absolute -right-[8vw] top-1/2 -translate-y-1/2 select-none text-[42vw] leading-none text-bone/[0.035]">
-          K0
-        </span>
-        {/* Legibility gradient under the text. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
-      </div>
+    <section className="relative overflow-hidden bg-ink text-on-ink">
+      <Container>
+        <div className="grid items-center gap-10 py-16 lg:min-h-[82vh] lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:py-0">
+          <div className="order-2 lg:order-1">
+            <p className="eyebrow mb-6 text-on-ink-mute">{t("eyebrow")}</p>
+            <h1 className="display text-[clamp(2.75rem,7.5vw,6.5rem)] text-on-ink">
+              Built for the
+              <br />
+              love of the
+              <br />
+              game.
+            </h1>
+            <p className="mt-7 max-w-md text-base leading-relaxed text-on-ink-mute sm:text-lg">
+              {t("supporting")}
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-6">
+              <Button href="/jerseys" size="lg" variant="onDark">
+                {t("ctaPrimary")}
+              </Button>
+              <Link
+                href="/retro"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-on-ink underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
+              >
+                {t("ctaSecondary")}
+              </Link>
+            </div>
+          </div>
 
-      <Container className="relative z-10 pb-20 pt-40">
-        <p className="mb-5 font-mono text-xs uppercase tracking-[0.3em] text-bone-dim">
-          {t("eyebrow")}
-        </p>
-
-        <h1 className="display max-w-5xl text-[clamp(3.5rem,13vw,12rem)] text-bone">
-          Legends
-          <br />
-          Never Fade.
-        </h1>
-
-        <p className="mt-7 max-w-xl text-base leading-relaxed text-bone-dim sm:text-lg">
-          {t("supporting")}
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center gap-5">
-          <Button href="/drops" size="lg">
-            {t("ctaPrimary")}
-          </Button>
-          <Button href="/retro" variant="ghost" size="lg">
-            {t("ctaSecondary")}
-          </Button>
+          {/* Original jersey "campaign" visual. */}
+          <div className="relative order-1 flex min-h-[320px] items-center justify-center lg:order-2 lg:min-h-full">
+            <div className="absolute h-[78%] w-[78%] translate-x-[14%] translate-y-[6%] opacity-40">
+              <JerseyGraphic colorway={HERO_BACK} seed="hero-back" className="h-full w-full" />
+            </div>
+            <div className="relative h-[92%] w-[88%] max-w-[460px] -translate-x-[6%]">
+              <JerseyGraphic colorway={HERO_FRONT} seed="hero-front" className="h-full w-full drop-shadow-2xl" />
+            </div>
+          </div>
         </div>
       </Container>
     </section>

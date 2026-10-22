@@ -1,15 +1,13 @@
 /**
- * Primary navigation = the six storefront collections. The `key` maps to a
- * label under `nav.links` in the message catalogues; `slug` is the locale-aware
- * path (resolved to the collection placeholder page in Phase 1).
+ * Primary navigation. Each `key` maps to a label under `nav.links` in the
+ * message catalogues; `slug` is the locale-aware listing path.
  */
 export const NAV_LINKS = [
-  { key: "drops", slug: "drops" },
+  { key: "new", slug: "new-arrivals" },
+  { key: "jerseys", slug: "jerseys" },
+  { key: "clubs", slug: "clubs" },
+  { key: "national", slug: "national-teams" },
   { key: "retro", slug: "retro" },
-  { key: "nations", slug: "nations" },
-  { key: "jackets", slug: "jackets" },
-  { key: "essentials", slug: "essentials" },
-  { key: "sale", slug: "sale" },
 ] as const;
 
 /** Footer helper columns. Each key maps to a label + a placeholder page route. */

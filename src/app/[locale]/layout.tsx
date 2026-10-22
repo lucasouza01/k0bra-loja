@@ -46,11 +46,11 @@ export default async function LocaleLayout({
       lang={locale}
       className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-dvh flex-col bg-ink text-bone">
+      <body className="flex min-h-dvh flex-col bg-paper text-fg">
         <NextIntlClientProvider messages={messages}>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.12em] focus:text-ink"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.12em] focus:text-on-ink"
           >
             {t("skip")}
           </a>

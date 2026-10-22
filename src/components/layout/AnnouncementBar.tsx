@@ -1,14 +1,11 @@
 import { useTranslations } from "next-intl";
 
-/**
- * Single slim announcement bar at the very top of every page. Copy comes from
- * the translations. Rendered as a server component.
- */
+/** Slim charcoal announcement bar at the very top. Copy from translations. */
 export function AnnouncementBar() {
   const t = useTranslations("announcement");
   return (
-    <div className="bg-accent text-ink">
-      <p className="mx-auto max-w-[1440px] px-4 py-1.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] sm:text-xs">
+    <div className="bg-ink text-on-ink">
+      <p className="mx-auto max-w-[1480px] px-4 py-2 text-center font-mono text-[11px] uppercase tracking-[0.16em]">
         {t("message")}
       </p>
     </div>

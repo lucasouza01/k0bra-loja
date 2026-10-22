@@ -5,14 +5,10 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { NAV_LINKS } from "@/lib/nav";
 import { Wordmark } from "./Wordmark";
-import { LocaleCurrencySelector } from "./LocaleCurrencySelector";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 import { CloseIcon, SearchIcon, UserIcon } from "@/components/ui/Icons";
 
-/**
- * Full-screen mobile navigation. Opened from the navbar hamburger. Locks body
- * scroll while open, closes on Escape, and moves focus to the close button on
- * open for keyboard users.
- */
+/** Full-screen mobile navigation (light). Locks scroll, closes on Escape. */
 export function MobileMenu({ onClose }: { onClose: () => void }) {
   const t = useTranslations("nav");
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -33,7 +29,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex flex-col bg-ink lg:hidden"
+      className="fixed inset-0 z-[70] flex flex-col bg-paper lg:hidden"
       role="dialog"
       aria-modal="true"
       aria-label={t("menuLabel")}
@@ -45,20 +41,20 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={onClose}
           aria-label={t("close")}
-          className="inline-flex h-10 w-10 items-center justify-center border border-line-bright text-bone transition-colors hover:border-bone"
+          className="inline-flex h-10 w-10 items-center justify-center text-ink transition-colors hover:bg-cloud"
         >
           <CloseIcon />
         </button>
       </div>
 
-      <nav aria-label={t("primary")} className="flex-1 overflow-y-auto px-4 py-6">
+      <nav aria-label={t("primary")} className="flex-1 overflow-y-auto px-4 py-4">
         <ul className="flex flex-col">
           {NAV_LINKS.map((link) => (
             <li key={link.key} className="border-b border-line">
               <Link
                 href={`/${link.slug}`}
                 onClick={onClose}
-                className="display flex items-center justify-between py-4 text-3xl text-bone transition-colors hover:text-accent"
+                className="display flex items-center justify-between py-5 text-3xl text-ink"
               >
                 {t(`links.${link.key}`)}
               </Link>
@@ -66,17 +62,16 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
 
-        {/* Search / account are UI placeholders in Phase 1 (no routes yet). */}
         <div className="mt-8 flex flex-col gap-4">
           <button
             type="button"
-            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.12em] text-bone transition-colors hover:text-accent"
+            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink"
           >
             <SearchIcon /> {t("search")}
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.12em] text-bone transition-colors hover:text-accent"
+            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink"
           >
             <UserIcon /> {t("account")}
           </button>
@@ -84,7 +79,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
       </nav>
 
       <div className="border-t border-line px-4 py-5">
-        <LocaleCurrencySelector />
+        <LocaleSwitcher />
       </div>
     </div>
   );
