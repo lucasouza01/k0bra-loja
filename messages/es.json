@@ -166,5 +166,9 @@
     "eyebrow": "Colección",
     "empty": "Esta colección llega muy pronto.",
     "note": "La navegación de productos es un marcador de posición de la Fase 1: las colecciones y las páginas de producto completas llegarán en una fase posterior."
+  },
+  "carousel": {
+    "prev": "Anterior",
+    "next": "Siguiente"
   }
 }

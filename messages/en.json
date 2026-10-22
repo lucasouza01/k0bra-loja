@@ -166,5 +166,9 @@
     "eyebrow": "Collection",
     "empty": "This collection is dropping soon.",
     "note": "Product browsing is a Phase 1 placeholder — full collections and product pages arrive in a later phase."
+  },
+  "carousel": {
+    "prev": "Previous",
+    "next": "Next"
   }
 }

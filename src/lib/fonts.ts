@@ -1,14 +1,14 @@
-import { Anton, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 
 /**
  * Brand typefaces, self-hosted at build time by `next/font`.
- * - Anton: oversized condensed display headlines.
+ * - Archivo: heavy grotesque display headlines (Nike-style bold, uppercase).
  * - Inter: body / UI text.
  * - JetBrains Mono: prices, labels and other "technical" details.
  */
-export const anton = Anton({
+export const archivo = Archivo({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["600", "700", "800", "900"],
   variable: "--font-display",
   display: "swap",
 });

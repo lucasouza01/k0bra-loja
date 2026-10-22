@@ -13,8 +13,10 @@ and localised with **next-intl**. It is built to run on a **standard Node server
 
 Elegant **monochrome dark** theme. Near-black surfaces, warm off-white text, a
 **pure-white accent used sparingly** for emphasis and CTAs — no coloured accents;
-colour comes only from product imagery. Oversized condensed headlines, 1px
-borders, **zero radius**, very subtle film grain. Tokens live in
+colour comes only from product imagery. Nike-style layout: oversized **heavy
+grotesque** uppercase headlines, a full-bleed hero, horizontal product carousels,
+1px borders, **zero radius** (buttons included — no pills), very subtle film
+grain. Tokens live in
 `src/app/globals.css` under Tailwind's `@theme` (so they are both utilities and
 CSS variables):
 
@@ -35,7 +37,7 @@ CSS variables):
 > names were renamed to `accent`/`accent-muted`.
 
 Typefaces (via `next/font`, see `src/lib/fonts.ts`):
-**Anton** → display headlines (`font-display` / `.display`),
+**Archivo** (800/900) → heavy grotesque display headlines (`font-display` / `.display`),
 **Inter** → body/UI (`font-sans`),
 **JetBrains Mono** → prices & technical labels (`font-mono`).
 

@@ -166,5 +166,9 @@
     "eyebrow": "Coleção",
     "empty": "Esta coleção chega em breve.",
     "note": "A navegação de produtos é um placeholder da Fase 1 — as coleções e páginas de produto completas chegam numa fase posterior."
+  },
+  "carousel": {
+    "prev": "Anterior",
+    "next": "Seguinte"
   }
 }

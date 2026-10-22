@@ -166,5 +166,9 @@
     "eyebrow": "Collection",
     "empty": "Cette collection arrive très bientôt.",
     "note": "La navigation produits est un espace réservé de la Phase 1 — les collections et les pages produit complètes arriveront dans une phase ultérieure."
+  },
+  "carousel": {
+    "prev": "Précédent",
+    "next": "Suivant"
   }
 }

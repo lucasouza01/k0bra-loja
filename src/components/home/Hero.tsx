@@ -3,27 +3,38 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
 /**
- * Homepage hero. Dark, raw, high-contrast with a subtle grain overlay and an
- * oversized condensed headline. The headline "Legends Never Fade." is a brand
- * line and stays in English across every locale; the supporting copy and CTAs
- * are translated.
+ * Full-bleed homepage hero (Nike-style): a big edge-to-edge backdrop with the
+ * oversized bold headline and CTAs anchored to the bottom. The headline
+ * "Legends Never Fade." is a brand line and stays English in every locale;
+ * supporting copy and CTAs are translated. Imagery is generic (no real brands).
  */
 export function Hero() {
   const t = useTranslations("hero");
 
   return (
-    <section className="grain relative overflow-hidden border-b border-line bg-ink">
-      {/* Accent glow behind the headline. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]"
-      />
-      <Container className="relative z-10 flex min-h-[78vh] flex-col justify-center py-24">
-        <p className="mb-5 font-mono text-xs uppercase tracking-[0.28em] text-bone-dim">
+    <section className="grain relative flex min-h-[90vh] items-end overflow-hidden border-b border-line bg-ink">
+      {/* Generic full-bleed backdrop (no real imagery). */}
+      <div aria-hidden="true" className="absolute inset-0">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(120% 90% at 70% 15%, #26262b 0%, #141417 45%, #0c0c0d 100%)",
+          }}
+        />
+        <span className="display absolute -right-[8vw] top-1/2 -translate-y-1/2 select-none text-[42vw] leading-none text-bone/[0.035]">
+          K0
+        </span>
+        {/* Legibility gradient under the text. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
+      </div>
+
+      <Container className="relative z-10 pb-20 pt-40">
+        <p className="mb-5 font-mono text-xs uppercase tracking-[0.3em] text-bone-dim">
           {t("eyebrow")}
         </p>
 
-        <h1 className="display max-w-5xl text-[clamp(3.25rem,11vw,10rem)] text-bone">
+        <h1 className="display max-w-5xl text-[clamp(3.5rem,13vw,12rem)] text-bone">
           Legends
           <br />
           Never Fade.

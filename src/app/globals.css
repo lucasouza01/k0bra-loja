@@ -77,12 +77,22 @@ body {
   outline-offset: 2px;
 }
 
-/* Condensed, uppercase display headlines. */
+/* Heavy grotesque uppercase display headlines (Nike-style). */
 .display {
   font-family: var(--font-display);
+  font-weight: 800;
   text-transform: uppercase;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+/* Horizontal product carousels: scroll without a visible scrollbar. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
