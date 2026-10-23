@@ -30,35 +30,41 @@ function parse(formData: FormData): CategoryInput | null {
 export async function createCategoryAction(formData: FormData) {
   await guard();
   const input = parse(formData);
-  if (!input) redirect("/admin/storefront?err=invalid");
+  if (!input) redirect("/admin/categories?err=invalid");
   try {
-    await createCategory(input!);
+    await createCategory(input);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      redirect("/admin/storefront?err=slug");
+      redirect("/admin/categories?err=slug");
     }
-    redirect("/admin/storefront?err=save");
+    redirect("/admin/categories?err=save");
   }
-  revalidatePath("/admin/storefront");
-  redirect("/admin/storefront");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  redirect("/admin/categories?ok=created");
 }
 
 export async function updateCategoryAction(id: string, formData: FormData) {
   await guard();
   const input = parse(formData);
-  if (!input) redirect("/admin/storefront?err=invalid");
+  if (!input) redirect("/admin/categories?err=invalid");
   try {
-    await updateCategory(id, input!);
-  } catch {
-    redirect("/admin/storefront?err=save");
+    await updateCategory(id, input);
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      redirect("/admin/categories?err=slug");
+    }
+    redirect("/admin/categories?err=save");
   }
-  revalidatePath("/admin/storefront");
-  redirect("/admin/storefront");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  redirect("/admin/categories?ok=saved");
 }
 
 export async function deleteCategoryAction(id: string) {
   await guard();
   await deleteCategory(id);
-  revalidatePath("/admin/storefront");
-  redirect("/admin/storefront");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  redirect("/admin/categories?ok=deleted");
 }

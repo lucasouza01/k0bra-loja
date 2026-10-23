@@ -33,6 +33,12 @@ export default async function AdminProductsPage() {
               Import CSV
             </Link>
             <Link
+              href="/admin/categories"
+              className="inline-flex h-9 items-center border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              Categories
+            </Link>
+            <Link
               href="/admin/products/new"
               className="inline-flex h-9 items-center bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
             >

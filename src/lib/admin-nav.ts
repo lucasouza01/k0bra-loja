@@ -21,16 +21,17 @@ export type AdminModule = {
 export const ADMIN_MODULES: AdminModule[] = [
   { num: "01", slug: "", title: "Overview", blurb: "Sales, revenue, orders & performance", status: "live" },
   { num: "02", slug: "products", title: "Products", blurb: "Jerseys, variants, pricing & catalog", status: "partial" },
-  { num: "03", slug: "inventory", title: "Inventory", blurb: "Stock, sizes, patches & alerts", status: "partial" },
-  { num: "04", slug: "orders", title: "Orders", blurb: "Orders, processing & returns", status: "partial" },
-  { num: "05", slug: "shipping", title: "Shipping", blurb: "Dispatch, tracking & deliveries", status: "integration" },
-  { num: "06", slug: "customers", title: "Customers", blurb: "Customers, history & support", status: "live" },
-  { num: "07", slug: "payments", title: "Payments", blurb: "Transactions, refunds & reconciliation", status: "integration" },
-  { num: "08", slug: "discounts", title: "Discounts", blurb: "Promo codes & campaigns", status: "partial" },
-  { num: "09", slug: "storefront", title: "Storefront", blurb: "Homepage, banners, collections & content", status: "partial" },
-  { num: "10", slug: "support", title: "Customer Service", blurb: "FAQ, contacts & help requests", status: "integration" },
-  { num: "11", slug: "analytics", title: "Analytics", blurb: "Conversion, best sellers & margins", status: "live" },
-  { num: "12", slug: "settings", title: "Settings", blurb: "Payments, permissions, integrations & security", status: "partial" },
+  { num: "03", slug: "categories", title: "Categories", blurb: "Create & organise catalog categories", status: "live" },
+  { num: "04", slug: "inventory", title: "Inventory", blurb: "Stock, sizes, patches & alerts", status: "partial" },
+  { num: "05", slug: "orders", title: "Orders", blurb: "Orders, processing & returns", status: "partial" },
+  { num: "06", slug: "shipping", title: "Shipping", blurb: "Dispatch, tracking & deliveries", status: "integration" },
+  { num: "07", slug: "customers", title: "Customers", blurb: "Customers, history & support", status: "live" },
+  { num: "08", slug: "payments", title: "Payments", blurb: "Transactions, refunds & reconciliation", status: "integration" },
+  { num: "09", slug: "discounts", title: "Discounts", blurb: "Promo codes & campaigns", status: "partial" },
+  { num: "10", slug: "storefront", title: "Storefront", blurb: "Homepage, banners, collections & content", status: "partial" },
+  { num: "11", slug: "support", title: "Customer Service", blurb: "FAQ, contacts & help requests", status: "integration" },
+  { num: "12", slug: "analytics", title: "Analytics", blurb: "Conversion, best sellers & margins", status: "live" },
+  { num: "13", slug: "settings", title: "Settings", blurb: "Payments, permissions, integrations & security", status: "partial" },
 ];
 
 export function moduleHref(slug: string): string {
