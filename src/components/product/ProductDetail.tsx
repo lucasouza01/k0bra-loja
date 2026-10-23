@@ -4,14 +4,18 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { PlusIcon, MinusIcon } from "@/components/ui/Icons";
 import { addToCart, closeCart } from "@/cart/store";
 import {
   CAT_SLUG,
+  effectivePrice,
   formatPrice,
+  isOnSale,
   PATCH_OPTIONS,
   PERSONALIZATION_EUR,
+  salePercent,
   SHIRT_NAME_MAX,
   sanitizeShirtName,
   sanitizeShirtNumber,
@@ -25,6 +29,7 @@ const VIEWS: View[] = ["front", "back", "detail"];
 
 export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const t = useTranslations("pdp");
+  const tprod = useTranslations("product");
   const tkit = useTranslations("kit");
   const tcat = useTranslations("categories.items");
   const tpatch = useTranslations("patch");
@@ -40,7 +45,9 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const [error, setError] = useState(false);
 
   const personalized = pname.trim() !== "" || pnumber.trim() !== "";
-  const unitPrice = jersey.priceEur + (personalized ? PERSONALIZATION_EUR : 0);
+  const onSale = isOnSale(jersey);
+  const base = effectivePrice(jersey);
+  const unitPrice = base + (personalized ? PERSONALIZATION_EUR : 0);
 
   function ensureSize() {
     if (!size) {
@@ -66,8 +73,16 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
       {/* Gallery */}
       <div>
-        <div className="flex aspect-square items-center justify-center overflow-hidden border border-line bg-cloud">
-          {view === "detail" ? (
+        <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-line bg-cloud">
+          {onSale && (
+            <div className="absolute left-3 top-3 z-10">
+              <Badge tone="solid">{tprod("sale")} −{salePercent(jersey)}%</Badge>
+            </div>
+          )}
+          {jersey.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={jersey.imageUrl} alt={jersey.title} className="h-full w-full object-contain p-6" />
+          ) : view === "detail" ? (
             <div
               className="h-full w-full"
               style={{
@@ -83,7 +98,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             />
           )}
         </div>
-        <div className="mt-3 flex gap-3">
+        <div className={cn("mt-3 flex gap-3", jersey.imageUrl && "hidden")}>
           {VIEWS.map((v) => (
             <button
               key={v}
@@ -121,10 +136,16 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
           {tkit(jersey.kit)} · {jersey.season} · {tcat(jersey.category)}
         </p>
-        <p className="mt-5 font-mono text-2xl text-ink">
-          {formatPrice(unitPrice)}
+        <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
+          {onSale && <span className="text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
+          <span className="text-ink">{formatPrice(unitPrice)}</span>
+          {onSale && (
+            <span className="bg-ink px-2 py-1 text-[11px] uppercase tracking-[0.1em] text-on-ink">
+              {tprod("sale")} −{salePercent(jersey)}%
+            </span>
+          )}
           {personalized && (
-            <span className="ml-2 align-middle font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
+            <span className="align-middle text-[11px] uppercase tracking-[0.1em] text-mute">
               {t("inclPersonalization", { amount: formatPrice(PERSONALIZATION_EUR) })}
             </span>
           )}

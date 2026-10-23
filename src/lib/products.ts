@@ -60,6 +60,8 @@ function mapProduct(p: Product): Jersey {
     kit: p.kit as Kit,
     season: p.season,
     priceEur: p.priceEur,
+    salePriceEur: p.salePriceEur,
+    imageUrl: p.imageUrl,
     sizes: p.sizes,
     stock: p.stock,
     isNew: p.isNew,
@@ -132,6 +134,8 @@ export type ProductInput = {
   kit: Kit;
   season: string;
   priceEur: number;
+  salePriceEur?: number | null;
+  imageUrl?: string | null;
   stock: number;
   isNew: boolean;
   sizes: string[];
@@ -139,7 +143,12 @@ export type ProductInput = {
 };
 
 function toData(input: ProductInput) {
-  return { ...input, colorway: input.colorway as unknown as Prisma.InputJsonValue };
+  return {
+    ...input,
+    salePriceEur: input.salePriceEur ?? null,
+    imageUrl: input.imageUrl ?? null,
+    colorway: input.colorway as unknown as Prisma.InputJsonValue,
+  };
 }
 
 export async function createProduct(input: ProductInput) {
@@ -163,15 +172,16 @@ export async function upsertProductBySlug(input: ProductInput) {
 // ---- CSV import / export ----
 
 export const PRODUCT_CSV_HEADER = [
-  "slug", "title", "team", "category", "kit", "season", "priceEur", "stock",
-  "isNew", "sizes", "primary", "secondary", "number", "numberColor", "pattern", "description",
+  "slug", "title", "team", "category", "kit", "season", "priceEur", "salePriceEur",
+  "imageUrl", "stock", "isNew", "sizes", "primary", "secondary", "number", "numberColor",
+  "pattern", "description",
 ] as const;
 
 /** One product as a CSV row (sizes joined by "|"; colourway flattened). */
 export function productToCsvRow(j: Jersey): (string | number | boolean)[] {
   return [
-    j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.stock,
-    j.isNew, j.sizes.join("|"),
+    j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.salePriceEur ?? "",
+    j.imageUrl ?? "", j.stock, j.isNew, j.sizes.join("|"),
     j.colorway.primary, j.colorway.secondary, j.colorway.number, j.colorway.numberColor, j.colorway.pattern,
     j.description,
   ];

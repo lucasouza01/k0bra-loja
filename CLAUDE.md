@@ -39,12 +39,15 @@ prices & labels. Wordmark is text-based **K0bra** (`tone` prop for dark bands).
 
 ### Imagery — important
 
-There are **no product photos**. Jerseys are drawn by a parametric SVG,
-`src/components/ui/JerseyGraphic.tsx`, from each product's `colorway`
-(`primary`, `secondary`, `number`, `numberColor`, `pattern`:
-plain/stripes/hoops/sash/halves). This keeps imagery original and on-brand. Team
-crests in the discovery section are initials-in-a-circle. If real product photos
-arrive later, swap the graphic for `next/image` inside `JerseyCard`.
+Products can now carry a **real photo** (`Product.imageUrl`) — set via URL or
+uploaded to **Vercel Blob** (`/api/admin/upload`, needs `BLOB_READ_WRITE_TOKEN`;
+falls back to URL-paste when absent). `src/components/ui/ProductImage.tsx`
+renders the photo when present and otherwise falls back to the parametric SVG
+`JerseyGraphic.tsx` (drawn from the `colorway`: `primary`, `secondary`,
+`number`, `numberColor`, `pattern`). Real images use a plain `<img>` (any host,
+no `remotePatterns` config). Categories also carry an optional `imageUrl`
+(collection banner on the listing pages). Still no stock photos of real brands —
+imagery is either the store's own uploads or the generated graphic.
 
 ## Conventions
 
@@ -88,6 +91,10 @@ Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
   Personalization constants/sanitisers live in `catalog.ts`
   (`PERSONALIZATION_EUR`, `sanitizeShirtName/Number`); cart price via
   `lineUnitPrice`; stored on `OrderItem.nameOnShirt/numberOnShirt`.
+- **Sale price**: optional `Product.salePriceEur`; when set below `priceEur` the
+  product shows a **SALE** badge + struck-through original on cards and the PDP.
+  Helpers `isOnSale` / `effectivePrice` / `salePercent` in `catalog.ts`; the
+  effective price feeds the cart and is re-validated server-side at checkout.
 - **Cart/bag**: client-only store in `src/cart/` (`store.ts` +
   `useCart()` via `useSyncExternalStore`, localStorage-backed — **not** a secure
   or server-validated cart). Mini-cart drawer in `src/components/cart`.

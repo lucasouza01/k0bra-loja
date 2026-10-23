@@ -77,7 +77,8 @@
   "product": {
     "new": "Novo",
     "jersey": "Camisola",
-    "viewDetails": "Ver detalhes"
+    "viewDetails": "Ver detalhes",
+    "sale": "Promo"
   },
   "kit": {
     "home": "Principal",

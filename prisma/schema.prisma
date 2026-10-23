@@ -21,6 +21,8 @@ model Product {
   kit         String // "home" | "away" | "third" | "retro"
   season      String
   priceEur    Int
+  salePriceEur Int?
+  imageUrl    String?
   stock       Int      @default(0)
   isNew       Boolean  @default(false)
   sizes       String[]
@@ -74,6 +76,7 @@ model Category {
   slug        String   @unique
   label       String
   description String   @default("")
+  imageUrl    String?
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())

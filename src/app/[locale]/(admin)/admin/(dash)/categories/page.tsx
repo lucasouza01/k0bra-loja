@@ -1,5 +1,6 @@
 import { moduleBySlug } from "@/lib/admin-nav";
 import { listCategories, countProductsInCategory } from "@/lib/categories";
+import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
 import { createCategoryAction, updateCategoryAction, deleteCategoryAction } from "./actions";
 
@@ -59,6 +60,10 @@ export default async function CategoriesPage({
           <label className="flex items-center gap-1.5 pb-2 font-mono text-[11px] text-ink">
             <input name="active" type="checkbox" defaultChecked className="accent-ink" /> Active
           </label>
+          <div className="flex w-64 flex-col gap-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Collection image (optional)</span>
+            <ImageField name="imageUrl" />
+          </div>
           <button
             type="submit"
             className="h-10 bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
@@ -100,6 +105,10 @@ export default async function CategoriesPage({
                     <input name="active" type="checkbox" defaultChecked={c.active} className="accent-ink" /> Active
                   </label>
                   <span className="pb-2 font-mono text-[11px] text-faint">{counts[i]} products</span>
+                  <div className="flex w-64 flex-col gap-1">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Collection image</span>
+                    <ImageField name="imageUrl" defaultValue={c.imageUrl} />
+                  </div>
                   <button
                     type="submit"
                     className="h-10 border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"

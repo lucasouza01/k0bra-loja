@@ -77,7 +77,8 @@
   "product": {
     "new": "Nuevo",
     "jersey": "Camiseta",
-    "viewDetails": "Ver detalles"
+    "viewDetails": "Ver detalles",
+    "sale": "Oferta"
   },
   "kit": {
     "home": "Local",

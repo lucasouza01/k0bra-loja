@@ -30,6 +30,9 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const kit = get("kit") as Kit;
   const season = get("season");
   const priceEur = Math.round(Number(formData.get("priceEur")));
+  const saleRaw = String(formData.get("salePriceEur") ?? "").trim();
+  const salePriceEur = saleRaw === "" ? null : Math.round(Number(saleRaw));
+  const imageUrl = get("imageUrl") || null;
   const stock = Math.round(Number(formData.get("stock")));
   const isNew = formData.get("isNew") === "on";
   const sizes = formData.getAll("sizes").map(String);
@@ -43,10 +46,18 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
 
   if (!slug || !title || !team || !season) return { error: "Slug, title, team and season are required." };
   if (!Number.isFinite(priceEur) || priceEur < 0) return { error: "Price must be a positive number." };
+  if (salePriceEur !== null && (!Number.isFinite(salePriceEur) || salePriceEur < 0)) {
+    return { error: "Sale price must be a positive number (or blank)." };
+  }
+  if (salePriceEur !== null && salePriceEur >= priceEur) {
+    return { error: "Sale price must be lower than the regular price." };
+  }
   if (!Number.isFinite(stock) || stock < 0) return { error: "Stock must be zero or more." };
   if (sizes.length === 0) return { error: "Select at least one size." };
 
-  return { input: { slug, title, team, description, category, kit, season, priceEur, stock, isNew, sizes, colorway } };
+  return {
+    input: { slug, title, team, description, category, kit, season, priceEur, salePriceEur, imageUrl, stock, isNew, sizes, colorway },
+  };
 }
 
 function isUnique(e: unknown) {
@@ -109,6 +120,12 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
   if (!Number.isFinite(priceEur) || priceEur < 0) return { error: "invalid price" };
   if (!Number.isFinite(stock) || stock < 0) return { error: "invalid stock" };
 
+  const saleRaw = (cols.salePriceEur ?? "").trim();
+  let salePriceEur: number | null = saleRaw === "" ? null : Math.round(Number(saleRaw));
+  if (salePriceEur !== null && (!Number.isFinite(salePriceEur) || salePriceEur <= 0 || salePriceEur >= priceEur)) {
+    salePriceEur = null; // ignore an invalid sale price rather than reject the row
+  }
+
   const sizes = (cols.sizes ?? "").split(/[|;]/).map((s) => s.trim()).filter(Boolean);
   if (sizes.length === 0) return { error: "no sizes" };
 
@@ -125,6 +142,8 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
       kit,
       season,
       priceEur,
+      salePriceEur,
+      imageUrl: (cols.imageUrl ?? "").trim() || null,
       stock,
       isNew: /^(true|1|yes|y)$/i.test((cols.isNew ?? "").trim()),
       sizes,

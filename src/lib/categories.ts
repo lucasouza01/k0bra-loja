@@ -41,6 +41,7 @@ export type CategoryInput = {
   slug: string;
   label: string;
   description: string;
+  imageUrl: string | null;
   order: number;
   active: boolean;
 };
@@ -63,3 +64,15 @@ export async function deleteCategory(id: string) {
 export async function countProductsInCategory(slug: string) {
   return prisma.product.count({ where: { category: slug } });
 }
+
+export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  await ensureCategories();
+  return prisma.category.findUnique({ where: { slug } });
+}
+
+/** Map a storefront listing route slug to the category slug it displays. */
+export const LISTING_TO_CATEGORY: Record<string, string> = {
+  clubs: "club",
+  "national-teams": "national",
+  retro: "retro",
+};

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { ImageField } from "./ImageField";
 import { SIZES, type Jersey, type Pattern } from "@/data/catalog";
 import type { ProductFormState } from "@/app/[locale]/(admin)/admin/(dash)/products/actions";
 
@@ -67,9 +68,23 @@ export function ProductForm({
         <label className={label}>Price (EUR)
           <input name="priceEur" type="number" min="0" defaultValue={product?.priceEur ?? 90} required className={field} />
         </label>
+        <label className={label}>Sale price (EUR) — optional
+          <input
+            name="salePriceEur"
+            type="number"
+            min="0"
+            defaultValue={product?.salePriceEur ?? ""}
+            placeholder="e.g. 45 (blank = no sale)"
+            className={field}
+          />
+        </label>
         <label className={label}>Stock
           <input name="stock" type="number" min="0" defaultValue={product?.stock ?? 20} required className={field} />
         </label>
+        <div className={`${label} sm:col-span-2`}>
+          Product image (real photo — replaces the generated graphic)
+          <ImageField name="imageUrl" defaultValue={product?.imageUrl} />
+        </div>
         <label className={`${label} flex-row items-center gap-2`}>
           <input name="isNew" type="checkbox" defaultChecked={product?.isNew ?? false} className="accent-ink" /> New arrival
         </label>

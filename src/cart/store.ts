@@ -1,4 +1,4 @@
-import { personalizationEur, type Colorway, type Jersey, type Kit, type PatchId } from "@/data/catalog";
+import { effectivePrice, personalizationEur, type Colorway, type Jersey, type Kit, type PatchId } from "@/data/catalog";
 
 /**
  * Client-side cart (bag) state. This is a per-browser convenience store backed
@@ -110,7 +110,7 @@ export function addToCart(input: {
         team: jersey.team,
         kit: jersey.kit,
         season: jersey.season,
-        priceEur: jersey.priceEur,
+        priceEur: effectivePrice(jersey), // sale price when on sale
         size,
         patch,
         quantity: clampQty(quantity),

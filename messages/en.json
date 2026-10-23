@@ -77,7 +77,8 @@
   "product": {
     "new": "New",
     "jersey": "Jersey",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "sale": "Sale"
   },
   "kit": {
     "home": "Home",

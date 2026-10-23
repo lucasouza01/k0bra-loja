@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  effectivePrice,
   personalizationEur,
   sanitizeShirtName,
   sanitizeShirtNumber,
@@ -59,6 +60,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
     const name = sanitizeShirtName(i.name ?? "");
     const number = sanitizeShirtNumber(i.number ?? "");
     const surcharge = personalizationEur({ name, number });
+    const base = effectivePrice(p); // sale price when on sale, else regular — from DB
     return {
       productId: p.id,
       team: p.team,
@@ -67,7 +69,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
       size: i.size,
       patch: i.patch,
       quantity: Math.max(1, Math.min(10, Math.round(i.quantity))),
-      priceEur: p.priceEur + surcharge, // authoritative price from DB + surcharge
+      priceEur: base + surcharge, // authoritative price from DB + surcharge
       nameOnShirt: name || null,
       numberOnShirt: number || null,
       colorway: p.colorway as unknown as Colorway,

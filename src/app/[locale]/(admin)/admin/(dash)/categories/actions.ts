@@ -22,6 +22,7 @@ function parse(formData: FormData): CategoryInput | null {
     slug,
     label,
     description: String(formData.get("description") ?? "").trim(),
+    imageUrl: String(formData.get("imageUrl") ?? "").trim() || null,
     order: Math.round(Number(formData.get("order") ?? 0)) || 0,
     active: formData.get("active") === "on",
   };

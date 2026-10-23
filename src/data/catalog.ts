@@ -34,6 +34,10 @@ export type Jersey = {
   kit: Kit;
   season: string;
   priceEur: number;
+  /** Optional sale price (when set and below priceEur, the product is on sale). */
+  salePriceEur?: number | null;
+  /** Optional real product photo URL; falls back to the generated graphic. */
+  imageUrl?: string | null;
   sizes: string[];
   /** Illustrative inventory count — mock data, not authoritative. */
   stock: number;
@@ -190,6 +194,22 @@ export const CAT_SLUG: Record<CategoryId, string> = {
 
 export function formatPrice(priceEur: number): string {
   return `€${priceEur.toFixed(0)}`;
+}
+
+/** True when a valid sale price is set below the regular price. */
+export function isOnSale(j: Pick<Jersey, "priceEur" | "salePriceEur">): boolean {
+  return typeof j.salePriceEur === "number" && j.salePriceEur > 0 && j.salePriceEur < j.priceEur;
+}
+
+/** The price actually charged: the sale price when on sale, else the regular price. */
+export function effectivePrice(j: Pick<Jersey, "priceEur" | "salePriceEur">): number {
+  return isOnSale(j) ? (j.salePriceEur as number) : j.priceEur;
+}
+
+/** Percentage off, rounded (0 when not on sale). */
+export function salePercent(j: Pick<Jersey, "priceEur" | "salePriceEur">): number {
+  if (!isOnSale(j)) return 0;
+  return Math.round((1 - (j.salePriceEur as number) / j.priceEur) * 100);
 }
 
 /** Flat surcharge (EUR) for adding a printed name and/or number to a shirt. */

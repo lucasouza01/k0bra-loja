@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
 import { LISTING_SLUGS, type Jersey } from "@/data/catalog";
 import { getProductsForListing } from "@/lib/products";
+import { getCategoryBySlug, LISTING_TO_CATEGORY } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +22,27 @@ export async function generateMetadata({
   return { title: t(`${listing}.title`) };
 }
 
-function ListingView({ slug, products }: { slug: string; products: Jersey[] }) {
+function ListingView({
+  slug,
+  products,
+  bannerUrl,
+}: {
+  slug: string;
+  products: Jersey[];
+  bannerUrl?: string | null;
+}) {
   const t = useTranslations("listings");
   const tc = useTranslations("listingPage");
 
   return (
     <section className="py-16">
       <Container>
+        {bannerUrl && (
+          <div className="mb-10 aspect-[16/6] w-full overflow-hidden border border-line bg-cloud">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={bannerUrl} alt={t(`${slug}.title`)} className="h-full w-full object-cover" />
+          </div>
+        )}
         <p className="eyebrow mb-4 text-mute">{tc("eyebrow")}</p>
         <h1 className="display text-5xl text-ink sm:text-6xl">{t(`${slug}.title`)}</h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-mute">{t(`${slug}.lead`)}</p>
@@ -57,5 +72,7 @@ export default async function ListingPage({
   setRequestLocale(locale);
   if (!VALID.has(listing)) notFound();
   const products = await getProductsForListing(listing);
-  return <ListingView slug={listing} products={products} />;
+  const catSlug = LISTING_TO_CATEGORY[listing];
+  const category = catSlug ? await getCategoryBySlug(catSlug) : null;
+  return <ListingView slug={listing} products={products} bannerUrl={category?.imageUrl} />;
 }
