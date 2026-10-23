@@ -1,0 +1,62 @@
+/*
+ * Schema DDL executed at runtime on a fresh database (see ensureSeeded in
+ * products.ts). Kept in sync with the Prisma migration SQL. Statements are split
+ * on ";" and run idempotently (duplicate/already-exists errors are ignored), so
+ * running it against an existing schema is a no-op. If the Prisma schema changes,
+ * regenerate the migration and paste the new SQL here too.
+ */
+export const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS "Product" (
+    "id" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "team" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "kit" TEXT NOT NULL,
+    "season" TEXT NOT NULL,
+    "priceEur" INTEGER NOT NULL,
+    "stock" INTEGER NOT NULL DEFAULT 0,
+    "isNew" BOOLEAN NOT NULL DEFAULT false,
+    "sizes" TEXT[],
+    "colorway" JSONB NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "Product_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE IF NOT EXISTS "Order" (
+    "id" TEXT NOT NULL,
+    "orderNumber" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "firstName" TEXT NOT NULL,
+    "lastName" TEXT NOT NULL,
+    "address" TEXT NOT NULL,
+    "city" TEXT NOT NULL,
+    "postal" TEXT NOT NULL,
+    "country" TEXT NOT NULL,
+    "deliveryMethod" TEXT NOT NULL DEFAULT 'standard',
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "subtotalEur" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "Order_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE IF NOT EXISTS "OrderItem" (
+    "id" TEXT NOT NULL,
+    "orderId" TEXT NOT NULL,
+    "productId" TEXT,
+    "team" TEXT NOT NULL,
+    "kit" TEXT NOT NULL,
+    "season" TEXT NOT NULL,
+    "size" TEXT NOT NULL,
+    "patch" TEXT NOT NULL,
+    "quantity" INTEGER NOT NULL,
+    "priceEur" INTEGER NOT NULL,
+    "colorway" JSONB NOT NULL,
+    CONSTRAINT "OrderItem_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "Product_slug_key" ON "Product"("slug");
+CREATE INDEX IF NOT EXISTS "Product_category_idx" ON "Product"("category");
+CREATE UNIQUE INDEX IF NOT EXISTS "Order_orderNumber_key" ON "Order"("orderNumber");
+CREATE INDEX IF NOT EXISTS "OrderItem_orderId_idx" ON "OrderItem"("orderId");
+ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+`;

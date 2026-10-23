@@ -1,46 +1,78 @@
 import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
+import { SCHEMA_SQL } from "./schema-sql";
 import { jerseys as SEED, type CategoryId, type Colorway, type Jersey, type Kit } from "@/data/catalog";
 
 /**
- * Seed the 17 demo jerseys the first time the DB is read while empty. This makes
- * a fresh deployment (e.g. Vercel + a new Neon database) populate itself on the
- * first request — no manual seed step. It only runs when the table is empty, so
- * admin edits are never overwritten. Guarded to run once per server instance.
+ * Make the database usable on first read, with no build-time DB dependency and
+ * no manual commands:
+ *  1. If the tables don't exist yet (fresh Neon DB), apply the Prisma migration
+ *     SQL (shipped via `outputFileTracingIncludes` in next.config.ts).
+ *  2. If the product table is empty, seed the 17 demo jerseys (idempotent). It
+ *     only seeds when empty, so admin edits are never overwritten.
+ * Guarded to run once per server instance.
  */
-let seedPromise: Promise<void> | null = null;
+function isMissingSchema(e: unknown): boolean {
+  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2021") return true;
+  return /does not exist|P2021/i.test(String(e));
+}
+
+async function applyMigrations() {
+  for (const raw of SCHEMA_SQL.split(";")) {
+    const stmt = raw.replace(/--.*$/gm, "").trim();
+    if (!stmt) continue;
+    try {
+      await prisma.$executeRawUnsafe(stmt);
+    } catch (err) {
+      if (/already exists|duplicate/i.test(String(err))) continue; // idempotent
+      throw err;
+    }
+  }
+}
+
+async function seedAll() {
+  for (const j of SEED) {
+    await prisma.product.upsert({
+      where: { slug: j.slug },
+      update: {},
+      create: {
+        slug: j.slug,
+        title: j.title,
+        team: j.team,
+        description: j.description,
+        category: j.category,
+        kit: j.kit,
+        season: j.season,
+        priceEur: j.priceEur,
+        stock: j.stock,
+        isNew: j.isNew,
+        sizes: j.sizes,
+        colorway: j.colorway as unknown as Prisma.InputJsonValue,
+      },
+    });
+  }
+}
+
+let readyPromise: Promise<void> | null = null;
 async function ensureSeeded() {
-  if (!seedPromise) {
-    seedPromise = (async () => {
-      const count = await prisma.product.count();
-      if (count > 0) return;
-      for (const j of SEED) {
-        await prisma.product.upsert({
-          where: { slug: j.slug },
-          update: {},
-          create: {
-            slug: j.slug,
-            title: j.title,
-            team: j.team,
-            description: j.description,
-            category: j.category,
-            kit: j.kit,
-            season: j.season,
-            priceEur: j.priceEur,
-            stock: j.stock,
-            isNew: j.isNew,
-            sizes: j.sizes,
-            colorway: j.colorway as unknown as Prisma.InputJsonValue,
-          },
-        });
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      let count: number;
+      try {
+        count = await prisma.product.count();
+      } catch (e) {
+        if (!isMissingSchema(e)) throw e;
+        await applyMigrations();
+        count = 0;
       }
+      if (count === 0) await seedAll();
     })().catch((e) => {
-      seedPromise = null; // allow retry on next request if seeding failed
+      readyPromise = null; // allow retry on next request if it failed
       throw e;
     });
   }
-  return seedPromise;
+  return readyPromise;
 }
 
 /** Map a DB row to the serializable `Jersey` shape the storefront components use. */
