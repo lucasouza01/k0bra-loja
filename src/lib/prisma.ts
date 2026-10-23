@@ -1,13 +1,36 @@
 import { PrismaClient } from "@prisma/client";
 
 /**
- * Resolve the connection URL. Neon's POOLED connections run PgBouncer in
- * transaction mode, which is incompatible with Prisma's prepared statements —
- * so we append `pgbouncer=true` (disables them) when the host is a Neon pooler
- * and it isn't already set. Non-pooled / local URLs are used unchanged.
+ * Find the Postgres connection URL, whatever it is named. Integrations (e.g. the
+ * Neon/Vercel integration) may create the variable with a prefix like
+ * `KOBRA_DATABASE_URL` or `STORAGE_DATABASE_URL`, so we accept any of those.
+ * We prefer a POOLED connection and skip the UNPOOLED one.
+ */
+function findDatabaseUrl(): string | undefined {
+  const env = process.env;
+
+  // 1) Common exact names, in order of preference.
+  const preferred = [env.DATABASE_URL, env.POSTGRES_PRISMA_URL, env.POSTGRES_URL].filter(
+    (v): v is string => !!v,
+  );
+  if (preferred.length) return preferred[0];
+
+  // 2) Any *_DATABASE_URL or *_POSTGRES_URL from an integration prefix,
+  //    excluding the explicit UNPOOLED/DIRECT variants; prefer a pooled host.
+  const keys = Object.keys(env).filter(
+    (k) => /(DATABASE_URL|POSTGRES_URL)$/.test(k) && !/(UNPOOLED|NON_POOLING|DIRECT)/.test(k) && env[k],
+  );
+  if (!keys.length) return undefined;
+  const pooled = keys.find((k) => (env[k] ?? "").includes("-pooler"));
+  return env[pooled ?? keys[0]];
+}
+
+/**
+ * Neon's POOLED connections run PgBouncer in transaction mode, which conflicts
+ * with Prisma prepared statements, so append `pgbouncer=true` when needed.
  */
 function resolveDatabaseUrl(): string | undefined {
-  const url = process.env.DATABASE_URL;
+  const url = findDatabaseUrl();
   if (!url) return undefined;
   try {
     const u = new URL(url);
