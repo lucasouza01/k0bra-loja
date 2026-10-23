@@ -141,7 +141,9 @@ identity), email notifications.
   `(dash)` layout guards every admin page.
 - **Categories** are DB-backed (`Category` model, `src/lib/categories.ts`),
   seeded with club/national/retro; the slug is stored on `Product.category` and
-  feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`.
+  feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`. The product
+  import also auto-detects a **Shopify product export** (grouped by `Handle`) and
+  maps variants→sizes/stock, images, Compare-at→sale price, and status.
 - **Product fields (Stage 2)**: `costEur` (cost price, powers margin reporting),
   `sku`, `status` (`active` | `draft` | `archived` — only `active` shows on the
   storefront), and `stockBySize` (per-size counts, e.g. M vs XL; the total

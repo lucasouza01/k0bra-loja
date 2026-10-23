@@ -219,6 +219,155 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
   };
 }
 
+const DEFAULT_COLORWAY = {
+  primary: "#141414",
+  secondary: "#f6f5f1",
+  number: "10",
+  numberColor: "#f6f5f1",
+  pattern: "plain" as Pattern,
+};
+
+/** Strip HTML tags + decode the few common entities (for Shopify Body (HTML)). */
+function stripHtml(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** A Shopify product export: one row per variant/image, grouped by Handle. */
+function isShopifyCsv(header: string[]): boolean {
+  return header.includes("Handle") && (header.includes("Variant Price") || header.includes("Title"));
+}
+
+type ParsedEntry = { input?: ProductInput; error?: string; label: string };
+
+/** Convert a Shopify product CSV into our ProductInput list (one per Handle). */
+function parseShopifyProducts(rows: string[][]): ParsedEntry[] {
+  const header = rows[0].map((h) => h.trim());
+  const idx = (name: string) => header.indexOf(name);
+  const g = (row: string[], name: string) => {
+    const i = idx(name);
+    return i >= 0 ? (row[i] ?? "").trim() : "";
+  };
+
+  // Group rows by Handle, preserving order.
+  const order: string[] = [];
+  const groups = new Map<string, string[][]>();
+  for (let r = 1; r < rows.length; r++) {
+    const h = g(rows[r], "Handle");
+    if (!h) continue;
+    if (!groups.has(h)) {
+      groups.set(h, []);
+      order.push(h);
+    }
+    groups.get(h)!.push(rows[r]);
+  }
+
+  const out: ParsedEntry[] = [];
+  for (const handle of order) {
+    const grp = groups.get(handle)!;
+    const titleRow = grp.find((row) => g(row, "Title")) ?? grp[0];
+    const title = g(titleRow, "Title") || handle;
+
+    // Which option (1/2/3) is the size?
+    let sizeValueCol: string | null = null;
+    for (const o of ["Option1", "Option2", "Option3"]) {
+      const nm = grp.map((row) => g(row, `${o} Name`)).find(Boolean);
+      if (nm && /size|tamanho|talla|taille/i.test(nm)) {
+        sizeValueCol = `${o} Value`;
+        break;
+      }
+    }
+
+    const stockBySize: Record<string, number> = {};
+    const sizesOrder: string[] = [];
+    let price = 0;
+    let compareAt = 0;
+    let sku: string | null = null;
+
+    for (const row of grp) {
+      const vp = Number(g(row, "Variant Price"));
+      if (Number.isFinite(vp) && vp > 0 && price === 0) {
+        price = vp;
+        compareAt = Number(g(row, "Variant Compare At Price")) || 0;
+        sku = g(row, "Variant SKU") || null;
+      }
+      if (sizeValueCol) {
+        const sz = g(row, sizeValueCol);
+        if (sz) {
+          const qty = Math.max(0, Math.round(Number(g(row, "Variant Inventory Qty")) || 0));
+          if (!(sz in stockBySize)) sizesOrder.push(sz);
+          stockBySize[sz] = qty;
+        }
+      }
+    }
+
+    // Images across all rows, ordered by Image Position.
+    const imgs = grp
+      .map((row) => ({ src: g(row, "Image Src"), pos: Number(g(row, "Image Position")) || 0 }))
+      .filter((x) => x.src);
+    imgs.sort((a, b) => a.pos - b.pos);
+    const images = [...new Set(imgs.map((x) => x.src))];
+
+    if (!price || price <= 0) {
+      out.push({ error: "no variant price", label: handle });
+      continue;
+    }
+
+    // Shopify Compare At Price is the original; Price is the (lower) sale price.
+    const priceEur = compareAt > price ? Math.round(compareAt) : Math.round(price);
+    const salePriceEur = compareAt > price ? Math.round(price) : null;
+
+    const hasPerSize = sizesOrder.length > 0;
+    const sizes = hasPerSize ? sizesOrder : ["S", "M", "L", "XL", "2XL"];
+    const total = hasPerSize ? Object.values(stockBySize).reduce((a, b) => a + b, 0) : 0;
+
+    const statusRaw = g(titleRow, "Status").toLowerCase();
+    const published = g(titleRow, "Published").toUpperCase();
+    const status: ProductStatus = (PRODUCT_STATUSES as string[]).includes(statusRaw)
+      ? (statusRaw as ProductStatus)
+      : published === "FALSE"
+        ? "draft"
+        : "active";
+
+    const typeRaw = (g(titleRow, "Type") || g(titleRow, "Product Category")).toLowerCase();
+    const category = (["club", "national", "retro"].includes(typeRaw) ? typeRaw : "club") as CategoryId;
+
+    out.push({
+      label: handle,
+      input: {
+        slug: handle,
+        title,
+        team: title,
+        description: stripHtml(grp.map((row) => g(row, "Body (HTML)")).find(Boolean) ?? "").slice(0, 2000),
+        category,
+        kit: "home",
+        season: "",
+        priceEur,
+        salePriceEur,
+        costEur: null,
+        sku,
+        status,
+        imageUrl: images[0] ?? null,
+        images,
+        stock: total,
+        stockBySize: hasPerSize ? stockBySize : null,
+        isNew: false,
+        sizes,
+        colorway: DEFAULT_COLORWAY,
+      },
+    });
+  }
+  return out;
+}
+
 export async function importProductsAction(_prev: ImportState, formData: FormData): Promise<ImportState> {
   await guard();
   const file = formData.get("file");
@@ -231,22 +380,33 @@ export async function importProductsAction(_prev: ImportState, formData: FormDat
   if (rows.length < 2) return { error: "CSV needs a header row and at least one product.", imported: 0, errors: [] };
 
   const header = rows[0].map((h) => h.trim());
+
+  // Build the list of products to import — from a Shopify export or our own CSV.
+  let entries: ParsedEntry[];
+  if (isShopifyCsv(header)) {
+    entries = parseShopifyProducts(rows);
+  } else {
+    entries = [];
+    for (let r = 1; r < rows.length; r++) {
+      const cols: Record<string, string> = {};
+      header.forEach((h, i) => (cols[h] = rows[r][i] ?? ""));
+      const { input, error } = rowToInput(cols);
+      entries.push({ input, error, label: `Row ${r + 1}` });
+    }
+  }
+
   const errors: string[] = [];
   let imported = 0;
-
-  for (let r = 1; r < rows.length; r++) {
-    const cols: Record<string, string> = {};
-    header.forEach((h, i) => (cols[h] = rows[r][i] ?? ""));
-    const { input, error } = rowToInput(cols);
+  for (const { input, error, label } of entries) {
     if (error || !input) {
-      errors.push(`Row ${r + 1}: ${error ?? "invalid"}`);
+      errors.push(`${label}: ${error ?? "invalid"}`);
       continue;
     }
     try {
       await upsertProductBySlug(input);
       imported++;
     } catch {
-      errors.push(`Row ${r + 1} (${input.slug}): could not save`);
+      errors.push(`${label} (${input.slug}): could not save`);
     }
   }
 

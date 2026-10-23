@@ -13,7 +13,9 @@ export default function ImportProductsPage() {
       <h1 className="display mt-3 text-3xl text-ink">Import products</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mute">
         Upload or paste a CSV. Rows are matched by <span className="font-mono text-ink">slug</span> — an existing slug
-        is updated, a new one is created. Columns can be in any order.
+        is updated, a new one is created. Columns can be in any order. A{" "}
+        <span className="text-ink">Shopify product export</span> is detected automatically and converted (variants →
+        sizes/stock, images, price/compare-at → sale, status).
       </p>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
@@ -33,8 +35,13 @@ export default function ImportProductsPage() {
             ))}
           </ul>
           <p className="mt-4 text-[12px] leading-relaxed text-faint">
-            * required. Jerseys have no photo files — the artwork is generated from the colourway columns
-            (primary/secondary/number/pattern), so the CSV carries those instead of image URLs.
+            * required. Images are optional (URL or uploaded); without them the artwork is generated from the
+            colourway columns.
+          </p>
+          <p className="mt-3 border-t border-line pt-3 text-[12px] leading-relaxed text-faint">
+            <span className="font-mono text-ink">Shopify:</span> export your products from Shopify (Products → Export →
+            CSV) and drop that file here as-is — it&apos;s recognised and mapped automatically. Season and kit aren&apos;t
+            in Shopify exports, so set those after importing.
           </p>
           {/* Download endpoint — a real <a> is required (Link would client-navigate). */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
