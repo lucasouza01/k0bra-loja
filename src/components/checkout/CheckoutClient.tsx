@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { useCart } from "@/cart/useCart";
-import { cartSubtotal, clearCart } from "@/cart/store";
+import { cartSubtotal, clearCart, lineUnitPrice } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
@@ -37,7 +37,14 @@ export function CheckoutClient() {
       const res = await placeOrder({
         ...form,
         deliveryMethod: delivery,
-        items: lines.map((l) => ({ productId: l.productId, size: l.size, patch: l.patch, quantity: l.quantity })),
+        items: lines.map((l) => ({
+          productId: l.productId,
+          size: l.size,
+          patch: l.patch,
+          quantity: l.quantity,
+          name: l.name,
+          number: l.number,
+        })),
       });
       clearCart();
       setOrderNumber(res.orderNumber);
@@ -143,8 +150,13 @@ export function CheckoutClient() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
                     {tkit(line.kit)} · {line.size} · {tpatch(line.patch)} · ×{line.quantity}
                   </p>
+                  {(line.name || line.number) && (
+                    <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
+                      {[line.name, line.number].filter(Boolean).join(" ")}
+                    </p>
+                  )}
                 </div>
-                <span className="font-mono text-sm text-ink">{formatPrice(line.priceEur * line.quantity)}</span>
+                <span className="font-mono text-sm text-ink">{formatPrice(lineUnitPrice(line) * line.quantity)}</span>
               </li>
             ))}
           </ul>

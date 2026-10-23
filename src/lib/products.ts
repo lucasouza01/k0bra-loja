@@ -1,36 +1,15 @@
 import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
-import { SCHEMA_SQL } from "./schema-sql";
+import { ensureSchema } from "./db-bootstrap";
 import { jerseys as SEED, type CategoryId, type Colorway, type Jersey, type Kit } from "@/data/catalog";
 
 /**
  * Make the database usable on first read, with no build-time DB dependency and
- * no manual commands:
- *  1. If the tables don't exist yet (fresh Neon DB), apply the Prisma migration
- *     SQL (shipped via `outputFileTracingIncludes` in next.config.ts).
- *  2. If the product table is empty, seed the 17 demo jerseys (idempotent). It
- *     only seeds when empty, so admin edits are never overwritten.
- * Guarded to run once per server instance.
+ * no manual commands: apply the (idempotent) schema, then seed the 17 demo
+ * jerseys if the product table is empty. It only seeds when empty, so admin
+ * edits are never overwritten. Guarded to run once per server instance.
  */
-function isMissingSchema(e: unknown): boolean {
-  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2021") return true;
-  return /does not exist|P2021/i.test(String(e));
-}
-
-async function applyMigrations() {
-  for (const raw of SCHEMA_SQL.split(";")) {
-    const stmt = raw.replace(/--.*$/gm, "").trim();
-    if (!stmt) continue;
-    try {
-      await prisma.$executeRawUnsafe(stmt);
-    } catch (err) {
-      if (/already exists|duplicate/i.test(String(err))) continue; // idempotent
-      throw err;
-    }
-  }
-}
-
 async function seedAll() {
   for (const j of SEED) {
     await prisma.product.upsert({
@@ -58,14 +37,8 @@ let readyPromise: Promise<void> | null = null;
 async function ensureSeeded() {
   if (!readyPromise) {
     readyPromise = (async () => {
-      let count: number;
-      try {
-        count = await prisma.product.count();
-      } catch (e) {
-        if (!isMissingSchema(e)) throw e;
-        await applyMigrations();
-        count = 0;
-      }
+      await ensureSchema();
+      const count = await prisma.product.count();
       if (count === 0) await seedAll();
     })().catch((e) => {
       readyPromise = null; // allow retry on next request if it failed
@@ -179,6 +152,29 @@ export async function updateProduct(id: string, input: ProductInput) {
 
 export async function deleteProduct(id: string) {
   return prisma.product.delete({ where: { id } });
+}
+
+/** Create or update a product keyed by slug — used by the CSV import. */
+export async function upsertProductBySlug(input: ProductInput) {
+  const data = toData(input);
+  return prisma.product.upsert({ where: { slug: input.slug }, update: data, create: data });
+}
+
+// ---- CSV import / export ----
+
+export const PRODUCT_CSV_HEADER = [
+  "slug", "title", "team", "category", "kit", "season", "priceEur", "stock",
+  "isNew", "sizes", "primary", "secondary", "number", "numberColor", "pattern", "description",
+] as const;
+
+/** One product as a CSV row (sizes joined by "|"; colourway flattened). */
+export function productToCsvRow(j: Jersey): (string | number | boolean)[] {
+  return [
+    j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.stock,
+    j.isNew, j.sizes.join("|"),
+    j.colorway.primary, j.colorway.secondary, j.colorway.number, j.colorway.numberColor, j.colorway.pattern,
+    j.description,
+  ];
 }
 
 export async function countProducts() {

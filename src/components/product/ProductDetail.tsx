@@ -7,7 +7,17 @@ import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { PlusIcon, MinusIcon } from "@/components/ui/Icons";
 import { addToCart, closeCart } from "@/cart/store";
-import { CAT_SLUG, formatPrice, PATCH_OPTIONS, type Jersey, type PatchId } from "@/data/catalog";
+import {
+  CAT_SLUG,
+  formatPrice,
+  PATCH_OPTIONS,
+  PERSONALIZATION_EUR,
+  SHIRT_NAME_MAX,
+  sanitizeShirtName,
+  sanitizeShirtNumber,
+  type Jersey,
+  type PatchId,
+} from "@/data/catalog";
 import { cn } from "@/lib/cn";
 
 type View = "front" | "back" | "detail";
@@ -23,9 +33,14 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const [size, setSize] = useState<string | null>(null);
   const [patch, setPatch] = useState<PatchId>("none");
   const [qty, setQty] = useState(1);
+  const [pname, setPname] = useState("");
+  const [pnumber, setPnumber] = useState("");
   const [view, setView] = useState<View>("front");
   const [guideOpen, setGuideOpen] = useState(false);
   const [error, setError] = useState(false);
+
+  const personalized = pname.trim() !== "" || pnumber.trim() !== "";
+  const unitPrice = jersey.priceEur + (personalized ? PERSONALIZATION_EUR : 0);
 
   function ensureSize() {
     if (!size) {
@@ -37,12 +52,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
   function onAdd() {
     if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty });
+    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber });
   }
 
   function onQuickBuy() {
     if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty });
+    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber });
     closeCart();
     router.push("/checkout");
   }
@@ -106,7 +121,14 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
           {tkit(jersey.kit)} · {jersey.season} · {tcat(jersey.category)}
         </p>
-        <p className="mt-5 font-mono text-2xl text-ink">{formatPrice(jersey.priceEur)}</p>
+        <p className="mt-5 font-mono text-2xl text-ink">
+          {formatPrice(unitPrice)}
+          {personalized && (
+            <span className="ml-2 align-middle font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
+              {t("inclPersonalization", { amount: formatPrice(PERSONALIZATION_EUR) })}
+            </span>
+          )}
+        </p>
         <p className="mt-5 max-w-md text-sm leading-relaxed text-mute">{jersey.description}</p>
 
         {/* Size */}
@@ -155,6 +177,48 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Personalization */}
+        <div className="mt-6">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("personalize")}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
+              + {formatPrice(PERSONALIZATION_EUR)}
+            </span>
+          </div>
+          <p className="mb-3 text-[12px] leading-relaxed text-faint">{t("personalizeNote")}</p>
+          <div className="flex gap-3">
+            <label className="flex flex-1 flex-col gap-1.5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{t("shirtName")}</span>
+              <input
+                type="text"
+                value={pname}
+                maxLength={SHIRT_NAME_MAX}
+                onChange={(e) => setPname(sanitizeShirtName(e.target.value))}
+                placeholder={t("shirtNamePlaceholder")}
+                className="h-11 border border-line-strong bg-card px-3 font-mono text-sm uppercase tracking-[0.1em] text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+            <label className="flex w-24 flex-col gap-1.5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{t("shirtNumber")}</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={pnumber}
+                onChange={(e) => setPnumber(sanitizeShirtNumber(e.target.value))}
+                placeholder="10"
+                className="h-11 border border-line-strong bg-card px-3 text-center font-mono text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+          </div>
+          {personalized && (
+            <p className="mt-3 inline-flex items-center gap-2 border border-line bg-cloud px-3 py-2 font-mono text-[12px] uppercase tracking-[0.14em] text-ink">
+              <span className="text-faint">{t("preview")}:</span>
+              {pname.trim() && <span>{pname.trim()}</span>}
+              {pnumber.trim() && <span className="text-lg">{pnumber.trim()}</span>}
+            </p>
+          )}
         </div>
 
         {/* Quantity */}

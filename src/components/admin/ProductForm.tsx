@@ -6,7 +6,11 @@ import { SIZES, type Jersey, type Pattern } from "@/data/catalog";
 import type { ProductFormState } from "@/app/[locale]/(admin)/admin/(dash)/products/actions";
 
 const PATTERNS: Pattern[] = ["plain", "stripes", "hoops", "sash", "halves"];
-const CATEGORIES = ["club", "national", "retro"];
+const FALLBACK_CATEGORIES = [
+  { slug: "club", label: "club" },
+  { slug: "national", label: "national" },
+  { slug: "retro", label: "retro" },
+];
 const KITS = ["home", "away", "third", "retro"];
 
 type Action = (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
@@ -18,11 +22,14 @@ export function ProductForm({
   action,
   product,
   submitLabel,
+  categories,
 }: {
   action: Action;
   product?: Jersey;
   submitLabel: string;
+  categories?: { slug: string; label: string }[];
 }) {
+  const cats = categories && categories.length ? categories : FALLBACK_CATEGORIES;
   const [state, formAction, pending] = useActionState<ProductFormState, FormData>(action, { error: null });
 
   const cw = product?.colorway;
@@ -45,8 +52,8 @@ export function ProductForm({
           <input name="team" defaultValue={product?.team} required className={field} />
         </label>
         <label className={label}>Category
-          <select name="category" defaultValue={product?.category ?? "club"} className={field}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          <select name="category" defaultValue={product?.category ?? cats[0]?.slug ?? "club"} className={field}>
+            {cats.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
           </select>
         </label>
         <label className={label}>Kit

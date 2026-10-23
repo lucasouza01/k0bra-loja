@@ -17,12 +17,28 @@ export default async function AdminProductsPage() {
       <PageHeader
         module={mod}
         action={
-          <Link
-            href="/admin/products/new"
-            className="inline-flex h-9 items-center bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
-          >
-            + New product
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {/* Download endpoint — a real <a> is required (Link would client-navigate). */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
+              href="/api/admin/products/export"
+              className="inline-flex h-9 items-center border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              Export CSV
+            </a>
+            <Link
+              href="/admin/products/import"
+              className="inline-flex h-9 items-center border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              Import CSV
+            </Link>
+            <Link
+              href="/admin/products/new"
+              className="inline-flex h-9 items-center bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
+            >
+              + New product
+            </Link>
+          </div>
         }
       />
       <p className="mb-6 -mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">

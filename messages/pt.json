@@ -207,7 +207,8 @@
     "increase": "Aumentar quantidade",
     "subtotal": "Subtotal",
     "note": "Envio calculado no checkout.",
-    "checkout": "Finalizar compra"
+    "checkout": "Finalizar compra",
+    "personalization": "Personalização"
   },
   "pdp": {
     "home": "Início",
@@ -227,7 +228,14 @@
       "front": "Frente",
       "back": "Costas",
       "detail": "Tecido"
-    }
+    },
+    "personalize": "Personalizar",
+    "personalizeNote": "Adiciona um nome e/ou número estampado, como um jogador a sério. Letras maiúsculas e até 2 dígitos.",
+    "shirtName": "Nome",
+    "shirtNumber": "Número",
+    "shirtNamePlaceholder": "LUCAS",
+    "preview": "Pré-visualização",
+    "inclPersonalization": "inclui personalização de {amount}"
   },
   "patch": {
     "none": "Sem Emblemas",

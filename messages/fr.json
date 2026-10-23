@@ -207,7 +207,8 @@
     "increase": "Augmenter la quantité",
     "subtotal": "Sous-total",
     "note": "Livraison calculée au paiement.",
-    "checkout": "Paiement"
+    "checkout": "Paiement",
+    "personalization": "Personnalisation"
   },
   "pdp": {
     "home": "Accueil",
@@ -227,7 +228,14 @@
       "front": "Avant",
       "back": "Dos",
       "detail": "Tissu"
-    }
+    },
+    "personalize": "Personnaliser",
+    "personalizeNote": "Ajoutez un nom et/ou un numéro floqué, comme un vrai joueur. Lettres majuscules et jusqu’à 2 chiffres.",
+    "shirtName": "Nom",
+    "shirtNumber": "Numéro",
+    "shirtNamePlaceholder": "LUCAS",
+    "preview": "Aperçu",
+    "inclPersonalization": "incl. personnalisation {amount}"
   },
   "patch": {
     "none": "Sans Badges",

@@ -207,7 +207,8 @@
     "increase": "Increase quantity",
     "subtotal": "Subtotal",
     "note": "Shipping calculated at checkout.",
-    "checkout": "Checkout"
+    "checkout": "Checkout",
+    "personalization": "Personalization"
   },
   "pdp": {
     "home": "Home",
@@ -227,7 +228,14 @@
       "front": "Front",
       "back": "Back",
       "detail": "Fabric"
-    }
+    },
+    "personalize": "Personalize",
+    "personalizeNote": "Add a printed name and/or number, like a real player. Uppercase letters and up to 2 digits.",
+    "shirtName": "Name",
+    "shirtNumber": "Number",
+    "shirtNamePlaceholder": "LUCAS",
+    "preview": "Preview",
+    "inclPersonalization": "incl. {amount} personalization"
   },
   "patch": {
     "none": "No Patches",

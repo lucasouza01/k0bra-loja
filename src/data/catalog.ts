@@ -192,6 +192,37 @@ export function formatPrice(priceEur: number): string {
   return `€${priceEur.toFixed(0)}`;
 }
 
+/** Flat surcharge (EUR) for adding a printed name and/or number to a shirt. */
+export const PERSONALIZATION_EUR = 3;
+export const SHIRT_NAME_MAX = 12;
+
+/** Normalise a shirt name to printable uppercase characters. */
+export function sanitizeShirtName(s: string): string {
+  return s
+    .toUpperCase()
+    .replace(/[^A-Z0-9 .'-]/g, "")
+    .replace(/\s+/g, " ")
+    .trimStart()
+    .slice(0, SHIRT_NAME_MAX);
+}
+
+/** Normalise a shirt number to 0–99 (max two digits). */
+export function sanitizeShirtNumber(s: string): string {
+  return s.replace(/[^0-9]/g, "").slice(0, 2);
+}
+
+export type Personalization = { name?: string | null; number?: string | null };
+
+/** True when a name or number has been entered. */
+export function isPersonalized(p?: Personalization | null): boolean {
+  return !!(p && ((p.name && p.name.trim()) || (p.number && p.number.trim())));
+}
+
+/** Surcharge for a given personalization (0 or PERSONALIZATION_EUR). */
+export function personalizationEur(p?: Personalization | null): number {
+  return isPersonalized(p) ? PERSONALIZATION_EUR : 0;
+}
+
 export function getJersey(slug: string): Jersey | undefined {
   return jerseys.find((j) => j.slug === slug);
 }

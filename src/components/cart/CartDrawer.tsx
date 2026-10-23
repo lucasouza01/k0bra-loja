@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
-import { cartSubtotal, closeCart, removeLine, setLineQty } from "@/cart/store";
+import { cartSubtotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 
@@ -90,6 +90,11 @@ export function CartDrawer() {
                         <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
                           {t("size")} {line.size} · {tpatch(line.patch)}
                         </p>
+                        {(line.name || line.number) && (
+                          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink">
+                            {t("personalization")}: {[line.name, line.number].filter(Boolean).join(" ")}
+                          </p>
+                        )}
                       </div>
                       <button
                         type="button"
@@ -122,7 +127,7 @@ export function CartDrawer() {
                         </button>
                       </div>
                       <span className="font-mono text-sm text-ink">
-                        {formatPrice(line.priceEur * line.quantity)}
+                        {formatPrice(lineUnitPrice(line) * line.quantity)}
                       </span>
                     </div>
                   </div>

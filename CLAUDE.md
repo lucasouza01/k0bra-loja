@@ -81,8 +81,13 @@ Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
   directly beneath the hero). Listing pages at `/new-arrivals`, `/jerseys`,
   `/clubs`, `/national-teams`, `/retro`.
 - **Product detail** at `/product/[slug]`: gallery, size (S–2XL), patch
-  (none/local/continental, free — no invented charges), quantity, size-guide
-  modal, Add to Bag, Quick Buy, FAQ accordion, "You May Also Like".
+  (none/local/continental, free), **personalization** (printed name + number,
+  like a real player — a flat **+€3** surcharge, shown transparently and
+  re-validated server-side at checkout, never a fabricated claim), quantity,
+  size-guide modal, Add to Bag, Quick Buy, FAQ accordion, "You May Also Like".
+  Personalization constants/sanitisers live in `catalog.ts`
+  (`PERSONALIZATION_EUR`, `sanitizeShirtName/Number`); cart price via
+  `lineUnitPrice`; stored on `OrderItem.nameOnShirt/numberOnShirt`.
 - **Cart/bag**: client-only store in `src/cart/` (`store.ts` +
   `useCart()` via `useSyncExternalStore`, localStorage-backed — **not** a secure
   or server-validated cart). Mini-cart drawer in `src/components/cart`.
@@ -112,10 +117,24 @@ identity), email notifications.
 - Storefront product/listing/home pages are `export const dynamic = "force-dynamic"`
   and read from the DB at request time.
 - **Admin** at `/admin` (route group `(admin)`, separate from the `(store)`
-  chrome): login, dashboard (stats + recent orders), products CRUD with a live
-  jersey preview, orders list + status updates. Auth is a single admin identity
-  from env (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) with a signed JWT cookie (`jose`,
-  `src/lib/auth.ts`); the `(dash)` layout guards every admin page.
+  chrome): a **12-module sidebar platform** (`src/lib/admin-nav.ts`) with an
+  honest per-module status badge (live / in progress / needs integration):
+  01 Overview (real metrics from orders), 02 Products (CRUD + live preview,
+  **CSV import/export**), 03 Inventory (stock + alerts), 04 Orders (full status
+  lifecycle), 05 Shipping·07 Payments·10 Customer Service (integration
+  scaffolds — never fake transactions/tracking), 06 Customers & 11 Analytics
+  (derived live from orders), 08 Discounts (planned), 09 Storefront (**live
+  category management** + planned content editing), 12 Settings (live config,
+  read-only). Auth is a single admin identity from env (`ADMIN_EMAIL` /
+  `ADMIN_PASSWORD`) with a signed JWT cookie (`jose`, `src/lib/auth.ts`); the
+  `(dash)` layout guards every admin page.
+- **Categories** are DB-backed (`Category` model, `src/lib/categories.ts`),
+  seeded with club/national/retro; the slug is stored on `Product.category` and
+  feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`.
+- **Runtime schema bootstrap**: `src/lib/db-bootstrap.ts` (`ensureSchema`) runs
+  the idempotent DDL in `src/lib/schema-sql.ts` on first request — including
+  `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so additive schema
+  changes reach an existing (live) database, not just a fresh one.
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`. `.env` is gitignored.
 

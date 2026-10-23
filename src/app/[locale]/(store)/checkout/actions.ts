@@ -1,6 +1,11 @@
 "use server";
 
-import type { Colorway } from "@/data/catalog";
+import {
+  personalizationEur,
+  sanitizeShirtName,
+  sanitizeShirtNumber,
+  type Colorway,
+} from "@/data/catalog";
 import { prisma } from "@/lib/prisma";
 import { createOrder } from "@/lib/orders";
 
@@ -13,7 +18,14 @@ export type PlaceOrderInput = {
   postal: string;
   country: string;
   deliveryMethod: string;
-  items: { productId: string; size: string; patch: string; quantity: number }[];
+  items: {
+    productId: string;
+    size: string;
+    patch: string;
+    quantity: number;
+    name?: string;
+    number?: string;
+  }[];
 };
 
 /**
@@ -42,6 +54,11 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
   const items = input.items.map((i) => {
     const p = byId.get(i.productId);
     if (!p) throw new Error("UNKNOWN_PRODUCT");
+    // Personalization is re-sanitised and re-priced server-side — never trusted
+    // from the client. The surcharge is folded into the authoritative unit price.
+    const name = sanitizeShirtName(i.name ?? "");
+    const number = sanitizeShirtNumber(i.number ?? "");
+    const surcharge = personalizationEur({ name, number });
     return {
       productId: p.id,
       team: p.team,
@@ -50,7 +67,9 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
       size: i.size,
       patch: i.patch,
       quantity: Math.max(1, Math.min(10, Math.round(i.quantity))),
-      priceEur: p.priceEur, // authoritative price from DB
+      priceEur: p.priceEur + surcharge, // authoritative price from DB + surcharge
+      nameOnShirt: name || null,
+      numberOnShirt: number || null,
       colorway: p.colorway as unknown as Colorway,
     };
   });

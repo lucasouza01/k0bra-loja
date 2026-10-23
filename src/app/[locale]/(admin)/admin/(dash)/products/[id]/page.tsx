@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { getProductById } from "@/lib/products";
+import { listCategories } from "@/lib/categories";
 import { deleteProductAction, updateProductAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +10,12 @@ export const metadata = { title: "Admin — Edit product" };
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = await getProductById(id);
+  const [product, categories] = await Promise.all([getProductById(id), listCategories(true)]);
   if (!product) notFound();
 
   const update = updateProductAction.bind(null, id);
   const remove = deleteProductAction.bind(null, id);
+  const cats = categories.map((c) => ({ slug: c.slug, label: c.label }));
 
   return (
     <>
@@ -22,7 +24,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       </Link>
       <h1 className="display mt-3 text-3xl text-ink">{product.team}</h1>
       <div className="mt-8">
-        <ProductForm action={update} product={product} submitLabel="Save changes" />
+        <ProductForm action={update} product={product} submitLabel="Save changes" categories={cats} />
       </div>
 
       <form action={remove} className="mt-10 border-t border-line pt-6">

@@ -43,6 +43,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
                     {i.kit} · {i.season} · {i.size} · {i.patch} · ×{i.quantity}
                   </span>
+                  {(i.nameOnShirt || i.numberOnShirt) && (
+                    <span className="mt-0.5 block font-mono text-[11px] uppercase tracking-[0.1em] text-ink">
+                      Print: {[i.nameOnShirt, i.numberOnShirt].filter(Boolean).join(" ")}
+                    </span>
+                  )}
                 </span>
                 <span className="font-mono text-sm text-ink">{formatPrice(i.priceEur * i.quantity)}</span>
               </li>

@@ -12,6 +12,8 @@ export type NewOrderItem = {
   patch: string;
   quantity: number;
   priceEur: number;
+  nameOnShirt?: string | null;
+  numberOnShirt?: string | null;
   colorway: Colorway;
 };
 
@@ -63,6 +65,8 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
               patch: i.patch,
               quantity: i.quantity,
               priceEur: i.priceEur,
+              nameOnShirt: i.nameOnShirt ?? null,
+              numberOnShirt: i.numberOnShirt ?? null,
               colorway: i.colorway as unknown as Prisma.InputJsonValue,
             })),
           },

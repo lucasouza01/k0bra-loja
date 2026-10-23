@@ -1,0 +1,64 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
+import { createCategory, deleteCategory, updateCategory, type CategoryInput } from "@/lib/categories";
+import { getSession } from "@/lib/auth";
+
+async function guard() {
+  if (!(await getSession())) redirect("/admin/login");
+}
+
+function slugify(s: string): string {
+  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function parse(formData: FormData): CategoryInput | null {
+  const label = String(formData.get("label") ?? "").trim();
+  const slug = slugify(String(formData.get("slug") ?? "") || label);
+  if (!label || !slug) return null;
+  return {
+    slug,
+    label,
+    description: String(formData.get("description") ?? "").trim(),
+    order: Math.round(Number(formData.get("order") ?? 0)) || 0,
+    active: formData.get("active") === "on",
+  };
+}
+
+export async function createCategoryAction(formData: FormData) {
+  await guard();
+  const input = parse(formData);
+  if (!input) redirect("/admin/storefront?err=invalid");
+  try {
+    await createCategory(input!);
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      redirect("/admin/storefront?err=slug");
+    }
+    redirect("/admin/storefront?err=save");
+  }
+  revalidatePath("/admin/storefront");
+  redirect("/admin/storefront");
+}
+
+export async function updateCategoryAction(id: string, formData: FormData) {
+  await guard();
+  const input = parse(formData);
+  if (!input) redirect("/admin/storefront?err=invalid");
+  try {
+    await updateCategory(id, input!);
+  } catch {
+    redirect("/admin/storefront?err=save");
+  }
+  revalidatePath("/admin/storefront");
+  redirect("/admin/storefront");
+}
+
+export async function deleteCategoryAction(id: string) {
+  await guard();
+  await deleteCategory(id);
+  revalidatePath("/admin/storefront");
+  redirect("/admin/storefront");
+}
