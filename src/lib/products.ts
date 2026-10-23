@@ -188,6 +188,11 @@ export async function deleteAllProducts() {
   return prisma.product.deleteMany({});
 }
 
+/** Bulk-set the status of every product (e.g. publish/unpublish all at once). */
+export async function setAllProductsStatus(status: ProductStatus) {
+  return prisma.product.updateMany({ data: { status } });
+}
+
 /** Create or update a product keyed by slug — used by the CSV import. */
 export async function upsertProductBySlug(input: ProductInput) {
   const data = toData(input);

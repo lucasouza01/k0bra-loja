@@ -5,6 +5,7 @@ import { getAllProducts } from "@/lib/products";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { cn } from "@/lib/cn";
 import { PageHeader } from "../_components/ui";
+import { publishAllAction, unpublishAllAction } from "./actions";
 
 const STATUS_CLS: Record<string, string> = {
   active: "bg-ink text-on-ink",
@@ -54,9 +55,30 @@ export default async function AdminProductsPage() {
           </div>
         }
       />
-      <p className="mb-6 -mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
-        {products.length} products
-      </p>
+      <div className="mb-6 -mt-2 flex flex-wrap items-center gap-3">
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+          {products.length} products · {products.filter((p) => (p.status ?? "active") === "active").length} active ·{" "}
+          {products.filter((p) => p.status === "draft").length} draft
+        </p>
+        <span className="flex gap-2">
+          <form action={publishAllAction}>
+            <button
+              type="submit"
+              className="h-8 bg-ink px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
+            >
+              Publish all
+            </button>
+          </form>
+          <form action={unpublishAllAction}>
+            <button
+              type="submit"
+              className="h-8 border border-line-strong px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              Set all to draft
+            </button>
+          </form>
+        </span>
+      </div>
 
       <div className="overflow-x-auto border border-line">
         <table className="w-full min-w-[720px] text-sm">

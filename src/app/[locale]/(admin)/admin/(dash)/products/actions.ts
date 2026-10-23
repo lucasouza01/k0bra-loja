@@ -7,6 +7,7 @@ import {
   createProduct,
   deleteAllProducts,
   deleteProduct,
+  setAllProductsStatus,
   updateProduct,
   upsertProductBySlug,
   type ProductInput,
@@ -129,6 +130,20 @@ export async function updateProductAction(
 export async function deleteProductAction(id: string) {
   await guard();
   await deleteProduct(id);
+  revalidatePath("/admin/products");
+  redirect("/admin/products");
+}
+
+export async function publishAllAction() {
+  await guard();
+  await setAllProductsStatus("active");
+  revalidatePath("/admin/products");
+  redirect("/admin/products");
+}
+
+export async function unpublishAllAction() {
+  await guard();
+  await setAllProductsStatus("draft");
   revalidatePath("/admin/products");
   redirect("/admin/products");
 }
