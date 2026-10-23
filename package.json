@@ -19,6 +19,8 @@
     "seed": "node --experimental-strip-types prisma/seed.ts"
   },
   "dependencies": {
+    "@neon/config": "^1.9.3",
+    "@neon/env": "^1.6.4",
     "@prisma/client": "^6.19.3",
     "jose": "^5.10.0",
     "next": "16.4.2",
