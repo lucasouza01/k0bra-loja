@@ -65,6 +65,7 @@ function mapProduct(p: Product): Jersey {
     sku: p.sku,
     status: (p.status as ProductStatus) ?? "active",
     imageUrl: p.imageUrl,
+    images: p.images ?? [],
     sizes: p.sizes,
     stock: p.stock,
     stockBySize: (p.stockBySize as Record<string, number> | null) ?? null,
@@ -145,6 +146,7 @@ export type ProductInput = {
   sku?: string | null;
   status?: ProductStatus;
   imageUrl?: string | null;
+  images?: string[] | null;
   stock: number;
   stockBySize?: Record<string, number> | null;
   isNew: boolean;
@@ -160,6 +162,7 @@ function toData(input: ProductInput) {
     sku: input.sku ?? null,
     status: input.status ?? "active",
     imageUrl: input.imageUrl ?? null,
+    images: input.images ?? [],
     stockBySize: input.stockBySize
       ? (input.stockBySize as unknown as Prisma.InputJsonValue)
       : Prisma.DbNull,
@@ -189,7 +192,7 @@ export async function upsertProductBySlug(input: ProductInput) {
 
 export const PRODUCT_CSV_HEADER = [
   "slug", "title", "team", "category", "kit", "season", "priceEur", "salePriceEur",
-  "costEur", "sku", "status", "imageUrl", "stock", "stockBySize", "isNew", "sizes",
+  "costEur", "sku", "status", "imageUrl", "images", "stock", "stockBySize", "isNew", "sizes",
   "primary", "secondary", "number", "numberColor", "pattern", "description",
 ] as const;
 
@@ -203,7 +206,8 @@ function stockBySizeToStr(sbs?: Record<string, number> | null): string {
 export function productToCsvRow(j: Jersey): (string | number | boolean)[] {
   return [
     j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.salePriceEur ?? "",
-    j.costEur ?? "", j.sku ?? "", j.status ?? "active", j.imageUrl ?? "", j.stock,
+    j.costEur ?? "", j.sku ?? "", j.status ?? "active", j.imageUrl ?? "",
+    (j.images ?? []).join("|"), j.stock,
     stockBySizeToStr(j.stockBySize), j.isNew, j.sizes.join("|"),
     j.colorway.primary, j.colorway.secondary, j.colorway.number, j.colorway.numberColor, j.colorway.pattern,
     j.description,

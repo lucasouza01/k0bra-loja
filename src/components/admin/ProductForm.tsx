@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
-import { ImageField } from "./ImageField";
+import { ImageGalleryField } from "./ImageGalleryField";
 import { PRODUCT_STATUSES, SIZES, type Jersey, type Pattern } from "@/data/catalog";
 import type { ProductFormState } from "@/app/[locale]/(admin)/admin/(dash)/products/actions";
 
@@ -132,8 +132,17 @@ export function ProductForm({
         </fieldset>
 
         <div className={`${label} sm:col-span-2`}>
-          Product image (real photo — replaces the generated graphic)
-          <ImageField name="imageUrl" defaultValue={product?.imageUrl} />
+          Product images (front, back, detail… — replace the generated graphic)
+          <ImageGalleryField
+            name="images"
+            defaultValue={
+              product?.images && product.images.length
+                ? product.images
+                : product?.imageUrl
+                  ? [product.imageUrl]
+                  : []
+            }
+          />
         </div>
         <label className={`${label} flex-row items-center gap-2`}>
           <input name="isNew" type="checkbox" defaultChecked={product?.isNew ?? false} className="accent-ink" /> New arrival

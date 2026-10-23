@@ -37,7 +37,8 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const sku = get("sku") || null;
   const statusRaw = get("status");
   const status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
-  const imageUrl = get("imageUrl") || null;
+  const images = formData.getAll("images").map((v) => String(v).trim()).filter(Boolean);
+  const imageUrl = images[0] ?? null; // primary = first gallery image
   const isNew = formData.get("isNew") === "on";
   const sizes = formData.getAll("sizes").map(String);
 
@@ -83,7 +84,7 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   return {
     input: {
       slug, title, team, description, category, kit, season, priceEur, salePriceEur,
-      costEur, sku, status, imageUrl, stock,
+      costEur, sku, status, imageUrl, images, stock,
       stockBySize: hasPerSize ? stockBySize : null,
       isNew, sizes, colorway,
     },
@@ -161,6 +162,10 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
   const statusRaw = (cols.status ?? "").trim().toLowerCase();
   const status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
 
+  const imagesList = (cols.images ?? "").split("|").map((s) => s.trim()).filter(Boolean);
+  const primaryImage = imagesList[0] ?? ((cols.imageUrl ?? "").trim() || null);
+  const allImages = imagesList.length ? imagesList : primaryImage ? [primaryImage] : [];
+
   const sizes = (cols.sizes ?? "").split(/[|;]/).map((s) => s.trim()).filter(Boolean);
   if (sizes.length === 0) return { error: "no sizes" };
 
@@ -197,7 +202,8 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
       costEur,
       sku: (cols.sku ?? "").trim() || null,
       status,
-      imageUrl: (cols.imageUrl ?? "").trim() || null,
+      imageUrl: primaryImage,
+      images: allImages,
       stock,
       stockBySize: hasPerSize ? stockBySize : null,
       isNew: /^(true|1|yes|y)$/i.test((cols.isNew ?? "").trim()),

@@ -42,8 +42,10 @@ export type Jersey = {
   sku?: string | null;
   /** Publication state: "active" (public), "draft" or "archived" (hidden). */
   status?: ProductStatus;
-  /** Optional real product photo URL; falls back to the generated graphic. */
+  /** Optional primary product photo URL; falls back to the generated graphic. */
   imageUrl?: string | null;
+  /** Optional gallery of photo URLs (front, back, detail…). */
+  images?: string[] | null;
   sizes: string[];
   /** Illustrative inventory count — mock data, not authoritative. */
   stock: number;
@@ -52,6 +54,13 @@ export type Jersey = {
   isNew: boolean;
   colorway: Colorway;
 };
+
+/** All photo URLs for a product: the gallery when present, else the primary. */
+export function galleryImages(j: Pick<Jersey, "images" | "imageUrl">): string[] {
+  if (j.images && j.images.length) return j.images.filter(Boolean);
+  if (j.imageUrl) return [j.imageUrl];
+  return [];
+}
 
 export type ProductStatus = "active" | "draft" | "archived";
 export const PRODUCT_STATUSES: ProductStatus[] = ["active", "draft", "archived"];

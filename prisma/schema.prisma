@@ -25,7 +25,8 @@ model Product {
   costEur     Int?
   sku         String?
   status      String   @default("active") // "active" | "draft" | "archived"
-  imageUrl    String?
+  imageUrl    String? // primary image (first of images; used for cards/thumbnails)
+  images      String[] @default([]) // full gallery: front, back, detail, …
   stock       Int      @default(0) // total; kept in sync with stockBySize when present
   stockBySize Json? // { "S": 10, "M": 4, ... } per-size counts
   isNew       Boolean  @default(false)

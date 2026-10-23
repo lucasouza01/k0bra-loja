@@ -39,9 +39,13 @@ prices & labels. Wordmark is text-based **K0bra** (`tone` prop for dark bands).
 
 ### Imagery — important
 
-Products can now carry a **real photo** (`Product.imageUrl`) — set via URL or
-uploaded to **Vercel Blob** (`/api/admin/upload`, needs `BLOB_READ_WRITE_TOKEN`;
-falls back to URL-paste when absent). `src/components/ui/ProductImage.tsx`
+Products can carry **real photos** — a gallery `Product.images` (front, back,
+detail…) with `Product.imageUrl` as the primary (first image, used on cards).
+Images are added by URL or uploaded to **Vercel Blob** (`/api/admin/upload`,
+needs `BLOB_READ_WRITE_TOKEN`; falls back to URL-paste when absent) via
+`ImageGalleryField`. The PDP shows switchable thumbnails when there are 2+
+photos. `galleryImages()` in `catalog.ts` resolves the list.
+`src/components/ui/ProductImage.tsx`
 renders the photo when present and otherwise falls back to the parametric SVG
 `JerseyGraphic.tsx` (drawn from the `colorway`: `primary`, `secondary`,
 `number`, `numberColor`, `pattern`). Real images use a plain `<img>` (any host,

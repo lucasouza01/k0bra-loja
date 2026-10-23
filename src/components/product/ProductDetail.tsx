@@ -12,6 +12,7 @@ import {
   CAT_SLUG,
   effectivePrice,
   formatPrice,
+  galleryImages,
   isOnSale,
   PATCH_OPTIONS,
   PERSONALIZATION_EUR,
@@ -42,9 +43,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const [pname, setPname] = useState("");
   const [pnumber, setPnumber] = useState("");
   const [view, setView] = useState<View>("front");
+  const [imgIndex, setImgIndex] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
   const [error, setError] = useState(false);
 
+  const photos = galleryImages(jersey);
+  const activePhoto = photos[Math.min(imgIndex, Math.max(0, photos.length - 1))];
   const personalized = pname.trim() !== "" || pnumber.trim() !== "";
   const onSale = isOnSale(jersey);
   const base = effectivePrice(jersey);
@@ -80,9 +84,9 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
               <Badge tone="solid">{tprod("sale")} −{salePercent(jersey)}%</Badge>
             </div>
           )}
-          {jersey.imageUrl ? (
+          {activePhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={jersey.imageUrl} alt={jersey.title} className="h-full w-full object-contain p-6" />
+            <img src={activePhoto} alt={jersey.title} className="h-full w-full object-contain p-6" />
           ) : view === "detail" ? (
             <div
               className="h-full w-full"
@@ -99,30 +103,54 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             />
           )}
         </div>
-        <div className={cn("mt-3 flex gap-3", jersey.imageUrl && "hidden")}>
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setView(v)}
-              aria-label={t(`views.${v}`)}
-              aria-pressed={view === v}
-              className={cn(
-                "flex h-20 w-20 items-center justify-center overflow-hidden border bg-cloud transition-colors",
-                view === v ? "border-ink" : "border-line hover:border-line-strong",
-              )}
-            >
-              {v === "detail" ? (
-                <span
-                  className="h-full w-full"
-                  style={{ background: `linear-gradient(135deg, ${jersey.colorway.primary} 50%, ${jersey.colorway.secondary} 50%)` }}
-                />
-              ) : (
-                <JerseyGraphic colorway={jersey.colorway} seed={`thumb-${jersey.id}-${v}`} className={cn("h-full w-full p-2", v === "back" && "scale-125")} />
-              )}
-            </button>
-          ))}
-        </div>
+
+        {photos.length > 1 ? (
+          /* Real photo gallery: a thumbnail per image. */
+          <div className="mt-3 flex flex-wrap gap-3">
+            {photos.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setImgIndex(i)}
+                aria-label={`${jersey.title} ${i + 1}`}
+                aria-pressed={i === imgIndex}
+                className={cn(
+                  "flex h-20 w-20 items-center justify-center overflow-hidden border bg-cloud transition-colors",
+                  i === imgIndex ? "border-ink" : "border-line hover:border-line-strong",
+                )}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" className="h-full w-full object-contain p-1" />
+              </button>
+            ))}
+          </div>
+        ) : photos.length === 0 ? (
+          /* No photos: generated front / back / fabric views. */
+          <div className="mt-3 flex gap-3">
+            {VIEWS.map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setView(v)}
+                aria-label={t(`views.${v}`)}
+                aria-pressed={view === v}
+                className={cn(
+                  "flex h-20 w-20 items-center justify-center overflow-hidden border bg-cloud transition-colors",
+                  view === v ? "border-ink" : "border-line hover:border-line-strong",
+                )}
+              >
+                {v === "detail" ? (
+                  <span
+                    className="h-full w-full"
+                    style={{ background: `linear-gradient(135deg, ${jersey.colorway.primary} 50%, ${jersey.colorway.secondary} 50%)` }}
+                  />
+                ) : (
+                  <JerseyGraphic colorway={jersey.colorway} seed={`thumb-${jersey.id}-${v}`} className={cn("h-full w-full p-2", v === "back" && "scale-125")} />
+                )}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Buy box */}
