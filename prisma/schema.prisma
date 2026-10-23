@@ -1,0 +1,66 @@
+// K0bra store database (PostgreSQL via Prisma).
+// Products power the storefront; orders are recorded at checkout (no payment is
+// processed — orders are created as PENDING/unpaid).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  team        String
+  description String
+  category    String // "club" | "national" | "retro"
+  kit         String // "home" | "away" | "third" | "retro"
+  season      String
+  priceEur    Int
+  stock       Int      @default(0)
+  isNew       Boolean  @default(false)
+  sizes       String[]
+  colorway    Json // { primary, secondary, number, numberColor, pattern }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  email          String
+  firstName      String
+  lastName       String
+  address        String
+  city           String
+  postal         String
+  country        String
+  deliveryMethod String      @default("standard")
+  status         String      @default("PENDING") // PENDING | SHIPPED | CANCELLED
+  subtotalEur    Int
+  createdAt      DateTime    @default(now())
+  items          OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  productId String?
+  team      String
+  kit       String
+  season    String
+  size      String
+  patch     String
+  quantity  Int
+  priceEur  Int
+  colorway  Json
+
+  @@index([orderId])
+}

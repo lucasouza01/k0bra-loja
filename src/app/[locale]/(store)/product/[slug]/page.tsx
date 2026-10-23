@@ -4,14 +4,9 @@ import { Container } from "@/components/ui/Container";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { RelatedJerseys } from "@/components/product/RelatedJerseys";
-import { getJersey, jerseys } from "@/data/catalog";
-import { routing } from "@/i18n/routing";
+import { getProductBySlug, getRelatedProducts } from "@/lib/products";
 
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) =>
-    jerseys.map((j) => ({ locale, slug: j.slug })),
-  );
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -19,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { slug } = await params;
-  const jersey = getJersey(slug);
+  const jersey = await getProductBySlug(slug);
   return jersey ? { title: jersey.title } : {};
 }
 
@@ -31,9 +26,10 @@ export default async function ProductPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const jersey = getJersey(slug);
+  const jersey = await getProductBySlug(slug);
   if (!jersey) notFound();
 
+  const related = await getRelatedProducts(jersey, 4);
   const t = await getTranslations({ locale, namespace: "faq" });
 
   return (
@@ -51,7 +47,7 @@ export default async function ProductPage({
         </Container>
       </section>
 
-      <RelatedJerseys jersey={jersey} />
+      <RelatedJerseys items={related} />
     </>
   );
 }

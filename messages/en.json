@@ -281,7 +281,7 @@
   "checkout": {
     "eyebrow": "Checkout",
     "title": "Checkout",
-    "previewBanner": "Checkout preview — payment integration is not configured, so no order can be placed.",
+    "previewBanner": "No payment integration — orders are recorded as pending/unpaid (no charge is taken).",
     "empty": "Your bag is empty.",
     "browse": "Shop jerseys",
     "shipping": "Shipping information",
@@ -314,7 +314,18 @@
     "shippingLine": "Shipping",
     "total": "Total",
     "placeOrderDisabled": "Payment not configured",
-    "previewNote": "This is a visual checkout preview. No order is placed and no payment is taken."
+    "previewNote": "This is a visual checkout preview. No order is placed and no payment is taken.",
+    "placeOrder": "Place Order",
+    "placing": "Placing…",
+    "errorRequired": "Please fill in all shipping fields.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "successTitle": "Order received",
+    "successBody": "Thanks! Your order has been recorded as pending. No payment was taken — this store has no payment integration yet.",
+    "successOrder": "Order number",
+    "successStatus": "Confirmation",
+    "successContinue": "Continue shopping",
+    "successTrack": "Track order",
+    "unpaidNote": "No payment is taken. Your order is recorded as pending/unpaid for demonstration."
   },
   "track": {
     "eyebrow": "Orders",

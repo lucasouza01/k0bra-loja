@@ -1,68 +1,55 @@
-# K0bra — Phase 1
+# K0bra
 
-Global streetwear storefront for **K0bra**, a brand with its own football-lifestyle
-designs. Phase 1 is the foundation and brand identity: a localised marketing
-front end with static placeholder content. No commerce back end yet.
+A premium, original **football-jersey e-commerce store** — Next.js 16 (App Router,
+TypeScript), Tailwind v4, next-intl (en/pt/es/fr), PostgreSQL + Prisma.
 
-- **Next.js 16** (App Router, TypeScript)
-- **Tailwind CSS v4** (design tokens via `@theme`)
-- **next-intl** (en / pt / es / fr, browser auto-detection)
-- Runs on a **standard Node server** (`next build` + `next start`, e.g. Hostinger)
-
-See [`CLAUDE.md`](./CLAUDE.md) for the brand/design system and conventions.
+Storefront (catalog with instant filters, product pages, cart, checkout) **plus a
+real admin dashboard** at `/admin` to manage products and orders. All teams,
+jerseys and imagery are invented/original — no real clubs, crests or brands. No
+payment integration: orders are recorded as PENDING/unpaid and no payment is
+simulated.
 
 ## Run locally
 
+Requires **Node 20+** and a **PostgreSQL** database.
+
 ```bash
 npm install
-npm run dev     # http://localhost:3000  (redirects to your browser's locale)
+cp .env.example .env        # then edit DATABASE_URL + the admin vars
+npx prisma migrate deploy   # create tables
+npm run db:seed             # load the 17 demo jerseys
+npm run dev                 # http://localhost:3000
 ```
 
-Other scripts:
+- Store: `http://localhost:3000`
+- Admin: `http://localhost:3000/admin` (sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`)
 
-```bash
-npm run build   # production build
-npm run start   # serve the production build
-npm run lint    # eslint
-```
+## Deploy (Vercel + Neon)
 
-## Routes
+The live site needs a hosted Postgres.
 
-- `/` — homepage (English, the default locale, served without a prefix)
-- `/pt`, `/es`, `/fr` — localised homepages
-- `/drops`, `/retro`, `/nations`, `/jackets`, `/essentials`, `/sale` — collection
-  placeholder pages (prefixed per locale, e.g. `/es/retro`)
-- `/terms`, `/privacy`, `/cookies`, `/shipping`, `/returns`, `/faq`, `/contact`
-  — placeholder pages, present in every locale
+1. Create a free **Neon** (or Supabase) Postgres; copy the pooled connection string.
+2. In Vercel → Project → Settings → **Environment Variables**, set:
+   - `DATABASE_URL` — the Neon pooled URL (with `sslmode=require`)
+   - `AUTH_SECRET` — a long random string (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — your admin login
+3. Run migrations + seed once against the hosted DB:
+   ```bash
+   DATABASE_URL="<neon-url>" npx prisma migrate deploy
+   DATABASE_URL="<neon-url>" npm run db:seed
+   ```
+4. Redeploy. The admin is at `https://your-domain/admin`.
 
-First visit is redirected to the locale from the `Accept-Language` header.
+## Scripts
 
-## Project structure
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Local dev server |
+| `npm run build` | `prisma generate` + production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | `prisma migrate deploy` |
+| `npm run db:seed` | Seed the 17 demo jerseys |
+| `npm run db:studio` | Prisma Studio (DB GUI) |
 
-```
-messages/{en,pt,es,fr}.json   All user-facing copy (brand lines stay English)
-src/
-  app/[locale]/               Localised App Router routes
-  components/ui/              Button, ProductCard, SectionHeader, Badge, Container, Icons
-  components/layout/          AnnouncementBar, Navbar, MobileMenu, LocaleCurrencySelector, Footer, …
-  components/home/            Hero, CollectionGrid, BestSellers, Manifesto, Reviews, TrustStrip, Newsletter
-  data/placeholder.ts         Static placeholder collections / products / reviews
-  i18n/                       next-intl routing, request config, navigation helpers
-  lib/                        fonts, design helpers, currency store
-  proxy.ts                    Locale detection middleware (Next 16 "proxy")
-```
-
-## Phase 1 scope
-
-**Placeholder / UI-only:** all product, collection and review content; the search,
-account and cart controls (cart counter is a static `0`); the newsletter form; and
-the currency selector (it only *stores* the choice — prices stay in their base
-currency, no conversion).
-
-**Not built yet** (later phases): database, product data model, cart, checkout,
-currency conversion, dashboard.
-
-## Content rules
-
-Only invented product/collection names and generic imagery. No real clubs, crests,
-national teams, federations, sponsors or sportswear brands anywhere.
+See [`CLAUDE.md`](./CLAUDE.md) for architecture and conventions.

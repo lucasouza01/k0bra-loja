@@ -1,18 +1,14 @@
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { routing } from "@/i18n/routing";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
-import { jerseysForSlug, LISTING_SLUGS } from "@/data/catalog";
+import { LISTING_SLUGS, type Jersey } from "@/data/catalog";
+import { getProductsForListing } from "@/lib/products";
+
+export const dynamic = "force-dynamic";
 
 const VALID = new Set<string>(LISTING_SLUGS);
-
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) =>
-    LISTING_SLUGS.map((listing) => ({ locale, listing })),
-  );
-}
 
 export async function generateMetadata({
   params,
@@ -25,11 +21,9 @@ export async function generateMetadata({
   return { title: t(`${listing}.title`) };
 }
 
-/** Inner (sync) view so we can use the `useTranslations` hook. */
-function ListingView({ slug }: { slug: string }) {
+function ListingView({ slug, products }: { slug: string; products: Jersey[] }) {
   const t = useTranslations("listings");
   const tc = useTranslations("listingPage");
-  const products = jerseysForSlug(slug);
 
   return (
     <section className="py-16">
@@ -49,10 +43,6 @@ function ListingView({ slug }: { slug: string }) {
             {tc("empty")}
           </p>
         )}
-
-        <div className="mt-10 border border-line bg-cloud p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.12em] text-faint">{tc("note")}</p>
-        </div>
       </Container>
     </section>
   );
@@ -66,5 +56,6 @@ export default async function ListingPage({
   const { locale, listing } = await params;
   setRequestLocale(locale);
   if (!VALID.has(listing)) notFound();
-  return <ListingView slug={listing} />;
+  const products = await getProductsForListing(listing);
+  return <ListingView slug={listing} products={products} />;
 }

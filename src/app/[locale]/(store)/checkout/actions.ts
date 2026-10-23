@@ -1,0 +1,69 @@
+"use server";
+
+import type { Colorway } from "@/data/catalog";
+import { prisma } from "@/lib/prisma";
+import { createOrder } from "@/lib/orders";
+
+export type PlaceOrderInput = {
+  email: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+  postal: string;
+  country: string;
+  deliveryMethod: string;
+  items: { productId: string; size: string; patch: string; quantity: number }[];
+};
+
+/**
+ * Record an order from a checkout submission. NO payment is processed — the
+ * order is stored as PENDING / unpaid. Prices and product details are taken
+ * from the database (authoritative), never trusted from the client.
+ */
+export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber: string }> {
+  const customer = [
+    input.firstName,
+    input.lastName,
+    input.email,
+    input.address,
+    input.city,
+    input.postal,
+    input.country,
+  ];
+  if (customer.some((v) => !v || !v.trim())) throw new Error("MISSING_FIELDS");
+  if (!input.email.includes("@")) throw new Error("MISSING_FIELDS");
+  if (!input.items?.length) throw new Error("EMPTY");
+
+  const ids = [...new Set(input.items.map((i) => i.productId))];
+  const products = await prisma.product.findMany({ where: { id: { in: ids } } });
+  const byId = new Map(products.map((p) => [p.id, p]));
+
+  const items = input.items.map((i) => {
+    const p = byId.get(i.productId);
+    if (!p) throw new Error("UNKNOWN_PRODUCT");
+    return {
+      productId: p.id,
+      team: p.team,
+      kit: p.kit,
+      season: p.season,
+      size: i.size,
+      patch: i.patch,
+      quantity: Math.max(1, Math.min(10, Math.round(i.quantity))),
+      priceEur: p.priceEur, // authoritative price from DB
+      colorway: p.colorway as unknown as Colorway,
+    };
+  });
+
+  return createOrder({
+    email: input.email.trim(),
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+    address: input.address.trim(),
+    city: input.city.trim(),
+    postal: input.postal.trim(),
+    country: input.country.trim(),
+    deliveryMethod: input.deliveryMethod,
+    items,
+  });
+}

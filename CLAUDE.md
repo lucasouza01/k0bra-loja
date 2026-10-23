@@ -57,12 +57,13 @@ arrive later, swap the graphic for `next/image` inside `JerseyCard`.
 - **All user-facing copy lives in `messages/{en,pt,es,fr}.json`.** Never hardcode
   display strings. Brand lines (the wordmark, the hero headline "Built for the
   love of the game.", the footer brand line) stay English in every locale.
-- **Data** is static mock data in `src/data/catalog.ts` (invented teams, jerseys,
-  categories, colourways). Nav + routes in `src/lib/nav.ts`.
+- **Data** now lives in **PostgreSQL** (Prisma). `src/data/catalog.ts` holds the
+  types, constants (SIZES, PATCH_OPTIONS, FILTERS, CAT_SLUG) and the seed array;
+  the storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
 - **i18n**: `en` (default, unprefixed), `pt`, `es`, `fr`; detection in
   `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.ts`.
 - Nav: **New Arrivals · Jerseys · Clubs · National Teams · Retro**; right side
-  Search / Account / Bag (bag counter is a static `0`).
+  Search / Account / Bag (live count, opens the cart drawer).
 - Mobile-first, semantic HTML, keyboard-accessible, AA contrast, reduced-motion
   respected, no horizontal overflow.
 
@@ -85,9 +86,10 @@ Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
 - **Cart/bag**: client-only store in `src/cart/` (`store.ts` +
   `useCart()` via `useSyncExternalStore`, localStorage-backed — **not** a secure
   or server-validated cart). Mini-cart drawer in `src/components/cart`.
-- **Checkout** at `/checkout`: shipping form, delivery options, order summary,
-  price breakdown. **No payment integration** → it is a clearly-labelled preview;
-  the place-order button is disabled and **no payment is ever simulated**.
+- **Checkout** at `/checkout`: shipping form, delivery options, order summary.
+  Placing an order **creates a real PENDING/unpaid order in the DB** (prices are
+  re-validated server-side in `checkout/actions.ts`). **No payment integration** —
+  this is stated clearly and **no payment is ever simulated**.
 - `/track-order` (labelled placeholder), `/faq`, `/size-guide`, `/about`, and a
   mock-labelled "Recently Shipped" homepage section.
 
@@ -98,14 +100,48 @@ confirmations, inventory availability, delivery times, charges, or successful
 payments. Mock data must stay labelled as such. Validate configs/prices/
 inventory server-side if/when real functionality is added.
 
-**Still not built** (do not add unless asked): any backend / database, real
-payment processing, real inventory & order management, authentication / accounts.
+**Still not built** (do not add unless asked): real payment processing, real
+carrier/shipping integration, multi-user accounts (the admin is a single env
+identity), email notifications.
+
+## Backend, admin & database
+
+- **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,
+  `OrderItem`. Access layers: `src/lib/products.ts`, `src/lib/orders.ts`
+  (both `server-only`). Client singleton in `src/lib/prisma.ts`.
+- Storefront product/listing/home pages are `export const dynamic = "force-dynamic"`
+  and read from the DB at request time.
+- **Admin** at `/admin` (route group `(admin)`, separate from the `(store)`
+  chrome): login, dashboard (stats + recent orders), products CRUD with a live
+  jersey preview, orders list + status updates. Auth is a single admin identity
+  from env (`ADMIN_EMAIL` / `ADMIN_PASSWORD`) with a signed JWT cookie (`jose`,
+  `src/lib/auth.ts`); the `(dash)` layout guards every admin page.
+- **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
+  `ADMIN_EMAIL`, `ADMIN_PASSWORD`. `.env` is gitignored.
+
+## Deployment (Vercel + Neon)
+
+The live site needs a Postgres database. On Vercel: create a **Neon** (or
+Supabase) Postgres, set the four env vars above (`DATABASE_URL` = the pooled
+Neon URL), then run migrations + seed once:
+
+```bash
+# with DATABASE_URL pointing at the hosted DB:
+npx prisma migrate deploy
+npm run db:seed
+```
+
+`postinstall` runs `prisma generate`; `build` runs `prisma generate && next build`.
 
 ## Commands
 
 ```bash
-npm run dev     # local dev (http://localhost:3000)
-npm run build   # production build
-npm run start   # serve the production build
-npm run lint    # eslint
+npm run dev        # local dev (http://localhost:3000)
+npm run build      # prisma generate + production build
+npm run start      # serve the production build
+npm run lint       # eslint
+npm run db:migrate # prisma migrate deploy
+npm run db:seed    # seed the 17 jerseys
 ```
+
+Local DB: a Postgres must be running and `DATABASE_URL` set in `.env`.

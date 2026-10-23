@@ -4,27 +4,28 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
-import { FILTERS, jerseys, type CategoryId } from "@/data/catalog";
+import { FILTERS, type CategoryId, type Jersey } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 
 type Filter = "all" | CategoryId;
 
 /**
  * Product catalogue with instant, client-side category filtering (no reload).
- * Sits directly beneath the hero.
+ * Products are loaded from the database by the server and passed in. Sits
+ * directly beneath the hero.
  */
-export function ProductCatalog() {
+export function ProductCatalog({ products }: { products: Jersey[] }) {
   const t = useTranslations("catalog");
   const tf = useTranslations("filters");
   const [active, setActive] = useState<Filter>("all");
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: jerseys.length, club: 0, national: 0, retro: 0 };
-    for (const j of jerseys) c[j.category] += 1;
+    const c: Record<string, number> = { all: products.length, club: 0, national: 0, retro: 0 };
+    for (const j of products) c[j.category] += 1;
     return c;
-  }, []);
+  }, [products]);
 
-  const shown = active === "all" ? jerseys : jerseys.filter((j) => j.category === active);
+  const shown = active === "all" ? products : products.filter((j) => j.category === active);
 
   return (
     <section id="catalog" className="scroll-mt-24 py-20">

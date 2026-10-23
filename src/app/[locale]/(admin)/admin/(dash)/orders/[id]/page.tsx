@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { formatPrice, type Colorway } from "@/data/catalog";
+import { getOrder } from "@/lib/orders";
+import { setStatusAction } from "../actions";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Admin — Order" };
+
+const STATUSES = ["PENDING", "SHIPPED", "CANCELLED"];
+
+export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const order = await getOrder(id);
+  if (!order) notFound();
+
+  const update = setStatusAction.bind(null, id);
+
+  return (
+    <>
+      <Link href="/admin/orders" className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink">
+        ← Orders
+      </Link>
+      <h1 className="display mt-3 text-3xl text-ink">{order.orderNumber}</h1>
+      <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+        {new Date(order.createdAt).toISOString().slice(0, 16).replace("T", " ")} · unpaid
+      </p>
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-ink">Items</h2>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {order.items.map((i) => (
+              <li key={i.id} className="flex items-center gap-3 py-4">
+                <span className="h-14 w-12 shrink-0 border border-line bg-cloud">
+                  <JerseyGraphic colorway={i.colorway as unknown as Colorway} seed={`ord-${i.id}`} className="h-full w-full p-1" />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-sm font-semibold text-ink">{i.team}</span>
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+                    {i.kit} · {i.season} · {i.size} · {i.patch} · ×{i.quantity}
+                  </span>
+                </span>
+                <span className="font-mono text-sm text-ink">{formatPrice(i.priceEur * i.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex justify-between border-b border-line pb-4 text-base">
+            <span className="font-semibold text-ink">Subtotal</span>
+            <span className="font-mono text-ink">{formatPrice(order.subtotalEur)}</span>
+          </div>
+        </div>
+
+        <div className="space-y-8">
+          <div>
+            <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-ink">Status</h2>
+            <form action={update} className="mt-4 flex items-center gap-3">
+              <select name="status" defaultValue={order.status} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink">
+                {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+              <button type="submit" className="h-11 bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-on-ink transition-colors hover:bg-ink-2">
+                Update
+              </button>
+            </form>
+          </div>
+
+          <div>
+            <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-ink">Customer</h2>
+            <dl className="mt-4 space-y-1 text-sm text-mute">
+              <dd className="text-ink">{order.firstName} {order.lastName}</dd>
+              <dd>{order.email}</dd>
+              <dd>{order.address}</dd>
+              <dd>{order.postal} {order.city}</dd>
+              <dd>{order.country}</dd>
+              <dd className="pt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Delivery: {order.deliveryMethod}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -281,7 +281,7 @@
   "checkout": {
     "eyebrow": "Checkout",
     "title": "Finalizar Compra",
-    "previewBanner": "Pré-visualização de checkout — a integração de pagamento não está configurada, por isso não é possível concluir encomendas.",
+    "previewBanner": "Sem integração de pagamento — as encomendas ficam registadas como pendentes/não pagas (nenhum valor é cobrado).",
     "empty": "O teu saco está vazio.",
     "browse": "Ver camisolas",
     "shipping": "Informação de envio",
@@ -314,7 +314,18 @@
     "shippingLine": "Envio",
     "total": "Total",
     "placeOrderDisabled": "Pagamento não configurado",
-    "previewNote": "Esta é uma pré-visualização visual do checkout. Nenhuma encomenda é concluída e nenhum pagamento é cobrado."
+    "previewNote": "Esta é uma pré-visualização visual do checkout. Nenhuma encomenda é concluída e nenhum pagamento é cobrado.",
+    "placeOrder": "Fazer Encomenda",
+    "placing": "A processar…",
+    "errorRequired": "Por favor preenche todos os campos de envio.",
+    "errorGeneric": "Algo correu mal. Tenta novamente.",
+    "successTitle": "Encomenda recebida",
+    "successBody": "Obrigado! A tua encomenda foi registada como pendente. Nenhum pagamento foi cobrado — esta loja ainda não tem integração de pagamento.",
+    "successOrder": "Número da encomenda",
+    "successStatus": "Confirmação",
+    "successContinue": "Continuar a comprar",
+    "successTrack": "Seguir encomenda",
+    "unpaidNote": "Nenhum pagamento é cobrado. A tua encomenda fica registada como pendente/não paga, para demonstração."
   },
   "track": {
     "eyebrow": "Encomendas",

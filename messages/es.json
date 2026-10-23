@@ -281,7 +281,7 @@
   "checkout": {
     "eyebrow": "Pago",
     "title": "Finalizar Compra",
-    "previewBanner": "Vista previa del pago — la integración de pago no está configurada, así que no se puede realizar ningún pedido.",
+    "previewBanner": "Sin integración de pago — los pedidos se registran como pendientes/no pagados (no se cobra nada).",
     "empty": "Tu bolsa está vacía.",
     "browse": "Ver camisetas",
     "shipping": "Información de envío",
@@ -314,7 +314,18 @@
     "shippingLine": "Envío",
     "total": "Total",
     "placeOrderDisabled": "Pago no configurado",
-    "previewNote": "Esta es una vista previa visual del pago. No se realiza ningún pedido ni se cobra ningún pago."
+    "previewNote": "Esta es una vista previa visual del pago. No se realiza ningún pedido ni se cobra ningún pago.",
+    "placeOrder": "Realizar Pedido",
+    "placing": "Procesando…",
+    "errorRequired": "Por favor completa todos los campos de envío.",
+    "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "successTitle": "Pedido recibido",
+    "successBody": "¡Gracias! Tu pedido se ha registrado como pendiente. No se cobró ningún pago — esta tienda aún no tiene integración de pago.",
+    "successOrder": "Número de pedido",
+    "successStatus": "Confirmación",
+    "successContinue": "Seguir comprando",
+    "successTrack": "Seguir pedido",
+    "unpaidNote": "No se cobra ningún pago. Tu pedido se registra como pendiente/no pagado, para demostración."
   },
   "track": {
     "eyebrow": "Pedidos",

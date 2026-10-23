@@ -5,30 +5,76 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { useCart } from "@/cart/useCart";
-import { cartSubtotal } from "@/cart/store";
+import { cartSubtotal, clearCart } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
+import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
 
 const FIELDS = ["firstName", "lastName", "email", "address", "city", "postal", "country"] as const;
+type Field = (typeof FIELDS)[number];
+const emptyForm: Record<Field, string> = {
+  firstName: "", lastName: "", email: "", address: "", city: "", postal: "", country: "",
+};
 
-/** Checkout preview. UI only — no payment integration, so no order is ever placed. */
 export function CheckoutClient() {
   const t = useTranslations("checkout");
   const tkit = useTranslations("kit");
   const tpatch = useTranslations("patch");
   const { lines, open } = useCart();
+
+  const [form, setForm] = useState<Record<Field, string>>(emptyForm);
   const [delivery, setDelivery] = useState<"standard" | "express">("standard");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
   const subtotal = cartSubtotal({ lines, open });
+
+  async function onPlace() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await placeOrder({
+        ...form,
+        deliveryMethod: delivery,
+        items: lines.map((l) => ({ productId: l.productId, size: l.size, patch: l.patch, quantity: l.quantity })),
+      });
+      clearCart();
+      setOrderNumber(res.orderNumber);
+    } catch (e) {
+      setError(e instanceof Error && e.message === "MISSING_FIELDS" ? t("errorRequired") : t("errorGeneric"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  // Success confirmation (order recorded, unpaid).
+  if (orderNumber) {
+    return (
+      <div className="mx-auto max-w-xl border border-line bg-card px-6 py-14 text-center">
+        <p className="eyebrow text-mute">{t("successStatus")}</p>
+        <h2 className="display mt-3 text-3xl text-ink sm:text-4xl">{t("successTitle")}</h2>
+        <p className="mt-4 font-mono text-sm text-ink">
+          {t("successOrder")}: <span className="font-semibold">{orderNumber}</span>
+        </p>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-mute">{t("successBody")}</p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/jerseys" className="inline-flex h-12 items-center justify-center bg-ink px-6 font-mono text-xs uppercase tracking-[0.14em] text-on-ink hover:bg-ink-2">
+            {t("successContinue")}
+          </Link>
+          <Link href="/track-order" className="inline-flex h-12 items-center justify-center border border-line-strong px-6 font-mono text-xs uppercase tracking-[0.14em] text-ink hover:bg-ink hover:text-on-ink">
+            {t("successTrack")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (lines.length === 0) {
     return (
       <div className="flex flex-col items-center gap-5 border border-line bg-cloud px-6 py-20 text-center">
         <p className="text-mute">{t("empty")}</p>
-        <Link
-          href="/jerseys"
-          className="inline-flex h-12 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2"
-        >
+        <Link href="/jerseys" className="inline-flex h-12 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2">
           {t("browse")}
         </Link>
       </div>
@@ -37,37 +83,30 @@ export function CheckoutClient() {
 
   return (
     <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-      {/* Left: forms */}
       <div>
         <section>
           <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink">{t("shipping")}</h2>
-          <form className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()} noValidate>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FIELDS.map((f) => (
               <label key={f} className={cn("flex flex-col gap-1.5", (f === "address" || f === "email") && "sm:col-span-2")}>
                 <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{t(`fields.${f}`)}</span>
                 <input
                   type={f === "email" ? "email" : "text"}
-                  autoComplete={
-                    f === "email" ? "email" : f === "firstName" ? "given-name" : f === "lastName" ? "family-name" : f === "postal" ? "postal-code" : f === "country" ? "country-name" : f === "city" ? "address-level2" : "street-address"
-                  }
+                  value={form[f]}
+                  onChange={(e) => setForm((s) => ({ ...s, [f]: e.target.value }))}
+                  autoComplete={f === "email" ? "email" : f === "firstName" ? "given-name" : f === "lastName" ? "family-name" : f === "postal" ? "postal-code" : f === "country" ? "country-name" : f === "city" ? "address-level2" : "street-address"}
                   className="h-12 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
                 />
               </label>
             ))}
-          </form>
+          </div>
         </section>
 
         <section className="mt-10">
           <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink">{t("delivery")}</h2>
           <div className="mt-5 flex flex-col gap-3">
             {(["standard", "express"] as const).map((d) => (
-              <label
-                key={d}
-                className={cn(
-                  "flex cursor-pointer items-center justify-between border p-4 transition-colors",
-                  delivery === d ? "border-ink" : "border-line hover:border-line-strong",
-                )}
-              >
+              <label key={d} className={cn("flex cursor-pointer items-center justify-between border p-4 transition-colors", delivery === d ? "border-ink" : "border-line hover:border-line-strong")}>
                 <span className="flex items-center gap-3">
                   <input type="radio" name="delivery" checked={delivery === d} onChange={() => setDelivery(d)} className="accent-ink" />
                   <span>
@@ -86,18 +125,10 @@ export function CheckoutClient() {
           <div className="mt-5 border border-line bg-cloud p-5">
             <p className="text-sm text-ink">{t("paymentNotConfigured")}</p>
             <p className="mt-2 text-xs leading-relaxed text-faint">{t("paymentNote")}</p>
-            <ul className="mt-4 flex flex-wrap gap-2" aria-hidden="true">
-              {[0, 1, 2, 3].map((i) => (
-                <li key={i} className="flex h-7 w-11 items-center justify-center border border-line opacity-40">
-                  <span className="h-3 w-7 bg-faint/40" />
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
       </div>
 
-      {/* Right: summary */}
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <div className="border border-line bg-card p-6">
           <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink">{t("summary")}</h2>
@@ -119,28 +150,22 @@ export function CheckoutClient() {
           </ul>
 
           <dl className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-mute">{t("subtotal")}</dt>
-              <dd className="font-mono text-ink">{formatPrice(subtotal)}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-mute">{t("shippingLine")}</dt>
-              <dd className="font-mono text-faint">{t("rateTbd")}</dd>
-            </div>
-            <div className="flex justify-between border-t border-line pt-3 text-base">
-              <dt className="font-semibold text-ink">{t("total")}</dt>
-              <dd className="font-mono text-ink">{formatPrice(subtotal)}</dd>
-            </div>
+            <div className="flex justify-between"><dt className="text-mute">{t("subtotal")}</dt><dd className="font-mono text-ink">{formatPrice(subtotal)}</dd></div>
+            <div className="flex justify-between"><dt className="text-mute">{t("shippingLine")}</dt><dd className="font-mono text-faint">{t("rateTbd")}</dd></div>
+            <div className="flex justify-between border-t border-line pt-3 text-base"><dt className="font-semibold text-ink">{t("total")}</dt><dd className="font-mono text-ink">{formatPrice(subtotal)}</dd></div>
           </dl>
+
+          {error && <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{error}</p>}
 
           <button
             type="button"
-            disabled
-            className="mt-6 flex h-14 w-full cursor-not-allowed items-center justify-center bg-ink/40 font-mono text-xs uppercase tracking-[0.16em] text-on-ink"
+            onClick={onPlace}
+            disabled={submitting}
+            className="mt-6 flex h-14 w-full items-center justify-center bg-ink font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50"
           >
-            {t("placeOrderDisabled")}
+            {submitting ? t("placing") : t("placeOrder")}
           </button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-faint">{t("previewNote")}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-faint">{t("unpaidNote")}</p>
         </div>
       </aside>
     </div>

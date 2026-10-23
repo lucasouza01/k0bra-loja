@@ -1,0 +1,119 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { SIZES, type Jersey, type Pattern } from "@/data/catalog";
+import type { ProductFormState } from "@/app/[locale]/(admin)/admin/(dash)/products/actions";
+
+const PATTERNS: Pattern[] = ["plain", "stripes", "hoops", "sash", "halves"];
+const CATEGORIES = ["club", "national", "retro"];
+const KITS = ["home", "away", "third", "retro"];
+
+type Action = (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
+
+const field = "h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink";
+const label = "flex flex-col gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute";
+
+export function ProductForm({
+  action,
+  product,
+  submitLabel,
+}: {
+  action: Action;
+  product?: Jersey;
+  submitLabel: string;
+}) {
+  const [state, formAction, pending] = useActionState<ProductFormState, FormData>(action, { error: null });
+
+  const cw = product?.colorway;
+  const [primary, setPrimary] = useState(cw?.primary ?? "#15402b");
+  const [secondary, setSecondary] = useState(cw?.secondary ?? "#e8c558");
+  const [numberColor, setNumberColor] = useState(cw?.numberColor ?? "#f6f5f1");
+  const [number, setNumber] = useState(cw?.number ?? "10");
+  const [pattern, setPattern] = useState<Pattern>(cw?.pattern ?? "plain");
+
+  return (
+    <form action={formAction} className="grid gap-10 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className={`${label} sm:col-span-2`}>Title
+          <input name="title" defaultValue={product?.title} required className={field} />
+        </label>
+        <label className={label}>Slug (URL)
+          <input name="slug" defaultValue={product?.slug} required placeholder="team-home-2526" className={field} />
+        </label>
+        <label className={label}>Team / Nation
+          <input name="team" defaultValue={product?.team} required className={field} />
+        </label>
+        <label className={label}>Category
+          <select name="category" defaultValue={product?.category ?? "club"} className={field}>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label className={label}>Kit
+          <select name="kit" defaultValue={product?.kit ?? "home"} className={field}>
+            {KITS.map((k) => <option key={k} value={k}>{k}</option>)}
+          </select>
+        </label>
+        <label className={label}>Season
+          <input name="season" defaultValue={product?.season} required placeholder="25/26" className={field} />
+        </label>
+        <label className={label}>Price (EUR)
+          <input name="priceEur" type="number" min="0" defaultValue={product?.priceEur ?? 90} required className={field} />
+        </label>
+        <label className={label}>Stock
+          <input name="stock" type="number" min="0" defaultValue={product?.stock ?? 20} required className={field} />
+        </label>
+        <label className={`${label} flex-row items-center gap-2`}>
+          <input name="isNew" type="checkbox" defaultChecked={product?.isNew ?? false} className="accent-ink" /> New arrival
+        </label>
+        <label className={`${label} sm:col-span-2`}>Description
+          <textarea name="description" defaultValue={product?.description} rows={3} className="border border-line-strong bg-card px-3 py-2 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+        </label>
+
+        <fieldset className="sm:col-span-2">
+          <legend className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Available sizes</legend>
+          <div className="mt-2 flex flex-wrap gap-3">
+            {SIZES.map((s) => (
+              <label key={s} className="inline-flex items-center gap-2 text-sm text-ink">
+                <input type="checkbox" name="sizes" value={s} defaultChecked={product ? product.sizes.includes(s) : true} className="accent-ink" /> {s}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      {/* Colourway + live preview */}
+      <div>
+        <div className="flex aspect-[4/5] items-center justify-center border border-line bg-cloud">
+          <JerseyGraphic colorway={{ primary, secondary, number, numberColor, pattern }} seed="preview" className="h-[86%] w-[86%]" />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <label className={label}>Primary
+            <input name="primary" type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} className="h-10 w-full border border-line-strong bg-card" />
+          </label>
+          <label className={label}>Secondary
+            <input name="secondary" type="color" value={secondary} onChange={(e) => setSecondary(e.target.value)} className="h-10 w-full border border-line-strong bg-card" />
+          </label>
+          <label className={label}>Number colour
+            <input name="numberColor" type="color" value={numberColor} onChange={(e) => setNumberColor(e.target.value)} className="h-10 w-full border border-line-strong bg-card" />
+          </label>
+          <label className={label}>Number
+            <input name="number" value={number} onChange={(e) => setNumber(e.target.value)} className={field} />
+          </label>
+          <label className={`${label} col-span-2`}>Pattern
+            <select name="pattern" value={pattern} onChange={(e) => setPattern(e.target.value as Pattern)} className={field}>
+              {PATTERNS.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div className="lg:col-span-2">
+        {state.error && <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{state.error}</p>}
+        <button type="submit" disabled={pending} className="flex h-12 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50">
+          {pending ? "Saving…" : submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}

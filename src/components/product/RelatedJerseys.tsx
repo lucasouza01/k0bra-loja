@@ -2,12 +2,12 @@ import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { JerseyCard } from "@/components/ui/JerseyCard";
-import { relatedJerseys, type Jersey } from "@/data/catalog";
+import type { Jersey } from "@/data/catalog";
 
-/** "You May Also Like" — related jerseys by category / kit. */
-export function RelatedJerseys({ jersey }: { jersey: Jersey }) {
+/** "You May Also Like" — related jerseys (provided by the server from the DB). */
+export function RelatedJerseys({ items }: { items: Jersey[] }) {
   const t = useTranslations("related");
-  const items = relatedJerseys(jersey, 4);
+  if (items.length === 0) return null;
 
   return (
     <section className="border-t border-line py-20">

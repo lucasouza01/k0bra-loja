@@ -1,0 +1,99 @@
+import "server-only";
+import { Prisma } from "@prisma/client";
+import { prisma } from "./prisma";
+import type { Colorway } from "@/data/catalog";
+
+export type NewOrderItem = {
+  productId?: string | null;
+  team: string;
+  kit: string;
+  season: string;
+  size: string;
+  patch: string;
+  quantity: number;
+  priceEur: number;
+  colorway: Colorway;
+};
+
+export type NewOrderInput = {
+  email: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+  postal: string;
+  country: string;
+  deliveryMethod: string;
+  items: NewOrderItem[];
+};
+
+function genOrderNumber() {
+  return "K0-" + Math.floor(100000 + Math.random() * 899999).toString();
+}
+
+/**
+ * Create an order from a checkout submission. No payment is processed — orders
+ * are recorded as PENDING / unpaid so they can be managed in the dashboard.
+ */
+export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: string }> {
+  const subtotal = input.items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const orderNumber = genOrderNumber();
+    try {
+      const order = await prisma.order.create({
+        data: {
+          orderNumber,
+          email: input.email,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          address: input.address,
+          city: input.city,
+          postal: input.postal,
+          country: input.country,
+          deliveryMethod: input.deliveryMethod,
+          subtotalEur: subtotal,
+          items: {
+            create: input.items.map((i) => ({
+              productId: i.productId ?? null,
+              team: i.team,
+              kit: i.kit,
+              season: i.season,
+              size: i.size,
+              patch: i.patch,
+              quantity: i.quantity,
+              priceEur: i.priceEur,
+              colorway: i.colorway as unknown as Prisma.InputJsonValue,
+            })),
+          },
+        },
+      });
+      return { orderNumber: order.orderNumber };
+    } catch (e) {
+      // Retry only on unique-constraint collisions of orderNumber.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue;
+      throw e;
+    }
+  }
+  throw new Error("Could not generate a unique order number");
+}
+
+export async function listOrders() {
+  return prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
+}
+
+export async function getOrder(id: string) {
+  return prisma.order.findUnique({ where: { id }, include: { items: true } });
+}
+
+export async function setOrderStatus(id: string, status: string) {
+  return prisma.order.update({ where: { id }, data: { status } });
+}
+
+export async function countOrders() {
+  return prisma.order.count();
+}
+
+export async function listShippedOrders(limit = 6) {
+  return prisma.order.findMany({ where: { status: "SHIPPED" }, orderBy: { createdAt: "desc" }, take: limit, include: { items: true } });
+}
