@@ -26,19 +26,19 @@ npm run dev                 # http://localhost:3000
 
 ## Deploy (Vercel + Neon)
 
-The live site needs a hosted Postgres.
+The live site needs a hosted Postgres. **No manual DB commands are required** —
+the build applies migrations automatically and the app seeds the 17 demo jerseys
+on first load if the database is empty.
 
-1. Create a free **Neon** (or Supabase) Postgres; copy the pooled connection string.
+1. Create a free **Neon** Postgres. In its dashboard copy both the **Pooled** and
+   **Direct** connection strings.
 2. In Vercel → Project → Settings → **Environment Variables**, set:
-   - `DATABASE_URL` — the Neon pooled URL (with `sslmode=require`)
+   - `DATABASE_URL` — the Neon **pooled** URL (host ends in `-pooler`)
+   - `DIRECT_URL` — the Neon **direct** URL
    - `AUTH_SECRET` — a long random string (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — your admin login
-3. Run migrations + seed once against the hosted DB:
-   ```bash
-   DATABASE_URL="<neon-url>" npx prisma migrate deploy
-   DATABASE_URL="<neon-url>" npm run db:seed
-   ```
-4. Redeploy. The admin is at `https://your-domain/admin`.
+3. **Redeploy.** The build runs `prisma migrate deploy` (creates the tables), and
+   the first page view seeds the catalogue. Admin is at `https://your-domain/admin`.
 
 ## Scripts
 
