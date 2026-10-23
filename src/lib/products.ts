@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { jerseys as SEED, type CategoryId, type Colorway, type Jersey, type Kit } from "@/data/catalog";
+import { jerseys as SEED, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 
 /**
  * Make the database usable on first read, with no build-time DB dependency and
@@ -61,9 +61,13 @@ function mapProduct(p: Product): Jersey {
     season: p.season,
     priceEur: p.priceEur,
     salePriceEur: p.salePriceEur,
+    costEur: p.costEur,
+    sku: p.sku,
+    status: (p.status as ProductStatus) ?? "active",
     imageUrl: p.imageUrl,
     sizes: p.sizes,
     stock: p.stock,
+    stockBySize: (p.stockBySize as Record<string, number> | null) ?? null,
     isNew: p.isNew,
     colorway: p.colorway as unknown as Colorway,
   };
@@ -79,7 +83,8 @@ export async function getAllProducts(): Promise<Jersey[]> {
 
 export async function getProductBySlug(slug: string): Promise<Jersey | null> {
   await ensureSeeded();
-  const p = await prisma.product.findUnique({ where: { slug } });
+  // Storefront: only an active product is publicly visible.
+  const p = await prisma.product.findFirst({ where: { slug, status: "active" } });
   return p ? mapProduct(p) : null;
 }
 
@@ -91,17 +96,18 @@ export async function getProductById(id: string): Promise<Jersey | null> {
 
 export async function getProductsForListing(slug: string): Promise<Jersey[]> {
   await ensureSeeded();
+  const active = { status: "active" as const };
   switch (slug) {
     case "new-arrivals":
-      return (await prisma.product.findMany({ where: { isNew: true }, orderBy: ORDER })).map(mapProduct);
+      return (await prisma.product.findMany({ where: { ...active, isNew: true }, orderBy: ORDER })).map(mapProduct);
     case "jerseys":
-      return getAllProducts();
+      return (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct);
     case "clubs":
-      return (await prisma.product.findMany({ where: { category: "club" }, orderBy: ORDER })).map(mapProduct);
+      return (await prisma.product.findMany({ where: { ...active, category: "club" }, orderBy: ORDER })).map(mapProduct);
     case "national-teams":
-      return (await prisma.product.findMany({ where: { category: "national" }, orderBy: ORDER })).map(mapProduct);
+      return (await prisma.product.findMany({ where: { ...active, category: "national" }, orderBy: ORDER })).map(mapProduct);
     case "retro":
-      return (await prisma.product.findMany({ where: { category: "retro" }, orderBy: ORDER })).map(mapProduct);
+      return (await prisma.product.findMany({ where: { ...active, category: "retro" }, orderBy: ORDER })).map(mapProduct);
     default:
       return [];
   }
@@ -110,13 +116,13 @@ export async function getProductsForListing(slug: string): Promise<Jersey[]> {
 export async function getRelatedProducts(jersey: Jersey, count = 4): Promise<Jersey[]> {
   await ensureSeeded();
   const same = await prisma.product.findMany({
-    where: { category: jersey.category, id: { not: jersey.id } },
+    where: { status: "active", category: jersey.category, id: { not: jersey.id } },
     take: count,
     orderBy: ORDER,
   });
   if (same.length >= count) return same.slice(0, count).map(mapProduct);
   const fill = await prisma.product.findMany({
-    where: { category: { not: jersey.category }, id: { not: jersey.id } },
+    where: { status: "active", category: { not: jersey.category }, id: { not: jersey.id } },
     take: count - same.length,
     orderBy: ORDER,
   });
@@ -135,8 +141,12 @@ export type ProductInput = {
   season: string;
   priceEur: number;
   salePriceEur?: number | null;
+  costEur?: number | null;
+  sku?: string | null;
+  status?: ProductStatus;
   imageUrl?: string | null;
   stock: number;
+  stockBySize?: Record<string, number> | null;
   isNew: boolean;
   sizes: string[];
   colorway: Colorway;
@@ -146,7 +156,13 @@ function toData(input: ProductInput) {
   return {
     ...input,
     salePriceEur: input.salePriceEur ?? null,
+    costEur: input.costEur ?? null,
+    sku: input.sku ?? null,
+    status: input.status ?? "active",
     imageUrl: input.imageUrl ?? null,
+    stockBySize: input.stockBySize
+      ? (input.stockBySize as unknown as Prisma.InputJsonValue)
+      : Prisma.DbNull,
     colorway: input.colorway as unknown as Prisma.InputJsonValue,
   };
 }
@@ -173,15 +189,22 @@ export async function upsertProductBySlug(input: ProductInput) {
 
 export const PRODUCT_CSV_HEADER = [
   "slug", "title", "team", "category", "kit", "season", "priceEur", "salePriceEur",
-  "imageUrl", "stock", "isNew", "sizes", "primary", "secondary", "number", "numberColor",
-  "pattern", "description",
+  "costEur", "sku", "status", "imageUrl", "stock", "stockBySize", "isNew", "sizes",
+  "primary", "secondary", "number", "numberColor", "pattern", "description",
 ] as const;
+
+/** Serialise per-size stock as "S:10|M:4|L:0". */
+function stockBySizeToStr(sbs?: Record<string, number> | null): string {
+  if (!sbs) return "";
+  return Object.entries(sbs).map(([k, v]) => `${k}:${v}`).join("|");
+}
 
 /** One product as a CSV row (sizes joined by "|"; colourway flattened). */
 export function productToCsvRow(j: Jersey): (string | number | boolean)[] {
   return [
     j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.salePriceEur ?? "",
-    j.imageUrl ?? "", j.stock, j.isNew, j.sizes.join("|"),
+    j.costEur ?? "", j.sku ?? "", j.status ?? "active", j.imageUrl ?? "", j.stock,
+    stockBySizeToStr(j.stockBySize), j.isNew, j.sizes.join("|"),
     j.colorway.primary, j.colorway.secondary, j.colorway.number, j.colorway.numberColor, j.colorway.pattern,
     j.description,
   ];

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { ImageField } from "./ImageField";
-import { SIZES, type Jersey, type Pattern } from "@/data/catalog";
+import { PRODUCT_STATUSES, SIZES, type Jersey, type Pattern } from "@/data/catalog";
 import type { ProductFormState } from "@/app/[locale]/(admin)/admin/(dash)/products/actions";
 
 const PATTERNS: Pattern[] = ["plain", "stripes", "hoops", "sash", "halves"];
@@ -15,6 +15,17 @@ const FALLBACK_CATEGORIES = [
 const KITS = ["home", "away", "third", "retro"];
 
 type Action = (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
+
+/** Default value for a per-size stock input. */
+function defaultSizeStock(product: Jersey | undefined, size: string): number {
+  if (!product) return 10; // new product
+  if (product.stockBySize && typeof product.stockBySize[size] === "number") {
+    return product.stockBySize[size];
+  }
+  // Legacy product without per-size data: spread the total over available sizes.
+  if (!product.sizes.includes(size)) return 0;
+  return Math.floor((product.stock ?? 0) / Math.max(1, product.sizes.length));
+}
 
 const field = "h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink";
 const label = "flex flex-col gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute";
@@ -78,9 +89,48 @@ export function ProductForm({
             className={field}
           />
         </label>
-        <label className={label}>Stock
-          <input name="stock" type="number" min="0" defaultValue={product?.stock ?? 20} required className={field} />
+        <label className={label}>Cost price (EUR) — optional
+          <input
+            name="costEur"
+            type="number"
+            min="0"
+            defaultValue={product?.costEur ?? ""}
+            placeholder="for margin reporting"
+            className={field}
+          />
         </label>
+        <label className={label}>SKU — optional
+          <input name="sku" defaultValue={product?.sku ?? ""} placeholder="e.g. K0-CLB-001" className={field} />
+        </label>
+        <label className={label}>Status
+          <select name="status" defaultValue={product?.status ?? "active"} className={field}>
+            {PRODUCT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <fieldset className="sm:col-span-2">
+          <legend className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Stock per size</legend>
+          <p className="mt-1 text-[12px] text-faint">The total stock is the sum of these. M and XL are counted separately.</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {SIZES.map((s) => (
+              <label key={s} className="flex w-20 flex-col gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
+                {s}
+                <input
+                  name={`stock_${s}`}
+                  type="number"
+                  min="0"
+                  defaultValue={defaultSizeStock(product, s)}
+                  className={field}
+                />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div className={`${label} sm:col-span-2`}>
           Product image (real photo — replaces the generated graphic)
           <ImageField name="imageUrl" defaultValue={product?.imageUrl} />

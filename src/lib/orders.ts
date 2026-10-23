@@ -94,6 +94,20 @@ export async function setOrderStatus(id: string, status: string) {
   return prisma.order.update({ where: { id }, data: { status } });
 }
 
+export async function updateOrderMeta(
+  id: string,
+  meta: { trackingCode?: string | null; carrier?: string | null; notes?: string | null },
+) {
+  return prisma.order.update({
+    where: { id },
+    data: {
+      trackingCode: meta.trackingCode ?? null,
+      carrier: meta.carrier ?? null,
+      notes: meta.notes ?? null,
+    },
+  });
+}
+
 export async function countOrders() {
   return prisma.order.count();
 }

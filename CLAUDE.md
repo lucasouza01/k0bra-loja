@@ -138,6 +138,15 @@ identity), email notifications.
 - **Categories** are DB-backed (`Category` model, `src/lib/categories.ts`),
   seeded with club/national/retro; the slug is stored on `Product.category` and
   feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`.
+- **Product fields (Stage 2)**: `costEur` (cost price, powers margin reporting),
+  `sku`, `status` (`active` | `draft` | `archived` — only `active` shows on the
+  storefront), and `stockBySize` (per-size counts, e.g. M vs XL; the total
+  `stock` is their sum). Helpers `sizeStock` / `sizeInStock` in `catalog.ts`;
+  out-of-stock sizes are disabled on the PDP. All exposed through the admin
+  product form and CSV (incl. a `stockBySize` column like `S:10|M:4`).
+- **Order fulfilment fields**: `trackingCode`, `carrier`, `notes` — internal
+  references set in the admin order detail. A tracking code here does **not**
+  contact a carrier or notify the customer (no shipping integration).
 - **Runtime schema bootstrap**: `src/lib/db-bootstrap.ts` (`ensureSchema`) runs
   the idempotent DDL in `src/lib/schema-sql.ts` on first request — including
   `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so additive schema

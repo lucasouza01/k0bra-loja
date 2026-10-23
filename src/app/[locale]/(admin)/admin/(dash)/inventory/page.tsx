@@ -65,7 +65,13 @@ export default async function InventoryPage() {
                     <span className="block font-mono text-[11px] text-faint">{p.team}</span>
                   </td>
                   <td className="px-4 py-3 text-mute">{p.category}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-mute">{p.sizes.join(" · ")}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-mute">
+                    {p.stockBySize
+                      ? p.sizes
+                          .map((s) => `${s}:${p.stockBySize?.[s] ?? 0}`)
+                          .join("  ")
+                      : p.sizes.join(" · ")}
+                  </td>
                   <td className="px-4 py-3 text-right font-mono text-ink">{p.stock}</td>
                   <td className="px-4 py-3">
                     <span className={cn("inline-block px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em]", lv.cls)}>

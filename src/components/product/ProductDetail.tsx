@@ -19,6 +19,7 @@ import {
   SHIRT_NAME_MAX,
   sanitizeShirtName,
   sanitizeShirtNumber,
+  sizeInStock,
   type Jersey,
   type PatchId,
 } from "@/data/catalog";
@@ -161,20 +162,29 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
-            {jersey.sizes.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={size === s}
-                onClick={() => { setSize(s); setError(false); }}
-                className={cn(
-                  "h-11 min-w-12 border px-3 font-mono text-sm transition-colors",
-                  size === s ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink hover:bg-cloud",
-                )}
-              >
-                {s}
-              </button>
-            ))}
+            {jersey.sizes.map((s) => {
+              const out = !sizeInStock(jersey, s);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  disabled={out}
+                  aria-pressed={size === s}
+                  title={out ? t("outOfStock") : undefined}
+                  onClick={() => { setSize(s); setError(false); }}
+                  className={cn(
+                    "h-11 min-w-12 border px-3 font-mono text-sm transition-colors",
+                    out
+                      ? "cursor-not-allowed border-line text-faint line-through opacity-50"
+                      : size === s
+                        ? "border-ink bg-ink text-on-ink"
+                        : "border-line-strong text-ink hover:bg-cloud",
+                  )}
+                >
+                  {s}
+                </button>
+              );
+            })}
           </div>
           {error && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t("selectSize")}</p>}
         </div>

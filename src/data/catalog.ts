@@ -36,14 +36,37 @@ export type Jersey = {
   priceEur: number;
   /** Optional sale price (when set and below priceEur, the product is on sale). */
   salePriceEur?: number | null;
+  /** Optional cost price (admin-only; powers margin reporting). */
+  costEur?: number | null;
+  /** Optional stock-keeping unit. */
+  sku?: string | null;
+  /** Publication state: "active" (public), "draft" or "archived" (hidden). */
+  status?: ProductStatus;
   /** Optional real product photo URL; falls back to the generated graphic. */
   imageUrl?: string | null;
   sizes: string[];
   /** Illustrative inventory count — mock data, not authoritative. */
   stock: number;
+  /** Optional per-size stock counts, e.g. { S: 10, M: 4 }. */
+  stockBySize?: Record<string, number> | null;
   isNew: boolean;
   colorway: Colorway;
 };
+
+export type ProductStatus = "active" | "draft" | "archived";
+export const PRODUCT_STATUSES: ProductStatus[] = ["active", "draft", "archived"];
+
+/** Stock for one size: the per-size count when tracked, else the product total. */
+export function sizeStock(j: Pick<Jersey, "stock" | "stockBySize">, size: string): number {
+  if (j.stockBySize && typeof j.stockBySize[size] === "number") return j.stockBySize[size];
+  return j.stock; // no per-size tracking → fall back to total
+}
+
+/** True when a size can be ordered (per-size tracking only blocks a zero size). */
+export function sizeInStock(j: Pick<Jersey, "stock" | "stockBySize">, size: string): boolean {
+  if (j.stockBySize && typeof j.stockBySize[size] === "number") return j.stockBySize[size] > 0;
+  return true; // not tracked per size → don't block
+}
 
 export const SIZES = ["S", "M", "L", "XL", "2XL"];
 

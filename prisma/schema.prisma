@@ -22,8 +22,12 @@ model Product {
   season      String
   priceEur    Int
   salePriceEur Int?
+  costEur     Int?
+  sku         String?
+  status      String   @default("active") // "active" | "draft" | "archived"
   imageUrl    String?
-  stock       Int      @default(0)
+  stock       Int      @default(0) // total; kept in sync with stockBySize when present
+  stockBySize Json? // { "S": 10, "M": 4, ... } per-size counts
   isNew       Boolean  @default(false)
   sizes       String[]
   colorway    Json // { primary, secondary, number, numberColor, pattern }
@@ -31,6 +35,7 @@ model Product {
   updatedAt   DateTime @updatedAt
 
   @@index([category])
+  @@index([status])
 }
 
 model Order {
@@ -44,7 +49,10 @@ model Order {
   postal         String
   country        String
   deliveryMethod String      @default("standard")
-  status         String      @default("PENDING") // PENDING | SHIPPED | CANCELLED
+  status         String      @default("PENDING") // see ORDER_STATUSES
+  trackingCode   String?
+  carrier        String?
+  notes          String?
   subtotalEur    Int
   createdAt      DateTime    @default(now())
   items          OrderItem[]

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { formatPrice, type Colorway } from "@/data/catalog";
 import { getOrder } from "@/lib/orders";
-import { setStatusAction } from "../actions";
+import { setStatusAction, saveOrderMetaAction } from "../actions";
 import { ORDER_STATUSES, OrderStatusTag } from "../../_components/order-status";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +69,31 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <button type="submit" className="h-11 bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-on-ink transition-colors hover:bg-ink-2">
                 Update
               </button>
+            </form>
+          </div>
+
+          <div>
+            <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-ink">Fulfilment</h2>
+            <form action={saveOrderMetaAction.bind(null, order.id)} className="mt-4 flex flex-col gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Carrier</span>
+                <input name="carrier" defaultValue={order.carrier ?? ""} placeholder="e.g. courier name" className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Tracking code</span>
+                <input name="trackingCode" defaultValue={order.trackingCode ?? ""} placeholder="internal reference" className="h-11 border border-line-strong bg-card px-3 font-mono text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Internal notes</span>
+                <textarea name="notes" defaultValue={order.notes ?? ""} rows={3} className="border border-line-strong bg-card px-3 py-2 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+              </label>
+              <button type="submit" className="h-11 w-fit border border-line-strong px-5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-on-ink">
+                Save fulfilment
+              </button>
+              <p className="text-[11px] leading-relaxed text-faint">
+                A tracking code here is an internal reference — it does not contact a carrier or notify the customer
+                (no shipping integration).
+              </p>
             </form>
           </div>
 

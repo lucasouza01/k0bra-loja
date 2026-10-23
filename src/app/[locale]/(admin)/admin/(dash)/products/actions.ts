@@ -12,7 +12,7 @@ import {
 } from "@/lib/products";
 import { getSession } from "@/lib/auth";
 import { parseCsv } from "@/lib/csv";
-import type { CategoryId, Kit, Pattern } from "@/data/catalog";
+import { SIZES, PRODUCT_STATUSES, type CategoryId, type Kit, type Pattern, type ProductStatus } from "@/data/catalog";
 
 export type ProductFormState = { error: string | null };
 
@@ -32,10 +32,32 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const priceEur = Math.round(Number(formData.get("priceEur")));
   const saleRaw = String(formData.get("salePriceEur") ?? "").trim();
   const salePriceEur = saleRaw === "" ? null : Math.round(Number(saleRaw));
+  const costRaw = String(formData.get("costEur") ?? "").trim();
+  const costEur = costRaw === "" ? null : Math.round(Number(costRaw));
+  const sku = get("sku") || null;
+  const statusRaw = get("status");
+  const status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
   const imageUrl = get("imageUrl") || null;
-  const stock = Math.round(Number(formData.get("stock")));
   const isNew = formData.get("isNew") === "on";
   const sizes = formData.getAll("sizes").map(String);
+
+  // Per-size stock: inputs named stock_<SIZE>. Only count available sizes; the
+  // total `stock` is their sum. Falls back to a single `stock` field if none.
+  const stockBySize: Record<string, number> = {};
+  let perSizeTotal = 0;
+  let hasPerSize = false;
+  for (const s of SIZES) {
+    const raw = formData.get(`stock_${s}`);
+    if (raw != null && String(raw).trim() !== "") {
+      hasPerSize = true;
+      if (sizes.includes(s)) {
+        const n = Math.max(0, Math.round(Number(raw)) || 0);
+        stockBySize[s] = n;
+        perSizeTotal += n;
+      }
+    }
+  }
+  const stock = hasPerSize ? perSizeTotal : Math.round(Number(formData.get("stock")));
   const colorway = {
     primary: get("primary"),
     secondary: get("secondary"),
@@ -52,11 +74,19 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   if (salePriceEur !== null && salePriceEur >= priceEur) {
     return { error: "Sale price must be lower than the regular price." };
   }
+  if (costEur !== null && (!Number.isFinite(costEur) || costEur < 0)) {
+    return { error: "Cost price must be a positive number (or blank)." };
+  }
   if (!Number.isFinite(stock) || stock < 0) return { error: "Stock must be zero or more." };
   if (sizes.length === 0) return { error: "Select at least one size." };
 
   return {
-    input: { slug, title, team, description, category, kit, season, priceEur, salePriceEur, imageUrl, stock, isNew, sizes, colorway },
+    input: {
+      slug, title, team, description, category, kit, season, priceEur, salePriceEur,
+      costEur, sku, status, imageUrl, stock,
+      stockBySize: hasPerSize ? stockBySize : null,
+      isNew, sizes, colorway,
+    },
   };
 }
 
@@ -116,9 +146,7 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
   if (!slug || !title || !team || !season) return { error: "missing slug/title/team/season" };
 
   const priceEur = Math.round(Number(cols.priceEur));
-  const stock = Math.round(Number(cols.stock || "0"));
   if (!Number.isFinite(priceEur) || priceEur < 0) return { error: "invalid price" };
-  if (!Number.isFinite(stock) || stock < 0) return { error: "invalid stock" };
 
   const saleRaw = (cols.salePriceEur ?? "").trim();
   let salePriceEur: number | null = saleRaw === "" ? null : Math.round(Number(saleRaw));
@@ -126,8 +154,31 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
     salePriceEur = null; // ignore an invalid sale price rather than reject the row
   }
 
+  const costRaw = (cols.costEur ?? "").trim();
+  let costEur: number | null = costRaw === "" ? null : Math.round(Number(costRaw));
+  if (costEur !== null && (!Number.isFinite(costEur) || costEur < 0)) costEur = null;
+
+  const statusRaw = (cols.status ?? "").trim().toLowerCase();
+  const status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
+
   const sizes = (cols.sizes ?? "").split(/[|;]/).map((s) => s.trim()).filter(Boolean);
   if (sizes.length === 0) return { error: "no sizes" };
+
+  // Per-size stock: "S:10|M:4". Falls back to the single stock column.
+  const stockBySize: Record<string, number> = {};
+  let hasPerSize = false;
+  for (const part of (cols.stockBySize ?? "").split(/[|;]/)) {
+    const [k, v] = part.split(":").map((x) => x.trim());
+    if (k && v !== undefined && sizes.includes(k)) {
+      const n = Math.max(0, Math.round(Number(v)) || 0);
+      stockBySize[k] = n;
+      hasPerSize = true;
+    }
+  }
+  const stock = hasPerSize
+    ? Object.values(stockBySize).reduce((a, b) => a + b, 0)
+    : Math.round(Number(cols.stock || "0"));
+  if (!Number.isFinite(stock) || stock < 0) return { error: "invalid stock" };
 
   const kit = (KITS.includes(cols.kit?.trim()) ? cols.kit.trim() : "home") as Kit;
   const pattern = (PATTERNS.includes(cols.pattern?.trim()) ? cols.pattern.trim() : "plain") as Pattern;
@@ -143,8 +194,12 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
       season,
       priceEur,
       salePriceEur,
+      costEur,
+      sku: (cols.sku ?? "").trim() || null,
+      status,
       imageUrl: (cols.imageUrl ?? "").trim() || null,
       stock,
+      stockBySize: hasPerSize ? stockBySize : null,
       isNew: /^(true|1|yes|y)$/i.test((cols.isNew ?? "").trim()),
       sizes,
       colorway: {

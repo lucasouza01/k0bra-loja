@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
-import { formatPrice } from "@/data/catalog";
+import { effectivePrice, formatPrice, isOnSale } from "@/data/catalog";
 import { getAllProducts } from "@/lib/products";
 import { moduleBySlug } from "@/lib/admin-nav";
+import { cn } from "@/lib/cn";
 import { PageHeader } from "../_components/ui";
+
+const STATUS_CLS: Record<string, string> = {
+  active: "bg-ink text-on-ink",
+  draft: "border border-line-strong text-ink",
+  archived: "border border-dashed border-line-strong text-mute",
+};
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Products" };
@@ -61,6 +68,7 @@ export default async function AdminProductsPage() {
               <th className="px-4 py-3 font-medium">Season</th>
               <th className="px-4 py-3 font-medium">Price</th>
               <th className="px-4 py-3 font-medium">Stock</th>
+              <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium"></th>
             </tr>
           </thead>
@@ -81,9 +89,23 @@ export default async function AdminProductsPage() {
                 <td className="px-4 py-3 text-mute">{p.category}</td>
                 <td className="px-4 py-3 text-mute">{p.kit}</td>
                 <td className="px-4 py-3 text-mute">{p.season}</td>
-                <td className="px-4 py-3 font-mono text-ink">{formatPrice(p.priceEur)}</td>
+                <td className="px-4 py-3 font-mono text-ink">
+                  {isOnSale(p) ? (
+                    <span className="flex items-baseline gap-1.5">
+                      <span className="text-faint line-through">{formatPrice(p.priceEur)}</span>
+                      <span>{formatPrice(effectivePrice(p))}</span>
+                    </span>
+                  ) : (
+                    formatPrice(p.priceEur)
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <span className={p.stock <= 12 ? "font-mono font-semibold text-[#b4231f]" : "font-mono text-ink"}>{p.stock}</span>
+                </td>
+                <td className="px-4 py-3">
+                  <span className={cn("inline-block px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em]", STATUS_CLS[p.status ?? "active"])}>
+                    {p.status ?? "active"}
+                  </span>
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Link href={`/admin/products/${p.id}`} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 hover:text-mute">
