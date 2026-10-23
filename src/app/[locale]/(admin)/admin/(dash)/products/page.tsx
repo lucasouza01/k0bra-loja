@@ -2,28 +2,34 @@ import Link from "next/link";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { formatPrice } from "@/data/catalog";
 import { getAllProducts } from "@/lib/products";
+import { moduleBySlug } from "@/lib/admin-nav";
+import { PageHeader } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Products" };
 
 export default async function AdminProductsPage() {
   const products = await getAllProducts();
+  const mod = moduleBySlug("products")!;
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="display text-3xl text-ink">
-          Products <span className="font-mono text-sm text-mute">({products.length})</span>
-        </h1>
-        <Link
-          href="/admin/products/new"
-          className="inline-flex h-11 items-center bg-ink px-5 font-mono text-xs uppercase tracking-[0.14em] text-on-ink transition-colors hover:bg-ink-2"
-        >
-          + New product
-        </Link>
-      </div>
+      <PageHeader
+        module={mod}
+        action={
+          <Link
+            href="/admin/products/new"
+            className="inline-flex h-9 items-center bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
+          >
+            + New product
+          </Link>
+        }
+      />
+      <p className="mb-6 -mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+        {products.length} products
+      </p>
 
-      <div className="mt-8 overflow-x-auto border border-line">
+      <div className="overflow-x-auto border border-line">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-line bg-cloud text-left font-mono text-[11px] uppercase tracking-[0.1em] text-mute">

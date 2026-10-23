@@ -188,5 +188,10 @@ export async function countProducts() {
 
 export async function countLowStock(threshold = 12) {
   await ensureSeeded();
-  return prisma.product.count({ where: { stock: { lte: threshold } } });
+  return prisma.product.count({ where: { stock: { lte: threshold, gt: 0 } } });
+}
+
+export async function countOutOfStock() {
+  await ensureSeeded();
+  return prisma.product.count({ where: { stock: { lte: 0 } } });
 }

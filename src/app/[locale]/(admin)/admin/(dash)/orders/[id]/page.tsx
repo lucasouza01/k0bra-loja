@@ -4,11 +4,10 @@ import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { formatPrice, type Colorway } from "@/data/catalog";
 import { getOrder } from "@/lib/orders";
 import { setStatusAction } from "../actions";
+import { ORDER_STATUSES, OrderStatusTag } from "../../_components/order-status";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Order" };
-
-const STATUSES = ["PENDING", "SHIPPED", "CANCELLED"];
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +21,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <Link href="/admin/orders" className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink">
         ← Orders
       </Link>
-      <h1 className="display mt-3 text-3xl text-ink">{order.orderNumber}</h1>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <h1 className="display text-3xl text-ink">{order.orderNumber}</h1>
+        <OrderStatusTag status={order.status} />
+      </div>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
         {new Date(order.createdAt).toISOString().slice(0, 16).replace("T", " ")} · unpaid
       </p>
@@ -57,7 +59,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-ink">Status</h2>
             <form action={update} className="mt-4 flex items-center gap-3">
               <select name="status" defaultValue={order.status} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink">
-                {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
               <button type="submit" className="h-11 bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-on-ink transition-colors hover:bg-ink-2">
                 Update
