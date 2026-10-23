@@ -34,6 +34,14 @@ export function ProductImportForm() {
         <textarea name="csv" rows={6} placeholder="slug,title,team,category,..." className={`${field} font-mono text-[12px]`} />
       </label>
 
+      <label className="flex items-start gap-2 border border-dashed border-line-strong bg-cloud p-3 text-sm text-ink">
+        <input type="checkbox" name="replace" className="mt-0.5 accent-ink" />
+        <span>
+          <span className="font-semibold">Replace the whole catalog</span> — delete all current products first, then
+          import. Use this to swap the demo jerseys for your own. Orders are kept. This cannot be undone.
+        </span>
+      </label>
+
       <button
         type="submit"
         disabled={pending}

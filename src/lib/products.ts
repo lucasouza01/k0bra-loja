@@ -182,6 +182,12 @@ export async function deleteProduct(id: string) {
   return prisma.product.delete({ where: { id } });
 }
 
+/** Remove every product (used by the "replace catalog" import option). Orders
+ * are unaffected — OrderItem keeps its own snapshot and a nullable productId. */
+export async function deleteAllProducts() {
+  return prisma.product.deleteMany({});
+}
+
 /** Create or update a product keyed by slug — used by the CSV import. */
 export async function upsertProductBySlug(input: ProductInput) {
   const data = toData(input);

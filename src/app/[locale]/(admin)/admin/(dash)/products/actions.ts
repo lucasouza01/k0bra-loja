@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import {
   createProduct,
+  deleteAllProducts,
   deleteProduct,
   updateProduct,
   upsertProductBySlug,
@@ -376,6 +377,8 @@ export async function importProductsAction(_prev: ImportState, formData: FormDat
   if (file instanceof File && file.size > 0) text = await file.text();
   if (!text.trim()) return { error: "Paste CSV or choose a .csv file to import.", imported: 0, errors: [] };
 
+  const replace = formData.get("replace") === "on";
+
   const rows = parseCsv(text);
   if (rows.length < 2) return { error: "CSV needs a header row and at least one product.", imported: 0, errors: [] };
 
@@ -394,6 +397,11 @@ export async function importProductsAction(_prev: ImportState, formData: FormDat
       entries.push({ input, error, label: `Row ${r + 1}` });
     }
   }
+
+  // "Replace catalog": wipe existing products first — but only if the file
+  // actually has at least one valid product, so a bad file never empties the store.
+  const hasValid = entries.some((e) => e.input && !e.error);
+  if (replace && hasValid) await deleteAllProducts();
 
   const errors: string[] = [];
   let imported = 0;
