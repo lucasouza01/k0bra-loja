@@ -8,7 +8,7 @@ export const metadata = { title: "Admin — New product" };
 
 export default async function NewProductPage() {
   const categories = await listCategories(true);
-  const cats = categories.map((c) => ({ slug: c.slug, label: c.label }));
+  const cats = categories.filter((c) => c.kind === "base").map((c) => ({ slug: c.slug, label: c.label }));
 
   return (
     <>

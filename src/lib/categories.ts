@@ -2,12 +2,14 @@ import "server-only";
 import type { Category } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
+import { toSlug } from "@/data/catalog";
+import { deriveCollection, deriveLeague, isCountry } from "./taxonomy";
 
 /** The categories the storefront ships with; seeded once if the table is empty. */
 const DEFAULTS = [
-  { slug: "club", label: "Club Jerseys", order: 1 },
-  { slug: "national", label: "National Teams", order: 2 },
-  { slug: "retro", label: "Retro", order: 3 },
+  { slug: "club", label: "Club Jerseys", kind: "base", order: 1 },
+  { slug: "national", label: "National Teams", kind: "base", order: 2 },
+  { slug: "retro", label: "Retro", kind: "base", order: 3 },
 ];
 
 let readyPromise: Promise<void> | null = null;
@@ -30,24 +32,39 @@ async function ensureCategories() {
   return readyPromise;
 }
 
-function titleCase(slug: string): string {
-  return slug.replace(/[-_]+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
-}
-
 /**
- * Create a Category row for every category value actually used by products that
- * doesn't have one yet. Returns how many were created.
+ * Build the category list from the actual catalogue: the base categories plus
+ * one per LEAGUE (Serie A, La Liga…) and one per NATION (Portugal, Brazil…),
+ * derived from each product's name (or its explicit collection/league). Creates
+ * only what's missing — existing rows (and admin edits) are left untouched.
+ * Returns how many were created.
  */
 export async function syncCategoriesFromProducts(): Promise<number> {
   await ensureCategories();
-  const used = await prisma.product.findMany({ distinct: ["category"], select: { category: true } });
+  const products = await prisma.product.findMany({
+    select: { title: true, category: true, collection: true, league: true },
+  });
   const existing = new Set((await prisma.category.findMany({ select: { slug: true } })).map((c) => c.slug));
+
+  // Collect the wanted league/nation categories (slug → {label, kind}), de-duped.
+  const wanted = new Map<string, { label: string; kind: string }>();
+  for (const p of products) {
+    const coll = p.collection?.trim() || deriveCollection(p.title);
+    const league = p.league?.trim() || deriveLeague(coll);
+    if (coll && (p.category === "national" || isCountry(coll))) {
+      wanted.set(toSlug(coll), { label: coll, kind: "nation" }); // a nation
+    }
+    if (league && league !== "National Teams") {
+      wanted.set(toSlug(league), { label: league, kind: "league" }); // a league
+    }
+  }
+
   let created = 0;
   let order = 10;
-  for (const { category } of used) {
-    const slug = category?.trim();
+  for (const [slug, { label, kind }] of wanted) {
     if (!slug || existing.has(slug)) continue;
-    await prisma.category.create({ data: { slug, label: titleCase(slug), order: order++ } });
+    await prisma.category.create({ data: { slug, label, kind, order: order++ } });
+    existing.add(slug);
     created++;
   }
   return created;
@@ -64,6 +81,7 @@ export async function listCategories(onlyActive = false): Promise<Category[]> {
 export type CategoryInput = {
   slug: string;
   label: string;
+  kind?: string;
   description: string;
   imageUrl: string | null;
   order: number;
@@ -87,6 +105,30 @@ export async function deleteCategory(id: string) {
 
 export async function countProductsInCategory(slug: string) {
   return prisma.product.count({ where: { category: slug } });
+}
+
+/**
+ * Product counts for every category slug at once — base categories counted by
+ * `category`, league/nation categories counted by the products derived into
+ * them. Used by the admin Categories list so each row shows a real number.
+ */
+export async function getCategoryCounts(): Promise<Record<string, number>> {
+  const products = await prisma.product.findMany({
+    where: { status: "active" },
+    select: { title: true, category: true, collection: true, league: true },
+  });
+  const counts: Record<string, number> = {};
+  const bump = (s?: string | null) => {
+    if (s) counts[s] = (counts[s] ?? 0) + 1;
+  };
+  for (const p of products) {
+    bump(p.category);
+    const coll = p.collection?.trim() || deriveCollection(p.title);
+    const league = p.league?.trim() || deriveLeague(coll);
+    if (coll && (p.category === "national" || isCountry(coll))) bump(toSlug(coll));
+    if (league && league !== "National Teams") bump(toSlug(league));
+  }
+  return counts;
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {

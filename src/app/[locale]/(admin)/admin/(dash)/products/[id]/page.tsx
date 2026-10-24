@@ -19,7 +19,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   const update = updateProductAction.bind(null, id);
   const remove = deleteProductAction.bind(null, id);
-  const cats = categories.map((c) => ({ slug: c.slug, label: c.label }));
+  const cats = categories.filter((c) => c.kind === "base").map((c) => ({ slug: c.slug, label: c.label }));
 
   // Neighbours (same order as the Products list) for quick prev/next editing.
   const index = all.findIndex((p) => p.id === id);

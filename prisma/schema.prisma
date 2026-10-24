@@ -86,6 +86,7 @@ model Category {
   id          String   @id @default(cuid())
   slug        String   @unique
   label       String
+  kind        String   @default("base") // "base" (club/national/retro) | "league" | "nation"
   description String   @default("")
   imageUrl    String?
   order       Int      @default(0)

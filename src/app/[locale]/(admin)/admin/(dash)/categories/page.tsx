@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { moduleBySlug } from "@/lib/admin-nav";
-import { listCategories, countProductsInCategory } from "@/lib/categories";
+import { listCategories, getCategoryCounts } from "@/lib/categories";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
 import { createCategoryAction, updateCategoryAction, deleteCategoryAction, syncCategoriesAction } from "./actions";
@@ -30,7 +31,13 @@ export default async function CategoriesPage({
   const { err, ok, n } = await searchParams;
   const okMsg = ok === "synced" ? `Synced — ${n ?? 0} categor${n === "1" ? "y" : "ies"} created.` : OK[ok ?? ""];
   const categories = await listCategories();
-  const counts = await Promise.all(categories.map((c) => countProductsInCategory(c.slug)));
+  const counts = await getCategoryCounts();
+
+  // Where each category links on the storefront (base kinds use the listing
+  // routes; leagues and nations use the derived collection/league pages).
+  const BASE_HREF: Record<string, string> = { club: "/clubs", national: "/national-teams", retro: "/retro" };
+  const viewHref = (c: { slug: string; kind: string }) =>
+    c.kind === "league" ? `/league/${c.slug}` : c.kind === "nation" ? `/collection/${c.slug}` : BASE_HREF[c.slug] ?? null;
 
   return (
     <>
@@ -95,7 +102,7 @@ export default async function CategoriesPage({
       <div className="mt-6">
         <Panel title={`Categories (${categories.length})`}>
           <div className="space-y-3">
-            {categories.map((c, i) => (
+            {categories.map((c) => (
               <div key={c.id} className="flex flex-wrap items-end gap-2 border border-line p-3">
                 <form action={updateCategoryAction.bind(null, c.id)} className="flex flex-1 flex-wrap items-end gap-2">
                   <label className="flex flex-col gap-1">
@@ -117,7 +124,8 @@ export default async function CategoriesPage({
                   <label className="flex items-center gap-1.5 pb-2 font-mono text-[11px] text-ink">
                     <input name="active" type="checkbox" defaultChecked={c.active} className="accent-ink" /> Active
                   </label>
-                  <span className="pb-2 font-mono text-[11px] text-faint">{counts[i]} products</span>
+                  <span className="pb-2 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">{c.kind}</span>
+                  <span className="pb-2 font-mono text-[11px] text-faint">{counts[c.slug] ?? 0} products</span>
                   <div className="flex w-64 flex-col gap-1">
                     <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Collection image</span>
                     <ImageField name="imageUrl" defaultValue={c.imageUrl} />
@@ -129,6 +137,14 @@ export default async function CategoriesPage({
                     Save
                   </button>
                 </form>
+                {viewHref(c) && (
+                  <Link
+                    href={viewHref(c)!}
+                    className="flex h-10 items-center border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+                  >
+                    View ↗
+                  </Link>
+                )}
                 <form action={deleteCategoryAction.bind(null, c.id)}>
                   <button
                     type="submit"
