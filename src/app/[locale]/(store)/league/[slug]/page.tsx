@@ -6,6 +6,7 @@ import { JerseyCard } from "@/components/ui/JerseyCard";
 import { Pager } from "@/components/collections/Pager";
 import { productsInLeague, collectionOf } from "@/lib/collections";
 import { toSlug, type Jersey } from "@/data/catalog";
+import { clubRank } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
@@ -26,8 +27,13 @@ export default async function LeaguePage({
   const { name, items } = await productsInLeague(slug);
   if (items.length === 0) notFound();
 
-  // Order so same-club jerseys sit together, then paginate.
-  const sorted = [...items].sort((a, b) => collectionOf(a).localeCompare(collectionOf(b)) || a.title.localeCompare(b.title));
+  // Order clubs by fame (famous first), keeping each club's jerseys together.
+  const sorted = [...items].sort(
+    (a, b) =>
+      clubRank(collectionOf(a)) - clubRank(collectionOf(b)) ||
+      collectionOf(a).localeCompare(collectionOf(b)) ||
+      a.title.localeCompare(b.title),
+  );
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, Number(page) || 1), totalPages);
   const pageItems = sorted.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);

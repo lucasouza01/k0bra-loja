@@ -1,7 +1,7 @@
 import "server-only";
 import { getActiveProducts } from "./products";
 import { toSlug, type Jersey } from "@/data/catalog";
-import { deriveCollection, deriveLeague } from "./taxonomy";
+import { deriveCollection, deriveLeague, leagueRank } from "./taxonomy";
 
 /** A product's collection: its explicit field, else derived from the title. */
 export function collectionOf(p: Jersey): string {
@@ -44,7 +44,9 @@ export async function listCollections(): Promise<GroupCard[]> {
 }
 
 export async function listLeagues(): Promise<GroupCard[]> {
-  return group(await getActiveProducts(), leagueOf);
+  const leagues = group(await getActiveProducts(), leagueOf);
+  // Order by the preferred league sequence, then alphabetically.
+  return leagues.sort((a, b) => leagueRank(a.name) - leagueRank(b.name) || a.name.localeCompare(b.name));
 }
 
 export async function productsInCollection(slug: string): Promise<{ name: string; items: Jersey[] }> {

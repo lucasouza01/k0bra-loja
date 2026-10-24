@@ -41,6 +41,32 @@ export const CLUB_LEAGUE: Record<string, string> = {
   flamengo: "Brasileirão", palmeiras: "Brasileirão", corinthians: "Brasileirão", santos: "Brasileirão",
 };
 
+// Preferred display order for leagues; anything else falls after, alphabetically.
+export const LEAGUE_ORDER = [
+  "Premier League", "La Liga", "Bundesliga", "Serie A", "Eredivisie", "Brasileirão",
+  "Ligue 1", "Primeira Liga", "Scottish Premiership", "Süper Lig", "Primera División", "National Teams",
+];
+export function leagueRank(name: string): number {
+  const i = LEAGUE_ORDER.indexOf(name);
+  return i < 0 ? 999 : i;
+}
+
+// Club fame order (earlier = more famous); used to order club sections.
+export const CLUB_ORDER = [
+  "manchester united", "manchester city", "liverpool", "arsenal", "chelsea", "tottenham", "newcastle",
+  "real madrid", "barcelona", "atletico madrid", "atlético madrid", "sevilla", "valencia",
+  "bayern munich", "bayern", "borussia dortmund", "dortmund", "bayer leverkusen", "rb leipzig",
+  "juventus", "ac milan", "milan", "inter milan", "inter", "napoli", "roma", "as roma", "lazio",
+  "ajax", "psv", "feyenoord",
+  "flamengo", "palmeiras", "corinthians", "santos",
+  "psg", "paris saint-germain", "marseille", "monaco", "lyon", "lille",
+  "benfica", "porto", "fc porto", "sporting", "sporting cp",
+];
+export function clubRank(name: string): number {
+  const i = CLUB_ORDER.indexOf(name.toLowerCase().trim());
+  return i < 0 ? 999 : i;
+}
+
 function escRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

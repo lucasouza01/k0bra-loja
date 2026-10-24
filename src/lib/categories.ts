@@ -3,7 +3,7 @@ import type { Category } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { toSlug } from "@/data/catalog";
-import { deriveCollection, deriveLeague, isCountry } from "./taxonomy";
+import { deriveCollection, deriveLeague, isCountry, leagueRank } from "./taxonomy";
 
 /** The categories the storefront ships with; seeded once if the table is empty. */
 const DEFAULTS = [
@@ -60,10 +60,11 @@ export async function syncCategoriesFromProducts(): Promise<number> {
   }
 
   let created = 0;
-  let order = 10;
   for (const [slug, { label, kind }] of wanted) {
     if (!slug || existing.has(slug)) continue;
-    await prisma.category.create({ data: { slug, label, kind, order: order++ } });
+    // Leagues follow the preferred sequence (100+rank); nations come after (500).
+    const order = kind === "league" ? 100 + leagueRank(label) : 500;
+    await prisma.category.create({ data: { slug, label, kind, order } });
     existing.add(slug);
     created++;
   }
