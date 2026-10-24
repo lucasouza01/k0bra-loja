@@ -1,6 +1,17 @@
 import "server-only";
 import { getActiveProducts } from "./products";
 import { toSlug, type Jersey } from "@/data/catalog";
+import { deriveCollection, deriveLeague } from "./taxonomy";
+
+/** A product's collection: its explicit field, else derived from the title. */
+export function collectionOf(p: Jersey): string {
+  return p.collection?.trim() || deriveCollection(p.title);
+}
+
+/** A product's league: its explicit field, else derived from the collection. */
+export function leagueOf(p: Jersey): string {
+  return p.league?.trim() || deriveLeague(collectionOf(p));
+}
 
 /**
  * Collections (per club/nation) and leagues, derived live from active products'
@@ -29,21 +40,21 @@ function group(products: Jersey[], pick: (p: Jersey) => string | null | undefine
 }
 
 export async function listCollections(): Promise<GroupCard[]> {
-  return group(await getActiveProducts(), (p) => p.collection);
+  return group(await getActiveProducts(), collectionOf);
 }
 
 export async function listLeagues(): Promise<GroupCard[]> {
-  return group(await getActiveProducts(), (p) => p.league);
+  return group(await getActiveProducts(), leagueOf);
 }
 
 export async function productsInCollection(slug: string): Promise<{ name: string; items: Jersey[] }> {
   const products = await getActiveProducts();
-  const items = products.filter((p) => p.collection && toSlug(p.collection) === slug);
-  return { name: items[0]?.collection ?? slug, items };
+  const items = products.filter((p) => toSlug(collectionOf(p)) === slug);
+  return { name: items[0] ? collectionOf(items[0]) : slug, items };
 }
 
 export async function productsInLeague(slug: string): Promise<{ name: string; items: Jersey[] }> {
   const products = await getActiveProducts();
-  const items = products.filter((p) => p.league && toSlug(p.league) === slug);
-  return { name: items[0]?.league ?? slug, items };
+  const items = products.filter((p) => { const l = leagueOf(p); return l && toSlug(l) === slug; });
+  return { name: items[0] ? leagueOf(items[0]) : slug, items };
 }

@@ -154,8 +154,12 @@ identity), email notifications.
   e.g. "AC Milan") and `league` (e.g. "Serie A", "National Teams").
   `src/lib/collections.ts` derives the browse groups live from active products;
   storefront pages at `/collections` (index), `/collection/[slug]` and
-  `/league/[slug]` (`toSlug()` in `catalog.ts`). Set via the product form/CSV;
-  the Shopify→CSV generator fills them from the title + a club→league map.
+  `/league/[slug]` (`toSlug()` in `catalog.ts`). **Grouping is automatic**:
+  `collectionOf`/`leagueOf` use the explicit field when set, else derive it from
+  the product title via `src/lib/taxonomy.ts` (`deriveCollection` cleans the
+  name; `deriveLeague` uses a country check + club→league map). So every jersey
+  is grouped by club/nation with no manual data entry; an explicit field (form
+  or CSV) overrides the guess.
 - **Categories** are DB-backed (`Category` model, `src/lib/categories.ts`),
   seeded with club/national/retro; the slug is stored on `Product.category` and
   feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`. The product

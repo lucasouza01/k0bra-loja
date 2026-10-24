@@ -1,0 +1,70 @@
+/**
+ * Derive a product's collection (club/nation) and league from its title, so the
+ * storefront can group jerseys automatically — no manual data entry required.
+ * Pure functions (safe on client or server). An explicit `collection`/`league`
+ * on the product always takes priority over these in `src/lib/collections.ts`.
+ */
+
+// National-team names (matched as whole words, case-insensitive).
+export const COUNTRIES = [
+  "portugal", "brazil", "brasil", "argentina", "spain", "españa", "espanha", "italy", "italia",
+  "germany", "deutschland", "france", "england", "netherlands", "holland", "belgium", "croatia",
+  "japan", "mexico", "méxico", "usa", "united states", "uruguay", "colombia", "poland", "switzerland",
+  "sweden", "denmark", "morocco", "senegal", "nigeria", "ghana", "cameroon", "korea", "saudi arabia",
+  "qatar", "australia", "canada", "wales", "scotland", "ireland", "austria", "serbia", "turkey",
+  "türkiye", "greece", "russia", "ukraine", "czech", "norway", "chile", "peru", "ecuador", "paraguay",
+  "costa rica", "ivory coast", "egypt", "algeria", "tunisia", "iran", "china", "slovenia", "slovakia",
+  "hungary", "romania", "bulgaria", "finland", "iceland", "jamaica", "panama", "venezuela", "bolivia",
+];
+
+// Club → league (keyed by lowercased club / collection name).
+export const CLUB_LEAGUE: Record<string, string> = {
+  "ac milan": "Serie A", milan: "Serie A", inter: "Serie A", "inter milan": "Serie A", juventus: "Serie A",
+  napoli: "Serie A", roma: "Serie A", "as roma": "Serie A", lazio: "Serie A", fiorentina: "Serie A", atalanta: "Serie A",
+  barcelona: "La Liga", "fc barcelona": "La Liga", "real madrid": "La Liga", "atletico madrid": "La Liga",
+  "atlético madrid": "La Liga", sevilla: "La Liga", valencia: "La Liga", villarreal: "La Liga", "real betis": "La Liga",
+  "athletic bilbao": "La Liga", "real sociedad": "La Liga",
+  "manchester united": "Premier League", "man united": "Premier League", "manchester city": "Premier League",
+  "man city": "Premier League", liverpool: "Premier League", arsenal: "Premier League", chelsea: "Premier League",
+  tottenham: "Premier League", newcastle: "Premier League", "aston villa": "Premier League", "west ham": "Premier League",
+  everton: "Premier League", leeds: "Premier League", leicester: "Premier League",
+  "bayern munich": "Bundesliga", bayern: "Bundesliga", "borussia dortmund": "Bundesliga", dortmund: "Bundesliga",
+  "bayer leverkusen": "Bundesliga", "rb leipzig": "Bundesliga", schalke: "Bundesliga",
+  psg: "Ligue 1", "paris saint-germain": "Ligue 1", "paris saint germain": "Ligue 1", marseille: "Ligue 1",
+  monaco: "Ligue 1", lyon: "Ligue 1", lille: "Ligue 1",
+  ajax: "Eredivisie", psv: "Eredivisie", feyenoord: "Eredivisie",
+  benfica: "Primeira Liga", porto: "Primeira Liga", "fc porto": "Primeira Liga", sporting: "Primeira Liga",
+  "sporting cp": "Primeira Liga",
+  celtic: "Scottish Premiership", rangers: "Scottish Premiership",
+  galatasaray: "Süper Lig", fenerbahce: "Süper Lig", besiktas: "Süper Lig",
+  "boca juniors": "Primera División", "river plate": "Primera División",
+  flamengo: "Brasileirão", palmeiras: "Brasileirão", corinthians: "Brasileirão", santos: "Brasileirão",
+};
+
+function escRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function isCountry(name: string): boolean {
+  const n = name.toLowerCase();
+  return COUNTRIES.some((c) => new RegExp(`(^|[^a-z])${escRe(c)}([^a-z]|$)`, "i").test(n));
+}
+
+/** The club/nation a product belongs to, cleaned from its title. */
+export function deriveCollection(title: string): string {
+  const s = (title || "")
+    .replace(/\b(special|limited|edition|jacket|sweatshirt|hoodie|track top|tracksuit|retro|vintage|home|away|alternative|third|fourth|goalkeeper|kit|jersey|shirt|camisola)\b/gi, " ")
+    .replace(/\b\d{4}\/\d{2,4}\b/g, " ")
+    .replace(/\b\d{2}\/\d{2}\b/g, " ")
+    .replace(/\b(19|20)\d{2}\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return s || (title || "").trim();
+}
+
+/** League/competition for a collection name ("" when unknown). */
+export function deriveLeague(name: string): string {
+  const n = name.toLowerCase().trim();
+  if (isCountry(n)) return "National Teams";
+  return CLUB_LEAGUE[n] ?? "";
+}
