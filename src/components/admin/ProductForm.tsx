@@ -53,6 +53,14 @@ export function ProductForm({
 
   return (
     <form id="product-form" action={formAction} className="grid gap-10 lg:grid-cols-[1fr_320px]">
+      {state.saved && !pending && (
+        <div
+          role="status"
+          className="flex items-center gap-2 border border-line-strong bg-ink px-4 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink lg:col-span-2"
+        >
+          ✓ Changes saved
+        </div>
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={`${label} sm:col-span-2`}>Title
           <input name="title" defaultValue={product?.title} required className={field} />
