@@ -52,7 +52,7 @@ export function ProductForm({
   const [pattern, setPattern] = useState<Pattern>(cw?.pattern ?? "plain");
 
   return (
-    <form action={formAction} className="grid gap-10 lg:grid-cols-[1fr_320px]">
+    <form id="product-form" action={formAction} className="grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={`${label} sm:col-span-2`}>Title
           <input name="title" defaultValue={product?.title} required className={field} />

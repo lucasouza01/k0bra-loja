@@ -36,6 +36,13 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           ← Products
         </Link>
         <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            form="product-form"
+            className="inline-flex h-9 items-center bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
+          >
+            Save changes
+          </button>
           {index >= 0 && (
             <span className="font-mono text-[11px] text-faint">
               {index + 1} / {all.length}
