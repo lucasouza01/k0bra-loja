@@ -11,7 +11,6 @@ import { effectivePrice, formatPrice, isOnSale, salePercent, type Jersey } from 
  */
 export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const t = useTranslations("product");
-  const tkit = useTranslations("kit");
   const tcat = useTranslations("categories.items");
   const href = `/product/${jersey.slug}`;
   const onSale = isOnSale(jersey);
@@ -31,9 +30,6 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
           <div className="absolute left-3 top-3 flex flex-col gap-2">
             {onSale && <Badge tone="solid">{t("sale")} −{salePercent(jersey)}%</Badge>}
             {jersey.isNew && <Badge tone="solid">{t("new")}</Badge>}
-          </div>
-          <div className="absolute right-3 top-3">
-            <Badge tone="muted">{tkit(jersey.kit)}</Badge>
           </div>
         </div>
       </Link>

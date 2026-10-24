@@ -177,6 +177,11 @@ identity), email notifications.
 - **Order fulfilment fields**: `trackingCode`, `carrier`, `notes` — internal
   references set in the admin order detail. A tracking code here does **not**
   contact a carrier or notify the customer (no shipping integration).
+- **Editable site content**: a key/value `Setting` model (`src/lib/settings.ts`)
+  holds editable store content — currently the homepage **hero image**
+  (`heroImageUrl`), set in the Storefront admin module (upload or URL) and read
+  by the `Hero` component. The product-level `kit` field is no longer edited in
+  admin (the kit is customer-chosen on the PDP); it defaults to "home".
 - **Runtime schema bootstrap**: `src/lib/db-bootstrap.ts` (`ensureSchema`) runs
   the idempotent DDL in `src/lib/schema-sql.ts` on first request — including
   `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so additive schema

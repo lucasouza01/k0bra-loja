@@ -29,7 +29,7 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const team = get("team");
   const description = get("description");
   const category = get("category") as CategoryId;
-  const kit = get("kit") as Kit;
+  const kit = (get("kit") || "home") as Kit;
   const season = get("season");
   const priceEur = Math.round(Number(formData.get("priceEur")));
   const saleRaw = String(formData.get("salePriceEur") ?? "").trim();

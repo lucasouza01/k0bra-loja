@@ -12,7 +12,6 @@ const FALLBACK_CATEGORIES = [
   { slug: "national", label: "national" },
   { slug: "retro", label: "retro" },
 ];
-const KITS = ["home", "away", "third", "retro"];
 
 type Action = (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
 
@@ -74,11 +73,6 @@ export function ProductForm({
         <label className={label}>Category
           <select name="category" defaultValue={product?.category ?? cats[0]?.slug ?? "club"} className={field}>
             {cats.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
-          </select>
-        </label>
-        <label className={label}>Kit
-          <select name="kit" defaultValue={product?.kit ?? "home"} className={field}>
-            {KITS.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
         </label>
         <label className={label}>Season

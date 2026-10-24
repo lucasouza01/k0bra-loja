@@ -80,6 +80,12 @@ model OrderItem {
   @@index([orderId])
 }
 
+/// Simple key/value store for editable site content (e.g. the hero image).
+model Setting {
+  key   String @id
+  value String
+}
+
 /// Store categories, manageable from the admin. `slug` is also the value stored
 /// on Product.category and the storefront listing slug mapping.
 model Category {

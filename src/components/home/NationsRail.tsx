@@ -2,7 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { ArrowRightIcon } from "@/components/ui/Icons";
-import type { NationCard } from "@/lib/home";
+import type { TeamCard } from "@/lib/home";
 
 /** Grid of national-team collections with a cover image and a "view all" link. */
 export function NationsRail({
@@ -15,7 +15,7 @@ export function NationsRail({
 }: {
   eyebrow: string;
   title: string;
-  nations: NationCard[];
+  nations: TeamCard[];
   unit: string;
   viewAllHref: string;
   viewAllLabel: string;

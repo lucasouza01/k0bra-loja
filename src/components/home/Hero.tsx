@@ -14,7 +14,7 @@ const HERO_BACK: Colorway = { primary: "#15402b", secondary: "#e8c558", number: 
  * locale; supporting copy and CTAs are translated. Visual is original jersey
  * artwork (no real campaign imagery or brands).
  */
-export function Hero() {
+export function Hero({ imageUrl }: { imageUrl?: string | null }) {
   const t = useTranslations("hero");
 
   return (
@@ -46,14 +46,21 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Original jersey "campaign" visual. */}
-          <div className="relative order-1 flex min-h-[320px] items-center justify-center lg:order-2 lg:min-h-full">
-            <div className="absolute h-[78%] w-[78%] translate-x-[14%] translate-y-[6%] opacity-40">
-              <JerseyGraphic colorway={HERO_BACK} seed="hero-back" className="h-full w-full" />
-            </div>
-            <div className="relative h-[92%] w-[88%] max-w-[460px] -translate-x-[6%]">
-              <JerseyGraphic colorway={HERO_FRONT} seed="hero-front" className="h-full w-full drop-shadow-2xl" />
-            </div>
+          {/* Campaign visual: the store's own hero image when set, else original jersey artwork. */}
+          <div className="relative order-1 flex min-h-[320px] items-center justify-center overflow-hidden lg:order-2 lg:min-h-full">
+            {imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageUrl} alt="" className="h-full max-h-[70vh] w-full object-contain" />
+            ) : (
+              <>
+                <div className="absolute h-[78%] w-[78%] translate-x-[14%] translate-y-[6%] opacity-40">
+                  <JerseyGraphic colorway={HERO_BACK} seed="hero-back" className="h-full w-full" />
+                </div>
+                <div className="relative h-[92%] w-[88%] max-w-[460px] -translate-x-[6%]">
+                  <JerseyGraphic colorway={HERO_FRONT} seed="hero-front" className="h-full w-full drop-shadow-2xl" />
+                </div>
+              </>
+            )}
           </div>
         </div>
       </Container>

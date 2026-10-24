@@ -1,45 +1,46 @@
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import type { TeamTile } from "@/lib/home";
+import { ProductImage } from "@/components/ui/ProductImage";
+import type { TeamCard } from "@/lib/home";
 
 /**
- * "Browse by team" — featured clubs & nations taken from the real catalogue.
- * Crests are original initials-in-a-circle (never real club logos); each links
- * to that club/nation's collection page.
+ * "Featured clubs" — the most iconic clubs in the catalogue, shown with their
+ * real product photo. A horizontal snap carousel on mobile, a grid on desktop.
  */
 export function TeamCrests({
   eyebrow,
   title,
-  teams,
-  clubLabel,
-  nationLabel,
+  clubs,
+  unit,
 }: {
   eyebrow: string;
   title: string;
-  teams: TeamTile[];
-  clubLabel: string;
-  nationLabel: string;
+  clubs: TeamCard[];
+  unit: string;
 }) {
-  if (teams.length === 0) return null;
+  if (clubs.length === 0) return null;
   return (
     <section className="border-y border-line bg-cloud py-20">
       <Container>
         <SectionHeader eyebrow={eyebrow} title={title} className="border-line-strong/20" />
-        <ul className="mt-10 grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-8">
-          {teams.map((team) => (
-            <li key={`${team.kind}-${team.slug}`}>
-              <Link href={`/collection/${team.slug}`} className="group flex flex-col items-center text-center">
-                <span
-                  className="flex h-20 w-20 items-center justify-center rounded-full border border-black/10 font-mono text-xl font-bold transition-transform duration-300 group-hover:-translate-y-1"
-                  style={{ backgroundColor: team.bg, color: team.fg }}
-                  aria-hidden="true"
-                >
-                  {team.initials}
-                </span>
-                <span className="mt-3 text-xs font-semibold leading-tight text-ink">{team.name}</span>
+        <ul className="no-scrollbar mt-10 flex snap-x gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:pb-0">
+          {clubs.map((c) => (
+            <li key={c.slug} className="w-[66%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-auto">
+              <Link href={`/collection/${c.slug}`} className="group flex flex-col focus-visible:outline-none">
+                <div className="aspect-square overflow-hidden border border-line bg-card">
+                  <ProductImage
+                    imageUrl={c.sample.imageUrl}
+                    colorway={c.sample.colorway}
+                    title={c.name}
+                    seed={c.slug}
+                    className="h-full w-full p-6 transition-transform duration-500 ease-out group-hover:scale-105"
+                    imgClassName="transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                </div>
+                <span className="mt-3 text-sm font-semibold leading-tight text-ink">{c.name}</span>
                 <span className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-                  {team.kind === "club" ? clubLabel : nationLabel}
+                  {c.count} {unit}
                 </span>
               </Link>
             </li>

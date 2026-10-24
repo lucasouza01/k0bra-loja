@@ -7,6 +7,7 @@ import { EditorialBand } from "@/components/home/EditorialBand";
 import { RecentlyShipped } from "@/components/home/RecentlyShipped";
 import { OurStory } from "@/components/home/OurStory";
 import { getHomeData } from "@/lib/home";
+import { getSetting } from "@/lib/settings";
 
 // Products come from the database, so render on request.
 export const dynamic = "force-dynamic";
@@ -15,11 +16,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "home" });
-  const d = await getHomeData();
+  const [d, heroImageUrl] = await Promise.all([getHomeData(), getSetting("heroImageUrl")]);
 
   return (
     <>
-      <Hero />
+      <Hero imageUrl={heroImageUrl} />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}
@@ -32,9 +33,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <TeamCrests
         eyebrow={t("browseTeams.eyebrow")}
         title={t("browseTeams.title")}
-        teams={d.featuredTeams}
-        clubLabel={t("browseTeams.club")}
-        nationLabel={t("browseTeams.nation")}
+        clubs={d.featuredClubs}
+        unit={t("nations.unit")}
       />
 
       <NationsRail
