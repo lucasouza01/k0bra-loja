@@ -56,12 +56,12 @@ export async function getHomeData(): Promise<HomeData> {
     .filter((p) => /\b(jacket|windbreak\w*|sweatshirt|track ?top|tracksuit|hoodie)\b/i.test(p.title))
     .slice(0, 8);
 
-  // Nations: group national products by nation, famous first, take 16.
+  // Nations: group by nation (authority = the collection name is a country, so
+  // clubs never leak in even if a product's category is off), famous first, 16.
   const nationMap = new Map<string, NationCard>();
   for (const p of all) {
-    if (p.category !== "national") continue;
     const name = collectionOf(p);
-    if (!name) continue;
+    if (!name || !isCountry(name)) continue;
     const slug = toSlug(name);
     const cur = nationMap.get(slug);
     if (cur) cur.count++;
@@ -78,7 +78,7 @@ export async function getHomeData(): Promise<HomeData> {
     const name = collectionOf(p);
     if (!name) continue;
     const slug = toSlug(name);
-    if (p.category === "national" || isCountry(name)) {
+    if (isCountry(name)) {
       if (!natMap.has(slug)) natMap.set(slug, p);
     } else {
       if (!clubMap.has(slug)) clubMap.set(slug, p);

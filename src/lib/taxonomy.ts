@@ -51,16 +51,17 @@ export function leagueRank(name: string): number {
   return i < 0 ? 999 : i;
 }
 
-// Club fame order (earlier = more famous); used to order club sections.
+// Club fame order (earlier = more famous worldwide; from popularity research).
 export const CLUB_ORDER = [
-  "manchester united", "manchester city", "liverpool", "arsenal", "chelsea", "tottenham", "newcastle",
-  "real madrid", "barcelona", "atletico madrid", "atlético madrid", "sevilla", "valencia",
-  "bayern munich", "bayern", "borussia dortmund", "dortmund", "bayer leverkusen", "rb leipzig",
-  "juventus", "ac milan", "milan", "inter milan", "inter", "napoli", "roma", "as roma", "lazio",
-  "ajax", "psv", "feyenoord",
-  "flamengo", "palmeiras", "corinthians", "santos",
-  "psg", "paris saint-germain", "marseille", "monaco", "lyon", "lille",
+  "real madrid", "barcelona", "fc barcelona", "manchester united", "man united",
+  "psg", "paris saint-germain", "paris saint germain", "manchester city", "man city",
+  "liverpool", "chelsea", "juventus", "bayern munich", "bayern", "arsenal",
+  "ac milan", "milan", "inter milan", "inter", "tottenham", "borussia dortmund", "dortmund",
+  "atletico madrid", "atlético madrid", "ajax", "napoli", "roma", "as roma", "lazio",
   "benfica", "porto", "fc porto", "sporting", "sporting cp",
+  "flamengo", "palmeiras", "corinthians", "santos",
+  "marseille", "monaco", "lyon", "lille", "sevilla", "valencia", "villarreal",
+  "bayer leverkusen", "rb leipzig", "psv", "feyenoord", "newcastle", "aston villa",
 ];
 export function clubRank(name: string): number {
   const i = CLUB_ORDER.indexOf(name.toLowerCase().trim());
@@ -69,9 +70,9 @@ export function clubRank(name: string): number {
 
 // National-team fame order (earlier = more prominent).
 export const NATION_ORDER = [
-  "brazil", "brasil", "argentina", "france", "germany", "spain", "españa", "espanha", "italy", "italia",
-  "england", "portugal", "netherlands", "holland", "belgium", "croatia", "uruguay", "mexico", "méxico",
-  "japan", "united states", "usa", "morocco", "colombia", "poland",
+  "brazil", "brasil", "argentina", "france", "germany", "deutschland", "spain", "españa", "espanha",
+  "italy", "italia", "england", "portugal", "netherlands", "holland", "belgium", "uruguay", "croatia",
+  "mexico", "méxico", "japan", "united states", "usa", "morocco", "colombia", "poland",
 ];
 export function nationRank(name: string): number {
   const i = NATION_ORDER.indexOf(name.toLowerCase().trim());
