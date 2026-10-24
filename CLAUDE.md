@@ -135,8 +135,12 @@ identity), email notifications.
 - Storefront product/listing/home pages are `export const dynamic = "force-dynamic"`
   and read from the DB at request time.
 - **Admin** at `/admin` (route group `(admin)`, separate from the `(store)`
-  chrome): a **12-module sidebar platform** (`src/lib/admin-nav.ts`) with an
-  honest per-module status badge (live / in progress / needs integration):
+  chrome): a **20-module sidebar platform** (`src/lib/admin-nav.ts`) with an
+  honest per-module status badge (live / in progress / needs integration).
+  Beyond the commerce modules below it also has Marketing, Automations, Agents,
+  API, Logs (live order-event feed), Security (live config read-only) and Code —
+  the integration-dependent ones are honest scaffolds that never imply fake
+  capability. Commerce modules:
   01 Overview (real metrics from orders), 02 Products (CRUD + live preview,
   **CSV import/export**), 03 Inventory (stock + alerts), 04 Orders (full status
   lifecycle), 05 Shipping·07 Payments·10 Customer Service (integration

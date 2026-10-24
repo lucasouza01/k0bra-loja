@@ -32,6 +32,13 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "11", slug: "support", title: "Customer Service", blurb: "FAQ, contacts & help requests", status: "integration" },
   { num: "12", slug: "analytics", title: "Analytics", blurb: "Conversion, best sellers & margins", status: "live" },
   { num: "13", slug: "settings", title: "Settings", blurb: "Payments, permissions, integrations & security", status: "partial" },
+  { num: "14", slug: "marketing", title: "Marketing", blurb: "SEO, email, social & campaigns", status: "integration" },
+  { num: "15", slug: "automations", title: "Automations", blurb: "Rules & workflows that run on events", status: "integration" },
+  { num: "16", slug: "agents", title: "Agents", blurb: "AI assistants for support & ops", status: "integration" },
+  { num: "17", slug: "api", title: "API", blurb: "API keys, webhooks & access", status: "integration" },
+  { num: "18", slug: "logs", title: "Logs", blurb: "Recent activity & events", status: "partial" },
+  { num: "19", slug: "security", title: "Security", blurb: "Access, sessions & protection", status: "partial" },
+  { num: "20", slug: "code", title: "Code", blurb: "Custom scripts, snippets & embeds", status: "integration" },
 ];
 
 export function moduleHref(slug: string): string {
