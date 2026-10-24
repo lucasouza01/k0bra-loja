@@ -92,7 +92,7 @@ body {
 .marquee__track {
   display: inline-flex;
   width: max-content;
-  animation: marquee-ltr 40s linear infinite;
+  animation: marquee-ltr 22s linear infinite;
 }
 .marquee:hover .marquee__track {
   animation-play-state: paused;
