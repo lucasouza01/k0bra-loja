@@ -197,9 +197,14 @@ export function ProductForm({
 
       <div className="lg:col-span-2">
         {state.error && <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{state.error}</p>}
-        <button type="submit" disabled={pending} className="flex h-12 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50">
-          {pending ? "Saving…" : submitLabel}
-        </button>
+        <div className="flex items-center gap-4">
+          <button type="submit" disabled={pending} className="flex h-12 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50">
+            {pending ? "Saving…" : submitLabel}
+          </button>
+          {state.saved && !pending && (
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Saved ✓</span>
+          )}
+        </div>
       </div>
     </form>
   );

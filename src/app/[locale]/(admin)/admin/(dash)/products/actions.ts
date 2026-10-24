@@ -16,7 +16,7 @@ import { getSession } from "@/lib/auth";
 import { parseCsv } from "@/lib/csv";
 import { SIZES, PRODUCT_STATUSES, type CategoryId, type Kit, type Pattern, type ProductStatus } from "@/data/catalog";
 
-export type ProductFormState = { error: string | null };
+export type ProductFormState = { error: string | null; saved?: boolean };
 
 async function guard() {
   if (!(await getSession())) redirect("/admin/login");
@@ -125,8 +125,11 @@ export async function updateProductAction(
   } catch (e) {
     return { error: isUnique(e) ? "A product with that slug already exists." : "Could not save product." };
   }
+  // Stay on the product page — revalidate so the data is fresh, report success.
   revalidatePath("/admin/products");
-  redirect("/admin/products");
+  revalidatePath("/admin/inventory");
+  revalidatePath(`/admin/products/${id}`);
+  return { error: null, saved: true };
 }
 
 export async function deleteProductAction(id: string) {
