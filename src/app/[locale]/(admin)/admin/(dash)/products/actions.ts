@@ -158,9 +158,9 @@ const KITS = ["home", "away", "third", "retro"];
 function rowToInput(cols: Record<string, string>): { input?: ProductInput; error?: string } {
   const slug = (cols.slug ?? "").trim();
   const title = (cols.title ?? "").trim();
-  const team = (cols.team ?? "").trim();
-  const season = (cols.season ?? "").trim();
-  if (!slug || !title || !team || !season) return { error: "missing slug/title/team/season" };
+  const team = (cols.team ?? "").trim() || title; // default team to title
+  const season = (cols.season ?? "").trim(); // optional
+  if (!slug || !title) return { error: "missing slug/title" };
 
   const priceEur = Math.round(Number(cols.priceEur));
   if (!Number.isFinite(priceEur) || priceEur < 0) return { error: "invalid price" };
