@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { listCategories, getCategoryCounts } from "@/lib/categories";
+import { HOME_SECTIONS } from "@/data/catalog";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
 import { createCategoryAction, updateCategoryAction, deleteCategoryAction, syncCategoriesAction } from "./actions";
@@ -77,6 +78,15 @@ export default async function CategoriesPage({
             <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Description</span>
             <input name="description" placeholder="optional" className={`${field} w-56`} />
           </label>
+          <label className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Homepage section</span>
+            <select name="homeSection" defaultValue="" className={`${field} w-48`}>
+              <option value="">— none —</option>
+              {HOME_SECTIONS.map((s) => (
+                <option key={s.id} value={s.id}>{s.label}</option>
+              ))}
+            </select>
+          </label>
           <label className="flex items-center gap-1.5 pb-2 font-mono text-[11px] text-ink">
             <input name="active" type="checkbox" defaultChecked className="accent-ink" /> Active
           </label>
@@ -120,6 +130,15 @@ export default async function CategoriesPage({
                   <label className="flex flex-col gap-1">
                     <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Description</span>
                     <input name="description" defaultValue={c.description} className={`${field} w-48`} />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Homepage section</span>
+                    <select name="homeSection" defaultValue={c.homeSection ?? ""} className={`${field} w-44`}>
+                      <option value="">— none —</option>
+                      {HOME_SECTIONS.map((s) => (
+                        <option key={s.id} value={s.id}>{s.label}</option>
+                      ))}
+                    </select>
                   </label>
                   <label className="flex items-center gap-1.5 pb-2 font-mono text-[11px] text-ink">
                     <input name="active" type="checkbox" defaultChecked={c.active} className="accent-ink" /> Active

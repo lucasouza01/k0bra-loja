@@ -21,7 +21,7 @@ export function ProductCatalog({ products }: { products: Jersey[] }) {
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: products.length, club: 0, national: 0, retro: 0 };
-    for (const j of products) c[j.category] += 1;
+    for (const j of products) c[j.category] = (c[j.category] ?? 0) + 1;
     return c;
   }, [products]);
 

@@ -17,7 +17,8 @@ model Product {
   title       String
   team        String
   description String
-  category    String // "club" | "national" | "retro"
+  category    String // primary category slug, e.g. "club" | "national" | "retro"
+  categories  String[] @default([]) // extra category slugs (a product can be in several)
   kit         String // "home" | "away" | "third" | "retro"
   season      String
   priceEur    Int
@@ -95,6 +96,7 @@ model Category {
   kind        String   @default("base") // "base" (club/national/retro) | "league" | "nation"
   description String   @default("")
   imageUrl    String?
+  homeSection String? // homepage rail this category feeds, e.g. "modernClassics"
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())

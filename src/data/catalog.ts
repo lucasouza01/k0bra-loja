@@ -31,6 +31,8 @@ export type Jersey = {
   team: string;
   description: string;
   category: CategoryId;
+  /** Extra category slugs beyond the primary — a product can be in several. */
+  categories?: string[] | null;
   kit: Kit;
   season: string;
   priceEur: number;
@@ -78,6 +80,30 @@ export function galleryImages(j: Pick<Jersey, "images" | "imageUrl">): string[] 
 
 export type ProductStatus = "active" | "draft" | "archived";
 export const PRODUCT_STATUSES: ProductStatus[] = ["active", "draft", "archived"];
+
+/**
+ * Homepage rails that a category can be pinned to (admin → Categories →
+ * "Homepage section"). When a category is assigned to a rail, that rail shows
+ * the products of the category instead of its automatic selection.
+ */
+export const HOME_SECTIONS = [
+  { id: "modernClassics", label: "Modern Classics" },
+  { id: "retro", label: "Best Sellers — Retro" },
+  { id: "specials", label: "Specials" },
+  { id: "windbreakers", label: "Windbreakers / Outerwear" },
+] as const;
+export type HomeSection = (typeof HOME_SECTIONS)[number]["id"];
+export const HOME_SECTION_IDS: string[] = HOME_SECTIONS.map((s) => s.id);
+
+/** Every category slug a product belongs to: its primary plus the extras, de-duped. */
+export function productCategorySlugs(j: Pick<Jersey, "category" | "categories">): string[] {
+  return [...new Set(([j.category, ...(j.categories ?? [])].map((s) => (s ?? "").trim()).filter(Boolean)))];
+}
+
+/** True when a product is a member of the given category slug (primary or extra). */
+export function inCategory(j: Pick<Jersey, "category" | "categories">, slug: string): boolean {
+  return productCategorySlugs(j).includes(slug);
+}
 
 /** Stock for one size: the per-size count when tracked, else the product total. */
 export function sizeStock(j: Pick<Jersey, "stock" | "stockBySize">, size: string): number {

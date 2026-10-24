@@ -121,6 +121,27 @@ export function ProductForm({
         </label>
 
         <fieldset className="sm:col-span-2">
+          <legend className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Also appears in (extra categories)</legend>
+          <p className="mt-1 text-[12px] text-faint">
+            A product can belong to several categories (e.g. Retro <em>and</em> Nations). The primary one is set above; tick any extras here.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+            {cats.map((c) => (
+              <label key={c.slug} className="inline-flex items-center gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  name="categories"
+                  value={c.slug}
+                  defaultChecked={product?.categories?.includes(c.slug) ?? false}
+                  className="accent-ink"
+                />
+                {c.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="sm:col-span-2">
           <legend className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Stock per size</legend>
           <p className="mt-1 text-[12px] text-faint">The total stock is the sum of these. M and XL are counted separately.</p>
           <div className="mt-3 flex flex-wrap gap-3">

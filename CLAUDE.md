@@ -165,7 +165,15 @@ identity), email notifications.
   or CSV) overrides the guess.
 - **Categories** are DB-backed (`Category` model, `src/lib/categories.ts`),
   seeded with club/national/retro; the slug is stored on `Product.category` and
-  feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`. The product
+  feeds the product-form dropdown. A product can also belong to **extra
+  categories** via `Product.categories` (string[]); the admin product form has an
+  "also appears in" checklist and `inCategory()`/`productCategorySlugs()` in
+  `catalog.ts` test membership (primary + extras). A category can be **pinned to a
+  homepage rail** via `Category.homeSection` (`HOME_SECTIONS` in `catalog.ts`:
+  modernClassics / retro / specials / windbreakers); when set, that rail shows the
+  category's products (via `getHomeSectionCategories()` + `home.ts`) instead of its
+  automatic selection — so "Modern Classics" etc. are curated by picking a category
+  and tagging products into it. CSV helpers in `src/lib/csv.ts`. The product
   import also auto-detects a **Shopify product export** (grouped by `Handle`) and
   maps variants→sizes/stock, images, Compare-at→sale price, and status.
 - **Product fields (Stage 2)**: `costEur` (cost price, powers margin reporting),

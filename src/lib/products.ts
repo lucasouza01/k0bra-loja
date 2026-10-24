@@ -57,6 +57,7 @@ function mapProduct(p: Product): Jersey {
     team: p.team,
     description: p.description,
     category: p.category as CategoryId,
+    categories: p.categories ?? [],
     kit: p.kit as Kit,
     season: p.season,
     priceEur: p.priceEur,
@@ -146,6 +147,7 @@ export type ProductInput = {
   team: string;
   description: string;
   category: CategoryId;
+  categories?: string[] | null;
   kit: Kit;
   season: string;
   priceEur: number;
@@ -167,6 +169,9 @@ export type ProductInput = {
 function toData(input: ProductInput) {
   return {
     ...input,
+    // Set extras when provided (an empty array clears them); leave untouched
+    // when undefined, so a Shopify re-import never wipes manually-set extras.
+    categories: input.categories ?? undefined,
     salePriceEur: input.salePriceEur ?? null,
     costEur: input.costEur ?? null,
     sku: input.sku ?? null,
@@ -214,7 +219,7 @@ export async function upsertProductBySlug(input: ProductInput) {
 // ---- CSV import / export ----
 
 export const PRODUCT_CSV_HEADER = [
-  "slug", "title", "team", "category", "kit", "season", "priceEur", "salePriceEur",
+  "slug", "title", "team", "category", "categories", "kit", "season", "priceEur", "salePriceEur",
   "costEur", "sku", "status", "collection", "league", "imageUrl", "images", "stock", "stockBySize", "isNew", "sizes",
   "primary", "secondary", "number", "numberColor", "pattern", "description",
 ] as const;
@@ -228,7 +233,7 @@ function stockBySizeToStr(sbs?: Record<string, number> | null): string {
 /** One product as a CSV row (sizes joined by "|"; colourway flattened). */
 export function productToCsvRow(j: Jersey): (string | number | boolean)[] {
   return [
-    j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.salePriceEur ?? "",
+    j.slug, j.title, j.team, j.category, (j.categories ?? []).join("|"), j.kit, j.season, j.priceEur, j.salePriceEur ?? "",
     j.costEur ?? "", j.sku ?? "", j.status ?? "active", j.collection ?? "", j.league ?? "", j.imageUrl ?? "",
     (j.images ?? []).join("|"), j.stock,
     stockBySizeToStr(j.stockBySize), j.isNew, j.sizes.join("|"),

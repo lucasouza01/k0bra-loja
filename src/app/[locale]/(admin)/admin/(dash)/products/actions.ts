@@ -29,6 +29,11 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const team = get("team");
   const description = get("description");
   const category = get("category") as CategoryId;
+  // Extra categories (checkboxes named "categories"); drop the primary to avoid
+  // storing it twice, and de-dupe.
+  const categories = [...new Set(formData.getAll("categories").map((v) => String(v).trim()).filter(Boolean))].filter(
+    (s) => s !== category,
+  );
   const kit = (get("kit") || "home") as Kit;
   const season = get("season");
   const priceEur = Math.round(Number(formData.get("priceEur")));
@@ -87,7 +92,7 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
 
   return {
     input: {
-      slug, title, team, description, category, kit, season, priceEur, salePriceEur,
+      slug, title, team, description, category, categories, kit, season, priceEur, salePriceEur,
       costEur, sku, status, collection, league, imageUrl, images, stock,
       stockBySize: hasPerSize ? stockBySize : null,
       isNew, sizes, colorway,
@@ -216,6 +221,7 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
       team,
       description: (cols.description ?? "").trim(),
       category: ((cols.category ?? "club").trim() || "club") as CategoryId,
+      categories: (cols.categories ?? "").split(/[|;]/).map((s) => s.trim()).filter(Boolean),
       kit,
       season,
       priceEur,

@@ -11,6 +11,7 @@ import {
   type CategoryInput,
 } from "@/lib/categories";
 import { getSession } from "@/lib/auth";
+import { HOME_SECTION_IDS } from "@/data/catalog";
 
 async function guard() {
   if (!(await getSession())) redirect("/admin/login");
@@ -24,11 +25,14 @@ function parse(formData: FormData): CategoryInput | null {
   const label = String(formData.get("label") ?? "").trim();
   const slug = slugify(String(formData.get("slug") ?? "") || label);
   if (!label || !slug) return null;
+  const homeRaw = String(formData.get("homeSection") ?? "").trim();
+  const homeSection = HOME_SECTION_IDS.includes(homeRaw) ? homeRaw : null;
   return {
     slug,
     label,
     description: String(formData.get("description") ?? "").trim(),
     imageUrl: String(formData.get("imageUrl") ?? "").trim() || null,
+    homeSection,
     order: Math.round(Number(formData.get("order") ?? 0)) || 0,
     active: formData.get("active") === "on",
   };

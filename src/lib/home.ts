@@ -1,9 +1,10 @@
 import "server-only";
 import { prisma } from "./prisma";
 import { getActiveProducts } from "./products";
+import { getHomeSectionCategories } from "./categories";
 import { collectionOf } from "./collections";
 import { clubRank, nationRank, isCountry } from "./taxonomy";
-import { toSlug, type Jersey } from "@/data/catalog";
+import { toSlug, inCategory, type Jersey } from "@/data/catalog";
 
 /** Units sold per product id, from real order items. */
 async function salesByProduct(): Promise<Map<string, number>> {
@@ -34,31 +35,55 @@ function year(title: string): number {
 }
 
 export async function getHomeData(): Promise<HomeData> {
-  const [all, sales] = await Promise.all([getActiveProducts(), salesByProduct()]);
+  const [all, sales, homeCats] = await Promise.all([
+    getActiveProducts(),
+    salesByProduct(),
+    getHomeSectionCategories(),
+  ]);
   const sold = (p: Jersey) => sales.get(p.id) ?? 0;
+
+  // Products the admin pinned to a homepage rail (any category mapped to it),
+  // most-sold first then most recent. Empty when nothing is pinned → the rail
+  // keeps its automatic selection below.
+  const pinned = (section: string): Jersey[] => {
+    const slugs = homeCats[section];
+    if (!slugs || slugs.length === 0) return [];
+    return all
+      .filter((p) => slugs.some((s) => inCategory(p, s)))
+      .sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title));
+  };
 
   const retroAll = all.filter((p) => p.category === "retro");
 
-  // "Modern classics": retro pieces from 2000 onwards, most recent first.
-  const modernClassics = retroAll
-    .filter((p) => year(p.title) >= 2000)
-    .sort((a, b) => year(b.title) - year(a.title))
-    .slice(0, 8);
+  // "Modern classics": admin picks if any, else retro pieces from 2000 on.
+  const modernClassics = pinned("modernClassics").length
+    ? pinned("modernClassics").slice(0, 12)
+    : retroAll
+        .filter((p) => year(p.title) >= 2000)
+        .sort((a, b) => year(b.title) - year(a.title))
+        .slice(0, 8);
 
-  // Best-selling retro: real units sold first, then club/nation fame, then recency.
-  const retro = [...retroAll]
-    .sort(
-      (a, b) =>
-        sold(b) - sold(a) ||
-        clubRank(collectionOf(a)) - clubRank(collectionOf(b)) ||
-        year(b.title) - year(a.title),
-    )
-    .slice(0, 24);
+  // Best-selling retro: admin picks if any, else real units sold first, then
+  // club/nation fame, then recency.
+  const retro = pinned("retro").length
+    ? pinned("retro").slice(0, 24)
+    : [...retroAll]
+        .sort(
+          (a, b) =>
+            sold(b) - sold(a) ||
+            clubRank(collectionOf(a)) - clubRank(collectionOf(b)) ||
+            year(b.title) - year(a.title),
+        )
+        .slice(0, 24);
 
-  const specials = all.filter((p) => /\bspecial\b/i.test(p.title)).slice(0, 8);
-  const windbreakers = all
-    .filter((p) => /\b(jacket|windbreak\w*|sweatshirt|track ?top|tracksuit|hoodie)\b/i.test(p.title))
-    .slice(0, 8);
+  const specials = pinned("specials").length
+    ? pinned("specials").slice(0, 12)
+    : all.filter((p) => /\bspecial\b/i.test(p.title)).slice(0, 8);
+  const windbreakers = pinned("windbreakers").length
+    ? pinned("windbreakers").slice(0, 12)
+    : all
+        .filter((p) => /\b(jacket|windbreak\w*|sweatshirt|track ?top|tracksuit|hoodie)\b/i.test(p.title))
+        .slice(0, 8);
 
   // Group every active product by its collection, splitting clubs vs nations by
   // whether the collection name is a country. Keeps a count and a cover sample.

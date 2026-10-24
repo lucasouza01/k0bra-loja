@@ -85,9 +85,33 @@ export type CategoryInput = {
   kind?: string;
   description: string;
   imageUrl: string | null;
+  homeSection?: string | null;
   order: number;
   active: boolean;
 };
+
+/**
+ * For each homepage rail with at least one category pinned to it, the list of
+ * category slugs feeding that rail. Used by the home page to override a rail's
+ * automatic selection with the admin's picks.
+ */
+export async function getHomeSectionCategories(): Promise<Record<string, string[]>> {
+  try {
+    await ensureCategories();
+    const rows = await prisma.category.findMany({
+      where: { active: true, homeSection: { not: null } },
+      select: { slug: true, homeSection: true },
+    });
+    const map: Record<string, string[]> = {};
+    for (const r of rows) {
+      if (!r.homeSection) continue;
+      (map[r.homeSection] ??= []).push(r.slug);
+    }
+    return map;
+  } catch {
+    return {}; // column not present yet / DB unavailable → no overrides
+  }
+}
 
 export async function createCategory(input: CategoryInput) {
   await ensureCategories();
@@ -116,7 +140,7 @@ export async function countProductsInCategory(slug: string) {
 export async function getCategoryCounts(): Promise<Record<string, number>> {
   const products = await prisma.product.findMany({
     where: { status: "active" },
-    select: { title: true, category: true, collection: true, league: true },
+    select: { title: true, category: true, categories: true, collection: true, league: true },
   });
   const counts: Record<string, number> = {};
   const bump = (s?: string | null) => {
@@ -124,6 +148,7 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   };
   for (const p of products) {
     bump(p.category);
+    for (const c of p.categories ?? []) if (c !== p.category) bump(c);
     const coll = p.collection?.trim() || deriveCollection(p.title);
     const league = p.league?.trim() || deriveLeague(coll);
     if (coll && (p.category === "national" || isCountry(coll))) bump(toSlug(coll));
