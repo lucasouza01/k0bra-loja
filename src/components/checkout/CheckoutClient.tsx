@@ -44,6 +44,7 @@ export function CheckoutClient() {
           quantity: l.quantity,
           name: l.name,
           number: l.number,
+          kitChoice: l.kitChoice,
         })),
       });
       clearCart();
@@ -148,7 +149,7 @@ export function CheckoutClient() {
                 <div className="flex flex-1 flex-col">
                   <p className="text-sm font-semibold text-ink">{line.team}</p>
                   <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
-                    {tkit(line.kit)} · {line.size} · {tpatch(line.patch)} · ×{line.quantity}
+                    {tkit(line.kitChoice ?? line.kit)} · {line.size} · {tpatch(line.patch)} · ×{line.quantity}
                   </p>
                   {(line.name || line.number) && (
                     <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink">

@@ -85,7 +85,8 @@
     "home": "Principal",
     "away": "Alternativo",
     "third": "Terceiro",
-    "retro": "Retro"
+    "retro": "Retro",
+    "fourth": "Quarto"
   },
   "newsletter": {
     "label": "Endereço de e-mail",
@@ -237,7 +238,8 @@
     "shirtNumber": "Número",
     "shirtNamePlaceholder": "LUCAS",
     "preview": "Pré-visualização",
-    "inclPersonalization": "inclui personalização de {amount}"
+    "inclPersonalization": "inclui personalização de {amount}",
+    "kit": "Equipamento"
   },
   "patch": {
     "none": "Sem Emblemas",

@@ -26,6 +26,7 @@ export type PlaceOrderInput = {
     quantity: number;
     name?: string;
     number?: string;
+    kitChoice?: string;
   }[];
 };
 
@@ -61,10 +62,11 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
     const number = sanitizeShirtNumber(i.number ?? "");
     const surcharge = personalizationEur({ name, number });
     const base = effectivePrice(p); // sale price when on sale, else regular — from DB
+    const kit = ["home", "away", "third", "fourth"].includes(i.kitChoice ?? "") ? i.kitChoice! : p.kit;
     return {
       productId: p.id,
       team: p.team,
-      kit: p.kit,
+      kit,
       season: p.season,
       size: i.size,
       patch: i.patch,

@@ -19,6 +19,7 @@ export type CartLine = {
   size: string;
   patch: PatchId;
   quantity: number;
+  kitChoice?: string; // customer-chosen kit when the product has multiple (home/away/third/fourth)
   name?: string; // optional printed name
   number?: string; // optional printed number
   colorway: Colorway;
@@ -87,13 +88,15 @@ export function addToCart(input: {
   quantity: number;
   name?: string;
   number?: string;
+  kitChoice?: string;
 }) {
   ensureLoaded();
   const { jersey, size, patch, quantity } = input;
   const name = input.name?.trim() || undefined;
   const number = input.number?.trim() || undefined;
-  // Personalized items stay as their own line so different prints don't merge.
-  const lineId = `${jersey.slug}__${size}__${patch}__${name ?? ""}__${number ?? ""}`;
+  const kitChoice = input.kitChoice?.trim() || undefined;
+  // Personalized / per-kit items stay as their own line so they don't merge.
+  const lineId = `${jersey.slug}__${size}__${patch}__${kitChoice ?? ""}__${name ?? ""}__${number ?? ""}`;
   const existing = lines.find((l) => l.lineId === lineId);
   if (existing) {
     lines = lines.map((l) =>
@@ -116,6 +119,7 @@ export function addToCart(input: {
         quantity: clampQty(quantity),
         name,
         number,
+        kitChoice,
         colorway: jersey.colorway,
       },
     ];

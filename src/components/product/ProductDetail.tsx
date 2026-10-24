@@ -28,6 +28,7 @@ import { cn } from "@/lib/cn";
 
 type View = "front" | "back" | "detail";
 const VIEWS: View[] = ["front", "back", "detail"];
+const KIT_KEYS = ["home", "away", "third", "fourth"] as const;
 
 export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const t = useTranslations("pdp");
@@ -54,6 +55,15 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const base = effectivePrice(jersey);
   const unitPrice = base + (personalized ? PERSONALIZATION_EUR : 0);
 
+  // Kit options are derived from the number of photos: each kit uses a pair of
+  // images (front + back). 4 photos → Home/Away, 6 → +Third, 8 → +Fourth.
+  // Picking a kit jumps the gallery to that kit's front image (index = i*2).
+  const kitCount = Math.min(KIT_KEYS.length, Math.floor(photos.length / 2));
+  const hasKits = kitCount >= 2;
+  const kitKeys = KIT_KEYS.slice(0, kitCount);
+  const activeKit = hasKits ? Math.min(kitKeys.length - 1, Math.floor(imgIndex / 2)) : 0;
+  const kitChoice = hasKits ? kitKeys[activeKit] : undefined;
+
   function ensureSize() {
     if (!size) {
       setError(true);
@@ -64,12 +74,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
   function onAdd() {
     if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber });
+    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice });
   }
 
   function onQuickBuy() {
     if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber });
+    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice });
     closeCart();
     router.push("/checkout");
   }
@@ -163,7 +173,9 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         <h1 className="display mt-4 text-4xl text-ink sm:text-5xl">{jersey.team}</h1>
         <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
-          {tkit(jersey.kit)} · {jersey.season} · {tcat(jersey.category)}
+          {!hasKits && <>{tkit(jersey.kit)} · </>}
+          {jersey.season ? <>{jersey.season} · </> : null}
+          {tcat(jersey.category)}
         </p>
         <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
           {onSale && <span className="text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
@@ -180,6 +192,29 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
           )}
         </p>
         <p className="mt-5 max-w-md text-sm leading-relaxed text-mute">{jersey.description}</p>
+
+        {/* Kit (derived from the number of photos; jumps the gallery) */}
+        {hasKits && (
+          <div className="mt-8">
+            <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("kit")}</span>
+            <div className="flex flex-wrap gap-2">
+              {kitKeys.map((k, i) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={activeKit === i}
+                  onClick={() => setImgIndex(i * 2)}
+                  className={cn(
+                    "h-11 border px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors",
+                    activeKit === i ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink hover:bg-cloud",
+                  )}
+                >
+                  {tkit(k)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Size */}
         <div className="mt-8">

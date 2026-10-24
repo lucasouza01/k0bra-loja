@@ -85,7 +85,8 @@
     "home": "Home",
     "away": "Away",
     "third": "Third",
-    "retro": "Retro"
+    "retro": "Retro",
+    "fourth": "Fourth"
   },
   "newsletter": {
     "label": "Email address",
@@ -237,7 +238,8 @@
     "shirtNumber": "Number",
     "shirtNamePlaceholder": "LUCAS",
     "preview": "Preview",
-    "inclPersonalization": "incl. {amount} personalization"
+    "inclPersonalization": "incl. {amount} personalization",
+    "kit": "Kit"
   },
   "patch": {
     "none": "No Patches",

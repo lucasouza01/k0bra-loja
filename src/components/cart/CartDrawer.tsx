@@ -85,7 +85,7 @@ export function CartDrawer() {
                       <div>
                         <p className="text-sm font-semibold text-ink">{line.team}</p>
                         <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-                          {tkit(line.kit)} · {line.season}
+                          {tkit(line.kitChoice ?? line.kit)} · {line.season}
                         </p>
                         <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
                           {t("size")} {line.size} · {tpatch(line.patch)}

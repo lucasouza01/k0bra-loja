@@ -95,6 +95,13 @@ Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
   Personalization constants/sanitisers live in `catalog.ts`
   (`PERSONALIZATION_EUR`, `sanitizeShirtName/Number`); cart price via
   `lineUnitPrice`; stored on `OrderItem.nameOnShirt/numberOnShirt`.
+- **Kit selector (photo-driven)**: on the PDP, when a product has multiple image
+  pairs the customer picks the kit like size/patch. Photos are read as pairs
+  (front+back): 2 → no selector, 4 → Home/Away, 6 → +Third, 8 → +Fourth. Picking
+  a kit jumps the gallery to that kit's front image (index `i*2`); the active kit
+  is derived from the shown image. The choice rides the cart line as `kitChoice`
+  and is re-validated into `OrderItem.kit` at checkout. So image ORDER in the
+  product gallery matters: Home front, Home back, Away front, Away back, …
 - **Sale price**: optional `Product.salePriceEur`; when set below `priceEur` the
   product shows a **SALE** badge + struck-through original on cards and the PDP.
   Helpers `isOnSale` / `effectivePrice` / `salePercent` in `catalog.ts`; the
