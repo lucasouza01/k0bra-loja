@@ -111,6 +111,12 @@ export function ProductForm({
             ))}
           </select>
         </label>
+        <label className={label}>Collection (club / nation)
+          <input name="collection" defaultValue={product?.collection ?? ""} placeholder="e.g. AC Milan" className={field} />
+        </label>
+        <label className={label}>League
+          <input name="league" defaultValue={product?.league ?? ""} placeholder="e.g. Serie A" className={field} />
+        </label>
 
         <fieldset className="sm:col-span-2">
           <legend className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Stock per size</legend>

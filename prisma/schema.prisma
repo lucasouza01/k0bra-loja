@@ -25,6 +25,8 @@ model Product {
   costEur     Int?
   sku         String?
   status      String   @default("active") // "active" | "draft" | "archived"
+  collection  String? // club/nation this belongs to, e.g. "AC Milan", "Portugal"
+  league      String? // league/competition, e.g. "Serie A", "National Teams"
   imageUrl    String? // primary image (first of images; used for cards/thumbnails)
   images      String[] @default([]) // full gallery: front, back, detail, …
   stock       Int      @default(0) // total; kept in sync with stockBySize when present

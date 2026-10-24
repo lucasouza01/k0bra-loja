@@ -22,7 +22,8 @@
       "jerseys": "Maillots",
       "clubs": "Clubs",
       "national": "Sélections",
-      "retro": "Rétro"
+      "retro": "Rétro",
+      "collections": "Collections"
     }
   },
   "selector": {
@@ -352,5 +353,15 @@
     "demoBadge": "Données démo",
     "trackCta": "Suivre une commande",
     "status": "Expédié"
+  },
+  "collections": {
+    "eyebrow": "Explorer",
+    "title": "Collections",
+    "lead": "Achetez par club, équipe nationale et ligue.",
+    "leagues": "Ligues",
+    "groups": "Clubs et Équipes nationales",
+    "count": "{count} maillots",
+    "empty": "Rien ici pour l’instant.",
+    "viewAll": "Voir la collection"
   }
 }

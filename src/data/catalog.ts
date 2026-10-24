@@ -42,6 +42,10 @@ export type Jersey = {
   sku?: string | null;
   /** Publication state: "active" (public), "draft" or "archived" (hidden). */
   status?: ProductStatus;
+  /** Club/nation collection this belongs to, e.g. "AC Milan", "Portugal". */
+  collection?: string | null;
+  /** League/competition, e.g. "Serie A", "National Teams". */
+  league?: string | null;
   /** Optional primary product photo URL; falls back to the generated graphic. */
   imageUrl?: string | null;
   /** Optional gallery of photo URLs (front, back, detail…). */
@@ -54,6 +58,16 @@ export type Jersey = {
   isNew: boolean;
   colorway: Colorway;
 };
+
+/** URL-safe slug from a name, e.g. "AC Milan" → "ac-milan". */
+export function toSlug(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 /** All photo URLs for a product: the gallery when present, else the primary. */
 export function galleryImages(j: Pick<Jersey, "images" | "imageUrl">): string[] {

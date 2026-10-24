@@ -64,6 +64,8 @@ function mapProduct(p: Product): Jersey {
     costEur: p.costEur,
     sku: p.sku,
     status: (p.status as ProductStatus) ?? "active",
+    collection: p.collection,
+    league: p.league,
     imageUrl: p.imageUrl,
     images: p.images ?? [],
     sizes: p.sizes,
@@ -79,6 +81,12 @@ const ORDER: Prisma.ProductOrderByWithRelationInput[] = [{ isNew: "desc" }, { cr
 export async function getAllProducts(): Promise<Jersey[]> {
   await ensureSeeded();
   const rows = await prisma.product.findMany({ orderBy: ORDER });
+  return rows.map(mapProduct);
+}
+
+export async function getActiveProducts(): Promise<Jersey[]> {
+  await ensureSeeded();
+  const rows = await prisma.product.findMany({ where: { status: "active" }, orderBy: ORDER });
   return rows.map(mapProduct);
 }
 
@@ -145,6 +153,8 @@ export type ProductInput = {
   costEur?: number | null;
   sku?: string | null;
   status?: ProductStatus;
+  collection?: string | null;
+  league?: string | null;
   imageUrl?: string | null;
   images?: string[] | null;
   stock: number;
@@ -161,6 +171,8 @@ function toData(input: ProductInput) {
     costEur: input.costEur ?? null,
     sku: input.sku ?? null,
     status: input.status ?? "active",
+    collection: input.collection ?? null,
+    league: input.league ?? null,
     imageUrl: input.imageUrl ?? null,
     images: input.images ?? [],
     stockBySize: input.stockBySize
@@ -203,7 +215,7 @@ export async function upsertProductBySlug(input: ProductInput) {
 
 export const PRODUCT_CSV_HEADER = [
   "slug", "title", "team", "category", "kit", "season", "priceEur", "salePriceEur",
-  "costEur", "sku", "status", "imageUrl", "images", "stock", "stockBySize", "isNew", "sizes",
+  "costEur", "sku", "status", "collection", "league", "imageUrl", "images", "stock", "stockBySize", "isNew", "sizes",
   "primary", "secondary", "number", "numberColor", "pattern", "description",
 ] as const;
 
@@ -217,7 +229,7 @@ function stockBySizeToStr(sbs?: Record<string, number> | null): string {
 export function productToCsvRow(j: Jersey): (string | number | boolean)[] {
   return [
     j.slug, j.title, j.team, j.category, j.kit, j.season, j.priceEur, j.salePriceEur ?? "",
-    j.costEur ?? "", j.sku ?? "", j.status ?? "active", j.imageUrl ?? "",
+    j.costEur ?? "", j.sku ?? "", j.status ?? "active", j.collection ?? "", j.league ?? "", j.imageUrl ?? "",
     (j.images ?? []).join("|"), j.stock,
     stockBySizeToStr(j.stockBySize), j.isNew, j.sizes.join("|"),
     j.colorway.primary, j.colorway.secondary, j.colorway.number, j.colorway.numberColor, j.colorway.pattern,

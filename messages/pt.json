@@ -22,7 +22,8 @@
       "jerseys": "Camisolas",
       "clubs": "Clubes",
       "national": "Seleções",
-      "retro": "Retro"
+      "retro": "Retro",
+      "collections": "Coleções"
     }
   },
   "selector": {
@@ -352,5 +353,15 @@
     "demoBadge": "Dados demo",
     "trackCta": "Seguir uma encomenda",
     "status": "Enviada"
+  },
+  "collections": {
+    "eyebrow": "Explorar",
+    "title": "Coleções",
+    "lead": "Compra por clube, seleção e liga.",
+    "leagues": "Ligas",
+    "groups": "Clubes e Seleções",
+    "count": "{count} camisolas",
+    "empty": "Ainda não há nada aqui.",
+    "viewAll": "Ver coleção"
   }
 }

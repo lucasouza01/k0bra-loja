@@ -22,7 +22,8 @@
       "jerseys": "Jerseys",
       "clubs": "Clubs",
       "national": "National Teams",
-      "retro": "Retro"
+      "retro": "Retro",
+      "collections": "Collections"
     }
   },
   "selector": {
@@ -352,5 +353,15 @@
     "demoBadge": "Demo data",
     "trackCta": "Track an order",
     "status": "Shipped"
+  },
+  "collections": {
+    "eyebrow": "Browse",
+    "title": "Collections",
+    "lead": "Shop by club, national team and league.",
+    "leagues": "Leagues",
+    "groups": "Clubs & National Teams",
+    "count": "{count} jerseys",
+    "empty": "Nothing here yet.",
+    "viewAll": "View collection"
   }
 }

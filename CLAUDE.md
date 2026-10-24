@@ -69,7 +69,7 @@ imagery is either the store's own uploads or the generated graphic.
   the storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
 - **i18n**: `en` (default, unprefixed), `pt`, `es`, `fr`; detection in
   `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.ts`.
-- Nav: **New Arrivals · Jerseys · Clubs · National Teams · Retro**; right side
+- Nav: **New Arrivals · Jerseys · Collections · Clubs · National Teams · Retro**; right side
   Search / Account / Bag (live count, opens the cart drawer).
 - Mobile-first, semantic HTML, keyboard-accessible, AA contrast, reduced-motion
   respected, no horizontal overflow.
@@ -139,6 +139,12 @@ identity), email notifications.
   read-only). Auth is a single admin identity from env (`ADMIN_EMAIL` /
   `ADMIN_PASSWORD`) with a signed JWT cookie (`jose`, `src/lib/auth.ts`); the
   `(dash)` layout guards every admin page.
+- **Collections & leagues**: each product carries `collection` (club/nation,
+  e.g. "AC Milan") and `league` (e.g. "Serie A", "National Teams").
+  `src/lib/collections.ts` derives the browse groups live from active products;
+  storefront pages at `/collections` (index), `/collection/[slug]` and
+  `/league/[slug]` (`toSlug()` in `catalog.ts`). Set via the product form/CSV;
+  the Shopify→CSV generator fills them from the title + a club→league map.
 - **Categories** are DB-backed (`Category` model, `src/lib/categories.ts`),
   seeded with club/national/retro; the slug is stored on `Product.category` and
   feeds the product-form dropdown. CSV helpers in `src/lib/csv.ts`. The product

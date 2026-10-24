@@ -39,6 +39,8 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const sku = get("sku") || null;
   const statusRaw = get("status");
   const status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
+  const collection = get("collection") || null;
+  const league = get("league") || null;
   const images = formData.getAll("images").map((v) => String(v).trim()).filter(Boolean);
   const imageUrl = images[0] ?? null; // primary = first gallery image
   const isNew = formData.get("isNew") === "on";
@@ -86,7 +88,7 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   return {
     input: {
       slug, title, team, description, category, kit, season, priceEur, salePriceEur,
-      costEur, sku, status, imageUrl, images, stock,
+      costEur, sku, status, collection, league, imageUrl, images, stock,
       stockBySize: hasPerSize ? stockBySize : null,
       isNew, sizes, colorway,
     },
@@ -218,6 +220,8 @@ function rowToInput(cols: Record<string, string>): { input?: ProductInput; error
       costEur,
       sku: (cols.sku ?? "").trim() || null,
       status,
+      collection: (cols.collection ?? "").trim() || null,
+      league: (cols.league ?? "").trim() || null,
       imageUrl: primaryImage,
       images: allImages,
       stock,
