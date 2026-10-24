@@ -137,19 +137,6 @@ export function ProductForm({
           </div>
         </fieldset>
 
-        <div className={`${label} sm:col-span-2`}>
-          Product images (front, back, detail… — replace the generated graphic)
-          <ImageGalleryField
-            name="images"
-            defaultValue={
-              product?.images && product.images.length
-                ? product.images
-                : product?.imageUrl
-                  ? [product.imageUrl]
-                  : []
-            }
-          />
-        </div>
         <label className={`${label} flex-row items-center gap-2`}>
           <input name="isNew" type="checkbox" defaultChecked={product?.isNew ?? false} className="accent-ink" /> New arrival
         </label>
@@ -169,8 +156,25 @@ export function ProductForm({
         </fieldset>
       </div>
 
-      {/* Colourway + live preview */}
+      {/* Images + colourway preview (beside the text fields) */}
       <div>
+        <div className={label}>
+          Product images (front, back, detail…)
+          <ImageGalleryField
+            name="images"
+            defaultValue={
+              product?.images && product.images.length
+                ? product.images
+                : product?.imageUrl
+                  ? [product.imageUrl]
+                  : []
+            }
+          />
+        </div>
+
+        <p className="mb-2 mt-8 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+          Fallback graphic (used when there are no photos)
+        </p>
         <div className="flex aspect-[4/5] items-center justify-center border border-line bg-cloud">
           <JerseyGraphic colorway={{ primary, secondary, number, numberColor, pattern }} seed="preview" className="h-[86%] w-[86%]" />
         </div>
