@@ -16,9 +16,23 @@ const STATUS_CLS: Record<string, string> = {
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Products" };
 
-export default async function AdminProductsPage() {
-  const products = await getAllProducts();
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const all = await getAllProducts();
   const mod = moduleBySlug("products")!;
+
+  const q = ((await searchParams).q ?? "").trim();
+  const query = q.toLowerCase();
+  const products = query
+    ? all.filter((p) =>
+        [p.title, p.team, p.slug, p.sku, p.collection, p.league].some((v) =>
+          (v ?? "").toLowerCase().includes(query),
+        ),
+      )
+    : all;
 
   return (
     <>
@@ -55,10 +69,33 @@ export default async function AdminProductsPage() {
           </div>
         }
       />
-      <div className="mb-6 -mt-2 flex flex-wrap items-center gap-3">
+      {/* Search */}
+      <form method="get" className="mb-5 -mt-2 flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="Search name, team, slug, SKU, collection…"
+          className="h-10 w-full max-w-sm border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+        />
+        <button
+          type="submit"
+          className="h-10 bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
+        >
+          Search
+        </button>
+        {q && (
+          <Link href="/admin/products" className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink">
+            Clear
+          </Link>
+        )}
+      </form>
+
+      <div className="mb-6 flex flex-wrap items-center gap-3">
         <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
-          {products.length} products · {products.filter((p) => (p.status ?? "active") === "active").length} active ·{" "}
-          {products.filter((p) => p.status === "draft").length} draft
+          {q
+            ? `${products.length} result${products.length === 1 ? "" : "s"} for “${q}”`
+            : `${all.length} products · ${all.filter((p) => (p.status ?? "active") === "active").length} active · ${all.filter((p) => p.status === "draft").length} draft`}
         </p>
         <span className="flex gap-2">
           <form action={publishAllAction}>

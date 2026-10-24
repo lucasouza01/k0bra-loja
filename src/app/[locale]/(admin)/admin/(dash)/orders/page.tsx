@@ -8,20 +8,58 @@ import { OrderStatusTag } from "../_components/order-status";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Orders" };
 
-export default async function AdminOrdersPage() {
-  const orders = await listOrders();
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const all = await listOrders();
   const mod = moduleBySlug("orders")!;
+
+  const q = ((await searchParams).q ?? "").trim();
+  const query = q.toLowerCase();
+  const orders = query
+    ? all.filter((o) =>
+        [o.orderNumber, o.firstName, o.lastName, `${o.firstName} ${o.lastName}`, o.email, o.country].some((v) =>
+          (v ?? "").toLowerCase().includes(query),
+        ),
+      )
+    : all;
 
   return (
     <>
       <PageHeader module={mod} />
-      <p className="mb-6 -mt-2 text-sm text-mute">
-        {orders.length} orders · recorded unpaid (no payment integration). Update status as you fulfil them.
+
+      <form method="get" className="mb-5 -mt-2 flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="Search order #, customer, email…"
+          className="h-10 w-full max-w-sm border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+        />
+        <button
+          type="submit"
+          className="h-10 bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
+        >
+          Search
+        </button>
+        {q && (
+          <Link href="/admin/orders" className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink">
+            Clear
+          </Link>
+        )}
+      </form>
+
+      <p className="mb-6 text-sm text-mute">
+        {q
+          ? `${orders.length} result${orders.length === 1 ? "" : "s"} for “${q}”`
+          : `${all.length} orders · recorded unpaid (no payment integration). Update status as you fulfil them.`}
       </p>
 
       {orders.length === 0 ? (
         <p className="border border-line bg-cloud p-8 text-center font-mono text-sm uppercase tracking-[0.12em] text-mute">
-          No orders yet.
+          {q ? "No orders match your search." : "No orders yet."}
         </p>
       ) : (
         <div className="overflow-x-auto border border-line">
