@@ -58,9 +58,12 @@ imagery is either the store's own uploads or the generated graphic.
 - **Reusable UI** in `src/components/ui`: `Button`, `JerseyCard`, `JerseyGraphic`,
   `SectionHeader`, `Badge`, `Container`, `Icons`.
 - **Layout** in `src/components/layout` (Navbar, MobileMenu, AnnouncementBar,
-  Footer, Wordmark, LocaleSwitcher, NewsletterForm); **home sections** in
-  `src/components/home` (Hero, CategoryGrid, FeaturedJerseys, FeaturedTeams,
-  RetroEditorial, LatestArrivals, BrandStatement).
+  minimal Footer, Wordmark, LocaleSwitcher). **Home** is composed in
+  `[locale]/(store)/page.tsx` from real catalogue data via `src/lib/home.ts`
+  (`getHomeData`): Hero → modern classics (`ProductRail`) → `TeamCrests` (real
+  featured clubs/nations) → `NationsRail` (16 nations) → retro rail → mid
+  `EditorialBand` → specials → windbreakers → `RecentlyShipped` (mock-labelled,
+  no fabricated reviews) → `OurStory`. Copy in the `home` message namespace.
 - **All user-facing copy lives in `messages/{en,pt,es,fr}.json`.** Never hardcode
   display strings. Brand lines (the wordmark, the hero headline "Built for the
   love of the game.", the footer brand line) stay English in every locale.

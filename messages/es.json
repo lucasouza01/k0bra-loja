@@ -366,5 +366,50 @@
     "empty": "Aún no hay nada aquí.",
     "viewAll": "Ver colección",
     "pageOf": "Página {current} de {total}"
+  },
+  "home": {
+    "modernClassics": {
+      "eyebrow": "Clásicos modernos",
+      "title": "Clásicos que vale la pena llevar"
+    },
+    "browseTeams": {
+      "eyebrow": "Explorar por equipo",
+      "title": "Clubes y Selecciones Destacados",
+      "club": "Club",
+      "nation": "Selección"
+    },
+    "nations": {
+      "eyebrow": "Internacional",
+      "title": "Selecciones Nacionales",
+      "unit": "camisetas",
+      "viewAll": "Ver todas las selecciones"
+    },
+    "retro": {
+      "eyebrow": "Retro",
+      "title": "Camisetas Retro Famosas",
+      "viewAll": "Ver todas las retro"
+    },
+    "band": {
+      "eyebrow": "Hazla tuya",
+      "title": "Tu nombre. Tu número.",
+      "body": "Añade nombre y número estampados a cualquier camiseta — como un jugador real — por unos euros más. Se aplica en el checkout.",
+      "cta": "Ver camisetas"
+    },
+    "specials": {
+      "eyebrow": "Limitado",
+      "title": "Ediciones Especiales",
+      "viewAll": "Ver todo"
+    },
+    "windbreakers": {
+      "eyebrow": "Prendas",
+      "title": "Chaquetas y Cortavientos",
+      "viewAll": "Ver todo"
+    },
+    "ourStory": {
+      "eyebrow": "Nuestra historia",
+      "title": "Hecho por amor al juego",
+      "body": "K0bra es una tienda independiente de camisetas de fútbol — clubes, selecciones y las piezas retro que marcaron épocas. Diseño original, precios honestos, sin ruido.",
+      "cta": "Sobre nosotros"
+    }
   }
 }

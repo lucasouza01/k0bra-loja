@@ -366,5 +366,50 @@
     "empty": "Rien ici pour l’instant.",
     "viewAll": "Voir la collection",
     "pageOf": "Page {current} sur {total}"
+  },
+  "home": {
+    "modernClassics": {
+      "eyebrow": "Classiques modernes",
+      "title": "Des classiques à porter"
+    },
+    "browseTeams": {
+      "eyebrow": "Par équipe",
+      "title": "Clubs et Sélections en Vedette",
+      "club": "Club",
+      "nation": "Sélection"
+    },
+    "nations": {
+      "eyebrow": "International",
+      "title": "Équipes Nationales",
+      "unit": "maillots",
+      "viewAll": "Voir toutes les sélections"
+    },
+    "retro": {
+      "eyebrow": "Rétro",
+      "title": "Maillots Rétro Célèbres",
+      "viewAll": "Voir tout le rétro"
+    },
+    "band": {
+      "eyebrow": "À votre nom",
+      "title": "Votre nom. Votre numéro.",
+      "body": "Ajoutez un nom et un numéro floqués sur n’importe quel maillot — comme un vrai joueur — pour quelques euros de plus. Appliqué au paiement.",
+      "cta": "Voir les maillots"
+    },
+    "specials": {
+      "eyebrow": "Limité",
+      "title": "Éditions Spéciales",
+      "viewAll": "Tout voir"
+    },
+    "windbreakers": {
+      "eyebrow": "Vêtements",
+      "title": "Vestes et Coupe-vents",
+      "viewAll": "Tout voir"
+    },
+    "ourStory": {
+      "eyebrow": "Notre histoire",
+      "title": "Fait par amour du jeu",
+      "body": "K0bra est une boutique indépendante de maillots de football — clubs, sélections et les pièces rétro qui ont marqué les époques. Design original, prix honnêtes, sans bruit.",
+      "cta": "À propos"
+    }
   }
 }

@@ -366,5 +366,50 @@
     "empty": "Ainda não há nada aqui.",
     "viewAll": "Ver coleção",
     "pageOf": "Página {current} de {total}"
+  },
+  "home": {
+    "modernClassics": {
+      "eyebrow": "Clássicos modernos",
+      "title": "Clássicos que vale a pena vestir"
+    },
+    "browseTeams": {
+      "eyebrow": "Procurar por equipa",
+      "title": "Clubes e Seleções em Destaque",
+      "club": "Clube",
+      "nation": "Seleção"
+    },
+    "nations": {
+      "eyebrow": "Internacional",
+      "title": "Seleções Nacionais",
+      "unit": "camisolas",
+      "viewAll": "Ver todas as seleções"
+    },
+    "retro": {
+      "eyebrow": "Retro",
+      "title": "Camisolas Retro Famosas",
+      "viewAll": "Ver todas as retro"
+    },
+    "band": {
+      "eyebrow": "Torna-a tua",
+      "title": "O teu nome. O teu número.",
+      "body": "Adiciona nome e número estampados a qualquer camisola — como um jogador a sério — por mais uns euros. Aplicado no checkout.",
+      "cta": "Ver camisolas"
+    },
+    "specials": {
+      "eyebrow": "Limitado",
+      "title": "Edições Especiais",
+      "viewAll": "Ver tudo"
+    },
+    "windbreakers": {
+      "eyebrow": "Casacos",
+      "title": "Casacos e Corta-ventos",
+      "viewAll": "Ver tudo"
+    },
+    "ourStory": {
+      "eyebrow": "A nossa história",
+      "title": "Feito pelo amor ao jogo",
+      "body": "A K0bra é uma loja independente de camisolas de futebol — clubes, seleções e as peças retro que marcaram épocas. Design original, preços honestos, sem ruído.",
+      "cta": "Sobre nós"
+    }
   }
 }

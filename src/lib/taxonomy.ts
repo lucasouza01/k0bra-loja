@@ -67,6 +67,17 @@ export function clubRank(name: string): number {
   return i < 0 ? 999 : i;
 }
 
+// National-team fame order (earlier = more prominent).
+export const NATION_ORDER = [
+  "brazil", "brasil", "argentina", "france", "germany", "spain", "españa", "espanha", "italy", "italia",
+  "england", "portugal", "netherlands", "holland", "belgium", "croatia", "uruguay", "mexico", "méxico",
+  "japan", "united states", "usa", "morocco", "colombia", "poland",
+];
+export function nationRank(name: string): number {
+  const i = NATION_ORDER.indexOf(name.toLowerCase().trim());
+  return i < 0 ? 999 : i;
+}
+
 function escRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

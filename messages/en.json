@@ -366,5 +366,50 @@
     "empty": "Nothing here yet.",
     "viewAll": "View collection",
     "pageOf": "Page {current} of {total}"
+  },
+  "home": {
+    "modernClassics": {
+      "eyebrow": "Modern classics",
+      "title": "Classics worth wearing"
+    },
+    "browseTeams": {
+      "eyebrow": "Browse by team",
+      "title": "Featured Clubs & Countries",
+      "club": "Club",
+      "nation": "Nation"
+    },
+    "nations": {
+      "eyebrow": "International",
+      "title": "National Teams",
+      "unit": "jerseys",
+      "viewAll": "View all national teams"
+    },
+    "retro": {
+      "eyebrow": "Throwback",
+      "title": "Famous Retro Shirts",
+      "viewAll": "View all retro"
+    },
+    "band": {
+      "eyebrow": "Make it yours",
+      "title": "Your name. Your number.",
+      "body": "Add a printed name and number to any shirt — like a real player — for a few euros more. Applied at checkout.",
+      "cta": "Shop jerseys"
+    },
+    "specials": {
+      "eyebrow": "Limited",
+      "title": "Special Editions",
+      "viewAll": "View all"
+    },
+    "windbreakers": {
+      "eyebrow": "Outerwear",
+      "title": "Jackets & Windbreakers",
+      "viewAll": "View all"
+    },
+    "ourStory": {
+      "eyebrow": "Our story",
+      "title": "Built for the love of the game",
+      "body": "K0bra is an independent football-shirt store — clubs, nations and the retro pieces that defined eras. Original design, honest pricing, no noise.",
+      "cta": "About us"
+    }
   }
 }
