@@ -364,6 +364,7 @@
     "groups": "Clubs & National Teams",
     "count": "{count} jerseys",
     "empty": "Nothing here yet.",
-    "viewAll": "View collection"
+    "viewAll": "View collection",
+    "pageOf": "Page {current} of {total}"
   }
 }

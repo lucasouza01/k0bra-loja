@@ -364,6 +364,7 @@
     "groups": "Clubs et Équipes nationales",
     "count": "{count} maillots",
     "empty": "Rien ici pour l’instant.",
-    "viewAll": "Voir la collection"
+    "viewAll": "Voir la collection",
+    "pageOf": "Page {current} sur {total}"
   }
 }

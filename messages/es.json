@@ -364,6 +364,7 @@
     "groups": "Clubes y Selecciones",
     "count": "{count} camisetas",
     "empty": "Aún no hay nada aquí.",
-    "viewAll": "Ver colección"
+    "viewAll": "Ver colección",
+    "pageOf": "Página {current} de {total}"
   }
 }

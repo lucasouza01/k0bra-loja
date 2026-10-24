@@ -3,16 +3,30 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
+import { Pager } from "@/components/collections/Pager";
 import { productsInCollection } from "@/lib/collections";
 
 export const dynamic = "force-dynamic";
 
-export default async function CollectionPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+const PAGE_SIZE = 20;
+
+export default async function CollectionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { locale, slug } = await params;
+  const { page } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "collections" });
   const { name, items } = await productsInCollection(slug);
   if (items.length === 0) notFound();
+
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const pageItems = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   return (
     <section className="py-16">
@@ -24,10 +38,12 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">{t("count", { count: items.length })}</p>
 
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((jersey) => (
+          {pageItems.map((jersey) => (
             <JerseyCard key={jersey.id} jersey={jersey} />
           ))}
         </div>
+
+        <Pager basePath={`/collection/${slug}`} current={current} total={totalPages} label={t("pageOf", { current, total: totalPages })} />
       </Container>
     </section>
   );

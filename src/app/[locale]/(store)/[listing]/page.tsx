@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
+import { Pager } from "@/components/collections/Pager";
 import { LISTING_SLUGS, type Jersey } from "@/data/catalog";
 import { getProductsForListing } from "@/lib/products";
 import { getCategoryBySlug, LISTING_TO_CATEGORY } from "@/lib/categories";
@@ -10,6 +11,7 @@ import { getCategoryBySlug, LISTING_TO_CATEGORY } from "@/lib/categories";
 export const dynamic = "force-dynamic";
 
 const VALID = new Set<string>(LISTING_SLUGS);
+const PAGE_SIZE = 20;
 
 export async function generateMetadata({
   params,
@@ -26,13 +28,20 @@ function ListingView({
   slug,
   products,
   bannerUrl,
+  current,
+  total,
+  basePath,
 }: {
   slug: string;
   products: Jersey[];
   bannerUrl?: string | null;
+  current: number;
+  total: number;
+  basePath: string;
 }) {
   const t = useTranslations("listings");
   const tc = useTranslations("listingPage");
+  const tcoll = useTranslations("collections");
 
   return (
     <section className="py-16">
@@ -48,11 +57,14 @@ function ListingView({
         <p className="mt-5 max-w-xl text-base leading-relaxed text-mute">{t(`${slug}.lead`)}</p>
 
         {products.length > 0 ? (
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((jersey) => (
-              <JerseyCard key={jersey.id} jersey={jersey} />
-            ))}
-          </div>
+          <>
+            <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+              {products.map((jersey) => (
+                <JerseyCard key={jersey.id} jersey={jersey} />
+              ))}
+            </div>
+            <Pager basePath={basePath} current={current} total={total} label={tcoll("pageOf", { current, total })} />
+          </>
         ) : (
           <p className="mt-12 border border-line bg-cloud p-8 text-center font-mono text-sm uppercase tracking-[0.12em] text-mute">
             {tc("empty")}
@@ -65,14 +77,31 @@ function ListingView({
 
 export default async function ListingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; listing: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { locale, listing } = await params;
+  const { page } = await searchParams;
   setRequestLocale(locale);
   if (!VALID.has(listing)) notFound();
   const products = await getProductsForListing(listing);
   const catSlug = LISTING_TO_CATEGORY[listing];
   const category = catSlug ? await getCategoryBySlug(catSlug) : null;
-  return <ListingView slug={listing} products={products} bannerUrl={category?.imageUrl} />;
+
+  const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const pageItems = products.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+  return (
+    <ListingView
+      slug={listing}
+      products={pageItems}
+      bannerUrl={category?.imageUrl}
+      current={current}
+      total={totalPages}
+      basePath={`/${listing}`}
+    />
+  );
 }
