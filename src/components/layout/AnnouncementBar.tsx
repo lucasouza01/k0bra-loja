@@ -1,13 +1,29 @@
 import { useTranslations } from "next-intl";
 
-/** Slim charcoal announcement bar at the very top. Copy from translations. */
+/**
+ * Slim charcoal bar at the very top. The copy scrolls as a seamless
+ * conveyor-belt marquee (left → right); the track holds two identical groups
+ * so it loops without a jump. Each group repeats the message enough times to
+ * fill wide screens. Hover pauses; reduced-motion users see it static.
+ */
 export function AnnouncementBar() {
   const t = useTranslations("announcement");
+  const message = t("message");
+  // One group repeats the message so even a wide group exceeds the viewport;
+  // the whole group is then duplicated for the seamless -50% → 0 loop.
+  const group = Array.from({ length: 6 }, (_, i) => (
+    <span key={i} className="px-8 whitespace-nowrap">
+      {message}
+    </span>
+  ));
   return (
-    <div className="bg-ink text-on-ink">
-      <p className="mx-auto max-w-[1480px] px-4 py-2 text-center font-mono text-[11px] uppercase tracking-[0.16em]">
-        {t("message")}
-      </p>
+    <div className="marquee bg-ink text-on-ink">
+      <div className="marquee__track py-2 font-mono text-[11px] uppercase tracking-[0.16em]">
+        <div className="flex shrink-0">{group}</div>
+        <div className="flex shrink-0" aria-hidden>
+          {group}
+        </div>
+      </div>
     </div>
   );
 }

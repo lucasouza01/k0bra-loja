@@ -83,6 +83,29 @@ body {
   display: none;
 }
 
+/* Announcement bar: a seamless conveyor-belt marquee moving left → right.
+   The track holds two identical copies; shifting it from -50% to 0 loops
+   without a visible jump. Hover pauses it. */
+.marquee {
+  overflow: hidden;
+}
+.marquee__track {
+  display: inline-flex;
+  width: max-content;
+  animation: marquee-ltr 40s linear infinite;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+@keyframes marquee-ltr {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 /* Visible, consistent focus ring for keyboard users. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
