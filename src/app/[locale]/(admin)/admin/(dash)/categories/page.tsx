@@ -2,7 +2,7 @@ import { moduleBySlug } from "@/lib/admin-nav";
 import { listCategories, countProductsInCategory } from "@/lib/categories";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
-import { createCategoryAction, updateCategoryAction, deleteCategoryAction } from "./actions";
+import { createCategoryAction, updateCategoryAction, deleteCategoryAction, syncCategoriesAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Categories" };
@@ -24,19 +24,32 @@ const OK: Record<string, string> = {
 export default async function CategoriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ err?: string; ok?: string }>;
+  searchParams: Promise<{ err?: string; ok?: string; n?: string }>;
 }) {
   const mod = moduleBySlug("categories")!;
-  const { err, ok } = await searchParams;
+  const { err, ok, n } = await searchParams;
+  const okMsg = ok === "synced" ? `Synced — ${n ?? 0} categor${n === "1" ? "y" : "ies"} created.` : OK[ok ?? ""];
   const categories = await listCategories();
   const counts = await Promise.all(categories.map((c) => countProductsInCategory(c.slug)));
 
   return (
     <>
-      <PageHeader module={mod} />
+      <PageHeader
+        module={mod}
+        action={
+          <form action={syncCategoriesAction}>
+            <button
+              type="submit"
+              className="inline-flex h-9 items-center border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              Sync from products
+            </button>
+          </form>
+        }
+      />
 
       {err && <p className="mb-5 font-mono text-[12px] text-[#b4231f]">{ERR[err] ?? "Something went wrong."}</p>}
-      {ok && <p className="mb-5 font-mono text-[12px] text-ink">{OK[ok] ?? "Done."}</p>}
+      {okMsg && <p className="mb-5 font-mono text-[12px] text-ink">{okMsg}</p>}
 
       {/* Create — front and centre */}
       <Panel title="Create a category">

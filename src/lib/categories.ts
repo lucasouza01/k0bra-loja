@@ -15,11 +15,12 @@ async function ensureCategories() {
   if (!readyPromise) {
     readyPromise = (async () => {
       await ensureSchema();
-      const count = await prisma.category.count();
-      if (count === 0) {
-        for (const c of DEFAULTS) {
-          await prisma.category.upsert({ where: { slug: c.slug }, update: {}, create: c });
-        }
+      // Always make sure the three core storefront categories exist. upsert with
+      // an empty update is a no-op when they're already there, so it never
+      // overwrites admin edits or creates duplicates — it just restores any that
+      // are missing (e.g. if one was deleted or never seeded).
+      for (const c of DEFAULTS) {
+        await prisma.category.upsert({ where: { slug: c.slug }, update: {}, create: c });
       }
     })().catch((e) => {
       readyPromise = null;
@@ -27,6 +28,29 @@ async function ensureCategories() {
     });
   }
   return readyPromise;
+}
+
+function titleCase(slug: string): string {
+  return slug.replace(/[-_]+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+/**
+ * Create a Category row for every category value actually used by products that
+ * doesn't have one yet. Returns how many were created.
+ */
+export async function syncCategoriesFromProducts(): Promise<number> {
+  await ensureCategories();
+  const used = await prisma.product.findMany({ distinct: ["category"], select: { category: true } });
+  const existing = new Set((await prisma.category.findMany({ select: { slug: true } })).map((c) => c.slug));
+  let created = 0;
+  let order = 10;
+  for (const { category } of used) {
+    const slug = category?.trim();
+    if (!slug || existing.has(slug)) continue;
+    await prisma.category.create({ data: { slug, label: titleCase(slug), order: order++ } });
+    created++;
+  }
+  return created;
 }
 
 export async function listCategories(onlyActive = false): Promise<Category[]> {

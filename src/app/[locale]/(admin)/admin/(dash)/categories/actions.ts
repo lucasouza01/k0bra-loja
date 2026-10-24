@@ -3,7 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
-import { createCategory, deleteCategory, updateCategory, type CategoryInput } from "@/lib/categories";
+import {
+  createCategory,
+  deleteCategory,
+  syncCategoriesFromProducts,
+  updateCategory,
+  type CategoryInput,
+} from "@/lib/categories";
 import { getSession } from "@/lib/auth";
 
 async function guard() {
@@ -68,4 +74,11 @@ export async function deleteCategoryAction(id: string) {
   revalidatePath("/admin/categories");
   revalidatePath("/admin/products");
   redirect("/admin/categories?ok=deleted");
+}
+
+export async function syncCategoriesAction() {
+  await guard();
+  const created = await syncCategoriesFromProducts();
+  revalidatePath("/admin/categories");
+  redirect(`/admin/categories?ok=synced&n=${created}`);
 }
