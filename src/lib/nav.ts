@@ -5,9 +5,6 @@
 export const NAV_LINKS = [
   { key: "new", slug: "new-arrivals" },
   { key: "collections", slug: "collections" },
-  { key: "clubs", slug: "clubs" },
-  { key: "national", slug: "national-teams" },
-  { key: "retro", slug: "retro" },
 ] as const;
 
 /** Footer support column. Labels live under `footer.links`. */

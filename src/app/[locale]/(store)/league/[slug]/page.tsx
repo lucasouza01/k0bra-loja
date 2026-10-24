@@ -3,44 +3,31 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
-import { Pager } from "@/components/collections/Pager";
 import { productsInLeague, collectionOf } from "@/lib/collections";
 import { toSlug, type Jersey } from "@/data/catalog";
 import { clubRank } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 20;
+const PER_CLUB = 12; // cap each club's row; the heading links to the full collection
 
-export default async function LeaguePage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ page?: string }>;
-}) {
+export default async function LeaguePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
-  const { page } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "collections" });
 
   const { name, items } = await productsInLeague(slug);
   if (items.length === 0) notFound();
 
-  // Order clubs by fame (famous first), keeping each club's jerseys together.
+  // Group every jersey by club, famous clubs first.
   const sorted = [...items].sort(
     (a, b) =>
       clubRank(collectionOf(a)) - clubRank(collectionOf(b)) ||
       collectionOf(a).localeCompare(collectionOf(b)) ||
       a.title.localeCompare(b.title),
   );
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  const current = Math.min(Math.max(1, Number(page) || 1), totalPages);
-  const pageItems = sorted.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-
-  // Split this page's items into consecutive club groups.
   const groups: { club: string; slug: string; items: Jersey[] }[] = [];
-  for (const p of pageItems) {
+  for (const p of sorted) {
     const club = collectionOf(p);
     const s = toSlug(club);
     const last = groups[groups.length - 1];
@@ -55,9 +42,11 @@ export default async function LeaguePage({
           ← {t("title")}
         </Link>
         <h1 className="display mt-4 text-5xl text-ink sm:text-6xl">{name}</h1>
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">{t("count", { count: items.length })}</p>
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+          {t("count", { count: items.length })}
+        </p>
 
-        <div className="mt-10 space-y-12">
+        <div className="mt-12 space-y-14">
           {groups.map((g) => (
             <div key={g.slug}>
               <div className="mb-5 flex items-center justify-between border-b border-line pb-3">
@@ -69,16 +58,17 @@ export default async function LeaguePage({
                   {t("viewAll")} →
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-                {g.items.map((jersey) => (
-                  <JerseyCard key={jersey.id} jersey={jersey} />
+              {/* All clubs show at once; each club's jerseys are a carousel on mobile, a grid on desktop. */}
+              <ul className="no-scrollbar flex snap-x gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-x-4 lg:gap-y-10 lg:overflow-visible lg:pb-0">
+                {g.items.slice(0, PER_CLUB).map((jersey) => (
+                  <li key={jersey.id} className="w-[66%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-auto">
+                    <JerseyCard jersey={jersey} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>
-
-        <Pager basePath={`/league/${slug}`} current={current} total={totalPages} label={t("pageOf", { current, total: totalPages })} />
       </Container>
     </section>
   );
