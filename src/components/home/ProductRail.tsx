@@ -17,6 +17,7 @@ export function ProductRail({
   viewAllHref,
   viewAllLabel,
   tone = "paper",
+  carousel = false,
 }: {
   eyebrow: string;
   title: string;
@@ -24,6 +25,7 @@ export function ProductRail({
   viewAllHref?: string;
   viewAllLabel?: string;
   tone?: "paper" | "cloud";
+  carousel?: boolean;
 }) {
   if (items.length === 0) return null;
   return (
@@ -45,11 +47,21 @@ export function ProductRail({
           )}
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((jersey) => (
-            <JerseyCard key={jersey.id} jersey={jersey} />
-          ))}
-        </div>
+        {carousel ? (
+          <ul className="no-scrollbar mt-10 flex snap-x gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:gap-x-4 lg:gap-y-10 lg:overflow-visible lg:pb-0">
+            {items.map((jersey) => (
+              <li key={jersey.id} className="w-[66%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-auto">
+                <JerseyCard jersey={jersey} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+            {items.map((jersey) => (
+              <JerseyCard key={jersey.id} jersey={jersey} />
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   );

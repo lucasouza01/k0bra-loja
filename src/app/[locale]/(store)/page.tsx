@@ -53,6 +53,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         viewAllHref="/retro"
         viewAllLabel={t("retro.viewAll")}
         tone="cloud"
+        carousel
       />
 
       <EditorialBand

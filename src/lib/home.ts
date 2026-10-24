@@ -1,8 +1,21 @@
 import "server-only";
+import { prisma } from "./prisma";
 import { getActiveProducts } from "./products";
 import { collectionOf } from "./collections";
 import { clubRank, nationRank, isCountry } from "./taxonomy";
 import { toSlug, type Jersey } from "@/data/catalog";
+
+/** Units sold per product id, from real order items. */
+async function salesByProduct(): Promise<Map<string, number>> {
+  try {
+    const rows = await prisma.orderItem.groupBy({ by: ["productId"], _sum: { quantity: true } });
+    const map = new Map<string, number>();
+    for (const r of rows) if (r.productId) map.set(r.productId, r._sum.quantity ?? 0);
+    return map;
+  } catch {
+    return new Map();
+  }
+}
 
 export type TeamCard = { name: string; slug: string; count: number; sample: Jersey };
 
@@ -21,7 +34,8 @@ function year(title: string): number {
 }
 
 export async function getHomeData(): Promise<HomeData> {
-  const all = await getActiveProducts();
+  const [all, sales] = await Promise.all([getActiveProducts(), salesByProduct()]);
+  const sold = (p: Jersey) => sales.get(p.id) ?? 0;
 
   const retroAll = all.filter((p) => p.category === "retro");
 
@@ -31,9 +45,14 @@ export async function getHomeData(): Promise<HomeData> {
     .sort((a, b) => year(b.title) - year(a.title))
     .slice(0, 8);
 
-  // Retro, most notable first (by club/nation fame), then by recency. More items.
+  // Best-selling retro: real units sold first, then club/nation fame, then recency.
   const retro = [...retroAll]
-    .sort((a, b) => clubRank(collectionOf(a)) - clubRank(collectionOf(b)) || year(b.title) - year(a.title))
+    .sort(
+      (a, b) =>
+        sold(b) - sold(a) ||
+        clubRank(collectionOf(a)) - clubRank(collectionOf(b)) ||
+        year(b.title) - year(a.title),
+    )
     .slice(0, 24);
 
   const specials = all.filter((p) => /\bspecial\b/i.test(p.title)).slice(0, 8);
