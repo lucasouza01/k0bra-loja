@@ -9,7 +9,7 @@ import { clubRank } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";
 
-const PER_CLUB = 12; // cap each club's row; the heading links to the full collection
+const PER_CLUB = 4; // show the four main jerseys per club; the rest via "view all"
 
 export default async function LeaguePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
@@ -34,6 +34,10 @@ export default async function LeaguePage({ params }: { params: Promise<{ locale:
     if (last && last.slug === s) last.items.push(p);
     else groups.push({ club, slug: s, items: [p] });
   }
+  // Within each club, show the main ones first (those with a real photo).
+  for (const g of groups) {
+    g.items.sort((a, b) => Number(!!b.imageUrl) - Number(!!a.imageUrl));
+  }
 
   return (
     <section className="py-16">
@@ -50,7 +54,9 @@ export default async function LeaguePage({ params }: { params: Promise<{ locale:
           {groups.map((g) => (
             <div key={g.slug}>
               <div className="mb-5 flex items-center justify-between border-b border-line pb-3">
-                <h2 className="font-mono text-sm uppercase tracking-[0.16em] text-ink">{g.club}</h2>
+                <h2 className="font-mono text-sm uppercase tracking-[0.16em] text-ink">
+                  {g.club} <span className="text-faint">({g.items.length})</span>
+                </h2>
                 <Link
                   href={`/collection/${g.slug}`}
                   className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink"
