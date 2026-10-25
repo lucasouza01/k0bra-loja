@@ -140,6 +140,14 @@ identity), email notifications.
 - **Admin** at `/admin` (route group `(admin)`, separate from the `(store)`
   chrome): a **20-module sidebar platform** (`src/lib/admin-nav.ts`) with an
   honest per-module status badge (live / in progress / needs integration).
+  The admin has its **own modern SaaS skin**, scoped to the `.admin` wrapper in
+  `globals.css` (cooler palette, soft radii + shadows, one indigo `--accent`) so
+  the storefront brand is untouched; existing token-based utilities adopt it
+  automatically. Shell = grouped icon sidebar (`_components/AdminSidebar.tsx` +
+  `icons.tsx`) + topbar (product search, pending-orders bell, logout); shared
+  primitives in `_components/ui.tsx` (`PageHeader`, `StatTile`, `Panel`,
+  `StatusBadge`, `ModuleScaffold`). The Overview has a pure-SVG order-value chart
+  (`OrdersChart.tsx`, fed by `getOrdersTimeseries`) + a recent-orders data table.
   Beyond the commerce modules below it also has Marketing, Automations, Agents,
   API, Logs (live order-event feed), Security (live config read-only) and Code —
   the integration-dependent ones are honest scaffolds that never imply fake

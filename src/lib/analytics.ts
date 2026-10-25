@@ -51,6 +51,49 @@ export async function getOverviewStats(): Promise<OverviewStats> {
   };
 }
 
+/** Cheap count of orders still awaiting processing (for the topbar bell). */
+export async function countPendingOrders(): Promise<number> {
+  try {
+    return await prisma.order.count({ where: { status: "PENDING" } });
+  } catch {
+    return 0;
+  }
+}
+
+export type DayPoint = { date: string; label: string; orders: number; valueEur: number };
+
+/**
+ * Orders and order value per day for the last `days` days (real data; empty days
+ * are zero-filled so the chart has a continuous axis). Dates are UTC day buckets.
+ */
+export async function getOrdersTimeseries(days = 14): Promise<DayPoint[]> {
+  const orders = await prisma.order.findMany({
+    where: { createdAt: { gte: new Date(Date.now() - days * 86_400_000) } },
+    select: { createdAt: true, subtotalEur: true },
+  });
+  const buckets = new Map<string, { orders: number; valueEur: number }>();
+  for (const o of orders) {
+    const key = o.createdAt.toISOString().slice(0, 10);
+    const cur = buckets.get(key) ?? { orders: 0, valueEur: 0 };
+    cur.orders += 1;
+    cur.valueEur += o.subtotalEur;
+    buckets.set(key, cur);
+  }
+  const out: DayPoint[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86_400_000);
+    const key = d.toISOString().slice(0, 10);
+    const b = buckets.get(key) ?? { orders: 0, valueEur: 0 };
+    out.push({
+      date: key,
+      label: d.toLocaleDateString("en", { day: "numeric", month: "short" }),
+      orders: b.orders,
+      valueEur: b.valueEur,
+    });
+  }
+  return out;
+}
+
 /** Best-selling jerseys, grouped by team + kit + season. */
 function topItems(orders: OrderWithItems[], limit: number) {
   const map = new Map<string, { label: string; units: number; valueEur: number }>();

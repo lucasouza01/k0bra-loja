@@ -106,6 +106,52 @@ body {
   }
 }
 
+/*
+ * Admin dashboard skin — a modern, SaaS-style theme scoped to `.admin` only, so
+ * the storefront brand (monochrome, zero-radius) is untouched. It re-points the
+ * design tokens to a cooler palette with soft radii + shadows and one indigo
+ * accent, so existing utility classes (bg-card, border-line, text-mute, rounded-*)
+ * adopt the new look with no markup churn.
+ */
+.admin {
+  --color-paper: #f5f6f8;
+  --color-card: #ffffff;
+  --color-cloud: #f1f2f5;
+  --color-cloud-2: #e9ebf0;
+  --color-ink: #1a1c23;
+  --color-ink-2: #2a2d36;
+  --color-fg: #1a1c23;
+  --color-mute: #5b616e;
+  --color-faint: #99a0ac;
+  --color-on-ink: #ffffff;
+  --color-line: #e8e9ee;
+  --color-line-strong: #d4d7de;
+
+  /* Soft radii (override the store's zero radius within admin only) */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+
+  /* One accent for active nav, key figures and charts */
+  --accent: #4f46e5;
+  --accent-600: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-ink: #ffffff;
+
+  background-color: var(--color-paper);
+}
+
+/* Elevation helpers for admin cards */
+.admin-shadow {
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.06);
+}
+.admin-shadow-lg {
+  box-shadow: 0 2px 4px rgba(17, 24, 39, 0.04), 0 6px 16px rgba(17, 24, 39, 0.08);
+}
+
 /* Visible, consistent focus ring for keyboard users. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
