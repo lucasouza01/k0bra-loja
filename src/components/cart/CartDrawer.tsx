@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
-import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/Icons";
+import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartSubtotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
@@ -99,10 +99,9 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => removeLine(line.lineId)}
-                        aria-label={t("remove")}
-                        className="text-faint transition-colors hover:text-ink"
+                        className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 transition-colors hover:text-ink"
                       >
-                        <TrashIcon width={16} height={16} />
+                        {t("remove")}
                       </button>
                     </div>
                     <div className="mt-auto flex items-center justify-between pt-3">
