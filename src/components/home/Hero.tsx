@@ -17,6 +17,46 @@ const HERO_BACK: Colorway = { primary: "#15402b", secondary: "#e8c558", number: 
 export function Hero({ imageUrl }: { imageUrl?: string | null }) {
   const t = useTranslations("hero");
 
+  // With a hero image set: a full-bleed, edge-to-edge campaign banner (the photo
+  // covers the whole section) with the headline + CTAs overlaid and a gradient
+  // scrim for legibility — Nike-style.
+  if (imageUrl) {
+    return (
+      <section className="relative isolate flex min-h-[72vh] items-end overflow-hidden bg-ink text-on-ink lg:min-h-[88vh]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        {/* Scrims: darken bottom and left so the overlaid text stays readable. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/5" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/55 to-transparent" aria-hidden />
+        <Container>
+          <div className="relative z-10 max-w-xl py-14 sm:py-20">
+            <p className="eyebrow mb-5 text-on-ink-mute">{t("eyebrow")}</p>
+            <h1 className="display text-[clamp(2.5rem,7vw,6rem)] text-on-ink">
+              Built for the
+              <br />
+              love of the
+              <br />
+              game.
+            </h1>
+            <p className="mt-6 max-w-md text-base leading-relaxed text-on-ink/90 sm:text-lg">{t("supporting")}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-6">
+              <Button href="/jerseys" size="lg" variant="onDark">
+                {t("ctaPrimary")}
+              </Button>
+              <Link
+                href="/retro"
+                className="font-mono text-sm uppercase tracking-[0.14em] text-on-ink underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
+              >
+                {t("ctaSecondary")}
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </section>
+    );
+  }
+
+  // No image → original split layout with the generated jersey artwork.
   return (
     <section className="relative overflow-hidden bg-ink text-on-ink">
       <Container>
@@ -46,21 +86,14 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
             </div>
           </div>
 
-          {/* Campaign visual: the store's own hero image when set, else original jersey artwork. */}
+          {/* Campaign visual: original jersey artwork (shown when no hero photo is set). */}
           <div className="relative order-1 flex min-h-[320px] items-center justify-center overflow-hidden lg:order-2 lg:min-h-full">
-            {imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageUrl} alt="" className="h-full max-h-[70vh] w-full object-contain" />
-            ) : (
-              <>
-                <div className="absolute h-[78%] w-[78%] translate-x-[14%] translate-y-[6%] opacity-40">
-                  <JerseyGraphic colorway={HERO_BACK} seed="hero-back" className="h-full w-full" />
-                </div>
-                <div className="relative h-[92%] w-[88%] max-w-[460px] -translate-x-[6%]">
-                  <JerseyGraphic colorway={HERO_FRONT} seed="hero-front" className="h-full w-full drop-shadow-2xl" />
-                </div>
-              </>
-            )}
+            <div className="absolute h-[78%] w-[78%] translate-x-[14%] translate-y-[6%] opacity-40">
+              <JerseyGraphic colorway={HERO_BACK} seed="hero-back" className="h-full w-full" />
+            </div>
+            <div className="relative h-[92%] w-[88%] max-w-[460px] -translate-x-[6%]">
+              <JerseyGraphic colorway={HERO_FRONT} seed="hero-front" className="h-full w-full drop-shadow-2xl" />
+            </div>
           </div>
         </div>
       </Container>
