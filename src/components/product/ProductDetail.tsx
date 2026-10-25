@@ -65,9 +65,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const kitKeys = KIT_KEYS.slice(0, kitCount);
   const activeKit = hasKits ? Math.min(kitKeys.length - 1, Math.floor(imgIndex / 2)) : 0;
   const kitChoice = hasKits ? kitKeys[activeKit] : undefined;
-  // Real photo to carry on the cart line: the chosen kit's front photo when the
-  // product has kits, otherwise the currently-shown photo (or the primary).
-  const cartImage = (hasKits ? photos[activeKit * 2] : activePhoto) ?? photos[0] ?? jersey.imageUrl ?? null;
+  // Real photo to carry on the cart line: strictly the FRONT photo of the chosen
+  // kit — home → 1st photo, away → 3rd, third → 5th, fourth → 7th (gallery order
+  // is front/back pairs). Falls back to the shown/primary photo when no kits.
+  const KIT_FRONT: Record<string, number> = { home: 0, away: 2, third: 4, fourth: 6 };
+  const cartImage =
+    (kitChoice ? photos[KIT_FRONT[kitChoice]] : activePhoto) ?? photos[0] ?? jersey.imageUrl ?? null;
 
   function ensureSize() {
     if (!size) {
