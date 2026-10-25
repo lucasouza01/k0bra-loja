@@ -77,8 +77,13 @@ imagery is either the store's own uploads or the generated graphic.
   display strings. Brand lines (the wordmark, the hero headline "Built for the
   love of the game.", the footer brand line) stay English in every locale.
 - **Data** now lives in **PostgreSQL** (Prisma). `src/data/catalog.ts` holds the
-  types, constants (SIZES, PATCH_OPTIONS, FILTERS, CAT_SLUG) and the seed array;
-  the storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
+  types + constants (SIZES, PATCH_OPTIONS, FILTERS, CAT_SLUG); the **DB seed is the
+  owner's real catalogue** in `src/data/real-catalog.ts` (`REAL_PRODUCTS`, 429
+  shirts derived from their product export — season/category/colourway derived,
+  collection/league left to the taxonomy). `products.ts` + `prisma/seed.ts` seed
+  from it (only when the product table is empty). An existing live DB keeps its
+  data — use the admin **Products → Import CSV → Replace catalog** to swap it.
+  The storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
 - **i18n**: `en` (default, unprefixed), `pt`, `es`, `fr`; detection in
   `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.ts`.
 - Nav: **New Arrivals · Jerseys · Collections · Clubs · National Teams · Retro**; right side
@@ -88,9 +93,12 @@ imagery is either the store's own uploads or the generated graphic.
 
 ## Content rules (important)
 
-Only **invented** team/nation/jersey names and **original** imagery. No real
-clubs, crests, national teams, federations, sponsors, sportswear brands or logos.
-No claims about official licensing, authenticity, stock or product performance.
+The store now runs the **owner's real product catalogue** (real club/nation shirt
+names, imported from their shop — see the seed below). **Imagery is still only the
+store's own uploaded photos or the generated `JerseyGraphic`** — never third-party
+crests, sponsor marks or brand logos — and the UI makes **no claims about official
+licensing, authenticity, stock or product performance**. (The original demo used
+invented names; that invented seed has been removed.)
 
 ## Shopping experience (frontend-only)
 

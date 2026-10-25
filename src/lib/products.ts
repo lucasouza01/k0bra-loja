@@ -2,7 +2,8 @@ import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { jerseys as SEED, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
+import { type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
+import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 
 /**
  * Make the database usable on first read, with no build-time DB dependency and

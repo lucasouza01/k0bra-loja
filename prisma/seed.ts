@@ -1,10 +1,10 @@
 import { PrismaClient } from "@prisma/client";
-import { jerseys } from "../src/data/catalog.ts";
+import { REAL_PRODUCTS } from "../src/data/real-catalog.ts";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  for (const j of jerseys) {
+  for (const j of REAL_PRODUCTS) {
     const data = {
       slug: j.slug,
       title: j.title,
