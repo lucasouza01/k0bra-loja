@@ -420,5 +420,39 @@
       "body": "K0bra es una tienda independiente de camisetas de fútbol — clubes, selecciones y las piezas retro que marcaron épocas. Diseño original, precios honestos, sin ruido.",
       "cta": "Sobre nosotros"
     }
+  },
+  "account": {
+    "eyebrow": "Cuenta",
+    "portalTitle": "Tu cuenta",
+    "dashboardTitle": "Mi cuenta",
+    "signIn": "Iniciar sesión",
+    "createAccount": "Crear cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "name": "Nombre completo",
+    "passwordHint": "Al menos 8 caracteres.",
+    "pleaseWait": "Espera…",
+    "privacyNote": "Solo usamos tus datos para gestionar tus pedidos. Esta tienda no procesa pagos.",
+    "welcome": "Hola, {name}",
+    "signOut": "Cerrar sesión",
+    "accountDetails": "Datos de la cuenta",
+    "memberSince": "Miembro desde",
+    "orderHistory": "Historial de pedidos",
+    "noOrders": "Aún no tienes pedidos.",
+    "orderNumber": "Pedido",
+    "date": "Fecha",
+    "itemsCol": "Artículos",
+    "statusCol": "Estado",
+    "total": "Total",
+    "itemsCount": "{count, plural, one {# artículo} other {# artículos}}",
+    "isolationNote": "Solo ves tus propios pedidos.",
+    "errors": {
+      "required": "Rellena todos los campos.",
+      "invalidCredentials": "Correo o contraseña incorrectos.",
+      "invalidEmail": "Introduce un correo válido.",
+      "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
+      "emailExists": "Ya existe una cuenta con este correo.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
   }
 }

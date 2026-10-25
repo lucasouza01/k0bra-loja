@@ -42,9 +42,23 @@ model Product {
   @@index([status])
 }
 
+/// A storefront customer account. Password is stored only as a scrypt hash
+/// (salt:hash). Orders placed while signed in link back via Order.userId.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+}
+
 model Order {
   id             String      @id @default(cuid())
   orderNumber    String      @unique
+  userId         String? // the signed-in customer who placed it (null for guests)
+  user           User?       @relation(fields: [userId], references: [id])
   email          String
   firstName      String
   lastName       String

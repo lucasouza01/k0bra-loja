@@ -70,12 +70,13 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
           >
             <SearchIcon /> {t("search")}
           </button>
-          <button
-            type="button"
+          <Link
+            href="/account"
+            onClick={onClose}
             className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink"
           >
             <UserIcon /> {t("account")}
-          </button>
+          </Link>
           <ThemeToggle label className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink" />
         </div>
       </nav>

@@ -9,6 +9,7 @@ import {
 } from "@/data/catalog";
 import { prisma } from "@/lib/prisma";
 import { createOrder } from "@/lib/orders";
+import { getCurrentUser } from "@/lib/user-auth";
 
 export type PlaceOrderInput = {
   email: string;
@@ -78,7 +79,13 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
     };
   });
 
+  // Link the order to the signed-in customer (if any) — read from the session
+  // cookie server-side, never trusted from the client — so it shows in their
+  // account history. Guests check out with a null userId.
+  const user = await getCurrentUser();
+
   return createOrder({
+    userId: user?.id ?? null,
     email: input.email.trim(),
     firstName: input.firstName.trim(),
     lastName: input.lastName.trim(),

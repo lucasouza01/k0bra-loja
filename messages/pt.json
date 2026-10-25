@@ -420,5 +420,39 @@
       "body": "A K0bra é uma loja independente de camisolas de futebol — clubes, seleções e as peças retro que marcaram épocas. Design original, preços honestos, sem ruído.",
       "cta": "Sobre nós"
     }
+  },
+  "account": {
+    "eyebrow": "Conta",
+    "portalTitle": "A tua conta",
+    "dashboardTitle": "A minha conta",
+    "signIn": "Entrar",
+    "createAccount": "Criar conta",
+    "email": "Email",
+    "password": "Palavra-passe",
+    "name": "Nome completo",
+    "passwordHint": "Pelo menos 8 caracteres.",
+    "pleaseWait": "Aguarda…",
+    "privacyNote": "Usamos os teus dados apenas para gerir as tuas encomendas. Esta loja não processa pagamentos.",
+    "welcome": "Olá, {name}",
+    "signOut": "Sair",
+    "accountDetails": "Detalhes da conta",
+    "memberSince": "Membro desde",
+    "orderHistory": "Histórico de encomendas",
+    "noOrders": "Ainda não tens encomendas.",
+    "orderNumber": "Encomenda",
+    "date": "Data",
+    "itemsCol": "Artigos",
+    "statusCol": "Estado",
+    "total": "Total",
+    "itemsCount": "{count, plural, one {# artigo} other {# artigos}}",
+    "isolationNote": "Só vês as tuas próprias encomendas.",
+    "errors": {
+      "required": "Preenche todos os campos.",
+      "invalidCredentials": "Email ou palavra-passe incorretos.",
+      "invalidEmail": "Introduz um email válido.",
+      "passwordShort": "A palavra-passe deve ter pelo menos 8 caracteres.",
+      "emailExists": "Já existe uma conta com este email.",
+      "generic": "Algo correu mal. Tenta novamente."
+    }
   }
 }

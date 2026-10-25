@@ -420,5 +420,39 @@
       "body": "K0bra est une boutique indépendante de maillots de football — clubs, sélections et les pièces rétro qui ont marqué les époques. Design original, prix honnêtes, sans bruit.",
       "cta": "À propos"
     }
+  },
+  "account": {
+    "eyebrow": "Compte",
+    "portalTitle": "Votre compte",
+    "dashboardTitle": "Mon compte",
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "name": "Nom complet",
+    "passwordHint": "Au moins 8 caractères.",
+    "pleaseWait": "Veuillez patienter…",
+    "privacyNote": "Nous utilisons vos données uniquement pour gérer vos commandes. Cette boutique ne traite aucun paiement.",
+    "welcome": "Bonjour, {name}",
+    "signOut": "Se déconnecter",
+    "accountDetails": "Détails du compte",
+    "memberSince": "Membre depuis",
+    "orderHistory": "Historique des commandes",
+    "noOrders": "Vous n'avez pas encore de commande.",
+    "orderNumber": "Commande",
+    "date": "Date",
+    "itemsCol": "Articles",
+    "statusCol": "Statut",
+    "total": "Total",
+    "itemsCount": "{count, plural, one {# article} other {# articles}}",
+    "isolationNote": "Vous ne voyez que vos propres commandes.",
+    "errors": {
+      "required": "Remplissez tous les champs.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect.",
+      "invalidEmail": "Saisissez un e-mail valide.",
+      "passwordShort": "Le mot de passe doit comporter au moins 8 caractères.",
+      "emailExists": "Un compte existe déjà avec cet e-mail.",
+      "generic": "Une erreur s'est produite. Réessayez."
+    }
   }
 }

@@ -135,9 +135,19 @@ confirmations, inventory availability, delivery times, charges, or successful
 payments. Mock data must stay labelled as such. Validate configs/prices/
 inventory server-side if/when real functionality is added.
 
+**Customer accounts** (storefront): sign up / sign in at `/account/login`
+(`AccountPortal` toggles the two forms); the dashboard at `/account` shows the
+customer's details + **their own order history**. Auth is a signed HttpOnly JWT
+cookie (`k0bra_session`, `jose`, `src/lib/user-auth.ts`), separate from the admin
+cookie; passwords are scrypt-hashed (Node `crypto`, no deps) in `src/lib/users.ts`
+(`User` model). Orders link to the buyer via `Order.userId`, set **server-side**
+from the session at checkout (guests stay null). `getUserOrders(userId)` filters
+strictly by id — never email — so accounts are isolated. Nav "Account" links to
+`/account` (redirects to the portal when logged out).
+
 **Still not built** (do not add unless asked): real payment processing, real
-carrier/shipping integration, multi-user accounts (the admin is a single env
-identity), email notifications.
+carrier/shipping integration, email notifications (incl. email verification /
+password reset), admin management of customer accounts.
 
 ## Backend, admin & database
 

@@ -18,6 +18,7 @@ export type NewOrderItem = {
 };
 
 export type NewOrderInput = {
+  userId?: string | null;
   email: string;
   firstName: string;
   lastName: string;
@@ -46,6 +47,7 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
       const order = await prisma.order.create({
         data: {
           orderNumber,
+          userId: input.userId ?? null,
           email: input.email,
           firstName: input.firstName,
           lastName: input.lastName,

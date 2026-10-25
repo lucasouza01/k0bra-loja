@@ -420,5 +420,39 @@
       "body": "K0bra is an independent football-shirt store — clubs, nations and the retro pieces that defined eras. Original design, honest pricing, no noise.",
       "cta": "About us"
     }
+  },
+  "account": {
+    "eyebrow": "Account",
+    "portalTitle": "Your account",
+    "dashboardTitle": "My account",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full name",
+    "passwordHint": "At least 8 characters.",
+    "pleaseWait": "Please wait…",
+    "privacyNote": "We only use your details to manage your orders. No payment is processed in this store.",
+    "welcome": "Hi, {name}",
+    "signOut": "Sign out",
+    "accountDetails": "Account details",
+    "memberSince": "Member since",
+    "orderHistory": "Order history",
+    "noOrders": "You have no orders yet.",
+    "orderNumber": "Order",
+    "date": "Date",
+    "itemsCol": "Items",
+    "statusCol": "Status",
+    "total": "Total",
+    "itemsCount": "{count, plural, one {# item} other {# items}}",
+    "isolationNote": "You're only ever shown your own orders.",
+    "errors": {
+      "required": "Please fill in all fields.",
+      "invalidCredentials": "Wrong email or password.",
+      "invalidEmail": "Enter a valid email.",
+      "passwordShort": "Password must be at least 8 characters.",
+      "emailExists": "An account with this email already exists.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

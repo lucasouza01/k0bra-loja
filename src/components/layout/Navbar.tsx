@@ -64,13 +64,13 @@ export function Navbar() {
             <button type="button" aria-label={t("search")} className={iconBtn}>
               <SearchIcon />
             </button>
-            <button
-              type="button"
+            <Link
+              href="/account"
               aria-label={t("account")}
               className={`${iconBtn} hidden sm:inline-flex`}
             >
               <UserIcon />
-            </button>
+            </Link>
             <button
               type="button"
               onClick={openCart}
