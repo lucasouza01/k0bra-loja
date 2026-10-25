@@ -3,7 +3,8 @@ import { formatPrice } from "@/data/catalog";
 import { listOrders } from "@/lib/orders";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { PageHeader } from "../_components/ui";
-import { OrderStatusTag } from "../_components/order-status";
+import { OrderStatusSelect } from "../_components/OrderStatusSelect";
+import { generateDemoOrdersAction, clearDemoOrdersAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Orders" };
@@ -11,12 +12,21 @@ export const metadata = { title: "Admin — Orders" };
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; demo?: string }>;
 }) {
   const all = await listOrders();
   const mod = moduleBySlug("orders")!;
 
-  const q = ((await searchParams).q ?? "").trim();
+  const sp = await searchParams;
+  const demoMsg =
+    sp.demo === "added"
+      ? "Sample (demo) orders added."
+      : sp.demo === "cleared"
+        ? "Demo orders removed."
+        : sp.demo === "noproducts"
+          ? "Add some products first."
+          : null;
+  const q = (sp.q ?? "").trim();
   const query = q.toLowerCase();
   const orders = query
     ? all.filter((o) =>
@@ -28,9 +38,37 @@ export default async function AdminOrdersPage({
 
   return (
     <>
-      <PageHeader module={mod} />
+      <PageHeader
+        module={mod}
+        action={
+          <div className="flex items-center gap-2">
+            <form action={generateDemoOrdersAction}>
+              <button
+                type="submit"
+                className="h-9 rounded-lg border border-line px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud"
+              >
+                + Demo orders
+              </button>
+            </form>
+            <form action={clearDemoOrdersAction}>
+              <button
+                type="submit"
+                className="h-9 rounded-lg border border-dashed border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-mute transition-colors hover:border-[#b4231f] hover:text-[#b4231f]"
+              >
+                Clear demo
+              </button>
+            </form>
+          </div>
+        }
+      />
 
-      <form method="get" className="mb-5 -mt-2 flex flex-wrap items-center gap-2">
+      {demoMsg && <p className="mb-5 font-mono text-[12px] text-ink">{demoMsg}</p>}
+      <p className="mb-5 -mt-2 text-[12px] leading-relaxed text-faint">
+        &quot;+ Demo orders&quot; inserts clearly-labelled sample orders (order #DEMO-…) so the dashboard has data to show —
+        they are not real sales. Use &quot;Clear demo&quot; to remove them before going live.
+      </p>
+
+      <form method="get" className="mb-5 flex flex-wrap items-center gap-2">
         <input
           type="search"
           name="q"
@@ -82,7 +120,7 @@ export default async function AdminOrdersPage({
                   <td className="px-4 py-3 text-ink">{o.firstName} {o.lastName}</td>
                   <td className="px-4 py-3 text-mute">{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
                   <td className="px-4 py-3 font-mono text-ink">{formatPrice(o.subtotalEur)}</td>
-                  <td className="px-4 py-3"><OrderStatusTag status={o.status} /></td>
+                  <td className="px-4 py-3"><OrderStatusSelect id={o.id} status={o.status} /></td>
                   <td className="px-4 py-3 font-mono text-[11px] text-faint">{new Date(o.createdAt).toISOString().slice(0, 10)}</td>
                   <td className="px-4 py-3 text-right">
                     <Link href={`/admin/orders/${o.id}`} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 hover:text-mute">

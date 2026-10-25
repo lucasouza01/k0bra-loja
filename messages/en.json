@@ -25,7 +25,8 @@
       "retro": "Retro",
       "collections": "Jerseys"
     },
-    "theme": "Theme"
+    "theme": "Theme",
+    "admin": "Admin"
   },
   "selector": {
     "trigger": "Change language",
@@ -80,7 +81,8 @@
     "new": "New",
     "jersey": "Jersey",
     "viewDetails": "View details",
-    "sale": "Sale"
+    "sale": "Sale",
+    "outOfStock": "Out of stock"
   },
   "kit": {
     "home": "Home",

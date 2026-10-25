@@ -54,6 +54,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   // Live preview: the drawn jersey shows the customer's chosen number as they type.
   const previewColorway = pnumber.trim() ? { ...jersey.colorway, number: pnumber.trim() } : jersey.colorway;
   const onSale = isOnSale(jersey);
+  const outOfStock = jersey.stock <= 0;
   const base = effectivePrice(jersey);
   const unitPrice = base + (personalized ? PERSONALIZATION_EUR : 0);
 
@@ -338,14 +339,20 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         </div>
 
         {/* Actions */}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <button type="button" onClick={onAdd} className="inline-flex h-14 flex-1 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2">
-            {t("addToCart")}
-          </button>
-          <button type="button" onClick={onQuickBuy} className="inline-flex h-14 flex-1 items-center justify-center border border-line-strong px-8 font-mono text-xs uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-on-ink">
-            {t("quickBuy")}
-          </button>
-        </div>
+        {outOfStock ? (
+          <div className="mt-8 flex h-14 items-center justify-center border border-line-strong bg-cloud px-8 font-mono text-xs uppercase tracking-[0.16em] text-mute">
+            {t("outOfStock")}
+          </div>
+        ) : (
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={onAdd} className="inline-flex h-14 flex-1 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2">
+              {t("addToCart")}
+            </button>
+            <button type="button" onClick={onQuickBuy} className="inline-flex h-14 flex-1 items-center justify-center border border-line-strong px-8 font-mono text-xs uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-on-ink">
+              {t("quickBuy")}
+            </button>
+          </div>
+        )}
 
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
           {jersey.stock > 0 ? t("inStock") : t("outOfStock")} · {t("demoData")}

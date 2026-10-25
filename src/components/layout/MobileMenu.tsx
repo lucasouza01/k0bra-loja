@@ -10,7 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { CloseIcon, SearchIcon, UserIcon } from "@/components/ui/Icons";
 
 /** Full-screen mobile navigation (light). Locks scroll, closes on Escape. */
-export function MobileMenu({ onClose }: { onClose: () => void }) {
+export function MobileMenu({ onClose, isAdmin = false }: { onClose: () => void; isAdmin?: boolean }) {
   const t = useTranslations("nav");
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -78,6 +78,15 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
             <UserIcon /> {t("account")}
           </Link>
           <ThemeToggle label className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink" />
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={onClose}
+              className="inline-flex w-fit items-center border border-line-strong px-4 py-2 font-mono text-sm uppercase tracking-[0.14em] text-ink"
+            >
+              {t("admin")}
+            </Link>
+          )}
         </div>
       </nav>
 

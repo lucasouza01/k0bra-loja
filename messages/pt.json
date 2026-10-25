@@ -25,7 +25,8 @@
       "retro": "Retro",
       "collections": "Camisolas"
     },
-    "theme": "Tema"
+    "theme": "Tema",
+    "admin": "Admin"
   },
   "selector": {
     "trigger": "Mudar idioma",
@@ -80,7 +81,8 @@
     "new": "Novo",
     "jersey": "Camisola",
     "viewDetails": "Ver detalhes",
-    "sale": "Promo"
+    "sale": "Promo",
+    "outOfStock": "Esgotado"
   },
   "kit": {
     "home": "Principal",

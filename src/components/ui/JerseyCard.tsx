@@ -28,6 +28,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
             imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.05]"
           />
           <div className="absolute left-3 top-3 flex flex-col gap-2">
+            {jersey.stock <= 0 && <Badge tone="solid">{t("outOfStock")}</Badge>}
             {onSale && <Badge tone="solid">{t("sale")} −{salePercent(jersey)}%</Badge>}
             {jersey.isNew && <Badge tone="solid">{t("new")}</Badge>}
           </div>

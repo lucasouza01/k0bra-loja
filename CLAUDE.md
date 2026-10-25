@@ -189,14 +189,22 @@ password reset), admin management of customer accounts.
   the integration-dependent ones are honest scaffolds that never imply fake
   capability. Commerce modules:
   01 Overview (real metrics from orders), 02 Products (CRUD + live preview,
-  **CSV import/export**), 03 Inventory (stock + alerts), 04 Orders (full status
-  lifecycle), 05 Shipping·07 Payments·10 Customer Service (integration
+  **CSV import/export**), 03 Inventory (stock + alerts, **inline stock/price edit**
+  via `updateStockPriceAction`), 04 Orders (full status lifecycle, **inline status
+  dropdown** in the table via `OrderStatusSelect` + `quickSetStatusAction`, plus a
+  labelled **demo-order seeder** `generateDemoOrdersAction`/`clearDemoOrdersAction`
+  — notes="DEMO", order #DEMO-…, reversible, never presented as real sales), 05 Shipping·07 Payments·10 Customer Service (integration
   scaffolds — never fake transactions/tracking), 06 Customers & 11 Analytics
   (derived live from orders), 08 Discounts (planned), 09 Storefront (**live
   category management** + planned content editing), 12 Settings (live config,
   read-only). Auth is a single admin identity from env (`ADMIN_EMAIL` /
   `ADMIN_PASSWORD`) with a signed JWT cookie (`jose`, `src/lib/auth.ts`); the
-  `(dash)` layout guards every admin page.
+  `(dash)` layout guards every admin page (non-admins — including signed-in
+  customers — are redirected to `/admin/login`). The storefront nav shows an
+  **Admin** link only when an admin session exists (the `(store)` layout reads the
+  admin cookie and passes `isAdmin` to `Navbar`/`MobileMenu`). Storefront marks
+  products **out of stock** (badge on cards, disabled Add-to-Bag on the PDP) when
+  `stock <= 0`.
 - **Collections & leagues**: each product carries `collection` (club/nation,
   e.g. "AC Milan") and `league` (e.g. "Serie A", "National Teams").
   `src/lib/collections.ts` derives the browse groups live from active products;

@@ -25,7 +25,8 @@
       "retro": "Rétro",
       "collections": "Maillots"
     },
-    "theme": "Thème"
+    "theme": "Thème",
+    "admin": "Admin"
   },
   "selector": {
     "trigger": "Changer de langue",
@@ -80,7 +81,8 @@
     "new": "Nouveau",
     "jersey": "Maillot",
     "viewDetails": "Voir les détails",
-    "sale": "Promo"
+    "sale": "Promo",
+    "outOfStock": "Épuisé"
   },
   "kit": {
     "home": "Domicile",

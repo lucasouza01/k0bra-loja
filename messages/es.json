@@ -25,7 +25,8 @@
       "retro": "Retro",
       "collections": "Camisetas"
     },
-    "theme": "Tema"
+    "theme": "Tema",
+    "admin": "Admin"
   },
   "selector": {
     "trigger": "Cambiar idioma",
@@ -80,7 +81,8 @@
     "new": "Nuevo",
     "jersey": "Camiseta",
     "viewDetails": "Ver detalles",
-    "sale": "Oferta"
+    "sale": "Oferta",
+    "outOfStock": "Agotado"
   },
   "kit": {
     "home": "Local",

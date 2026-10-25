@@ -3,6 +3,7 @@ import { getAllProducts } from "@/lib/products";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { cn } from "@/lib/cn";
 import { PageHeader, StatTile } from "../_components/ui";
+import { updateStockPriceAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Inventory" };
@@ -10,10 +11,13 @@ export const metadata = { title: "Admin — Inventory" };
 const LOW = 12;
 
 function level(stock: number): { label: string; cls: string } {
-  if (stock <= 0) return { label: "Out", cls: "bg-ink text-on-ink" };
-  if (stock <= LOW) return { label: "Low", cls: "border border-line-strong text-ink" };
-  return { label: "OK", cls: "border border-line text-mute" };
+  if (stock <= 0) return { label: "Out of stock", cls: "bg-[#fef3f2] text-[#b42318]" };
+  if (stock <= LOW) return { label: "Low", cls: "bg-[#fff8eb] text-[#b54708]" };
+  return { label: "In stock", cls: "bg-[#ecfdf3] text-[#067647]" };
 }
+
+const input =
+  "h-9 w-20 rounded-md border border-line bg-paper px-2 text-sm text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
 
 export default async function InventoryPage() {
   const products = await getAllProducts();
@@ -35,62 +39,60 @@ export default async function InventoryPage() {
         <StatTile label="Out of stock" value={out} />
       </div>
 
-      <div className="mb-6 border border-dashed border-line-strong bg-cloud p-4">
-        <p className="text-sm leading-relaxed text-mute">
-          Stock is currently tracked per product. <span className="text-ink">Per-size and per-patch variant stock</span>{" "}
-          (e.g. separate counts for M vs XL) is the next step — it needs a variant table. Edit a product&apos;s total
-          stock from its page for now.
-        </p>
-      </div>
+      <p className="mb-5 text-[12px] leading-relaxed text-faint">
+        Change stock or price directly here and press <span className="font-mono text-ink">Save</span>. Setting stock to{" "}
+        <span className="font-mono text-ink">0</span> marks the product out of stock on the storefront.
+      </p>
 
-      <div className="overflow-x-auto border border-line bg-card">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead>
-            <tr className="border-b border-line text-left font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-              <th className="px-4 py-3 font-normal">Product</th>
-              <th className="px-4 py-3 font-normal">Category</th>
-              <th className="px-4 py-3 font-normal">Sizes</th>
-              <th className="px-4 py-3 font-normal text-right">Stock</th>
-              <th className="px-4 py-3 font-normal">Status</th>
-              <th className="px-4 py-3 font-normal text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {sorted.map((p) => {
-              const lv = level(p.stock);
-              return (
-                <tr key={p.id} className="transition-colors hover:bg-cloud/40">
-                  <td className="px-4 py-3">
-                    <span className="block text-ink">{p.title}</span>
-                    <span className="block font-mono text-[11px] text-faint">{p.team}</span>
-                  </td>
-                  <td className="px-4 py-3 text-mute">{p.category}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-mute">
-                    {p.stockBySize
-                      ? p.sizes
-                          .map((s) => `${s}:${p.stockBySize?.[s] ?? 0}`)
-                          .join("  ")
-                      : p.sizes.join(" · ")}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-ink">{p.stock}</td>
-                  <td className="px-4 py-3">
-                    <span className={cn("inline-block px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em]", lv.cls)}>
-                      {lv.label}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/products/${p.id}`}
-                      className="font-mono text-[11px] uppercase tracking-[0.1em] text-mute hover:text-ink"
-                    >
-                      Edit →
+      <div className="overflow-hidden rounded-xl border border-line bg-card admin-shadow">
+        {/* header row */}
+        <div className="hidden grid-cols-[1fr_110px_110px_130px_90px] gap-3 border-b border-line bg-cloud/50 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint md:grid">
+          <span>Product</span>
+          <span>Stock</span>
+          <span>Price €</span>
+          <span>Status</span>
+          <span className="text-right">Save</span>
+        </div>
+
+        <ul className="divide-y divide-line">
+          {sorted.map((p) => {
+            const lv = level(p.stock);
+            return (
+              <li key={p.id}>
+                <form
+                  action={updateStockPriceAction.bind(null, p.id)}
+                  className="grid grid-cols-2 items-center gap-3 px-4 py-3 md:grid-cols-[1fr_110px_110px_130px_90px]"
+                >
+                  <div className="col-span-2 min-w-0 md:col-span-1">
+                    <Link href={`/admin/products/${p.id}`} className="block truncate text-sm text-ink hover:text-[color:var(--accent)]">
+                      {p.title}
                     </Link>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <span className="block font-mono text-[11px] text-faint">{p.category}</span>
+                  </div>
+                  <label className="flex flex-col gap-0.5">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-faint md:hidden">Stock</span>
+                    <input name="stock" type="number" min="0" defaultValue={p.stock} className={input} />
+                  </label>
+                  <label className="flex flex-col gap-0.5">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-faint md:hidden">Price €</span>
+                    <input name="priceEur" type="number" min="1" defaultValue={p.priceEur} className={input} />
+                  </label>
+                  <span className={cn("inline-flex w-fit items-center rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]", lv.cls)}>
+                    {lv.label}
+                  </span>
+                  <div className="col-span-2 md:col-span-1 md:text-right">
+                    <button
+                      type="submit"
+                      className="h-9 rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:bg-ink-2"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </>
   );
