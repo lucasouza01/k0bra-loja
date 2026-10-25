@@ -51,6 +51,8 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const photos = galleryImages(jersey);
   const activePhoto = photos[Math.min(imgIndex, Math.max(0, photos.length - 1))];
   const personalized = pname.trim() !== "" || pnumber.trim() !== "";
+  // Live preview: the drawn jersey shows the customer's chosen number as they type.
+  const previewColorway = pnumber.trim() ? { ...jersey.colorway, number: pnumber.trim() } : jersey.colorway;
   const onSale = isOnSale(jersey);
   const base = effectivePrice(jersey);
   const unitPrice = base + (personalized ? PERSONALIZATION_EUR : 0);
@@ -110,7 +112,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             />
           ) : (
             <JerseyGraphic
-              colorway={jersey.colorway}
+              colorway={previewColorway}
               seed={`pdp-${jersey.id}-${view}`}
               className={cn("h-full w-full p-10 transition-transform", view === "back" && "scale-125")}
             />

@@ -283,7 +283,7 @@ function OrderSummary({
               <div className="h-16 w-14 shrink-0 overflow-hidden border border-line bg-cloud">
                 <ProductImage
                   imageUrl={line.imageUrl}
-                  colorway={line.colorway}
+                  colorway={line.number ? { ...line.colorway, number: line.number } : line.colorway}
                   title={line.team}
                   seed={`co-${line.lineId}`}
                   className="h-full w-full p-1.5"
