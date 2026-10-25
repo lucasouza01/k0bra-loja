@@ -113,7 +113,8 @@
       "cookies": "Cookies",
       "about": "About Us",
       "sizeGuide": "Size Guide",
-      "track": "Track Order"
+      "track": "Track Order",
+      "recent": "Recently ordered"
     },
     "rights": "All rights reserved."
   },
@@ -453,6 +454,22 @@
       "passwordShort": "Password must be at least 8 characters.",
       "emailExists": "An account with this email already exists.",
       "generic": "Something went wrong. Please try again."
+    }
+  },
+  "recent": {
+    "eyebrow": "From the shop",
+    "title": "Recently ordered",
+    "intro": "Real orders placed in the store — see what others picked and add the same shirts to your bag. We only show the order, its date and the items; never any customer details.",
+    "empty": "No recent orders to show yet.",
+    "privacyNote": "No customer names, emails or addresses are shown. Items that aren't currently in the catalogue are listed without a buy button.",
+    "addToBag": "Add to bag",
+    "addAll": "Add all to bag",
+    "notInCatalog": "Not in catalogue",
+    "statuses": {
+      "delivered": "Delivered",
+      "shipped": "Shipped",
+      "processing": "Processing",
+      "pending": "Pending"
     }
   }
 }

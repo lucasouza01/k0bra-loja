@@ -9,6 +9,7 @@ export const NAV_LINKS = [
 
 /** Footer support column. Labels live under `footer.links`. */
 export const FOOTER_SUPPORT = [
+  { key: "recent", slug: "recent" },
   { key: "contact", slug: "contact" },
   { key: "about", slug: "about" },
   { key: "faq", slug: "faq" },

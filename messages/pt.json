@@ -113,7 +113,8 @@
       "cookies": "Cookies",
       "about": "Sobre Nós",
       "sizeGuide": "Guia de Tamanhos",
-      "track": "Seguir Encomenda"
+      "track": "Seguir Encomenda",
+      "recent": "Encomendas recentes"
     },
     "rights": "Todos os direitos reservados."
   },
@@ -453,6 +454,22 @@
       "passwordShort": "A palavra-passe deve ter pelo menos 8 caracteres.",
       "emailExists": "Já existe uma conta com este email.",
       "generic": "Algo correu mal. Tenta novamente."
+    }
+  },
+  "recent": {
+    "eyebrow": "Da loja",
+    "title": "Encomendas recentes",
+    "intro": "Encomendas reais feitas na loja — vê o que outros escolheram e adiciona as mesmas camisolas ao teu carrinho. Mostramos só a encomenda, a data e os artigos; nunca dados do cliente.",
+    "empty": "Ainda não há encomendas recentes para mostrar.",
+    "privacyNote": "Não se mostram nomes, emails nem moradas de clientes. Os artigos que não estão no catálogo aparecem sem botão de compra.",
+    "addToBag": "Adicionar",
+    "addAll": "Adicionar tudo",
+    "notInCatalog": "Fora do catálogo",
+    "statuses": {
+      "delivered": "Entregue",
+      "shipped": "Enviado",
+      "processing": "Em processamento",
+      "pending": "Pendente"
     }
   }
 }

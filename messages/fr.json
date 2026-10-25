@@ -113,7 +113,8 @@
       "cookies": "Cookies",
       "about": "À Propos",
       "sizeGuide": "Guide des Tailles",
-      "track": "Suivre la Commande"
+      "track": "Suivre la Commande",
+      "recent": "Commandes récentes"
     },
     "rights": "Tous droits réservés."
   },
@@ -453,6 +454,22 @@
       "passwordShort": "Le mot de passe doit comporter au moins 8 caractères.",
       "emailExists": "Un compte existe déjà avec cet e-mail.",
       "generic": "Une erreur s'est produite. Réessayez."
+    }
+  },
+  "recent": {
+    "eyebrow": "De la boutique",
+    "title": "Commandes récentes",
+    "intro": "De vraies commandes passées en boutique : voyez ce que d'autres ont choisi et ajoutez les mêmes maillots à votre panier. Nous n'affichons que la commande, la date et les articles ; jamais les données du client.",
+    "empty": "Aucune commande récente à afficher pour l'instant.",
+    "privacyNote": "Aucun nom, e-mail ou adresse de client n'est affiché. Les articles absents du catalogue sont listés sans bouton d'achat.",
+    "addToBag": "Ajouter",
+    "addAll": "Tout ajouter",
+    "notInCatalog": "Hors catalogue",
+    "statuses": {
+      "delivered": "Livré",
+      "shipped": "Expédié",
+      "processing": "En traitement",
+      "pending": "En attente"
     }
   }
 }

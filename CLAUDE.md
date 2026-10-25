@@ -127,6 +127,15 @@ Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
   this is stated clearly and **no payment is ever simulated**.
 - `/track-order` (labelled placeholder), `/faq`, `/size-guide`, `/about`, and a
   mock-labelled "Recently Shipped" homepage section.
+- **Recently ordered** (`/recent`, linked in the footer): a "shop the look" of
+  recent store orders. The snapshot lives in `src/data/recent-orders.ts` (imported
+  from the shop's order export — **no customer names/emails/addresses**, only
+  order number, date, status, items, total; cancelled orders are excluded).
+  `src/lib/recent.ts` (`getRecentOrders`) matches each item by **normalised name**
+  to a live catalogue product so matched items get a quick **Add to bag** (default
+  = first in-stock size) + **Add all to bag**; unmatched names show without a buy
+  button (`RecentOrderCard`). Matching depends on the live catalogue actually
+  containing those product names.
 
 ### Honesty rules (keep these)
 

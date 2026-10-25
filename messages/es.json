@@ -113,7 +113,8 @@
       "cookies": "Cookies",
       "about": "Sobre Nosotros",
       "sizeGuide": "Guía de Tallas",
-      "track": "Seguir Pedido"
+      "track": "Seguir Pedido",
+      "recent": "Pedidos recientes"
     },
     "rights": "Todos los derechos reservados."
   },
@@ -453,6 +454,22 @@
       "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
       "emailExists": "Ya existe una cuenta con este correo.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "recent": {
+    "eyebrow": "De la tienda",
+    "title": "Pedidos recientes",
+    "intro": "Pedidos reales de la tienda: mira lo que eligieron otros y añade las mismas camisetas a tu cesta. Solo mostramos el pedido, la fecha y los artículos; nunca datos del cliente.",
+    "empty": "Aún no hay pedidos recientes para mostrar.",
+    "privacyNote": "No se muestran nombres, correos ni direcciones de clientes. Los artículos que no están en el catálogo aparecen sin botón de compra.",
+    "addToBag": "Añadir",
+    "addAll": "Añadir todo",
+    "notInCatalog": "Fuera del catálogo",
+    "statuses": {
+      "delivered": "Entregado",
+      "shipped": "Enviado",
+      "processing": "En proceso",
+      "pending": "Pendiente"
     }
   }
 }
