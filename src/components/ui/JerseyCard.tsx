@@ -2,12 +2,12 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ProductImage } from "./ProductImage";
 import { Badge } from "./Badge";
-import { ArrowRightIcon } from "./Icons";
 import { effectivePrice, formatPrice, isOnSale, salePercent, type Jersey } from "@/data/catalog";
 
 /**
- * Jersey product card: original jersey graphic, team, category / kit / season,
- * price, and a "View Details" link to the product page. Subtle hover zoom.
+ * Jersey product card: product photo (or original jersey graphic), team,
+ * category / kit / season and price. The whole card links to the product page.
+ * Subtle hover zoom.
  */
 export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const t = useTranslations("product");
@@ -47,13 +47,6 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
         <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
           {tcat(jersey.category)} · {jersey.season}
         </p>
-        <Link
-          href={href}
-          className="group/btn mt-3 inline-flex h-10 items-center justify-center gap-2 self-start border border-line-strong px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
-        >
-          {t("viewDetails")}
-          <ArrowRightIcon width={14} height={14} className="transition-transform group-hover/btn:translate-x-1" />
-        </Link>
       </div>
     </article>
   );
