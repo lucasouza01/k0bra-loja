@@ -12,7 +12,7 @@ export function RetroEditorial() {
   const t = useTranslations("retroEditorial");
 
   return (
-    <section className="bg-ink text-on-ink">
+    <section className="band bg-ink text-on-ink">
       <Container>
         <div className="grid items-center gap-12 py-24 lg:grid-cols-2">
           <div className="relative flex min-h-[320px] items-center justify-center">

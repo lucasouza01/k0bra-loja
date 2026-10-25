@@ -14,7 +14,7 @@ export function Footer() {
   const linkCls = "text-sm text-on-ink-mute transition-colors hover:text-on-ink";
 
   return (
-    <footer className="mt-24 bg-ink text-on-ink">
+    <footer className="band mt-24 bg-ink text-on-ink">
       <Container className="py-14">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-xs">

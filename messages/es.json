@@ -24,7 +24,8 @@
       "national": "Selecciones",
       "retro": "Retro",
       "collections": "Camisetas"
-    }
+    },
+    "theme": "Tema"
   },
   "selector": {
     "trigger": "Cambiar idioma",
@@ -331,7 +332,10 @@
     "placing": "Procesando…",
     "errorRequired": "Por favor completa todos los campos de envío.",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
-    "steps": { "shipping": "Envío", "review": "Revisión" },
+    "steps": {
+      "shipping": "Envío",
+      "review": "Revisión"
+    },
     "continueReview": "Continuar a la revisión",
     "stepBack": "Volver",
     "reviewHeading": "Revisar y confirmar",

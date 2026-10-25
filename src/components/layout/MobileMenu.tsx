@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { NAV_LINKS } from "@/lib/nav";
 import { Wordmark } from "./Wordmark";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
 import { CloseIcon, SearchIcon, UserIcon } from "@/components/ui/Icons";
 
 /** Full-screen mobile navigation (light). Locks scroll, closes on Escape. */
@@ -75,6 +76,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
           >
             <UserIcon /> {t("account")}
           </button>
+          <ThemeToggle label className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink" />
         </div>
       </nav>
 

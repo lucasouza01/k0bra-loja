@@ -16,7 +16,7 @@ export function EditorialBand({
   ctaLabel: string;
 }) {
   return (
-    <section className="bg-ink text-on-ink">
+    <section className="band bg-ink text-on-ink">
       <Container>
         <div className="grid items-center gap-8 py-20 lg:grid-cols-[1fr_0.8fr]">
           <div>

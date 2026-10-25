@@ -32,8 +32,17 @@ live in `src/app/globals.css` under Tailwind's `@theme` (utilities + CSS vars):
 | `--color-line`        | `#e2e0d8` | 1px dividers on light                |
 | `--color-line-strong` | `#141414` | outlined buttons / emphasis dividers |
 
+**Light/dark theme** (storefront): the customer switches via `ThemeToggle` in the
+navbar + mobile menu; choice is stored in `localStorage` (`k0bra.theme`) and set
+on `<html data-theme>` before paint by a no-flash script in the root layout
+(defaults to the OS preference). Dark mode flips the core tokens in `globals.css`
+(`ink` → light so text/solid buttons read on dark; surfaces go dark). Intentionally
+dark sections (announcement bar, hero, editorial bands, footer) carry the `.band`
+class, which pins the tokens to the light-mode (dark-surface) palette so they stay
+dark in **both** themes. Admin keeps its own look via the `.admin` scope.
+
 Helpers: `.display` (heavy grotesque uppercase headline), `.eyebrow` (mono
-label), `.no-scrollbar`. Typefaces via `next/font` (`src/lib/fonts.ts`):
+label), `.no-scrollbar`, `.band` (always-dark section), `.marquee` (announcement). Typefaces via `next/font` (`src/lib/fonts.ts`):
 **Archivo** (800/900) → display, **Inter** → body/UI, **JetBrains Mono** →
 prices & labels. Wordmark is text-based **K0bra** (`tone` prop for dark bands).
 

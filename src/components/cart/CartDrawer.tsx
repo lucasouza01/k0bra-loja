@@ -42,7 +42,7 @@ export function CartDrawer() {
         type="button"
         aria-label={t("close")}
         onClick={closeCart}
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-black/50"
         tabIndex={-1}
       />
       <div className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl">

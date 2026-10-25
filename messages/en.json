@@ -24,7 +24,8 @@
       "national": "National Teams",
       "retro": "Retro",
       "collections": "Jerseys"
-    }
+    },
+    "theme": "Theme"
   },
   "selector": {
     "trigger": "Change language",
@@ -331,7 +332,10 @@
     "placing": "Placing…",
     "errorRequired": "Please fill in all shipping fields.",
     "errorGeneric": "Something went wrong. Please try again.",
-    "steps": { "shipping": "Shipping", "review": "Review" },
+    "steps": {
+      "shipping": "Shipping",
+      "review": "Review"
+    },
     "continueReview": "Continue to review",
     "stepBack": "Back",
     "reviewHeading": "Review & confirm",

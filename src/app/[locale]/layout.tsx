@@ -34,8 +34,18 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      suppressHydrationWarning
       className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/* Set the theme before paint (no flash): stored choice, else OS preference. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('k0bra.theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();",
+          }}
+        />
+      </head>
       <body className="flex min-h-dvh flex-col bg-paper text-fg">
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>

@@ -24,7 +24,7 @@ export function SizeGuideModal({ open, onClose }: { open: boolean; onClose: () =
 
   return (
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t("title")}>
-      <button type="button" aria-label={t("close")} onClick={onClose} className="absolute inset-0 bg-ink/40" tabIndex={-1} />
+      <button type="button" aria-label={t("close")} onClick={onClose} className="absolute inset-0 bg-black/50" tabIndex={-1} />
       <div className="relative w-full max-w-lg border border-line bg-paper p-6 shadow-2xl">
         <div className="flex items-start justify-between">
           <div>

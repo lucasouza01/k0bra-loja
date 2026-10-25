@@ -235,7 +235,7 @@ export function CheckoutClient() {
 
       {/* Success modal */}
       {orderNumber && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/50 p-4" role="dialog" aria-modal="true" aria-label={t("successTitle")}>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={t("successTitle")}>
           <div className="w-full max-w-md border border-line bg-paper px-6 py-12 text-center shadow-2xl">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink text-on-ink">✓</span>
             <p className="eyebrow mt-5 text-mute">{t("successStatus")}</p>

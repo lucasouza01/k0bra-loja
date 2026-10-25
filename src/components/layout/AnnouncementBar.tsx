@@ -17,7 +17,7 @@ export function AnnouncementBar() {
     </span>
   ));
   return (
-    <div className="marquee bg-ink text-on-ink">
+    <div className="band marquee bg-ink text-on-ink">
       <div className="marquee__track py-2 font-mono text-[11px] uppercase tracking-[0.16em]">
         <div className="flex shrink-0">{group}</div>
         <div className="flex shrink-0" aria-hidden>

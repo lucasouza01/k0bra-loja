@@ -22,7 +22,7 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
   // scrim for legibility — Nike-style.
   if (imageUrl) {
     return (
-      <section className="relative isolate flex min-h-[72vh] items-end overflow-hidden bg-ink text-on-ink lg:min-h-[88vh]">
+      <section className="band relative isolate flex min-h-[72vh] items-end overflow-hidden bg-ink text-on-ink lg:min-h-[88vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {/* Scrims: darken bottom and left so the overlaid text stays readable. */}
@@ -58,7 +58,7 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
 
   // No image → original split layout with the generated jersey artwork.
   return (
-    <section className="relative overflow-hidden bg-ink text-on-ink">
+    <section className="band relative overflow-hidden bg-ink text-on-ink">
       <Container>
         <div className="grid items-center gap-10 py-16 lg:min-h-[82vh] lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:py-0">
           <div className="order-2 lg:order-1">

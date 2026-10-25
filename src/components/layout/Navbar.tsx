@@ -7,6 +7,7 @@ import { NAV_LINKS } from "@/lib/nav";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
 import { MobileMenu } from "./MobileMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import { SearchIcon, UserIcon, CartIcon, MenuIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartCount, openCart } from "@/cart/store";
@@ -59,6 +60,7 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
+            <ThemeToggle className={iconBtn} />
             <button type="button" aria-label={t("search")} className={iconBtn}>
               <SearchIcon />
             </button>

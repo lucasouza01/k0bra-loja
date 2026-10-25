@@ -57,6 +57,83 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * Store light/dark theme. The core tokens flip for dark mode — `ink` (primary
+ * text + solid buttons) becomes light, surfaces go dark. A no-flash head script
+ * sets data-theme to "light"/"dark" (defaulting to the OS preference) before
+ * paint. Admin keeps its own palette via the `.admin` scope, unaffected.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #121211;
+  --color-card: #1b1b19;
+  --color-cloud: #232320;
+  --color-cloud-2: #2c2c28;
+  --color-ink: #f2f1ec;
+  --color-ink-2: #dddcd6;
+  --color-fg: #f2f1ec;
+  --color-mute: #a9a89f;
+  --color-faint: #86857c;
+  --color-on-ink: #141414;
+  --color-on-ink-mute: #4c4c47;
+  --color-line: #2e2e2a;
+  --color-line-strong: #4b4b45;
+  --color-line-dark: #c9c9c3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: #121211;
+    --color-card: #1b1b19;
+    --color-cloud: #232320;
+    --color-cloud-2: #2c2c28;
+    --color-ink: #f2f1ec;
+    --color-ink-2: #dddcd6;
+    --color-fg: #f2f1ec;
+    --color-mute: #a9a89f;
+    --color-faint: #86857c;
+    --color-on-ink: #141414;
+    --color-on-ink-mute: #4c4c47;
+    --color-line: #2e2e2a;
+    --color-line-strong: #4b4b45;
+    --color-line-dark: #c9c9c3;
+  }
+}
+
+/*
+ * Intentionally-dark sections (footer, announcement bar, editorial bands, the
+ * hero) stay dark in BOTH themes: pin the tokens to the light-mode palette for
+ * the whole subtree, so a band always renders as a dark surface with light text.
+ */
+.band {
+  color-scheme: light;
+  --color-paper: #f6f5f1;
+  --color-card: #ffffff;
+  --color-cloud: #eceae3;
+  --color-cloud-2: #e4e1d8;
+  --color-ink: #141414;
+  --color-ink-2: #262626;
+  --color-fg: #141414;
+  --color-mute: #595953;
+  --color-faint: #76756e;
+  --color-on-ink: #f6f5f1;
+  --color-on-ink-mute: #b9b7ae;
+  --color-line: #e2e0d8;
+  --color-line-strong: #141414;
+  --color-line-dark: #343431;
+}
+
+/* Theme-toggle icon: show the sun in light mode, the moon in dark mode. */
+.theme-icon-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-light {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-dark {
+  display: inline-flex;
+}
+
 /* Heavy grotesque, uppercase display headlines. */
 .display {
   font-family: var(--font-display);

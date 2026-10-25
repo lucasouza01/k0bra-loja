@@ -24,7 +24,8 @@
       "national": "Sélections",
       "retro": "Rétro",
       "collections": "Maillots"
-    }
+    },
+    "theme": "Thème"
   },
   "selector": {
     "trigger": "Changer de langue",
@@ -331,7 +332,10 @@
     "placing": "Traitement…",
     "errorRequired": "Veuillez remplir tous les champs de livraison.",
     "errorGeneric": "Une erreur s'est produite. Réessayez.",
-    "steps": { "shipping": "Livraison", "review": "Vérification" },
+    "steps": {
+      "shipping": "Livraison",
+      "review": "Vérification"
+    },
     "continueReview": "Continuer vers la vérification",
     "stepBack": "Retour",
     "reviewHeading": "Vérifier et confirmer",
