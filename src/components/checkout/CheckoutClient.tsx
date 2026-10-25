@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { useCart } from "@/cart/useCart";
 import { cartSubtotal, clearCart, lineUnitPrice } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
@@ -280,8 +280,14 @@ function OrderSummary({
         <ul className="mt-5 divide-y divide-line">
           {lines.map((line) => (
             <li key={line.lineId} className="flex gap-3 py-4">
-              <div className="h-16 w-14 shrink-0 border border-line bg-cloud">
-                <JerseyGraphic colorway={line.colorway} seed={`co-${line.lineId}`} className="h-full w-full p-1.5" />
+              <div className="h-16 w-14 shrink-0 overflow-hidden border border-line bg-cloud">
+                <ProductImage
+                  imageUrl={line.imageUrl}
+                  colorway={line.colorway}
+                  title={line.team}
+                  seed={`co-${line.lineId}`}
+                  className="h-full w-full p-1.5"
+                />
               </div>
               <div className="flex flex-1 flex-col">
                 <p className="text-sm font-semibold text-ink">{line.team}</p>

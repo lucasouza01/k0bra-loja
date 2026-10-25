@@ -22,6 +22,7 @@ export type CartLine = {
   kitChoice?: string; // customer-chosen kit when the product has multiple (home/away/third/fourth)
   name?: string; // optional printed name
   number?: string; // optional printed number
+  imageUrl?: string | null; // real product photo (chosen kit's front), when available
   colorway: Colorway;
 };
 
@@ -89,6 +90,7 @@ export function addToCart(input: {
   name?: string;
   number?: string;
   kitChoice?: string;
+  imageUrl?: string | null;
 }) {
   ensureLoaded();
   const { jersey, size, patch, quantity } = input;
@@ -120,6 +122,7 @@ export function addToCart(input: {
         name,
         number,
         kitChoice,
+        imageUrl: input.imageUrl ?? jersey.imageUrl ?? null,
         colorway: jersey.colorway,
       },
     ];

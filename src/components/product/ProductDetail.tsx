@@ -63,6 +63,9 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const kitKeys = KIT_KEYS.slice(0, kitCount);
   const activeKit = hasKits ? Math.min(kitKeys.length - 1, Math.floor(imgIndex / 2)) : 0;
   const kitChoice = hasKits ? kitKeys[activeKit] : undefined;
+  // Real photo to carry on the cart line: the chosen kit's front photo when the
+  // product has kits, otherwise the currently-shown photo (or the primary).
+  const cartImage = (hasKits ? photos[activeKit * 2] : activePhoto) ?? photos[0] ?? jersey.imageUrl ?? null;
 
   function ensureSize() {
     if (!size) {
@@ -74,12 +77,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
   function onAdd() {
     if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice });
+    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice, imageUrl: cartImage });
   }
 
   function onQuickBuy() {
     if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice });
+    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice, imageUrl: cartImage });
     closeCart();
     router.push("/checkout");
   }

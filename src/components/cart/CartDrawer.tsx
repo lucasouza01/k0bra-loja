@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { ProductImage } from "@/components/ui/ProductImage";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartSubtotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
@@ -77,8 +77,14 @@ export function CartDrawer() {
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
               {lines.map((line) => (
                 <li key={line.lineId} className="flex gap-4 py-5">
-                  <div className="h-24 w-20 shrink-0 border border-line bg-cloud">
-                    <JerseyGraphic colorway={line.colorway} seed={line.lineId} className="h-full w-full p-2" />
+                  <div className="h-24 w-20 shrink-0 overflow-hidden border border-line bg-cloud">
+                    <ProductImage
+                      imageUrl={line.imageUrl}
+                      colorway={line.colorway}
+                      title={line.team}
+                      seed={line.lineId}
+                      className="h-full w-full p-2"
+                    />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
