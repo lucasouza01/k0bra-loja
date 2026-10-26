@@ -1,0 +1,41 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { createReview, deleteReview, setReviewActive } from "@/lib/reviews";
+
+/** Create a customer review from the admin form. */
+export async function createReviewAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  const productName = String(formData.get("productName") ?? "").trim();
+  const author = String(formData.get("author") ?? "").trim();
+  const text = String(formData.get("text") ?? "").trim();
+  const title = String(formData.get("title") ?? "").trim();
+  const rating = Math.round(Number(formData.get("rating")));
+  if (!productName || !author || !text || !Number.isFinite(rating)) {
+    redirect("/admin/reviews?error=invalid");
+  }
+  await createReview({ productName, author, rating, title, text, active: true });
+  revalidatePath("/admin/reviews");
+  revalidatePath("/recent");
+  redirect("/admin/reviews");
+}
+
+/** Publish / unpublish a review (controls whether it shows on the storefront). */
+export async function toggleReviewAction(id: string, active: boolean) {
+  if (!(await getSession())) redirect("/admin/login");
+  await setReviewActive(id, active);
+  revalidatePath("/admin/reviews");
+  revalidatePath("/recent");
+  redirect("/admin/reviews");
+}
+
+/** Permanently delete a review. */
+export async function deleteReviewAction(id: string) {
+  if (!(await getSession())) redirect("/admin/login");
+  await deleteReview(id);
+  revalidatePath("/admin/reviews");
+  revalidatePath("/recent");
+  redirect("/admin/reviews");
+}

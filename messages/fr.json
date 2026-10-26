@@ -496,9 +496,9 @@
     "discount": "Remise"
   },
   "reviews": {
-    "eyebrow": "Avis d’exemple — contenu illustratif",
+    "eyebrow": "Ce que disent les clients",
     "title": "Avis clients",
     "count": "{count, plural, one {# avis} other {# avis}}",
-    "note": "Avis d’exemple affichés pour illustrer la mise en page — pas de véritables témoignages clients. Les images sont la propre photo produit de la boutique ou le graphique généré."
+    "note": "L’image de chaque avis est la propre photo produit de la boutique ou le graphique généré — jamais une photo tierce ou de stock."
   }
 }

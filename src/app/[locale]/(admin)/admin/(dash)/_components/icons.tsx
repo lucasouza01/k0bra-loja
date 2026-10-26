@@ -26,6 +26,7 @@ const PATHS: Record<string, string> = {
   logs: "M5 4h11l3 3v13H5V4Zm3 6h8M8 13h8M8 16h5",
   security: "M12 3 5 6v5c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Zm0 7v4",
   code: "m8 8-4 4 4 4m8-8 4 4-4 4M13 6l-2 12",
+  reviews: "M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 17l-5.3 2.6 1-5.8-4.2-4.1 5.9-.9L12 3.5Z",
 };
 
 const FALLBACK = "M4 5h16v14H4V5Zm0 5h16";

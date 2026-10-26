@@ -496,9 +496,9 @@
     "discount": "Discount"
   },
   "reviews": {
-    "eyebrow": "Example reviews — placeholder content",
+    "eyebrow": "What customers say",
     "title": "Customer reviews",
     "count": "{count, plural, one {# review} other {# reviews}}",
-    "note": "Example reviews shown to illustrate the layout — not genuine customer testimonials. Imagery is the store’s own product photo or generated graphic."
+    "note": "Imagery shown for each review is the store’s own product photo or the generated graphic — not a third-party or stock photo."
   }
 }

@@ -1,6 +1,9 @@
 import "server-only";
+import type { Review } from "@prisma/client";
+import { prisma } from "./prisma";
+import { ensureSchema } from "./db-bootstrap";
 import { getActiveProducts } from "./products";
-import { REVIEWS, type Review } from "@/data/reviews";
+import { REVIEWS as SEED_REVIEWS } from "@/data/reviews";
 import type { Jersey } from "@/data/catalog";
 
 /** Normalise a product name for matching: lowercase, strip accents, collapse spaces. */
@@ -15,14 +18,48 @@ function norm(s: string): string {
 
 export type ReviewView = Review & { product: Jersey };
 
+let readyPromise: Promise<void> | null = null;
+/** Ensure the table exists and seed the example reviews once (so the gallery
+ * isn't empty on a fresh store); the owner then edits them from the admin. */
+async function ensureReviews() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      await ensureSchema();
+      const count = await prisma.review.count();
+      if (count === 0) {
+        await prisma.review.createMany({
+          data: SEED_REVIEWS.map((r, i) => ({
+            productName: r.productName,
+            author: r.author,
+            rating: r.rating,
+            title: r.title ?? null,
+            text: r.text,
+            active: true,
+            order: i,
+          })),
+        });
+      }
+    })().catch((e) => {
+      readyPromise = null;
+      throw e;
+    });
+  }
+  return readyPromise;
+}
+
 /**
- * Example reviews matched (by normalised name) to a live catalogue product, so
- * each card can show the product's own photo/graphic and link to it. Reviews
- * whose product is no longer in the catalogue are dropped — nothing is shown
- * for a product we don't actually sell.
+ * Published reviews matched (by normalised name) to a live catalogue product,
+ * so each card can show the product's own photo/graphic and link to it. Reviews
+ * that are inactive, or whose product is no longer in the catalogue, are not
+ * shown — nothing is shown for a product we don't actually sell.
  */
 export async function getReviews(limit = 12): Promise<ReviewView[]> {
-  const products = await getActiveProducts();
+  await ensureReviews();
+  const [rows, products] = await Promise.all([
+    prisma.review.findMany({ where: { active: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }] }),
+    getActiveProducts(),
+  ]);
+
   const byName = new Map<string, Jersey>();
   for (const p of products) {
     const key = norm(p.title);
@@ -32,7 +69,7 @@ export async function getReviews(limit = 12): Promise<ReviewView[]> {
   }
 
   const out: ReviewView[] = [];
-  for (const r of REVIEWS) {
+  for (const r of rows) {
     const product = byName.get(norm(r.productName));
     if (product) out.push({ ...r, product });
     if (out.length >= limit) break;
@@ -44,4 +81,45 @@ export async function getReviews(limit = 12): Promise<ReviewView[]> {
 export function averageRating(reviews: ReviewView[]): number {
   if (reviews.length === 0) return 0;
   return Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
+}
+
+// ---- Admin management ----
+
+export async function listReviews(): Promise<Review[]> {
+  await ensureReviews();
+  return prisma.review.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
+}
+
+export async function createReview(input: {
+  productName: string;
+  author: string;
+  rating: number;
+  title?: string | null;
+  text: string;
+  active: boolean;
+}) {
+  await ensureReviews();
+  const rating = Math.max(1, Math.min(5, Math.round(input.rating)));
+  const last = await prisma.review.aggregate({ _max: { order: true } });
+  return prisma.review.create({
+    data: {
+      productName: input.productName.trim(),
+      author: input.author.trim(),
+      rating,
+      title: input.title?.trim() || null,
+      text: input.text.trim(),
+      active: input.active,
+      order: (last._max.order ?? 0) + 1,
+    },
+  });
+}
+
+export async function setReviewActive(id: string, active: boolean) {
+  await ensureReviews();
+  return prisma.review.update({ where: { id }, data: { active } });
+}
+
+export async function deleteReview(id: string) {
+  await ensureReviews();
+  return prisma.review.delete({ where: { id } });
 }

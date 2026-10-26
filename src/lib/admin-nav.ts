@@ -39,6 +39,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "18", slug: "logs", title: "Logs", blurb: "Recent activity & events", status: "partial" },
   { num: "19", slug: "security", title: "Security", blurb: "Access, sessions & protection", status: "partial" },
   { num: "20", slug: "code", title: "Code", blurb: "Custom scripts, snippets & embeds", status: "integration" },
+  { num: "21", slug: "reviews", title: "Reviews", blurb: "Customer reviews gallery", status: "live" },
 ];
 
 export function moduleHref(slug: string): string {

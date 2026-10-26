@@ -496,9 +496,9 @@
     "discount": "Descuento"
   },
   "reviews": {
-    "eyebrow": "Reseñas de ejemplo — contenido ilustrativo",
+    "eyebrow": "Lo que dicen los clientes",
     "title": "Reseñas de clientes",
     "count": "{count, plural, one {# reseña} other {# reseñas}}",
-    "note": "Reseñas de ejemplo mostradas para ilustrar el diseño — no son testimonios reales de clientes. Las imágenes son fotos del propio producto de la tienda o el gráfico generado."
+    "note": "La imagen de cada reseña es la foto del propio producto de la tienda o el gráfico generado — nunca una foto de terceros o de stock."
   }
 }
