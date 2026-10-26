@@ -7,7 +7,8 @@ import { NAV_LINKS } from "@/lib/nav";
 import { Wordmark } from "./Wordmark";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
-import { CloseIcon, SearchIcon, UserIcon } from "@/components/ui/Icons";
+import { SearchBox } from "./SearchBox";
+import { CloseIcon, UserIcon } from "@/components/ui/Icons";
 
 /** Full-screen mobile navigation (light). Locks scroll, closes on Escape. */
 export function MobileMenu({ onClose, isAdmin = false }: { onClose: () => void; isAdmin?: boolean }) {
@@ -49,6 +50,9 @@ export function MobileMenu({ onClose, isAdmin = false }: { onClose: () => void; 
       </div>
 
       <nav aria-label={t("primary")} className="flex-1 overflow-y-auto px-4 py-4">
+        <div className="mb-6">
+          <SearchBox onNavigate={onClose} />
+        </div>
         <ul className="flex flex-col">
           {NAV_LINKS.map((link) => (
             <li key={link.key} className="border-b border-line">
@@ -64,12 +68,6 @@ export function MobileMenu({ onClose, isAdmin = false }: { onClose: () => void; 
         </ul>
 
         <div className="mt-8 flex flex-col gap-4">
-          <button
-            type="button"
-            className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink"
-          >
-            <SearchIcon /> {t("search")}
-          </button>
           <Link
             href="/account"
             onClick={onClose}

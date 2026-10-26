@@ -8,7 +8,8 @@ import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
-import { SearchIcon, UserIcon, CartIcon, MenuIcon } from "@/components/ui/Icons";
+import { SearchBox } from "./SearchBox";
+import { SearchIcon, UserIcon, CartIcon, MenuIcon, CloseIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartCount, openCart } from "@/cart/store";
 
@@ -24,6 +25,7 @@ const iconBtn =
 export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
   const t = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const cart = useCart();
   const bagCount = cartCount(cart);
 
@@ -69,8 +71,14 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
               </Link>
             )}
             <ThemeToggle className={iconBtn} />
-            <button type="button" aria-label={t("search")} className={iconBtn}>
-              <SearchIcon />
+            <button
+              type="button"
+              aria-label={t("search")}
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((v) => !v)}
+              className={iconBtn}
+            >
+              {searchOpen ? <CloseIcon /> : <SearchIcon />}
             </button>
             <Link
               href="/account"
@@ -98,6 +106,16 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
           </div>
         </div>
       </Container>
+
+      {searchOpen && (
+        <div className="border-t border-line bg-paper">
+          <Container>
+            <div className="py-4">
+              <SearchBox autoFocus onNavigate={() => setSearchOpen(false)} />
+            </div>
+          </Container>
+        </div>
+      )}
 
       {mobileOpen && <MobileMenu onClose={() => setMobileOpen(false)} isAdmin={isAdmin} />}
     </header>

@@ -510,5 +510,14 @@
     "prev": "Avis précédents",
     "next": "Plus d’avis",
     "viewProduct": "Voir le produit"
+  },
+  "search": {
+    "title": "Rechercher",
+    "eyebrow": "Trouvez votre maillot",
+    "placeholder": "Rechercher maillots, clubs, nations…",
+    "submit": "Rechercher",
+    "prompt": "Saisissez un club, une nation ou une saison pour chercher dans le catalogue.",
+    "resultsFor": "{count, plural, one {# résultat} other {# résultats}} pour « {query} »",
+    "noResults": "Aucun produit ne correspond à « {query} »."
   }
 }

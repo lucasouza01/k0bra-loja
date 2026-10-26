@@ -510,5 +510,14 @@
     "prev": "Reseñas anteriores",
     "next": "Más reseñas",
     "viewProduct": "Ver producto"
+  },
+  "search": {
+    "title": "Buscar",
+    "eyebrow": "Encuentra tu camiseta",
+    "placeholder": "Buscar camisetas, clubes, selecciones…",
+    "submit": "Buscar",
+    "prompt": "Escribe un club, selección o temporada para buscar en el catálogo.",
+    "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
+    "noResults": "Ningún producto coincide con “{query}”."
   }
 }

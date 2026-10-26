@@ -510,5 +510,14 @@
     "prev": "Avaliações anteriores",
     "next": "Mais avaliações",
     "viewProduct": "Ver produto"
+  },
+  "search": {
+    "title": "Pesquisar",
+    "eyebrow": "Encontra a tua camisola",
+    "placeholder": "Pesquisar camisolas, clubes, seleções…",
+    "submit": "Pesquisar",
+    "prompt": "Escreve um clube, seleção ou época para pesquisar o catálogo.",
+    "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
+    "noResults": "Nenhum produto corresponde a “{query}”."
   }
 }

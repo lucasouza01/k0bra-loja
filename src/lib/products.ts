@@ -92,6 +92,33 @@ export async function getActiveProducts(): Promise<Jersey[]> {
   return rows.map(mapProduct);
 }
 
+/**
+ * Storefront search over active products. Matches each whitespace-separated
+ * term (case-insensitive) against the title, team, collection and league, so a
+ * multi-word query like "milan retro" narrows results. Empty query → [].
+ */
+export async function searchProducts(query: string, limit = 60): Promise<Jersey[]> {
+  await ensureSeeded();
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (terms.length === 0) return [];
+  const rows = await prisma.product.findMany({
+    where: {
+      status: "active",
+      AND: terms.map((term) => ({
+        OR: [
+          { title: { contains: term, mode: "insensitive" } },
+          { team: { contains: term, mode: "insensitive" } },
+          { collection: { contains: term, mode: "insensitive" } },
+          { league: { contains: term, mode: "insensitive" } },
+        ],
+      })),
+    },
+    orderBy: ORDER,
+    take: limit,
+  });
+  return rows.map(mapProduct);
+}
+
 export async function getProductBySlug(slug: string): Promise<Jersey | null> {
   await ensureSeeded();
   // Storefront: only an active product is publicly visible.

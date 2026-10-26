@@ -510,5 +510,14 @@
     "prev": "Previous reviews",
     "next": "More reviews",
     "viewProduct": "View product"
+  },
+  "search": {
+    "title": "Search",
+    "eyebrow": "Find your kit",
+    "placeholder": "Search jerseys, clubs, nations…",
+    "submit": "Search",
+    "prompt": "Type a club, nation or season to search the catalogue.",
+    "resultsFor": "{count, plural, one {# result} other {# results}} for “{query}”",
+    "noResults": "No products match “{query}”."
   }
 }
