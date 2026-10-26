@@ -6,7 +6,10 @@ import { NationsRail } from "@/components/home/NationsRail";
 import { EditorialBand } from "@/components/home/EditorialBand";
 import { RecentlyShipped } from "@/components/home/RecentlyShipped";
 import { OurStory } from "@/components/home/OurStory";
+import { Container } from "@/components/ui/Container";
+import { ReviewGallery } from "@/components/reviews/ReviewGallery";
 import { getHomeData } from "@/lib/home";
+import { getReviews } from "@/lib/reviews";
 import { getSetting } from "@/lib/settings";
 
 // Products come from the database, so render on request.
@@ -16,7 +19,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "home" });
-  const [d, heroImageUrl] = await Promise.all([getHomeData(), getSetting("heroImageUrl")]);
+  const [d, heroImageUrl, reviews] = await Promise.all([
+    getHomeData(),
+    getSetting("heroImageUrl"),
+    getReviews(8),
+  ]);
 
   return (
     <>
@@ -82,6 +89,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       />
 
       <RecentlyShipped />
+
+      {reviews.length > 0 && (
+        <section className="border-t border-line py-16">
+          <Container>
+            <ReviewGallery reviews={reviews} />
+          </Container>
+        </section>
+      )}
 
       <OurStory
         eyebrow={t("ourStory.eyebrow")}

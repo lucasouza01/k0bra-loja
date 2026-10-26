@@ -77,6 +77,25 @@ export async function getReviews(limit = 12): Promise<ReviewView[]> {
   return out;
 }
 
+/**
+ * Published reviews for a single product (matched by normalised name to the
+ * product's title or team). Used on the product detail page.
+ */
+export async function getReviewsForProduct(product: Jersey, limit = 12): Promise<ReviewView[]> {
+  await ensureReviews();
+  const rows = await prisma.review.findMany({
+    where: { active: true },
+    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+  });
+  const keys = new Set([norm(product.title), norm(product.team)]);
+  const out: ReviewView[] = [];
+  for (const r of rows) {
+    if (keys.has(norm(r.productName))) out.push({ ...r, product });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 /** Average rating across the shown reviews, rounded to one decimal (0 when none). */
 export function averageRating(reviews: ReviewView[]): number {
   if (reviews.length === 0) return 0;

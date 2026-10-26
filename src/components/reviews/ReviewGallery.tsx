@@ -22,7 +22,15 @@ function Stars({ rating }: { rating: number }) {
  * numeric score and the product reviewed below. The content is labelled as
  * example/placeholder — never presented as genuine testimonials.
  */
-export async function ReviewGallery({ reviews }: { reviews: ReviewView[] }) {
+export async function ReviewGallery({
+  reviews,
+  showPhoto = true,
+}: {
+  reviews: ReviewView[];
+  /** Show each reviewed product's photo on top of the card (default). Set false
+   * on the product page, where every review is for the same product. */
+  showPhoto?: boolean;
+}) {
   if (reviews.length === 0) return null;
   const t = await getTranslations("reviews");
   const avg = averageRating(reviews);
@@ -49,18 +57,20 @@ export async function ReviewGallery({ reviews }: { reviews: ReviewView[] }) {
         {reviews.map((r) => (
           <li key={r.id} className="flex flex-col border border-line bg-card">
             {/* Photo on top */}
-            <Link
-              href={`/product/${r.product.slug}`}
-              className="block aspect-square overflow-hidden border-b border-line bg-cloud"
-            >
-              <ProductImage
-                imageUrl={r.product.imageUrl}
-                colorway={r.product.colorway}
-                title={r.product.title}
-                seed={`review-${r.id}`}
-                className="h-full w-full p-5"
-              />
-            </Link>
+            {showPhoto && (
+              <Link
+                href={`/product/${r.product.slug}`}
+                className="block aspect-square overflow-hidden border-b border-line bg-cloud"
+              >
+                <ProductImage
+                  imageUrl={r.product.imageUrl}
+                  colorway={r.product.colorway}
+                  title={r.product.title}
+                  seed={`review-${r.id}`}
+                  className="h-full w-full p-5"
+                />
+              </Link>
+            )}
 
             {/* Text, rating + score, product reviewed */}
             <div className="flex flex-1 flex-col gap-3 p-5">

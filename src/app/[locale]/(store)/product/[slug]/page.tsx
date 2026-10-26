@@ -4,7 +4,9 @@ import { Container } from "@/components/ui/Container";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { RecommendedForYou } from "@/components/product/RecommendedForYou";
+import { ReviewGallery } from "@/components/reviews/ReviewGallery";
 import { getProductBySlug } from "@/lib/products";
+import { getReviewsForProduct } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,7 @@ export default async function ProductPage({
   if (!jersey) notFound();
 
   const t = await getTranslations({ locale, namespace: "faq" });
+  const reviews = await getReviewsForProduct(jersey);
 
   return (
     <>
@@ -38,6 +41,14 @@ export default async function ProductPage({
           <ProductDetail jersey={jersey} />
         </Container>
       </section>
+
+      {reviews.length > 0 && (
+        <section className="border-t border-line py-12">
+          <Container>
+            <ReviewGallery reviews={reviews} showPhoto={false} />
+          </Container>
+        </section>
+      )}
 
       <section className="py-12">
         <Container className="max-w-3xl">
