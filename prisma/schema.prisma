@@ -76,6 +76,7 @@ model Review {
   rating      Int      @default(5) // 1–5
   title       String?
   text        String
+  imageUrl    String? // managed photo for the review card (falls back to the product image)
   active      Boolean  @default(true)
   order       Int      @default(0)
   createdAt   DateTime @default(now())

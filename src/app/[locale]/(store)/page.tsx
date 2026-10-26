@@ -22,7 +22,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const [d, heroImageUrl, reviews] = await Promise.all([
     getHomeData(),
     getSetting("heroImageUrl"),
-    getReviews(8),
+    getReviews(12),
   ]);
 
   return (

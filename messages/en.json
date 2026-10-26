@@ -498,6 +498,11 @@
     "eyebrow": "What customers say",
     "title": "Customer reviews",
     "count": "{count, plural, one {# review} other {# reviews}}",
-    "note": "Imagery shown for each review is the store’s own product photo or the generated graphic — not a third-party or stock photo."
+    "note": "Imagery shown for each review is the store’s own product photo or the generated graphic — not a third-party or stock photo.",
+    "addToBag": "Add to bag",
+    "added": "Added ✓",
+    "outOfStock": "Out of stock",
+    "prev": "Previous reviews",
+    "next": "More reviews"
   }
 }

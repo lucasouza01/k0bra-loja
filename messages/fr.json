@@ -498,6 +498,11 @@
     "eyebrow": "Ce que disent les clients",
     "title": "Avis clients",
     "count": "{count, plural, one {# avis} other {# avis}}",
-    "note": "L’image de chaque avis est la propre photo produit de la boutique ou le graphique généré — jamais une photo tierce ou de stock."
+    "note": "L’image de chaque avis est la propre photo produit de la boutique ou le graphique généré — jamais une photo tierce ou de stock.",
+    "addToBag": "Ajouter au panier",
+    "added": "Ajouté ✓",
+    "outOfStock": "Épuisé",
+    "prev": "Avis précédents",
+    "next": "Plus d’avis"
   }
 }

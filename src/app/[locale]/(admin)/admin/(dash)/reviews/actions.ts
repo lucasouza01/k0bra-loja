@@ -12,11 +12,12 @@ export async function createReviewAction(formData: FormData) {
   const author = String(formData.get("author") ?? "").trim();
   const text = String(formData.get("text") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
+  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
   const rating = Math.round(Number(formData.get("rating")));
   if (!productName || !author || !text || !Number.isFinite(rating)) {
     redirect("/admin/reviews?error=invalid");
   }
-  await createReview({ productName, author, rating, title, text, active: true });
+  await createReview({ productName, author, rating, title, text, imageUrl, active: true });
   revalidatePath("/admin/reviews");
   revalidatePath("/recent");
   redirect("/admin/reviews");

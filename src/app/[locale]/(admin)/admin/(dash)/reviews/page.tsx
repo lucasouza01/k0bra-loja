@@ -2,6 +2,7 @@ import { moduleBySlug } from "@/lib/admin-nav";
 import { listReviews } from "@/lib/reviews";
 import { getActiveProducts } from "@/lib/products";
 import { cn } from "@/lib/cn";
+import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel, StatTile } from "../_components/ui";
 import { createReviewAction, deleteReviewAction, toggleReviewAction } from "./actions";
 
@@ -78,6 +79,12 @@ export default async function ReviewsPage({
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Title (optional)</span>
               <input name="title" placeholder="Exactly as pictured" className={input} />
             </label>
+            <div className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                Photo (optional — falls back to the product image)
+              </span>
+              <ImageField name="imageUrl" />
+            </div>
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Review text</span>
               <textarea
@@ -112,6 +119,14 @@ export default async function ReviewsPage({
                 const matched = isMatched(r.productName);
                 return (
                   <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+                    {r.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={r.imageUrl}
+                        alt=""
+                        className="h-12 w-12 shrink-0 rounded-md border border-line object-cover"
+                      />
+                    )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-[12px] text-ink">{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
