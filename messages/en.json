@@ -473,7 +473,8 @@
       "shipped": "Shipped",
       "processing": "Processing",
       "pending": "Pending"
-    }
+    },
+    "ordersHeading": "Completed orders"
   },
   "recommend": {
     "title": "Recommended for You",
@@ -493,5 +494,11 @@
     "remove": "Remove",
     "invalid": "That code is not valid.",
     "discount": "Discount"
+  },
+  "reviews": {
+    "eyebrow": "Example reviews — placeholder content",
+    "title": "Customer reviews",
+    "count": "{count, plural, one {# review} other {# reviews}}",
+    "note": "Example reviews shown to illustrate the layout — not genuine customer testimonials. Imagery is the store’s own product photo or generated graphic."
   }
 }

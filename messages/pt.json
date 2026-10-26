@@ -473,7 +473,8 @@
       "shipped": "Enviado",
       "processing": "Em processamento",
       "pending": "Pendente"
-    }
+    },
+    "ordersHeading": "Pedidos concluídos"
   },
   "recommend": {
     "title": "Recomendado para ti",
@@ -493,5 +494,11 @@
     "remove": "Remover",
     "invalid": "Esse código não é válido.",
     "discount": "Desconto"
+  },
+  "reviews": {
+    "eyebrow": "Avaliações de exemplo — conteúdo ilustrativo",
+    "title": "Avaliações de clientes",
+    "count": "{count, plural, one {# avaliação} other {# avaliações}}",
+    "note": "Avaliações de exemplo mostradas para ilustrar o layout — não são testemunhos reais de clientes. As imagens são fotos do próprio produto da loja ou o gráfico gerado."
   }
 }
