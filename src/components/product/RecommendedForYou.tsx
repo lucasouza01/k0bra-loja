@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
-import { ProductImage } from "@/components/ui/ProductImage";
-import { effectivePrice, formatPrice } from "@/data/catalog";
+import { JerseyCard } from "@/components/ui/JerseyCard";
 import { recommendAction } from "@/app/[locale]/(store)/product/recommend-action";
 import type { RecommendResult } from "@/lib/recommend";
 
@@ -64,20 +62,11 @@ export function RecommendedForYou({ productId }: { productId: string }) {
             <span className="font-mono text-xs uppercase tracking-[0.14em]">{t("loading")}</span>
           </div>
         ) : (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {data.items.map(({ product, reason }) => (
-              <li key={product.id}>
-                <Link href={`/product/${product.slug}`} className="group flex gap-4 border border-line bg-card p-4 transition-colors hover:border-line-strong">
-                  <div className="h-28 w-24 shrink-0 overflow-hidden border border-line bg-cloud">
-                    <ProductImage imageUrl={product.imageUrl} colorway={product.colorway} title={product.title} seed={`rec-${product.id}`} className="h-full w-full p-2" />
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="truncate text-sm font-semibold text-ink group-hover:text-mute">{product.team}</p>
-                    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">{product.season}</p>
-                    {reason && <p className="mt-2 text-[13px] leading-snug text-mute">“{reason}”</p>}
-                    <span className="mt-auto pt-3 font-mono text-sm text-ink">{formatPrice(effectivePrice(product))}</span>
-                  </div>
-                </Link>
+          /* Card grid — carousel on mobile, a 5-up row on desktop. */
+          <ul className="no-scrollbar flex snap-x gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:gap-x-4 lg:gap-y-10 lg:overflow-visible lg:pb-0">
+            {data.items.map(({ product }) => (
+              <li key={product.id} className="w-[62%] shrink-0 snap-start sm:w-[40%] md:w-[30%] lg:w-auto">
+                <JerseyCard jersey={product} />
               </li>
             ))}
           </ul>
