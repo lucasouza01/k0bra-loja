@@ -226,8 +226,8 @@ export function personalizationEur(p?: Personalization | null): number {
 
 
 export const LISTING_SLUGS = [
-  "new-arrivals",
   "jerseys",
+  "windbreakers",
   "clubs",
   "national-teams",
   "retro",

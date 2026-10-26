@@ -23,7 +23,8 @@
       "clubs": "Clubes",
       "national": "Selecciones",
       "retro": "Retro",
-      "collections": "Camisetas"
+      "collections": "Camisetas",
+      "windbreakers": "Cortavientos"
     },
     "theme": "Tema",
     "admin": "Admin"
@@ -185,6 +186,10 @@
     "training": {
       "title": "Ropa de Entrenamiento",
       "lead": "Camisetas de entrenamiento listas para jugar, hechas para cada sesión."
+    },
+    "windbreakers": {
+      "title": "Cortavientos",
+      "lead": "Chaquetas, chándals y outerwear de la colección."
     }
   },
   "listingPage": {

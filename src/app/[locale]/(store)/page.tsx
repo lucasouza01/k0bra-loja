@@ -83,7 +83,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         eyebrow={t("windbreakers.eyebrow")}
         title={t("windbreakers.title")}
         items={d.windbreakers}
-        viewAllHref="/jerseys"
+        viewAllHref="/windbreakers"
         viewAllLabel={t("windbreakers.viewAll")}
         tone="cloud"
       />

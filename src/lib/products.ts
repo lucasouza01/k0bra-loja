@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
+import { productCategorySlugs, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 
 /**
@@ -109,8 +109,13 @@ export async function getProductsForListing(slug: string): Promise<Jersey[]> {
   await ensureSeeded();
   const active = { status: "active" as const };
   switch (slug) {
-    case "new-arrivals":
-      return (await prisma.product.findMany({ where: { ...active, isNew: true }, orderBy: ORDER })).map(mapProduct);
+    case "windbreakers": {
+      // Mirror the homepage windbreakers rail: products pinned to a
+      // "windbreakers" category, else matched by title keyword.
+      const rows = (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct);
+      const re = /\b(jacket|windbreak\w*|sweatshirt|track ?top|tracksuit|hoodie)\b/i;
+      return rows.filter((p) => productCategorySlugs(p).includes("windbreakers") || re.test(p.title));
+    }
     case "jerseys":
       return (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct);
     case "clubs":

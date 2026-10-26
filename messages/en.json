@@ -23,7 +23,8 @@
       "clubs": "Clubs",
       "national": "National Teams",
       "retro": "Retro",
-      "collections": "Jerseys"
+      "collections": "Jerseys",
+      "windbreakers": "Windbreakers"
     },
     "theme": "Theme",
     "admin": "Admin"
@@ -185,6 +186,10 @@
     "training": {
       "title": "Training Wear",
       "lead": "Match-ready training tops built for every session."
+    },
+    "windbreakers": {
+      "title": "Windbreakers",
+      "lead": "Jackets, track tops and outerwear from the collection."
     }
   },
   "listingPage": {

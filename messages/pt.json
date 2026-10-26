@@ -23,7 +23,8 @@
       "clubs": "Clubes",
       "national": "Seleções",
       "retro": "Retro",
-      "collections": "Camisolas"
+      "collections": "Camisolas",
+      "windbreakers": "Corta-ventos"
     },
     "theme": "Tema",
     "admin": "Admin"
@@ -185,6 +186,10 @@
     "training": {
       "title": "Vestuário de Treino",
       "lead": "Tops de treino prontos para jogar, feitos para cada sessão."
+    },
+    "windbreakers": {
+      "title": "Corta-ventos",
+      "lead": "Casacos, tracksuits e outerwear da coleção."
     }
   },
   "listingPage": {

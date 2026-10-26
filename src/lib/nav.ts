@@ -3,8 +3,8 @@
  * the locale-aware listing path.
  */
 export const NAV_LINKS = [
-  { key: "new", slug: "new-arrivals" },
   { key: "collections", slug: "collections" },
+  { key: "windbreakers", slug: "windbreakers" },
 ] as const;
 
 /** Footer support column. Labels live under `footer.links`. */

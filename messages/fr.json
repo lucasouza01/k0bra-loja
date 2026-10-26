@@ -23,7 +23,8 @@
       "clubs": "Clubs",
       "national": "Sélections",
       "retro": "Rétro",
-      "collections": "Maillots"
+      "collections": "Maillots",
+      "windbreakers": "Coupe-vents"
     },
     "theme": "Thème",
     "admin": "Admin"
@@ -185,6 +186,10 @@
     "training": {
       "title": "Vêtements d'Entraînement",
       "lead": "Hauts d'entraînement prêts à jouer, faits pour chaque séance."
+    },
+    "windbreakers": {
+      "title": "Coupe-vents",
+      "lead": "Vestes, hauts de survêtement et outerwear de la collection."
     }
   },
   "listingPage": {
