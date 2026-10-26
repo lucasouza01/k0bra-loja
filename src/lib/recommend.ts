@@ -12,7 +12,7 @@ const MODEL = "claude-opus-4-8";
 
 /**
  * AI product recommendations. When ANTHROPIC_API_KEY is set, Claude Opus 4.8
- * picks the 2 most complementary items from same-category candidates (to
+ * picks the `count` most complementary items from same-category candidates (to
  * encourage a larger cart) and gives a one-line reason. With no key, or on any
  * error, it falls back to the deterministic category match — and reports
  * source: "related" so the UI never claims AI it didn't use.
