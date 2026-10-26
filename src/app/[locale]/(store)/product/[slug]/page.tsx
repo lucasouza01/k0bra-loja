@@ -6,7 +6,7 @@ import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { RecommendedForYou } from "@/components/product/RecommendedForYou";
 import { ReviewGallery } from "@/components/reviews/ReviewGallery";
 import { getProductBySlug } from "@/lib/products";
-import { getReviewsForProduct } from "@/lib/reviews";
+import { getReviews } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export default async function ProductPage({
   if (!jersey) notFound();
 
   const t = await getTranslations({ locale, namespace: "faq" });
-  const reviews = await getReviewsForProduct(jersey);
+  const reviews = await getReviews();
 
   return (
     <>
@@ -45,7 +45,7 @@ export default async function ProductPage({
       {reviews.length > 0 && (
         <section className="border-t border-line py-12">
           <Container>
-            <ReviewGallery reviews={reviews} showPhoto={false} />
+            <ReviewGallery reviews={reviews} />
           </Container>
         </section>
       )}
