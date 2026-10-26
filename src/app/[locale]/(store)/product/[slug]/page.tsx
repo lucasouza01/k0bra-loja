@@ -3,9 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
-import { RelatedJerseys } from "@/components/product/RelatedJerseys";
 import { RecommendedForYou } from "@/components/product/RecommendedForYou";
-import { getProductBySlug, getRelatedProducts } from "@/lib/products";
+import { getProductBySlug } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +29,6 @@ export default async function ProductPage({
   const jersey = await getProductBySlug(slug);
   if (!jersey) notFound();
 
-  const related = await getRelatedProducts(jersey, 4);
   const t = await getTranslations({ locale, namespace: "faq" });
 
   return (
