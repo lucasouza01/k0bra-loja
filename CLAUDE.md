@@ -246,8 +246,18 @@ password reset), admin management of customer accounts.
   the idempotent DDL in `src/lib/schema-sql.ts` on first request — including
   `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so additive schema
   changes reach an existing (live) database, not just a fresh one.
+- **AI recommendations** ("Recommended for You", at the base of every PDP):
+  `RecommendedForYou` (client) fetches on mount — showing a "Loading Product
+  Recommendations" animated state — via the `recommendAction` server action →
+  `src/lib/recommend.ts`. When `ANTHROPIC_API_KEY` is set it calls **Claude Opus
+  4.8** (`@anthropic-ai/sdk`) to pick the 2 most complementary items from the
+  active product's **same-category candidates** (to lift basket size), with a
+  one-line reason; **without a key (or on any error) it falls back to the
+  deterministic category match and labels itself "related" — never claiming AI it
+  didn't use.** Honest by design.
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
-  `ADMIN_EMAIL`, `ADMIN_PASSWORD`. `.env` is gitignored.
+  `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
+  Claude-powered recommendations). `.env` is gitignored.
 
 ## Deployment (Vercel + Neon)
 

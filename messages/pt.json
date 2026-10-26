@@ -473,5 +473,14 @@
       "processing": "Em processamento",
       "pending": "Pendente"
     }
+  },
+  "recommend": {
+    "title": "Recomendado para ti",
+    "eyebrowAi": "Escolhas IA · Claude Opus 4.8",
+    "eyebrowRelated": "Também podes gostar",
+    "eyebrowLoading": "A personalizar",
+    "loading": "A carregar recomendações de produtos",
+    "poweredBy": "Recomendações geradas pelo Claude Opus 4.8",
+    "relatedNote": "Artigos relacionados da mesma categoria"
   }
 }
