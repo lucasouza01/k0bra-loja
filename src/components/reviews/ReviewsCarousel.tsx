@@ -72,56 +72,54 @@ export function ReviewsCarousel({ reviews }: { reviews: ReviewCardData[] }) {
           const outOfStock = r.product.stock <= 0;
           return (
             <li key={r.id} className="flex flex-col border border-line bg-card">
-              {/* Managed photo (falls back to the product image / generated graphic) */}
-              <Link
-                href={`/product/${r.product.slug}`}
-                className="block aspect-square overflow-hidden border-b border-line bg-cloud"
-              >
-                <ProductImage
-                  imageUrl={r.imageUrl || r.product.imageUrl}
-                  colorway={r.product.colorway}
-                  title={r.product.title}
-                  seed={`review-${r.id}`}
-                  className="h-full w-full p-5"
-                />
-              </Link>
-
-              <div className="flex flex-1 flex-col gap-3 p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <Stars rating={r.rating} />
-                  <span className="font-mono text-xs text-ink">
-                    {r.rating.toFixed(1)}
-                    <span className="text-faint">/5</span>
-                  </span>
+              {/* Managed photo (falls back to the product image / generated graphic).
+                  Not a link — the product is reached via the explicit actions below. */}
+              <div className="flex items-center gap-3 border-b border-line p-3">
+                <div className="h-16 w-16 shrink-0 overflow-hidden border border-line bg-cloud">
+                  <ProductImage
+                    imageUrl={r.imageUrl || r.product.imageUrl}
+                    colorway={r.product.colorway}
+                    title={r.product.title}
+                    seed={`review-${r.id}`}
+                    className="h-full w-full p-1.5"
+                  />
                 </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Stars rating={r.rating} />
+                    <span className="font-mono text-[11px] text-ink">{r.rating.toFixed(1)}</span>
+                  </div>
+                  <p className="mt-1 truncate font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+                    {r.author}
+                  </p>
+                </div>
+              </div>
 
+              <div className="flex flex-1 flex-col gap-2 p-4">
                 {r.title && <p className="text-sm font-semibold text-ink">{r.title}</p>}
-                <p className="flex-1 text-sm leading-relaxed text-mute">“{r.text}”</p>
+                <p className="line-clamp-3 flex-1 text-[13px] leading-relaxed text-mute">“{r.text}”</p>
 
-                <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">{r.author}</span>
+                <div className="mt-1 flex items-center gap-2">
                   <Link
                     href={`/product/${r.product.slug}`}
-                    className="truncate font-mono text-[11px] uppercase tracking-[0.1em] text-ink underline underline-offset-4 hover:text-mute"
+                    className="inline-flex h-9 flex-1 items-center justify-center border border-line-strong px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors hover:bg-cloud"
                   >
-                    {r.product.team}
+                    {t("viewProduct")}
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => onAdd(r.product, r.id)}
+                    disabled={outOfStock}
+                    className={cn(
+                      "inline-flex h-9 flex-1 items-center justify-center px-3 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors",
+                      outOfStock
+                        ? "cursor-not-allowed border border-line text-faint"
+                        : "bg-ink text-on-ink hover:bg-ink-2",
+                    )}
+                  >
+                    {outOfStock ? t("outOfStock") : added === r.id ? t("added") : t("addToBag")}
+                  </button>
                 </div>
-
-                {/* Add the reviewed product to the bag */}
-                <button
-                  type="button"
-                  onClick={() => onAdd(r.product, r.id)}
-                  disabled={outOfStock}
-                  className={cn(
-                    "mt-1 h-10 w-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
-                    outOfStock
-                      ? "cursor-not-allowed border border-line text-faint"
-                      : "bg-ink text-on-ink hover:bg-ink-2",
-                  )}
-                >
-                  {outOfStock ? t("outOfStock") : added === r.id ? t("added") : t("addToBag")}
-                </button>
               </div>
             </li>
           );
