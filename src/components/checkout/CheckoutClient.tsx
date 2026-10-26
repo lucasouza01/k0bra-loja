@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { PromoForm } from "@/components/cart/PromoForm";
 import { useCart } from "@/cart/useCart";
-import { cartSubtotal, clearCart, lineUnitPrice } from "@/cart/store";
-import { formatPrice } from "@/data/catalog";
+import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
+import { formatPrice, type PromoRule } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +21,8 @@ export function CheckoutClient() {
   const t = useTranslations("checkout");
   const tkit = useTranslations("kit");
   const tpatch = useTranslations("patch");
-  const { lines, open } = useCart();
+  const state = useCart();
+  const { lines, promo } = state;
 
   const [step, setStep] = useState<1 | 2>(1);
   const [form, setForm] = useState<Record<Field, string>>(emptyForm);
@@ -29,7 +31,9 @@ export function CheckoutClient() {
   const [error, setError] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
-  const subtotal = cartSubtotal({ lines, open });
+  const subtotal = cartSubtotal(state);
+  const discount = cartDiscount(state);
+  const total = cartTotal(state);
   const missing = FIELDS.filter((f) => !form[f].trim());
 
   /** Step 1 → 2: validate shipping fields before advancing to review. */
@@ -50,6 +54,7 @@ export function CheckoutClient() {
       const res = await placeOrder({
         ...form,
         deliveryMethod: delivery,
+        promoCode: promo?.code,
         items: lines.map((l) => ({
           productId: l.productId,
           size: l.size,
@@ -167,7 +172,7 @@ export function CheckoutClient() {
             </button>
           </div>
 
-          <OrderSummary lines={lines} subtotal={subtotal} t={t} tkit={tkit} tpatch={tpatch} />
+          <OrderSummary lines={lines} subtotal={subtotal} discount={discount} total={total} promo={promo} t={t} tkit={tkit} tpatch={tpatch} />
         </div>
       )}
 
@@ -229,7 +234,7 @@ export function CheckoutClient() {
             <p className="mt-3 text-xs leading-relaxed text-faint">{t("unpaidNote")}</p>
           </div>
 
-          <OrderSummary lines={lines} subtotal={subtotal} t={t} tkit={tkit} tpatch={tpatch} />
+          <OrderSummary lines={lines} subtotal={subtotal} discount={discount} total={total} promo={promo} t={t} tkit={tkit} tpatch={tpatch} />
         </div>
       )}
 
@@ -263,16 +268,23 @@ export function CheckoutClient() {
 function OrderSummary({
   lines,
   subtotal,
+  discount,
+  total,
+  promo,
   t,
   tkit,
   tpatch,
 }: {
   lines: ReturnType<typeof useCart>["lines"];
   subtotal: number;
+  discount: number;
+  total: number;
+  promo: PromoRule | null;
   t: ReturnType<typeof useTranslations>;
   tkit: ReturnType<typeof useTranslations>;
   tpatch: ReturnType<typeof useTranslations>;
 }) {
+  const tpromo = useTranslations("promo");
   return (
     <aside className="lg:sticky lg:top-24 lg:self-start">
       <div className="border border-line bg-card p-6">
@@ -305,10 +317,20 @@ function OrderSummary({
           ))}
         </ul>
 
+        <div className="mt-5 border-t border-line pt-5">
+          <PromoForm compact />
+        </div>
+
         <dl className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
           <div className="flex justify-between"><dt className="text-mute">{t("subtotal")}</dt><dd className="font-mono text-ink">{formatPrice(subtotal)}</dd></div>
+          {discount > 0 && promo && (
+            <div className="flex justify-between">
+              <dt className="text-ink">{tpromo("discount")} ({promo.code})</dt>
+              <dd className="font-mono text-ink">−{formatPrice(discount)}</dd>
+            </div>
+          )}
           <div className="flex justify-between"><dt className="text-mute">{t("shippingLine")}</dt><dd className="font-mono text-faint">{t("rateTbd")}</dd></div>
-          <div className="flex justify-between border-t border-line pt-3 text-base"><dt className="font-semibold text-ink">{t("total")}</dt><dd className="font-mono text-ink">{formatPrice(subtotal)}</dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-base"><dt className="font-semibold text-ink">{t("total")}</dt><dd className="font-mono text-ink">{formatPrice(total)}</dd></div>
         </dl>
       </div>
     </aside>

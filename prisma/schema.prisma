@@ -54,11 +54,25 @@ model User {
   orders       Order[]
 }
 
+/// A promo / discount code. `type` is "percentage" (value = percent, e.g. 10)
+/// or "flat" (value = euros off). Validated server-side before it's honoured.
+model Discount {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  type      String // "percentage" | "flat"
+  value     Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Order {
   id             String      @id @default(cuid())
   orderNumber    String      @unique
   userId         String? // the signed-in customer who placed it (null for guests)
   user           User?       @relation(fields: [userId], references: [id])
+  discountCode   String? // promo code applied at checkout (re-validated server-side)
+  discountEur    Int         @default(0) // amount discounted; total = subtotalEur - discountEur
   email          String
   firstName      String
   lastName       String

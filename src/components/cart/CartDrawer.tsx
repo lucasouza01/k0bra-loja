@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { PromoForm } from "@/components/cart/PromoForm";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
-import { cartSubtotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
+import { cartDiscount, cartSubtotal, cartTotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 
@@ -15,7 +16,9 @@ export function CartDrawer() {
   const t = useTranslations("cart");
   const tkit = useTranslations("kit");
   const tpatch = useTranslations("patch");
-  const { lines, open } = useCart();
+  const tpromo = useTranslations("promo");
+  const state = useCart();
+  const { lines, open, promo } = state;
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -34,7 +37,9 @@ export function CartDrawer() {
   }, [open]);
 
   if (!open) return null;
-  const subtotal = cartSubtotal({ lines, open });
+  const subtotal = cartSubtotal(state);
+  const discount = cartDiscount(state);
+  const total = cartTotal(state);
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={t("title")}>
@@ -141,9 +146,22 @@ export function CartDrawer() {
             </ul>
 
             <div className="border-t border-line px-5 py-5">
-              <div className="flex items-center justify-between">
+              <PromoForm compact />
+              <div className="mt-4 flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-mute">{t("subtotal")}</span>
-                <span className="font-mono text-lg text-ink">{formatPrice(subtotal)}</span>
+                <span className="font-mono text-sm text-ink">{formatPrice(subtotal)}</span>
+              </div>
+              {discount > 0 && promo && (
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">
+                    {tpromo("discount")} ({promo.code})
+                  </span>
+                  <span className="font-mono text-sm text-ink">−{formatPrice(discount)}</span>
+                </div>
+              )}
+              <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
+                <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("total")}</span>
+                <span className="font-mono text-lg text-ink">{formatPrice(total)}</span>
               </div>
               <p className="mt-2 text-xs text-faint">{t("note")}</p>
               <Link

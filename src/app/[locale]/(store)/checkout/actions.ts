@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  discountAmountEur,
   effectivePrice,
   personalizationEur,
   sanitizeShirtName,
@@ -9,6 +10,7 @@ import {
 } from "@/data/catalog";
 import { prisma } from "@/lib/prisma";
 import { createOrder } from "@/lib/orders";
+import { findActiveDiscount } from "@/lib/discounts";
 import { getCurrentUser } from "@/lib/user-auth";
 
 export type PlaceOrderInput = {
@@ -20,6 +22,8 @@ export type PlaceOrderInput = {
   postal: string;
   country: string;
   deliveryMethod: string;
+  /** Optional promo code; re-validated and re-priced server-side below. */
+  promoCode?: string;
   items: {
     productId: string;
     size: string;
@@ -79,6 +83,15 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
     };
   });
 
+  // Re-validate the promo code server-side (authoritative) and compute the
+  // discount from the authoritative subtotal — never trust an amount from the
+  // client. An invalid/inactive code is silently ignored (no discount applied).
+  // NOTE: there is no payment integration, so no charge is made; the discount
+  // is computed and recorded as the amount a real payment step would charge.
+  const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
+  const rule = input.promoCode ? await findActiveDiscount(input.promoCode) : null;
+  const discountEur = discountAmountEur(rule, subtotal);
+
   // Link the order to the signed-in customer (if any) — read from the session
   // cookie server-side, never trusted from the client — so it shows in their
   // account history. Guests check out with a null userId.
@@ -94,6 +107,21 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
     postal: input.postal.trim(),
     country: input.country.trim(),
     deliveryMethod: input.deliveryMethod,
+    discountCode: rule?.code ?? null,
+    discountEur,
     items,
   });
+}
+
+/**
+ * Validate a promo code for live display in the cart/checkout. Returns the
+ * client-safe rule when the code is active, else an error flag. The amount is
+ * re-validated again at order placement (above), so this is display-only.
+ */
+export async function applyPromoAction(
+  code: string,
+): Promise<{ ok: true; rule: { code: string; type: string; value: number } } | { ok: false }> {
+  const rule = await findActiveDiscount(code ?? "");
+  if (!rule) return { ok: false };
+  return { ok: true, rule };
 }

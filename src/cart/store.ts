@@ -1,4 +1,13 @@
-import { effectivePrice, personalizationEur, type Colorway, type Jersey, type Kit, type PatchId } from "@/data/catalog";
+import {
+  discountAmountEur,
+  effectivePrice,
+  personalizationEur,
+  type Colorway,
+  type Jersey,
+  type Kit,
+  type PatchId,
+  type PromoRule,
+} from "@/data/catalog";
 
 /**
  * Client-side cart (bag) state. This is a per-browser convenience store backed
@@ -26,21 +35,23 @@ export type CartLine = {
   colorway: Colorway;
 };
 
-type CartState = { lines: CartLine[]; open: boolean };
+type CartState = { lines: CartLine[]; open: boolean; promo: PromoRule | null };
 
 const STORAGE_KEY = "k0bra.cart.v1";
 const MAX_QTY = 10;
 
 let lines: CartLine[] = [];
 let open = false;
+let promo: PromoRule | null = null;
 let loaded = false;
-let snapshot: CartState = { lines, open };
-const SERVER_SNAPSHOT: CartState = { lines: [], open: false };
+let snapshot: CartState = { lines, open, promo };
+const SERVER_SNAPSHOT: CartState = { lines: [], open: false, promo: null };
 const listeners = new Set<() => void>();
 
 function persist() {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    // Store lines + promo; older builds stored a bare lines array (read below).
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ lines, promo }));
   } catch {
     /* storage unavailable (private mode) — keep in-memory only */
   }
@@ -53,7 +64,12 @@ function ensureLoaded() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) lines = parsed as CartLine[];
+      if (Array.isArray(parsed)) {
+        lines = parsed as CartLine[]; // legacy shape
+      } else if (parsed && typeof parsed === "object") {
+        if (Array.isArray(parsed.lines)) lines = parsed.lines as CartLine[];
+        if (parsed.promo) promo = parsed.promo as PromoRule;
+      }
     }
   } catch {
     /* ignore */
@@ -61,7 +77,7 @@ function ensureLoaded() {
 }
 
 function commit() {
-  snapshot = { lines, open };
+  snapshot = { lines, open, promo };
   for (const l of listeners) l();
 }
 
@@ -72,7 +88,8 @@ export function subscribeCart(listener: () => void) {
 
 export function getCartSnapshot(): CartState {
   ensureLoaded();
-  if (snapshot.lines !== lines || snapshot.open !== open) snapshot = { lines, open };
+  if (snapshot.lines !== lines || snapshot.open !== open || snapshot.promo !== promo)
+    snapshot = { lines, open, promo };
   return snapshot;
 }
 
@@ -148,6 +165,23 @@ export function removeLine(lineId: string) {
 
 export function clearCart() {
   lines = [];
+  promo = null;
+  persist();
+  commit();
+}
+
+/** Apply a server-validated promo rule (display + checkout re-validate it). */
+export function applyPromo(rule: PromoRule) {
+  ensureLoaded();
+  promo = rule;
+  persist();
+  commit();
+}
+
+/** Remove the applied promo code. */
+export function removePromo() {
+  ensureLoaded();
+  promo = null;
   persist();
   commit();
 }
@@ -178,4 +212,14 @@ export function lineUnitPrice(line: CartLine): number {
 
 export function cartSubtotal(state: CartState): number {
   return state.lines.reduce((sum, l) => sum + lineUnitPrice(l) * l.quantity, 0);
+}
+
+/** Euro amount the applied promo takes off the current subtotal (0 when none). */
+export function cartDiscount(state: CartState): number {
+  return discountAmountEur(state.promo, cartSubtotal(state));
+}
+
+/** Payable total: subtotal minus any promo discount (never below 0). */
+export function cartTotal(state: CartState): number {
+  return cartSubtotal(state) - cartDiscount(state);
 }

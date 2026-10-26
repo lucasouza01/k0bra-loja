@@ -27,7 +27,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "06", slug: "shipping", title: "Shipping", blurb: "Dispatch, tracking & deliveries", status: "integration" },
   { num: "07", slug: "customers", title: "Customers", blurb: "Customers, history & support", status: "live" },
   { num: "08", slug: "payments", title: "Payments", blurb: "Transactions, refunds & reconciliation", status: "integration" },
-  { num: "09", slug: "discounts", title: "Discounts", blurb: "Promo codes & campaigns", status: "partial" },
+  { num: "09", slug: "discounts", title: "Discounts", blurb: "Promo codes & campaigns", status: "live" },
   { num: "10", slug: "storefront", title: "Storefront", blurb: "Homepage, banners, collections & content", status: "partial" },
   { num: "11", slug: "support", title: "Customer Service", blurb: "FAQ, contacts & help requests", status: "integration" },
   { num: "12", slug: "analytics", title: "Analytics", blurb: "Conversion, best sellers & margins", status: "live" },

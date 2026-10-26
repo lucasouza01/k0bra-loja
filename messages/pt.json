@@ -215,7 +215,8 @@
     "subtotal": "Subtotal",
     "note": "Envio calculado no checkout.",
     "checkout": "Finalizar compra",
-    "personalization": "Personalização"
+    "personalization": "Personalização",
+    "total": "Total"
   },
   "pdp": {
     "home": "Início",
@@ -482,5 +483,15 @@
     "loading": "A carregar recomendações de produtos",
     "poweredBy": "Recomendações geradas pelo Claude Opus 4.8",
     "relatedNote": "Artigos relacionados da mesma categoria"
+  },
+  "promo": {
+    "label": "Código promocional",
+    "placeholder": "Código promocional",
+    "apply": "Aplicar",
+    "applying": "…",
+    "applied": "Código",
+    "remove": "Remover",
+    "invalid": "Esse código não é válido.",
+    "discount": "Desconto"
   }
 }

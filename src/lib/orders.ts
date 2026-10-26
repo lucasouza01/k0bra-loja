@@ -27,6 +27,10 @@ export type NewOrderInput = {
   postal: string;
   country: string;
   deliveryMethod: string;
+  /** Promo code applied (already re-validated server-side by the caller). */
+  discountCode?: string | null;
+  /** Amount discounted in euros (authoritative, computed server-side). */
+  discountEur?: number;
   items: NewOrderItem[];
 };
 
@@ -40,6 +44,10 @@ function genOrderNumber() {
  */
 export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: string }> {
   const subtotal = input.items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
+  // Discount is clamped to the subtotal so the recorded total can never be
+  // negative, even if the caller passed an out-of-range amount.
+  const discountEur = Math.max(0, Math.min(Math.round(input.discountEur ?? 0), subtotal));
+  const discountCode = discountEur > 0 ? input.discountCode ?? null : null;
 
   for (let attempt = 0; attempt < 5; attempt++) {
     const orderNumber = genOrderNumber();
@@ -48,6 +56,8 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
         data: {
           orderNumber,
           userId: input.userId ?? null,
+          discountCode,
+          discountEur,
           email: input.email,
           firstName: input.firstName,
           lastName: input.lastName,

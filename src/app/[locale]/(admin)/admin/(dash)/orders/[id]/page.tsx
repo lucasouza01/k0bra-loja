@@ -53,9 +53,23 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex justify-between border-b border-line pb-4 text-base">
-            <span className="font-semibold text-ink">Subtotal</span>
-            <span className="font-mono text-ink">{formatPrice(order.subtotalEur)}</span>
+          <div className="mt-4 space-y-2 border-b border-line pb-4">
+            <div className="flex justify-between text-sm">
+              <span className="text-mute">Subtotal</span>
+              <span className="font-mono text-ink">{formatPrice(order.subtotalEur)}</span>
+            </div>
+            {order.discountEur > 0 && (
+              <div className="flex justify-between text-sm">
+                <span className="text-ink">
+                  Discount{order.discountCode ? ` (${order.discountCode})` : ""}
+                </span>
+                <span className="font-mono text-ink">−{formatPrice(order.discountEur)}</span>
+              </div>
+            )}
+            <div className="flex justify-between pt-1 text-base">
+              <span className="font-semibold text-ink">Total</span>
+              <span className="font-mono text-ink">{formatPrice(order.subtotalEur - order.discountEur)}</span>
+            </div>
           </div>
         </div>
 

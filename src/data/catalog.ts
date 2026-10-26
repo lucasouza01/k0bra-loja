@@ -105,6 +105,24 @@ export function inCategory(j: Pick<Jersey, "category" | "categories">, slug: str
   return productCategorySlugs(j).includes(slug);
 }
 
+// ---- Promo / discount codes ----
+
+export type PromoType = "percentage" | "flat";
+/** A validated promo rule (client-safe; the authoritative check is server-side). */
+export type PromoRule = { code: string; type: PromoType; value: number };
+
+/**
+ * Euro amount a promo takes off a given subtotal. Percentage → value% of the
+ * subtotal; flat → value euros. Always clamped to [0, subtotal] so the total
+ * can never go negative. Used on both the client (live display) and the server
+ * (authoritative re-validation at checkout).
+ */
+export function discountAmountEur(rule: PromoRule | null | undefined, subtotalEur: number): number {
+  if (!rule || subtotalEur <= 0) return 0;
+  const raw = rule.type === "percentage" ? Math.round((subtotalEur * rule.value) / 100) : rule.value;
+  return Math.max(0, Math.min(raw, subtotalEur));
+}
+
 /** Stock for one size: the per-size count when tracked, else the product total. */
 export function sizeStock(j: Pick<Jersey, "stock" | "stockBySize">, size: string): number {
   if (j.stockBySize && typeof j.stockBySize[size] === "number") return j.stockBySize[size];
