@@ -365,7 +365,6 @@
   "shipped": {
     "eyebrow": "Fulfilment",
     "title": "Recently Shipped",
-    "demoBadge": "Demo data",
     "trackCta": "Track an order",
     "status": "Shipped"
   },

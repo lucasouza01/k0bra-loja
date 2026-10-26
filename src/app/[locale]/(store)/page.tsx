@@ -88,8 +88,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         tone="cloud"
       />
 
-      <RecentlyShipped />
-
       {reviews.length > 0 && (
         <section className="border-t border-line py-16">
           <Container>
@@ -97,6 +95,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Container>
         </section>
       )}
+
+      <RecentlyShipped />
 
       <OurStory
         eyebrow={t("ourStory.eyebrow")}
