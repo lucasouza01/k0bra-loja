@@ -46,9 +46,7 @@ export default async function ProductPage({
         </Container>
       </section>
 
-      <RelatedJerseys items={related} />
-
-      {/* AI product recommendations (Claude Opus 4.8) at the base of the PDP */}
+      {/* AI product recommendations (Claude Opus 4.8) — the single section at the base of the PDP */}
       <RecommendedForYou productId={jersey.id} />
     </>
   );
