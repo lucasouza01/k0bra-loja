@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import type { RevolutCheckoutCardField, RevolutCheckoutInstance } from "@revolut/checkout";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
@@ -44,6 +45,13 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const [error, setError] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
+  // Revolut inline card field (created once the order exists on step 2).
+  const [pay, setPay] = useState<{ token: string; mode: "prod" | "sandbox"; orderNo: string } | null>(null);
+  const [cardLoading, setCardLoading] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<RevolutCheckoutCardField | null>(null);
+  const rcRef = useRef<RevolutCheckoutInstance | null>(null);
+
   const subtotal = cartSubtotal(state);
   const discount = cartDiscount(state);
   const total = cartTotal(state);
@@ -55,88 +63,152 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     return { firstName: parts[0] ?? "", lastName: parts.slice(1).join(" ") };
   }
 
-  function toPayment() {
+  function orderInput() {
+    const { firstName, lastName } = splitName();
+    return {
+      firstName,
+      lastName,
+      email: form.email,
+      address: form.address,
+      city: form.city,
+      postal: form.postal,
+      country: form.country,
+      deliveryMethod: delivery,
+      promoCode: promo?.code,
+      items: lines.map((l) => ({
+        productId: l.productId,
+        size: l.size,
+        patch: l.patch,
+        quantity: l.quantity,
+        name: l.name,
+        number: l.number,
+        kitChoice: l.kitChoice,
+      })),
+    };
+  }
+
+  function mapError(code: string) {
+    const known: Record<string, string> = {
+      MISSING_FIELDS: t("errorRequired"),
+      EMPTY: t("empty"),
+      UNKNOWN_PRODUCT: t("errorGeneric"),
+    };
+    return known[code] ?? code;
+  }
+
+  /** Step 1 → 2. With payments on, create the order now so the inline card
+   *  field can mount against its token. Without payments, just advance. */
+  async function toPayment() {
     if (missing.length > 0) {
       setError(t("errorRequired"));
       return;
     }
     setError(null);
-    setStep(2);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  async function onPlace() {
-    setError(null);
+    if (!paymentEnabled) {
+      setStep(2);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setSubmitting(true);
     try {
-      const { firstName, lastName } = splitName();
-      const res = await placeOrder({
-        firstName,
-        lastName,
-        email: form.email,
-        address: form.address,
-        city: form.city,
-        postal: form.postal,
-        country: form.country,
-        deliveryMethod: delivery,
-        promoCode: promo?.code,
-        items: lines.map((l) => ({
-          productId: l.productId,
-          size: l.size,
-          patch: l.patch,
-          quantity: l.quantity,
-          name: l.name,
-          number: l.number,
-          kitChoice: l.kitChoice,
-        })),
-      });
+      const res = await placeOrder(orderInput());
       if (res.error) {
-        const known: Record<string, string> = {
-          MISSING_FIELDS: t("errorRequired"),
-          EMPTY: t("empty"),
-          UNKNOWN_PRODUCT: t("errorGeneric"),
-        };
-        setError(known[res.error] ?? res.error);
+        setError(mapError(res.error));
         return;
       }
       if (res.payToken) {
-        const orderNo = res.orderNumber ?? "";
-        const RevolutCheckout = (await import("@revolut/checkout")).default;
-        const instance = await RevolutCheckout(res.payToken, res.payMode ?? "sandbox");
-        instance.payWithPopup({
-          name: form.name.trim() || undefined,
-          email: form.email.trim() || undefined,
-          locale: "auto",
-          onSuccess() {
-            clearCart();
-            router.push(`/checkout/complete?order=${encodeURIComponent(orderNo)}`);
-          },
-          onError(e) {
-            setError((e && e.message) || t("errorGeneric"));
-            setSubmitting(false);
-          },
-          onCancel() {
-            setSubmitting(false);
-          },
-        });
-        return;
-      }
-      clearCart();
-      if (res.paymentUrl) {
+        setPay({ token: res.payToken, mode: res.payMode ?? "sandbox", orderNo: res.orderNumber ?? "" });
+        setStep(2);
+        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (res.paymentUrl) {
+        clearCart();
         window.location.href = res.paymentUrl;
-        return;
+      } else if (res.orderNumber) {
+        clearCart();
+        setOrderNumber(res.orderNumber);
       }
-      if (res.orderNumber) setOrderNumber(res.orderNumber);
-    } catch (e) {
-      setError(e instanceof Error && e.message === "MISSING_FIELDS" ? t("errorRequired") : t("errorGeneric"));
+    } catch {
+      setError(t("errorGeneric"));
     } finally {
       setSubmitting(false);
     }
   }
 
+  /** Mount the Revolut card field inside our form once we have an order token. */
+  useEffect(() => {
+    if (step !== 2 || !pay || !cardRef.current) return;
+    let destroyed = false;
+    setCardLoading(true);
+    (async () => {
+      try {
+        const RevolutCheckout = (await import("@revolut/checkout")).default;
+        const rc = await RevolutCheckout(pay.token, pay.mode);
+        if (destroyed || !cardRef.current) {
+          rc.destroy();
+          return;
+        }
+        rcRef.current = rc;
+        fieldRef.current = rc.createCardField({
+          target: cardRef.current,
+          onSuccess() {
+            clearCart();
+            router.push(`/checkout/complete?order=${encodeURIComponent(pay.orderNo)}`);
+          },
+          onError(e) {
+            setError((e && e.message) || t("errorGeneric"));
+            setSubmitting(false);
+          },
+        });
+      } catch {
+        setError(t("errorGeneric"));
+      } finally {
+        if (!destroyed) setCardLoading(false);
+      }
+    })();
+    return () => {
+      destroyed = true;
+      try { fieldRef.current?.destroy(); } catch { /* noop */ }
+      try { rcRef.current?.destroy(); } catch { /* noop */ }
+      fieldRef.current = null;
+      rcRef.current = null;
+    };
+  }, [step, pay, router, t]);
+
+  /** Submit the inline card field (Revolut validates + charges the order). */
+  function onPayCard() {
+    if (!fieldRef.current) return;
+    setError(null);
+    setSubmitting(true);
+    fieldRef.current.submit({ name: form.name.trim() || undefined, email: form.email.trim() || undefined });
+  }
+
+  /** No-payment flow: just record the PENDING order. */
+  async function onPlaceUnpaid() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await placeOrder(orderInput());
+      if (res.error) {
+        setError(mapError(res.error));
+        return;
+      }
+      clearCart();
+      if (res.orderNumber) setOrderNumber(res.orderNumber);
+    } catch {
+      setError(t("errorGeneric"));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function backToDetails() {
+    setPay(null); // drop the card field / token; a fresh order is made on re-entry
+    setError(null);
+    setStep(1);
+  }
+
   const card = "rounded-3xl border border-black/5 bg-card p-6 shadow-[0_24px_60px_-28px_rgba(20,20,20,0.3)] sm:p-8";
 
-  // Empty bag (and no order just placed) → prompt to shop.
   if (lines.length === 0 && !orderNumber) {
     return (
       <div className={cn(card, "flex flex-col items-center gap-5 py-16 text-center")}>
@@ -151,7 +223,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   return (
     <>
       <div className={card}>
-        {/* Header: step counter + friendly title */}
+        {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="font-mono text-xs tracking-[0.1em] text-faint">
@@ -170,7 +242,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           </Link>
         </div>
 
-        {/* Items (always visible, read-only) */}
+        {/* Items */}
         <ul className="mt-7 space-y-5">
           {lines.map((line) => (
             <li key={line.lineId} className="flex items-center gap-4">
@@ -218,10 +290,14 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
             </section>
 
             <DeliverySection delivery={delivery} setDelivery={setDelivery} t={t} />
+
+            <div className="border-t border-line pt-6">
+              <PromoForm compact />
+            </div>
           </div>
         )}
 
-        {/* STEP 2 — payment */}
+        {/* STEP 2 — review + payment details inline */}
         {step === 2 && (
           <div className="mt-8 space-y-6">
             {/* Ship-to recap */}
@@ -233,30 +309,24 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                 <p className="text-mute">{form.email}</p>
                 <p className="mt-1 text-faint">{t(`deliveryOptions.${delivery}.name`)}</p>
               </div>
-              <button type="button" onClick={() => setStep(1)} className="shrink-0 text-[12px] font-medium text-mute underline underline-offset-4 hover:text-ink">
+              <button type="button" onClick={backToDetails} className="shrink-0 text-[12px] font-medium text-mute underline underline-offset-4 hover:text-ink">
                 {t("editShipping")}
               </button>
             </div>
 
-            {/* Payment method */}
+            {/* Payment details inline */}
             <section>
               <h2 className="text-sm font-semibold text-ink">{t("payment")}</h2>
               {paymentEnabled ? (
-                <div className="mt-4 overflow-hidden rounded-2xl border border-line">
-                  <div className="flex items-start gap-4 p-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-on-ink">
-                      <ShieldIcon width={20} height={20} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-ink">{t("payRevolutTitle")}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-mute">{t("payRevolutNote")}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <span className="rounded-full bg-cloud px-3 py-1 text-[11px] font-medium text-ink">{t("payCard")}</span>
-                        <span className="rounded-full bg-cloud px-3 py-1 text-[11px] font-medium text-ink">Revolut Pay</span>
-                      </div>
-                    </div>
+                <div className="mt-4 rounded-2xl border border-line p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <ShieldIcon width={16} height={16} className="text-ink" />
+                    <span className="text-[13px] font-medium text-ink">{t("cardDetails")}</span>
                   </div>
-                  <div className="flex items-center gap-2 border-t border-line bg-cloud/50 px-4 py-3">
+                  {/* Revolut secure card field mounts here */}
+                  <div ref={cardRef} className="min-h-[44px] rounded-xl border border-line bg-paper px-3 py-3" />
+                  {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
+                  <div className="mt-3 flex items-center gap-2">
                     <CheckIcon width={14} height={14} className="shrink-0 text-ink" />
                     <span className="text-[11px] leading-relaxed text-faint">{t("securePayNote")}</span>
                   </div>
@@ -271,12 +341,8 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           </div>
         )}
 
-        {/* Promo + totals */}
-        <div className="mt-7 border-t border-line pt-6">
-          <PromoForm compact />
-        </div>
-
-        <dl className="mt-5 space-y-2.5 text-sm">
+        {/* Totals */}
+        <dl className="mt-7 space-y-2.5 border-t border-line pt-6 text-sm">
           <div className="flex items-center justify-between"><dt className="text-mute">{t("quantityLine")}</dt><dd className="font-mono text-ink">{String(itemCount).padStart(2, "0")}</dd></div>
           <div className="flex items-center justify-between"><dt className="text-mute">{t("subtotal")}</dt><dd><Money value={subtotal} className="text-[15px]" /></dd></div>
           {discount > 0 && promo && (
@@ -315,24 +381,25 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <button
                 type="button"
                 onClick={toPayment}
-                className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95"
+                disabled={submitting}
+                className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-50"
               >
-                {t("continuePayment")} <span aria-hidden>→</span>
+                {submitting ? t("placing") : <>{t("continuePayment")} <span aria-hidden>→</span></>}
               </button>
             </>
           ) : (
             <>
-              <button type="button" onClick={() => setStep(1)} className="flex h-14 items-center justify-center rounded-xl bg-cloud text-sm font-medium text-ink transition-colors hover:bg-line">
+              <button type="button" onClick={backToDetails} className="flex h-14 items-center justify-center rounded-xl bg-cloud text-sm font-medium text-ink transition-colors hover:bg-line">
                 ← {t("stepBack")}
               </button>
               <button
                 type="button"
-                onClick={onPlace}
-                disabled={submitting}
+                onClick={paymentEnabled ? onPayCard : onPlaceUnpaid}
+                disabled={submitting || (paymentEnabled && (cardLoading || !pay))}
                 className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-50"
               >
                 {submitting
-                  ? paymentEnabled ? t("redirecting") : t("placing")
+                  ? t("placing")
                   : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
               </button>
             </>

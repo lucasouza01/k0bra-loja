@@ -369,7 +369,9 @@
     "step1Hint": "Complétez vos informations, puis passez au paiement.",
     "quantityLine": "Quantité",
     "freeReturns": "Retours gratuits sous 30 jours",
-    "learnMore": "En savoir plus"
+    "learnMore": "En savoir plus",
+    "cardDetails": "Détails de la carte",
+    "loadingCard": "Chargement du champ de carte sécurisé…"
   },
   "track": {
     "eyebrow": "Commandes",
