@@ -8,9 +8,11 @@ import {
   sanitizeShirtNumber,
   type Colorway,
 } from "@/data/catalog";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { createOrder } from "@/lib/orders";
+import { createOrder, setOrderRevolutId } from "@/lib/orders";
 import { findActiveDiscount } from "@/lib/discounts";
+import { createRevolutOrder, revolutConfigured } from "@/lib/revolut";
 import { getCurrentUser } from "@/lib/user-auth";
 
 export type PlaceOrderInput = {
@@ -35,12 +37,20 @@ export type PlaceOrderInput = {
   }[];
 };
 
+export type PlaceOrderResult = {
+  orderNumber: string;
+  /** When Revolut is configured, the hosted checkout URL to redirect to. */
+  paymentUrl?: string;
+};
+
 /**
- * Record an order from a checkout submission. NO payment is processed — the
- * order is stored as PENDING / unpaid. Prices and product details are taken
- * from the database (authoritative), never trusted from the client.
+ * Record an order from a checkout submission. Prices and product details are
+ * taken from the database (authoritative), never trusted from the client. When
+ * Revolut is configured, a Merchant order is created and the hosted checkout
+ * URL is returned so the customer can pay; otherwise the order is stored as
+ * PENDING / unpaid (no payment is processed or simulated).
  */
-export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber: string }> {
+export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
   const customer = [
     input.firstName,
     input.lastName,
@@ -86,18 +96,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
   // Re-validate the promo code server-side (authoritative) and compute the
   // discount from the authoritative subtotal — never trust an amount from the
   // client. An invalid/inactive code is silently ignored (no discount applied).
-  // NOTE: there is no payment integration, so no charge is made; the discount
-  // is computed and recorded as the amount a real payment step would charge.
   const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
   const rule = input.promoCode ? await findActiveDiscount(input.promoCode) : null;
   const discountEur = discountAmountEur(rule, subtotal);
+  const payableEur = Math.max(0, subtotal - discountEur); // whole euros
 
   // Link the order to the signed-in customer (if any) — read from the session
   // cookie server-side, never trusted from the client — so it shows in their
   // account history. Guests check out with a null userId.
   const user = await getCurrentUser();
 
-  return createOrder({
+  const { orderNumber } = await createOrder({
     userId: user?.id ?? null,
     email: input.email.trim(),
     firstName: input.firstName.trim(),
@@ -111,6 +120,34 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ orderNumber:
     discountEur,
     items,
   });
+
+  // When Revolut is configured, create a Merchant order for the authoritative
+  // payable total and hand back the hosted checkout URL to redirect the
+  // customer to. Payment is confirmed later by the webhook, never here. If
+  // Revolut is not configured, the order stays PENDING / unpaid (no payment).
+  if (revolutConfigured()) {
+    try {
+      const h = await headers();
+      const host = h.get("x-forwarded-host") ?? h.get("host");
+      const proto = h.get("x-forwarded-proto") ?? "https";
+      const origin = host ? `${proto}://${host}` : "";
+      const rev = await createRevolutOrder({
+        amountMinor: payableEur * 100,
+        currency: "EUR",
+        orderNumber,
+        redirectUrl: `${origin}/checkout/complete?order=${encodeURIComponent(orderNumber)}`,
+        customerEmail: input.email.trim(),
+      });
+      await setOrderRevolutId(orderNumber, rev.id);
+      if (rev.checkoutUrl) return { orderNumber, paymentUrl: rev.checkoutUrl };
+    } catch {
+      // Payment-provider failure must not lose the order — it stays PENDING and
+      // can be paid/managed from the admin. The customer sees the normal
+      // confirmation (no payment claimed).
+    }
+  }
+
+  return { orderNumber };
 }
 
 /**

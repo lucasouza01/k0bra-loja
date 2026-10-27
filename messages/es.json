@@ -355,7 +355,12 @@
     "successStatus": "Confirmación",
     "successContinue": "Seguir comprando",
     "successTrack": "Seguir pedido",
-    "unpaidNote": "No se cobra ningún pago. Tu pedido se registra como pendiente/no pagado, para demostración."
+    "unpaidNote": "No se cobra ningún pago. Tu pedido se registra como pendiente/no pagado, para demostración.",
+    "payRevolutTitle": "Paga de forma segura con Revolut",
+    "payRevolutNote": "Serás redirigido al checkout seguro de Revolut para pagar con tarjeta o Revolut Pay. El pedido se confirma en cuanto se recibe el pago.",
+    "payNow": "Pagar {total}",
+    "redirecting": "Redirigiendo…",
+    "securePayNote": "Los pagos los procesa Revolut de forma segura. Nunca vemos ni guardamos los datos de tu tarjeta."
   },
   "track": {
     "eyebrow": "Pedidos",
@@ -519,5 +524,17 @@
     "prompt": "Escribe un club, selección o temporada para buscar en el catálogo.",
     "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
     "noResults": "Ningún producto coincide con “{query}”."
+  },
+  "paymentReturn": {
+    "title": "Pago",
+    "order": "Pedido",
+    "paidStatus": "Pago recibido",
+    "paidTitle": "Gracias — todo listo",
+    "paidBody": "Tu pago se ha confirmado y tu pedido se está preparando. Puedes seguirlo en tu cuenta.",
+    "pendingStatus": "Pago en proceso",
+    "pendingTitle": "Estamos confirmando tu pago",
+    "pendingBody": "Tu pedido está registrado. En cuanto se confirme el pago se actualizará automáticamente — puede tardar un momento. Puedes ver el estado en tu cuenta.",
+    "viewOrders": "Ver mis pedidos",
+    "continue": "Seguir comprando"
   }
 }

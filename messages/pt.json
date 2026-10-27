@@ -355,7 +355,12 @@
     "successStatus": "Confirmação",
     "successContinue": "Continuar a comprar",
     "successTrack": "Seguir encomenda",
-    "unpaidNote": "Nenhum pagamento é cobrado. A tua encomenda fica registada como pendente/não paga, para demonstração."
+    "unpaidNote": "Nenhum pagamento é cobrado. A tua encomenda fica registada como pendente/não paga, para demonstração.",
+    "payRevolutTitle": "Pagar com segurança via Revolut",
+    "payRevolutNote": "Serás redirecionado para o checkout seguro da Revolut para pagar por cartão ou Revolut Pay. A encomenda é confirmada assim que o pagamento for recebido.",
+    "payNow": "Pagar {total}",
+    "redirecting": "A redirecionar…",
+    "securePayNote": "Os pagamentos são processados em segurança pela Revolut. Nunca vemos nem guardamos os dados do teu cartão."
   },
   "track": {
     "eyebrow": "Encomendas",
@@ -519,5 +524,17 @@
     "prompt": "Escreve um clube, seleção ou época para pesquisar o catálogo.",
     "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
     "noResults": "Nenhum produto corresponde a “{query}”."
+  },
+  "paymentReturn": {
+    "title": "Pagamento",
+    "order": "Encomenda",
+    "paidStatus": "Pagamento recebido",
+    "paidTitle": "Obrigado — está tudo certo",
+    "paidBody": "O teu pagamento foi confirmado e a encomenda está a ser preparada. Podes acompanhá-la na tua conta.",
+    "pendingStatus": "Pagamento em processamento",
+    "pendingTitle": "Estamos a confirmar o teu pagamento",
+    "pendingBody": "A tua encomenda ficou registada. Assim que o pagamento for confirmado, atualiza automaticamente — pode demorar um instante. Podes ver o estado na tua conta.",
+    "viewOrders": "Ver as minhas encomendas",
+    "continue": "Continuar a comprar"
   }
 }

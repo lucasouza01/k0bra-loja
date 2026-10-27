@@ -355,7 +355,12 @@
     "successStatus": "Confirmation",
     "successContinue": "Continuer les achats",
     "successTrack": "Suivre la commande",
-    "unpaidNote": "Aucun paiement n'est prélevé. Votre commande est enregistrée comme en attente/non payée, à titre de démonstration."
+    "unpaidNote": "Aucun paiement n'est prélevé. Votre commande est enregistrée comme en attente/non payée, à titre de démonstration.",
+    "payRevolutTitle": "Payer en toute sécurité avec Revolut",
+    "payRevolutNote": "Vous serez redirigé vers le paiement sécurisé de Revolut pour régler par carte ou Revolut Pay. La commande est confirmée dès réception du paiement.",
+    "payNow": "Payer {total}",
+    "redirecting": "Redirection…",
+    "securePayNote": "Les paiements sont traités en toute sécurité par Revolut. Nous ne voyons ni ne stockons jamais vos données de carte."
   },
   "track": {
     "eyebrow": "Commandes",
@@ -519,5 +524,17 @@
     "prompt": "Saisissez un club, une nation ou une saison pour chercher dans le catalogue.",
     "resultsFor": "{count, plural, one {# résultat} other {# résultats}} pour « {query} »",
     "noResults": "Aucun produit ne correspond à « {query} »."
+  },
+  "paymentReturn": {
+    "title": "Paiement",
+    "order": "Commande",
+    "paidStatus": "Paiement reçu",
+    "paidTitle": "Merci — tout est bon",
+    "paidBody": "Votre paiement est confirmé et votre commande est en préparation. Vous pouvez la suivre dans votre compte.",
+    "pendingStatus": "Paiement en cours",
+    "pendingTitle": "Nous confirmons votre paiement",
+    "pendingBody": "Votre commande est enregistrée. Dès que le paiement est confirmé, elle se met à jour automatiquement — cela peut prendre un instant. Vous pouvez voir son statut dans votre compte.",
+    "viewOrders": "Voir mes commandes",
+    "continue": "Continuer mes achats"
   }
 }

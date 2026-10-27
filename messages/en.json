@@ -355,7 +355,12 @@
     "successStatus": "Confirmation",
     "successContinue": "Continue shopping",
     "successTrack": "Track order",
-    "unpaidNote": "No payment is taken. Your order is recorded as pending/unpaid for demonstration."
+    "unpaidNote": "No payment is taken. Your order is recorded as pending/unpaid for demonstration.",
+    "payRevolutTitle": "Pay securely with Revolut",
+    "payRevolutNote": "You will be redirected to Revolut’s secure checkout to complete your payment by card or Revolut Pay. Your order is confirmed once payment is received.",
+    "payNow": "Pay {total}",
+    "redirecting": "Redirecting…",
+    "securePayNote": "Payments are processed securely by Revolut. We never see or store your card details."
   },
   "track": {
     "eyebrow": "Orders",
@@ -519,5 +524,17 @@
     "prompt": "Type a club, nation or season to search the catalogue.",
     "resultsFor": "{count, plural, one {# result} other {# results}} for “{query}”",
     "noResults": "No products match “{query}”."
+  },
+  "paymentReturn": {
+    "title": "Payment",
+    "order": "Order",
+    "paidStatus": "Payment received",
+    "paidTitle": "Thank you — you’re all set",
+    "paidBody": "Your payment was confirmed and your order is now being prepared. You can follow it in your account.",
+    "pendingStatus": "Payment processing",
+    "pendingTitle": "We’re confirming your payment",
+    "pendingBody": "Your order is recorded. Once the payment is confirmed it will update automatically — this can take a moment. You can check its status in your account.",
+    "viewOrders": "View my orders",
+    "continue": "Continue shopping"
   }
 }

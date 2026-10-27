@@ -1,0 +1,111 @@
+import "server-only";
+import crypto from "crypto";
+
+/**
+ * Revolut Merchant API client (server-only). Accepts customer payments via the
+ * Hosted Checkout Page: we create an order with the secret key, redirect the
+ * customer to Revolut's checkout_url, and confirm payment through a webhook
+ * (never trusting the browser redirect). No card data ever touches this app.
+ *
+ * Config (environment only — secrets are never committed):
+ *   REVOLUT_SECRET_KEY      sk_… (required to enable payments)
+ *   REVOLUT_ENV             "production" | "sandbox" (default "sandbox")
+ *   REVOLUT_API_VERSION     API date header (default below)
+ *   REVOLUT_WEBHOOK_SECRET  wsk_… signing secret for webhook verification
+ */
+
+const API_VERSION = process.env.REVOLUT_API_VERSION || "2024-09-01";
+
+function baseUrl(): string {
+  return process.env.REVOLUT_ENV === "production"
+    ? "https://merchant.revolut.com"
+    : "https://sandbox-merchant.revolut.com";
+}
+
+/** True when a secret key is configured, so checkout can route through Revolut. */
+export function revolutConfigured(): boolean {
+  return !!process.env.REVOLUT_SECRET_KEY;
+}
+
+type CreatedOrder = { id: string; token: string; checkoutUrl: string | null; state: string };
+
+function headers(): Record<string, string> {
+  return {
+    Authorization: `Bearer ${process.env.REVOLUT_SECRET_KEY}`,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "Revolut-Api-Version": API_VERSION,
+  };
+}
+
+/**
+ * Create a Merchant order. `amountMinor` is the payable total in minor units
+ * (cents). Returns the order id (to reconcile webhooks), the public token and
+ * the hosted checkout_url to redirect the customer to.
+ */
+export async function createRevolutOrder(input: {
+  amountMinor: number;
+  currency: string;
+  orderNumber: string;
+  redirectUrl: string;
+  customerEmail?: string;
+}): Promise<CreatedOrder> {
+  if (!revolutConfigured()) throw new Error("REVOLUT_NOT_CONFIGURED");
+  const res = await fetch(`${baseUrl()}/api/orders`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({
+      amount: Math.max(0, Math.round(input.amountMinor)),
+      currency: input.currency,
+      // Our own order number, echoed back on the Revolut order for reconciliation.
+      merchant_order_data: { reference: input.orderNumber },
+      redirect_url: input.redirectUrl,
+      ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`REVOLUT_CREATE_FAILED:${res.status}:${body.slice(0, 300)}`);
+  }
+  const data = (await res.json()) as {
+    id: string;
+    token: string;
+    checkout_url?: string;
+    state: string;
+  };
+  return { id: data.id, token: data.token, checkoutUrl: data.checkout_url ?? null, state: data.state };
+}
+
+/** Fetch an order's current state from Revolut (defensive re-check). */
+export async function getRevolutOrder(id: string): Promise<{ state: string } | null> {
+  if (!revolutConfigured()) return null;
+  const res = await fetch(`${baseUrl()}/api/orders/${encodeURIComponent(id)}`, {
+    headers: headers(),
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { state: string };
+  return { state: data.state };
+}
+
+/**
+ * Verify a webhook delivery. Revolut signs each payload with HMAC-SHA256 over
+ * `v1.{timestamp}.{rawBody}`, hex-encoded, using the endpoint's signing secret,
+ * and sends it in `Revolut-Signature` with the timestamp in
+ * `Revolut-Request-Timestamp`. We compare against the RAW body — never a
+ * re-serialised copy. Returns false when no secret is configured.
+ */
+export function verifyRevolutWebhook(rawBody: string, signatureHeader: string | null, timestamp: string | null): boolean {
+  const secret = process.env.REVOLUT_WEBHOOK_SECRET;
+  if (!secret || !signatureHeader || !timestamp) return false;
+  const payload = `v1.${timestamp}.${rawBody}`;
+  const expected = "v1=" + crypto.createHmac("sha256", secret).update(payload).digest("hex");
+  // The header may carry several space/comma-separated signatures; accept any match.
+  const candidates = signatureHeader.split(/[,\s]+/).filter(Boolean);
+  return candidates.some((sig) => {
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
+}

@@ -17,7 +17,7 @@ const emptyForm: Record<Field, string> = {
   firstName: "", lastName: "", email: "", address: "", city: "", postal: "", country: "",
 };
 
-export function CheckoutClient() {
+export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: boolean }) {
   const t = useTranslations("checkout");
   const tkit = useTranslations("kit");
   const tpatch = useTranslations("patch");
@@ -66,6 +66,11 @@ export function CheckoutClient() {
         })),
       });
       clearCart();
+      // Revolut configured → redirect to the hosted checkout to pay.
+      if (res.paymentUrl) {
+        window.location.href = res.paymentUrl;
+        return;
+      }
       setOrderNumber(res.orderNumber);
     } catch (e) {
       setError(e instanceof Error && e.message === "MISSING_FIELDS" ? t("errorRequired") : t("errorGeneric"));
@@ -203,12 +208,21 @@ export function CheckoutClient() {
               </p>
             </div>
 
-            {/* Payment note (no live fields) */}
+            {/* Payment */}
             <section className="mt-8">
               <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-ink">{t("payment")}</h3>
               <div className="mt-4 border border-line bg-cloud p-5">
-                <p className="text-sm text-ink">{t("paymentNotConfigured")}</p>
-                <p className="mt-2 text-xs leading-relaxed text-faint">{t("paymentNote")}</p>
+                {paymentEnabled ? (
+                  <>
+                    <p className="text-sm text-ink">{t("payRevolutTitle")}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-faint">{t("payRevolutNote")}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-ink">{t("paymentNotConfigured")}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-faint">{t("paymentNote")}</p>
+                  </>
+                )}
               </div>
             </section>
 
@@ -221,7 +235,13 @@ export function CheckoutClient() {
                 disabled={submitting}
                 className="flex h-14 items-center justify-center bg-ink px-10 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50"
               >
-                {submitting ? t("placing") : t("placeOrder")}
+                {submitting
+                  ? paymentEnabled
+                    ? t("redirecting")
+                    : t("placing")
+                  : paymentEnabled
+                    ? t("payNow", { total: formatPrice(total) })
+                    : t("placeOrder")}
               </button>
               <button
                 type="button"
@@ -231,7 +251,7 @@ export function CheckoutClient() {
                 ← {t("stepBack")}
               </button>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-faint">{t("unpaidNote")}</p>
+            <p className="mt-3 text-xs leading-relaxed text-faint">{paymentEnabled ? t("securePayNote") : t("unpaidNote")}</p>
           </div>
 
           <OrderSummary lines={lines} subtotal={subtotal} discount={discount} total={total} promo={promo} t={t} tkit={tkit} tpatch={tpatch} />

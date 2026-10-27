@@ -1,0 +1,73 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { Container } from "@/components/ui/Container";
+import { getOrderByNumber } from "@/lib/orders";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "paymentReturn" });
+  return { title: t("title") };
+}
+
+/**
+ * Where Revolut redirects the customer after the hosted checkout. Payment is
+ * confirmed by the webhook (server-side), so this page reflects the order's
+ * current state honestly — "paid" only once the webhook has marked it PAID,
+ * otherwise "being confirmed". It never claims a payment the webhook hasn't
+ * recorded.
+ */
+export default async function CheckoutCompletePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ order?: string }>;
+}) {
+  const { locale } = await params;
+  const { order: orderNumber } = await searchParams;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "paymentReturn" });
+
+  const order = orderNumber ? await getOrderByNumber(orderNumber) : null;
+  const paid = order?.status === "PAID";
+
+  return (
+    <section className="py-20">
+      <Container className="max-w-xl">
+        <div className="border border-line bg-paper px-6 py-12 text-center">
+          <span
+            className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${paid ? "bg-ink text-on-ink" : "border border-line-strong text-ink"}`}
+          >
+            {paid ? "✓" : "…"}
+          </span>
+          <p className="eyebrow mt-5 text-mute">{paid ? t("paidStatus") : t("pendingStatus")}</p>
+          <h1 className="display mt-2 text-3xl text-ink">{paid ? t("paidTitle") : t("pendingTitle")}</h1>
+          {order && (
+            <p className="mt-4 font-mono text-sm text-ink">
+              {t("order")}: <span className="font-semibold">{order.orderNumber}</span>
+            </p>
+          )}
+          <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-mute">
+            {paid ? t("paidBody") : t("pendingBody")}
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              href="/account"
+              className="inline-flex h-12 items-center justify-center bg-ink px-6 font-mono text-xs uppercase tracking-[0.14em] text-on-ink hover:bg-ink-2"
+            >
+              {t("viewOrders")}
+            </Link>
+            <Link
+              href="/jerseys"
+              className="inline-flex h-12 items-center justify-center border border-line-strong px-6 font-mono text-xs uppercase tracking-[0.14em] text-ink hover:bg-ink hover:text-on-ink"
+            >
+              {t("continue")}
+            </Link>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}

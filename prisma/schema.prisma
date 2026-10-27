@@ -90,6 +90,7 @@ model Order {
   user           User?       @relation(fields: [userId], references: [id])
   discountCode   String? // promo code applied at checkout (re-validated server-side)
   discountEur    Int         @default(0) // amount discounted; total = subtotalEur - discountEur
+  revolutOrderId String? // Revolut Merchant order id, when paid via Revolut (reconciled by webhook)
   email          String
   firstName      String
   lastName       String

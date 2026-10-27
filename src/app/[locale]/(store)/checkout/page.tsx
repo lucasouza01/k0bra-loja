@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
+import { revolutConfigured } from "@/lib/revolut";
 import { routing } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -17,17 +18,20 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "checkout" });
+  const paymentEnabled = revolutConfigured();
 
   return (
     <section className="py-14">
       <Container>
         <p className="eyebrow mb-3 text-mute">{t("eyebrow")}</p>
         <h1 className="display text-4xl text-ink sm:text-5xl">{t("title")}</h1>
-        <div className="mt-5 border border-line-strong bg-cloud px-4 py-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">{t("previewBanner")}</p>
-        </div>
+        {!paymentEnabled && (
+          <div className="mt-5 border border-line-strong bg-cloud px-4 py-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">{t("previewBanner")}</p>
+          </div>
+        )}
         <div className="mt-10">
-          <CheckoutClient />
+          <CheckoutClient paymentEnabled={paymentEnabled} />
         </div>
       </Container>
     </section>

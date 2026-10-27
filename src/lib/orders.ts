@@ -102,6 +102,10 @@ export async function getOrder(id: string) {
   return prisma.order.findUnique({ where: { id }, include: { items: true } });
 }
 
+export async function getOrderByNumber(orderNumber: string) {
+  return prisma.order.findUnique({ where: { orderNumber }, include: { items: true } });
+}
+
 export async function setOrderStatus(id: string, status: string) {
   return prisma.order.update({ where: { id }, data: { status } });
 }
@@ -118,6 +122,24 @@ export async function updateOrderMeta(
       notes: meta.notes ?? null,
     },
   });
+}
+
+/** Attach a Revolut order id to one of our orders (by our order number). */
+export async function setOrderRevolutId(orderNumber: string, revolutOrderId: string) {
+  return prisma.order.update({ where: { orderNumber }, data: { revolutOrderId } });
+}
+
+/**
+ * Mark the order with this Revolut order id as PAID — only from PENDING, so a
+ * replayed webhook can't move a shipped/cancelled order. Returns the updated
+ * count (0 when no matching pending order).
+ */
+export async function markOrderPaidByRevolutId(revolutOrderId: string): Promise<number> {
+  const res = await prisma.order.updateMany({
+    where: { revolutOrderId, status: "PENDING" },
+    data: { status: "PAID" },
+  });
+  return res.count;
 }
 
 export async function countOrders() {
