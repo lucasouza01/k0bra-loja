@@ -82,7 +82,7 @@ export function CartDrawer() {
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
               {lines.map((line) => (
                 <li key={line.lineId} className="flex gap-4 py-5">
-                  <div className="h-24 w-20 shrink-0 overflow-hidden border border-line bg-cloud">
+                  <div className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-cloud">
                     <ProductImage
                       imageUrl={line.imageUrl}
                       colorway={line.number ? { ...line.colorway, number: line.number } : line.colorway}
@@ -116,22 +116,22 @@ export function CartDrawer() {
                       </button>
                     </div>
                     <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="inline-flex items-center border border-line">
+                      <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setLineQty(line.lineId, line.quantity - 1)}
                           disabled={line.quantity <= 1}
                           aria-label={t("decrease")}
-                          className="inline-flex h-8 w-8 items-center justify-center text-ink disabled:opacity-30 hover:bg-cloud"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-cloud disabled:opacity-30"
                         >
                           <MinusIcon width={14} height={14} />
                         </button>
-                        <span className="w-8 text-center font-mono text-sm">{line.quantity}</span>
+                        <span className="w-7 text-center font-mono text-sm">{String(line.quantity).padStart(2, "0")}</span>
                         <button
                           type="button"
                           onClick={() => setLineQty(line.lineId, line.quantity + 1)}
                           aria-label={t("increase")}
-                          className="inline-flex h-8 w-8 items-center justify-center text-ink hover:bg-cloud"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-cloud"
                         >
                           <PlusIcon width={14} height={14} />
                         </button>
@@ -168,7 +168,7 @@ export function CartDrawer() {
                 href="/checkout"
                 onClick={closeCart}
                 className={cn(
-                  "mt-4 flex h-12 w-full items-center justify-center font-mono text-xs uppercase tracking-[0.16em] transition-colors",
+                  "mt-4 flex h-14 w-full items-center justify-center rounded-full text-sm font-semibold transition-colors",
                   "bg-ink text-on-ink hover:bg-ink-2",
                 )}
               >
