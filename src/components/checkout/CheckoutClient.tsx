@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { RevolutCheckoutCardField, RevolutCheckoutInstance } from "@revolut/checkout";
+import type { RevolutCheckoutCardField, RevolutCheckoutInstance, RevolutPaymentsModuleInstance } from "@revolut/checkout";
 import { CardIcon, RevolutPayIcon, AppleIcon, GoogleIcon } from "@/components/ui/Icons";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
@@ -86,12 +86,17 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const mountRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<RevolutCheckoutCardField | null>(null);
   const rcRef = useRef<RevolutCheckoutInstance | null>(null);
+  const paymentsRef = useRef<RevolutPaymentsModuleInstance | null>(null);
+  // Revolut Pay and Apple/Google Pay use the payments module, which needs the
+  // public key. The card field only needs the order token.
+  const publicToken = process.env.NEXT_PUBLIC_REVOLUT_PUBLIC_KEY || "";
   // Stable refs so the payment-mount effects don't re-run on every render
   // (useTranslations/useRouter return fresh identities each render). Synced in
   // an effect below — refs must not be written during render.
   const tRef = useRef(t);
   const routerRef = useRef(router);
   const emailRef = useRef(form.email);
+  const totalRef = useRef(0);
 
   const subtotal = cartSubtotal(state);
   const discount = cartDiscount(state);
@@ -104,6 +109,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     tRef.current = t;
     routerRef.current = router;
     emailRef.current = form.email;
+    totalRef.current = total;
   });
 
   // Detect the device OS once (client-side) to show only the relevant wallet.
@@ -202,6 +208,14 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         const rc = await RevolutCheckout(pay.token, pay.mode);
         if (cancelled) { rc.destroy(); return; }
         rcRef.current = rc;
+        // Payments module (Revolut Pay + wallets) — needs the public key.
+        if (publicToken) {
+          try {
+            const payments = await RevolutCheckout.payments({ locale: "auto", mode: pay.mode, publicToken });
+            if (!cancelled) paymentsRef.current = payments;
+            else payments.destroy();
+          } catch { /* payments module optional */ }
+        }
         if (!cancelled) setRcReady((n) => n + 1);
       } catch {
         if (!cancelled) setError(tRef.current("errorGeneric"));
@@ -210,11 +224,13 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     return () => {
       cancelled = true;
       try { fieldRef.current?.destroy(); } catch { /* noop */ }
+      try { paymentsRef.current?.destroy(); } catch { /* noop */ }
       try { rcRef.current?.destroy(); } catch { /* noop */ }
       fieldRef.current = null;
+      paymentsRef.current = null;
       rcRef.current = null;
     };
-  }, [step, pay]);
+  }, [step, pay, publicToken]);
 
   /** Mount the selected payment method's widget into the form. */
   useEffect(() => {
@@ -239,10 +255,35 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         fieldRef.current = rc.createCardField({ target, onSuccess: complete, onError: fail });
         setCardLoading(false);
       } else if (method === "revolutPay") {
-        rc.revolutPay({ target, email: emailRef.current.trim() || undefined, onSuccess: complete, onError: fail });
+        const payments = paymentsRef.current;
+        if (!payments) { setError(tRef.current("errorGeneric")); }
+        else {
+          const rpay = payments.revolutPay;
+          // createOrder returns OUR server-created order token, so Revolut Pay
+          // pays that order and the webhook matches it.
+          rpay.mount(target, {
+            currency: "EUR",
+            totalAmount: Math.round(totalRef.current * 100),
+            createOrder: () => Promise.resolve({ publicId: pay.token }),
+          });
+          rpay.on("payment", (p) => {
+            if (p.type === "success") complete();
+            else if (p.type === "error") fail(p.error as { message?: string });
+          });
+        }
       } else {
-        const pr = rc.paymentRequest({ target, requestPayerEmail: true, onSuccess: complete, onError: fail });
-        pr.canMakePayment().then((m) => { if (m) pr.render(); }).catch(() => {});
+        // Apple Pay / Google Pay via the payments module.
+        const payments = paymentsRef.current;
+        if (payments) {
+          const pr = payments.paymentRequest(target, {
+            amount: Math.round(totalRef.current * 100),
+            currency: "EUR",
+            createOrder: () => Promise.resolve({ publicId: pay.token }),
+            onSuccess: complete,
+            onError: fail,
+          });
+          pr.canMakePayment().then((m) => { if (m) pr.render(); }).catch(() => {});
+        }
       }
     } catch {
       setError(tRef.current("errorGeneric"));
@@ -296,11 +337,15 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     { id: "applePay", label: "Apple Pay", icon: AppleIcon },
     { id: "googlePay", label: "Google Pay", icon: GoogleIcon },
   ];
-  // Show only the wallet that fits the device: Apple Pay on iOS, Google Pay on
-  // Android, neither on desktop — keeps the method list clean.
-  const visibleMethods = METHODS.filter(
-    (m) => (m.id !== "applePay" || os === "ios") && (m.id !== "googlePay" || os === "android"),
-  );
+  // Card always available; Revolut Pay + wallets need the payments module
+  // (public key). Wallets further limited to the matching device OS.
+  const visibleMethods = METHODS.filter((m) => {
+    if (m.id === "card") return true;
+    if (!publicToken) return false;
+    if (m.id === "applePay") return os === "ios";
+    if (m.id === "googlePay") return os === "android";
+    return true; // revolutPay
+  });
 
   const card = "rounded-3xl border border-black/5 bg-card p-6 shadow-[0_24px_60px_-28px_rgba(20,20,20,0.3)] sm:p-8";
 
