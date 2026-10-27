@@ -12,7 +12,7 @@ import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createOrder, setOrderRevolutId } from "@/lib/orders";
 import { findActiveDiscount } from "@/lib/discounts";
-import { createRevolutOrder, revolutConfigured } from "@/lib/revolut";
+import { createRevolutOrder, revolutConfigured, revolutMode } from "@/lib/revolut";
 import { getCurrentUser } from "@/lib/user-auth";
 
 export type PlaceOrderInput = {
@@ -39,7 +39,11 @@ export type PlaceOrderInput = {
 
 export type PlaceOrderResult = {
   orderNumber?: string;
-  /** When Revolut is configured, the hosted checkout URL to redirect to. */
+  /** Revolut order public token for the embedded checkout popup (RevolutCheckout.js). */
+  payToken?: string;
+  /** Widget environment for the popup ("prod" | "sandbox"). */
+  payMode?: "prod" | "sandbox";
+  /** Hosted checkout URL — fallback if the embedded popup can't be used. */
   paymentUrl?: string;
   /** When anything failed, a reason (error code or provider message). */
   error?: string;
@@ -140,6 +144,11 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
         await setOrderRevolutId(orderNumber, rev.id);
       } catch {
         /* column/DB hiccup — webhook can still match by order number */
+      }
+      // Prefer the embedded popup (customer stays on the store) via the order
+      // token; keep the hosted URL as a fallback.
+      if (rev.token) {
+        return { orderNumber, payToken: rev.token, payMode: revolutMode(), paymentUrl: rev.checkoutUrl ?? undefined };
       }
       if (rev.checkoutUrl) return { orderNumber, paymentUrl: rev.checkoutUrl };
       return { orderNumber, error: "PAYMENT_NO_URL" };

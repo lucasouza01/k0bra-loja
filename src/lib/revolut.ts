@@ -27,6 +27,11 @@ export function revolutConfigured(): boolean {
   return !!process.env.REVOLUT_SECRET_KEY;
 }
 
+/** Widget environment for RevolutCheckout.js ("prod" | "sandbox"). */
+export function revolutMode(): "prod" | "sandbox" {
+  return process.env.REVOLUT_ENV === "production" ? "prod" : "sandbox";
+}
+
 type CreatedOrder = { id: string; token: string; checkoutUrl: string | null; state: string };
 
 function headers(): Record<string, string> {

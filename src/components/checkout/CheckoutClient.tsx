@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
 import { ShieldIcon, CheckIcon } from "@/components/ui/Icons";
@@ -25,6 +25,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const tkit = useTranslations("kit");
   const tpatch = useTranslations("patch");
   const tpromo = useTranslations("promo");
+  const router = useRouter();
   const state = useCart();
   const { lines, promo } = state;
 
@@ -90,7 +91,34 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         setError(known[res.error] ?? res.error);
         return;
       }
+
+      // Embedded Revolut popup — the customer pays in a Revolut overlay WITHOUT
+      // leaving the store. Payment is still confirmed server-side by the webhook.
+      if (res.payToken) {
+        const orderNo = res.orderNumber ?? "";
+        const RevolutCheckout = (await import("@revolut/checkout")).default;
+        const instance = await RevolutCheckout(res.payToken, res.payMode ?? "sandbox");
+        instance.payWithPopup({
+          name: form.name.trim() || undefined,
+          email: form.email.trim() || undefined,
+          locale: "auto",
+          onSuccess() {
+            clearCart();
+            router.push(`/checkout/complete?order=${encodeURIComponent(orderNo)}`);
+          },
+          onError(e) {
+            setError((e && e.message) || t("errorGeneric"));
+            setSubmitting(false);
+          },
+          onCancel() {
+            setSubmitting(false);
+          },
+        });
+        return;
+      }
+
       clearCart();
+      // Fallback: hosted checkout page (redirect) if no token was returned.
       if (res.paymentUrl) {
         window.location.href = res.paymentUrl;
         return;
