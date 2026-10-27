@@ -70,7 +70,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   type PayMethod = "card" | "revolutPay" | "applePay" | "googlePay";
   const [pay, setPay] = useState<{ token: string; mode: "prod" | "sandbox"; orderNo: string } | null>(null);
   const [method, setMethod] = useState<PayMethod>("card");
-  const [wallet, setWallet] = useState<"applePay" | "googlePay" | null>(null);
+  const [os, setOs] = useState<"ios" | "android" | "other">("other");
   const [rcReady, setRcReady] = useState(0);
   const [cardLoading, setCardLoading] = useState(false);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -82,6 +82,15 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const total = cartTotal(state);
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const missing = FIELDS.filter((f) => !form[f].trim());
+
+  // Detect the device OS once (client-side) to show only the relevant wallet.
+  useEffect(() => {
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+    const isIpadOS = /Macintosh/.test(ua) && typeof document !== "undefined" && "ontouchend" in document;
+    const next = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) || isIpadOS ? "ios" : "other";
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOs(next);
+  }, []);
 
   function splitName() {
     const parts = form.name.trim().split(/\s+/);
@@ -170,12 +179,6 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         const rc = await RevolutCheckout(pay.token, pay.mode);
         if (cancelled) { rc.destroy(); return; }
         rcRef.current = rc;
-        try {
-          const probe = rc.paymentRequest({ target: document.createElement("div"), onSuccess() {}, onError() {} });
-          const available = await probe.canMakePayment();
-          if (!cancelled) setWallet(available ?? null);
-          probe.destroy();
-        } catch { /* wallet detection is best-effort */ }
         if (!cancelled) setRcReady((n) => n + 1);
       } catch {
         if (!cancelled) setError(t("errorGeneric"));
@@ -187,7 +190,6 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
       try { rcRef.current?.destroy(); } catch { /* noop */ }
       fieldRef.current = null;
       rcRef.current = null;
-      setWallet(null);
     };
   }, [step, pay, t]);
 
@@ -271,6 +273,11 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     { id: "applePay", label: "Apple Pay", icon: AppleIcon },
     { id: "googlePay", label: "Google Pay", icon: GoogleIcon },
   ];
+  // Show only the wallet that fits the device: Apple Pay on iOS, Google Pay on
+  // Android, neither on desktop — keeps the method list clean.
+  const visibleMethods = METHODS.filter(
+    (m) => (m.id !== "applePay" || os === "ios") && (m.id !== "googlePay" || os === "android"),
+  );
 
   const card = "rounded-3xl border border-black/5 bg-card p-6 shadow-[0_24px_60px_-28px_rgba(20,20,20,0.3)] sm:p-8";
 
@@ -386,18 +393,14 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                 <div className="mt-4">
                   {/* Method radio list (Stripe-style) */}
                   <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
-                    {METHODS.map((m) => {
-                      const unavailable =
-                        (m.id === "applePay" && wallet !== "applePay") ||
-                        (m.id === "googlePay" && wallet !== "googlePay");
+                    {visibleMethods.map((m) => {
                       const active = method === m.id;
                       return (
-                        <div key={m.id} className={cn(unavailable && "opacity-40")}>
+                        <div key={m.id}>
                           <button
                             type="button"
-                            disabled={unavailable}
                             onClick={() => { setError(null); setMethod(m.id); }}
-                            className={cn("flex w-full items-center gap-3 px-4 py-3.5 text-left", unavailable && "cursor-not-allowed")}
+                            className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
                           >
                             <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", active ? "border-ink" : "border-line-strong/50")}>
                               {active && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
