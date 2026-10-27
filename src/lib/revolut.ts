@@ -77,6 +77,35 @@ export async function createRevolutOrder(input: {
   return { id: data.id, token: data.token, checkoutUrl: data.checkout_url ?? null, state: data.state };
 }
 
+/**
+ * Register a webhook endpoint with Revolut for the ORDER_COMPLETED event and
+ * return its signing secret (wsk_…). Revolut has no dashboard toggle for this —
+ * it is API-only — so the admin calls this once. Tries the versioned path first,
+ * then the legacy one, so it works across Merchant API versions.
+ */
+export async function registerWebhook(url: string): Promise<{ id: string; signingSecret: string | null }> {
+  if (!revolutConfigured()) throw new Error("REVOLUT_NOT_CONFIGURED");
+  const body = JSON.stringify({ url, events: ["ORDER_COMPLETED"] });
+  const paths = ["/api/1.0/webhooks", "/api/webhooks"];
+  let lastErr = "unknown error";
+  for (const path of paths) {
+    const res = await fetch(`${baseUrl()}${path}`, { method: "POST", headers: headers(), body, cache: "no-store" });
+    if (res.ok) {
+      const data = (await res.json()) as { id: string; signing_secret?: string };
+      return { id: data.id, signingSecret: data.signing_secret ?? null };
+    }
+    lastErr = `${path} → ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`;
+    // Only try the next path when this one doesn't exist; otherwise surface the error.
+    if (res.status !== 404 && res.status !== 405) break;
+  }
+  throw new Error(`REVOLUT_WEBHOOK_REGISTER_FAILED: ${lastErr}`);
+}
+
+/** True when the webhook signing secret is configured. */
+export function revolutWebhookConfigured(): boolean {
+  return !!process.env.REVOLUT_WEBHOOK_SECRET;
+}
+
 /** Fetch an order's current state from Revolut (defensive re-check). */
 export async function getRevolutOrder(id: string): Promise<{ state: string } | null> {
   if (!revolutConfigured()) return null;

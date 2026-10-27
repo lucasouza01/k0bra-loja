@@ -1,9 +1,10 @@
 import { moduleBySlug } from "@/lib/admin-nav";
-import { revolutConfigured } from "@/lib/revolut";
+import { revolutConfigured, revolutWebhookConfigured } from "@/lib/revolut";
 import { listOrders } from "@/lib/orders";
 import { formatPrice } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel, StatTile, ModuleScaffold } from "../_components/ui";
+import { RegisterWebhook } from "./RegisterWebhook";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Payments" };
@@ -44,6 +45,10 @@ export default async function PaymentsPage() {
           server-side by the <span className="font-mono">/api/revolut/webhook</span> endpoint — the
           browser redirect alone never marks an order paid.
         </p>
+      </div>
+
+      <div className="mb-6">
+        <RegisterWebhook alreadyConfigured={revolutWebhookConfigured()} />
       </div>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
