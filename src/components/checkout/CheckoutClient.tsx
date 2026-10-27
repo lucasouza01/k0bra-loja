@@ -21,23 +21,33 @@ const emptyForm: Record<Field, string> = { name: "", email: "", address: "", cit
 const inputCls =
   "h-12 w-full rounded-xl border border-line bg-paper px-4 text-sm text-ink transition-colors placeholder:text-faint focus:border-ink focus:bg-card focus:outline-none";
 
-// Primary buy button: prominent on mobile (bigger, shadowed, placed on top).
+// Primary buy button: black pill, prominent on mobile (bigger, shadowed, on top).
 const primaryBtn =
-  "order-first flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-base font-semibold text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-95 disabled:opacity-50 sm:order-none sm:text-sm sm:shadow-none";
-// Secondary: a quiet text/ghost control on mobile, a filled button on desktop.
+  "order-first flex h-14 items-center justify-center gap-2 rounded-full bg-ink text-base font-semibold text-on-ink shadow-[0_14px_34px_-12px_rgba(0,0,0,0.6)] transition-colors hover:bg-ink-2 disabled:opacity-50 sm:order-none sm:text-sm sm:shadow-none";
+// Secondary: a quiet ghost pill on mobile, a filled pill on desktop.
 const secondaryBtn =
-  "flex h-12 items-center justify-center rounded-xl bg-transparent text-sm font-medium text-mute transition-colors hover:bg-cloud sm:h-14 sm:bg-cloud sm:text-ink sm:hover:bg-line";
+  "flex h-12 items-center justify-center rounded-full bg-transparent text-sm font-medium text-mute transition-colors hover:bg-cloud sm:h-14 sm:bg-cloud sm:text-ink sm:hover:bg-line";
 
-/** Small accepted-card badges shown next to the Card method. */
-function CardBrands() {
+/** Decorative card graphic shown above the secure field (cosmetic — the real
+ *  card number stays inside Revolut's secure field and is never exposed here). */
+function CardVisual({ name }: { name: string }) {
   return (
-    <span className="flex shrink-0 items-center gap-1">
-      {["VISA", "MC", "AMEX"].map((b) => (
-        <span key={b} className="rounded bg-cloud px-1.5 py-0.5 text-[9px] font-semibold tracking-tight text-mute">
-          {b}
+    <div className="mx-auto mt-4 aspect-[1.586/1] w-full max-w-sm overflow-hidden rounded-2xl bg-gradient-to-br from-neutral-800 to-black p-5 text-white shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)]">
+      <div className="flex items-center justify-between">
+        <span className="h-7 w-10 rounded-md bg-white/20" aria-hidden />
+        <span className="font-mono text-xs tracking-[0.2em] text-white/80">CARD</span>
+      </div>
+      <p className="mt-6 font-mono text-base tracking-[0.25em] text-white/90">•••• •••• •••• ••••</p>
+      <div className="mt-4 flex items-end justify-between">
+        <span className="max-w-[60%] truncate font-mono text-[11px] uppercase tracking-wider text-white/80">
+          {name.trim() || "Cardholder"}
         </span>
-      ))}
-    </span>
+        <span className="flex items-center" aria-hidden>
+          <span className="h-5 w-5 rounded-full bg-[#eb001b]/90" />
+          <span className="-ml-2 h-5 w-5 rounded-full bg-[#f79e1b]/90" />
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -391,35 +401,39 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <h2 className="text-sm font-semibold text-ink">{t("payment")}</h2>
               {paymentEnabled ? (
                 <div className="mt-4">
-                  {/* Method radio list (Stripe-style) */}
-                  <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+                  {/* Method icon row */}
+                  <div className="flex gap-3">
                     {visibleMethods.map((m) => {
                       const active = method === m.id;
                       return (
-                        <div key={m.id}>
-                          <button
-                            type="button"
-                            onClick={() => { setError(null); setMethod(m.id); }}
-                            className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
-                          >
-                            <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", active ? "border-ink" : "border-line-strong/50")}>
-                              {active && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
-                            </span>
-                            <m.icon width={20} height={20} className="shrink-0 text-ink" />
-                            <span className="flex-1 text-sm font-medium text-ink">{m.label}</span>
-                            {m.id === "card" && <CardBrands />}
-                          </button>
-                          {active && (
-                            <div className="px-4 pb-4">
-                              <div ref={mountRef} className="min-h-[48px] rounded-xl border border-line bg-paper px-3 py-3" />
-                              {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
-                              {m.id !== "card" && <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>}
-                            </div>
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => { setError(null); setMethod(m.id); }}
+                          aria-label={m.label}
+                          aria-pressed={active}
+                          title={m.label}
+                          className={cn(
+                            "flex h-14 flex-1 items-center justify-center rounded-2xl border transition-colors",
+                            active ? "border-ink bg-ink text-on-ink" : "border-line bg-card text-ink hover:border-line-strong",
                           )}
-                        </div>
+                        >
+                          <m.icon width={22} height={22} />
+                        </button>
                       );
                     })}
                   </div>
+                  <p className="mt-2 text-[12px] font-medium text-mute">
+                    {visibleMethods.find((m) => m.id === method)?.label}
+                  </p>
+
+                  {/* Decorative card (cosmetic) for the card method */}
+                  {method === "card" && <CardVisual name={form.name} />}
+
+                  {/* Revolut secure widget mounts here */}
+                  <div ref={mountRef} className="mt-3 min-h-[48px] rounded-2xl border border-line bg-paper px-3 py-3" />
+                  {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
+                  {method !== "card" && <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>}
 
                   <div className="mt-3 flex items-center gap-2">
                     <CheckIcon width={14} height={14} className="shrink-0 text-ink" />
