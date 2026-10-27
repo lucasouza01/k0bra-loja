@@ -549,5 +549,12 @@
     "pendingBody": "Your order is recorded. Once the payment is confirmed it will update automatically — this can take a moment. You can check its status in your account.",
     "viewOrders": "View my orders",
     "continue": "Continue shopping"
+  },
+  "deliveryEstimate": {
+    "title": "Estimated delivery",
+    "ordered": "Ordered",
+    "ready": "Order ready",
+    "delivered": "Delivered",
+    "note": "Estimated dates, not guaranteed — updated at dispatch."
   }
 }

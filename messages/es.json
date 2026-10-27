@@ -549,5 +549,12 @@
     "pendingBody": "Tu pedido está registrado. En cuanto se confirme el pago se actualizará automáticamente — puede tardar un momento. Puedes ver el estado en tu cuenta.",
     "viewOrders": "Ver mis pedidos",
     "continue": "Seguir comprando"
+  },
+  "deliveryEstimate": {
+    "title": "Entrega estimada",
+    "ordered": "Pedido realizado",
+    "ready": "Pedido listo",
+    "delivered": "Entregado",
+    "note": "Fechas estimadas, no garantizadas — se actualizan al enviar."
   }
 }

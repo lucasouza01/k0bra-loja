@@ -200,3 +200,12 @@ export function GoogleIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function BoxIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" />
+      <path d="m3 7.5 9 4.5 9-4.5M12 12v9" />
+    </svg>
+  );
+}

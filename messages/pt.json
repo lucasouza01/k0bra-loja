@@ -549,5 +549,12 @@
     "pendingBody": "A tua encomenda ficou registada. Assim que o pagamento for confirmado, atualiza automaticamente — pode demorar um instante. Podes ver o estado na tua conta.",
     "viewOrders": "Ver as minhas encomendas",
     "continue": "Continuar a comprar"
+  },
+  "deliveryEstimate": {
+    "title": "Previsão de entrega",
+    "ordered": "Encomendado",
+    "ready": "Encomenda pronta",
+    "delivered": "Entregue",
+    "note": "Datas estimadas, não garantidas — atualizadas no envio."
   }
 }

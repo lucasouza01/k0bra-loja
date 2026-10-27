@@ -6,6 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
+import { DeliveryTimeline } from "./DeliveryTimeline";
 import { PlusIcon, MinusIcon, CartIcon, ArrowRightIcon } from "@/components/ui/Icons";
 import { addToCart, closeCart } from "@/cart/store";
 import {
@@ -365,6 +366,8 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
           {jersey.stock > 0 ? t("inStock") : t("outOfStock")} · {t("demoData")}
         </p>
+
+        <DeliveryTimeline />
       </div>
 
       <SizeGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />

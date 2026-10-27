@@ -549,5 +549,12 @@
     "pendingBody": "Votre commande est enregistrée. Dès que le paiement est confirmé, elle se met à jour automatiquement — cela peut prendre un instant. Vous pouvez voir son statut dans votre compte.",
     "viewOrders": "Voir mes commandes",
     "continue": "Continuer mes achats"
+  },
+  "deliveryEstimate": {
+    "title": "Livraison estimée",
+    "ordered": "Commandé",
+    "ready": "Commande prête",
+    "delivered": "Livré",
+    "note": "Dates estimées, non garanties — mises à jour à l’expédition."
   }
 }
