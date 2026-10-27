@@ -38,10 +38,10 @@ export type PlaceOrderInput = {
 };
 
 export type PlaceOrderResult = {
-  orderNumber: string;
+  orderNumber?: string;
   /** When Revolut is configured, the hosted checkout URL to redirect to. */
   paymentUrl?: string;
-  /** When payment setup failed, a human-readable reason (order stays PENDING). */
+  /** When anything failed, a reason (error code or provider message). */
   error?: string;
 };
 
@@ -56,15 +56,16 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   // Minimum viable details to ship an order. Last name is optional (the
   // checkout collects a single full-name field).
   const required = [input.firstName, input.email, input.address, input.city, input.postal, input.country];
-  if (required.some((v) => !v || !v.trim())) throw new Error("MISSING_FIELDS");
-  if (!input.email.includes("@")) throw new Error("MISSING_FIELDS");
-  if (!input.items?.length) throw new Error("EMPTY");
+  if (required.some((v) => !v || !v.trim())) return { error: "MISSING_FIELDS" };
+  if (!input.email.includes("@")) return { error: "MISSING_FIELDS" };
+  if (!input.items?.length) return { error: "EMPTY" };
 
-  const ids = [...new Set(input.items.map((i) => i.productId))];
-  const products = await prisma.product.findMany({ where: { id: { in: ids } } });
-  const byId = new Map(products.map((p) => [p.id, p]));
+  try {
+    const ids = [...new Set(input.items.map((i) => i.productId))];
+    const products = await prisma.product.findMany({ where: { id: { in: ids } } });
+    const byId = new Map(products.map((p) => [p.id, p]));
 
-  const items = input.items.map((i) => {
+    const items = input.items.map((i) => {
     const p = byId.get(i.productId);
     if (!p) throw new Error("UNKNOWN_PRODUCT");
     // Personalization is re-sanitised and re-priced server-side — never trusted
@@ -150,7 +151,12 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     }
   }
 
-  return { orderNumber };
+    return { orderNumber };
+  } catch (e) {
+    // Any failure before/at order creation (DB, promo, product lookup) —
+    // return the real message so it can be seen and diagnosed.
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 /**

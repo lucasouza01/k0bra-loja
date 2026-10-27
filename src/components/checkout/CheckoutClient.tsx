@@ -82,7 +82,12 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         })),
       });
       if (res.error) {
-        setError(res.error);
+        const known: Record<string, string> = {
+          MISSING_FIELDS: t("errorRequired"),
+          EMPTY: t("empty"),
+          UNKNOWN_PRODUCT: t("errorGeneric"),
+        };
+        setError(known[res.error] ?? res.error);
         return;
       }
       clearCart();
@@ -90,7 +95,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         window.location.href = res.paymentUrl;
         return;
       }
-      setOrderNumber(res.orderNumber);
+      if (res.orderNumber) setOrderNumber(res.orderNumber);
     } catch (e) {
       setError(e instanceof Error && e.message === "MISSING_FIELDS" ? t("errorRequired") : t("errorGeneric"));
     } finally {
