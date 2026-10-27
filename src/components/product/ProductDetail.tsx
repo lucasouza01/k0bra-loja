@@ -341,7 +341,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {/* Actions */}
         {outOfStock ? (
-          <div className="mt-8 flex h-14 items-center justify-center rounded-full bg-cloud px-8 text-sm font-medium text-mute">
+          <div className="mt-8 flex h-16 items-center justify-center rounded-full bg-cloud px-8 text-base font-medium text-mute">
             {t("outOfStock")}
           </div>
         ) : (
@@ -349,16 +349,16 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             <button
               type="button"
               onClick={onAdd}
-              className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-8 text-sm font-semibold text-on-ink shadow-[0_14px_34px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
+              className="inline-flex h-16 flex-1 items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-base font-semibold text-on-ink shadow-[0_16px_38px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
             >
-              <CartIcon width={18} height={18} /> {t("addToCart")}
+              <CartIcon width={20} height={20} /> {t("addToCart")}
             </button>
             <button
               type="button"
               onClick={onQuickBuy}
-              className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-8 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-on-ink"
+              className="inline-flex h-16 flex-1 items-center justify-center gap-2.5 rounded-full border border-line-strong px-8 text-base font-semibold text-ink transition-colors hover:bg-ink hover:text-on-ink"
             >
-              {t("quickBuy")} <ArrowRightIcon width={16} height={16} />
+              {t("quickBuy")} <ArrowRightIcon width={18} height={18} />
             </button>
           </div>
         )}
