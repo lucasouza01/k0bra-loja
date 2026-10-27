@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { DeliveryTimeline } from "./DeliveryTimeline";
-import { PlusIcon, MinusIcon, CartIcon, ArrowRightIcon } from "@/components/ui/Icons";
-import { addToCart, closeCart } from "@/cart/store";
+import { PlusIcon, MinusIcon, CartIcon } from "@/components/ui/Icons";
+import { addToCart } from "@/cart/store";
 import {
   CAT_SLUG,
   effectivePrice,
@@ -37,7 +37,6 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const tkit = useTranslations("kit");
   const tcat = useTranslations("categories.items");
   const tpatch = useTranslations("patch");
-  const router = useRouter();
 
   const [size, setSize] = useState<string | null>(null);
   const [patch, setPatch] = useState<PatchId>("none");
@@ -87,17 +86,10 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
     addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice, imageUrl: cartImage });
   }
 
-  function onQuickBuy() {
-    if (!ensureSize()) return;
-    addToCart({ jersey, size: size!, patch, quantity: qty, name: pname, number: pnumber, kitChoice, imageUrl: cartImage });
-    closeCart();
-    router.push("/checkout");
-  }
-
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-      {/* Gallery */}
-      <div>
+    <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+      {/* Gallery — stays in view on desktop while the buy box scrolls */}
+      <div className="lg:sticky lg:top-24 lg:self-start">
         <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-line bg-cloud">
           {onSale && (
             <div className="absolute left-3 top-3 z-10">
@@ -341,27 +333,27 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {/* Actions */}
         {outOfStock ? (
-          <div className="mt-8 flex h-16 items-center justify-center rounded-full bg-cloud px-8 text-base font-medium text-mute">
+          <div className="mt-8 flex h-16 w-full items-center justify-center rounded-full bg-cloud px-8 text-base font-medium text-mute">
             {t("outOfStock")}
           </div>
         ) : (
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={onAdd}
-              className="inline-flex h-16 flex-1 items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-base font-semibold text-on-ink shadow-[0_16px_38px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
-            >
-              <CartIcon width={20} height={20} /> {t("addToCart")}
-            </button>
-            <button
-              type="button"
-              onClick={onQuickBuy}
-              className="inline-flex h-16 flex-1 items-center justify-center gap-2.5 rounded-full border border-line-strong px-8 text-base font-semibold text-ink transition-colors hover:bg-ink hover:text-on-ink"
-            >
-              {t("quickBuy")} <ArrowRightIcon width={18} height={18} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onAdd}
+            className="mt-8 inline-flex h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-base font-semibold text-on-ink shadow-[0_16px_38px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
+          >
+            <CartIcon width={20} height={20} /> {t("addToCart")}
+          </button>
         )}
+
+        {/* Accepted card brands */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {["VISA", "Mastercard", "Maestro", "Amex"].map((b) => (
+            <span key={b} className="rounded-md bg-cloud px-2 py-1 text-[10px] font-semibold tracking-tight text-mute">
+              {b}
+            </span>
+          ))}
+        </div>
 
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
           {jersey.stock > 0 ? t("inStock") : t("outOfStock")} · {t("demoData")}

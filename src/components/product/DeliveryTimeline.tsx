@@ -43,7 +43,6 @@ export function DeliveryTimeline() {
 
   return (
     <div className="mt-8 border-t border-line pt-6">
-      <p className="eyebrow mb-5 text-mute">{t("title")}</p>
       <ol className="flex items-start">
         {STAGES.map((s, i) => {
           const Icon = s.icon;
@@ -66,7 +65,6 @@ export function DeliveryTimeline() {
           );
         })}
       </ol>
-      <p className="mt-5 text-[11px] leading-relaxed text-faint">{t("note")}</p>
     </div>
   );
 }
