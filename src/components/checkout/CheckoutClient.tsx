@@ -21,6 +21,13 @@ const emptyForm: Record<Field, string> = { name: "", email: "", address: "", cit
 const inputCls =
   "h-12 w-full rounded-xl border border-line bg-paper px-4 text-sm text-ink transition-colors placeholder:text-faint focus:border-ink focus:bg-card focus:outline-none";
 
+// Primary buy button: prominent on mobile (bigger, shadowed, placed on top).
+const primaryBtn =
+  "order-first flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-base font-semibold text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.6)] transition-opacity hover:opacity-95 disabled:opacity-50 sm:order-none sm:text-sm sm:shadow-none";
+// Secondary: a quiet text/ghost control on mobile, a filled button on desktop.
+const secondaryBtn =
+  "flex h-12 items-center justify-center rounded-xl bg-transparent text-sm font-medium text-mute transition-colors hover:bg-cloud sm:h-14 sm:bg-cloud sm:text-ink sm:hover:bg-line";
+
 /** Small accepted-card badges shown next to the Card method. */
 function CardBrands() {
   return (
@@ -456,45 +463,42 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           </p>
         )}
 
-        {/* Actions */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {step === 1 ? (
-            <>
-              <Link href="/jerseys" className="flex h-14 items-center justify-center rounded-xl bg-cloud text-sm font-medium text-ink transition-colors hover:bg-line">
-                {t("successContinue")}
-              </Link>
-              <button
-                type="button"
-                onClick={toPayment}
-                disabled={submitting}
-                className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-50"
-              >
-                {submitting ? t("placing") : <>{t("continuePayment")} <span aria-hidden>→</span></>}
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" onClick={backToDetails} className="flex h-14 items-center justify-center rounded-xl bg-cloud text-sm font-medium text-ink transition-colors hover:bg-line">
-                ← {t("stepBack")}
-              </button>
-              {!paymentEnabled || method === "card" ? (
-                <button
-                  type="button"
-                  onClick={paymentEnabled ? onPayCard : onPlaceUnpaid}
-                  disabled={submitting || (paymentEnabled && (cardLoading || !pay))}
-                  className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-50"
-                >
-                  {submitting
-                    ? t("placing")
-                    : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
+        {/* Actions — sticky bottom bar on mobile so the buy button always stands out */}
+        <div className="sticky bottom-0 z-20 -mx-6 mt-6 border-t border-line bg-card/95 px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-18px_rgba(20,20,20,0.35)] backdrop-blur sm:static sm:-mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:pb-0 sm:shadow-none sm:backdrop-blur-none">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+            {step === 1 ? (
+              <>
+                <Link href="/jerseys" className={secondaryBtn}>
+                  {t("successContinue")}
+                </Link>
+                <button type="button" onClick={toPayment} disabled={submitting} className={primaryBtn}>
+                  {submitting ? t("placing") : <>{t("continuePayment")} <span aria-hidden>→</span></>}
                 </button>
-              ) : (
-                <div className="flex h-14 items-center justify-center rounded-xl bg-cloud px-3 text-center text-[11px] leading-snug text-faint">
-                  {t("useMethodButton")}
-                </div>
-              )}
-            </>
-          )}
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={backToDetails} className={secondaryBtn}>
+                  ← {t("stepBack")}
+                </button>
+                {!paymentEnabled || method === "card" ? (
+                  <button
+                    type="button"
+                    onClick={paymentEnabled ? onPayCard : onPlaceUnpaid}
+                    disabled={submitting || (paymentEnabled && (cardLoading || !pay))}
+                    className={primaryBtn}
+                  >
+                    {submitting
+                      ? t("placing")
+                      : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
+                  </button>
+                ) : (
+                  <div className="flex h-14 items-center justify-center rounded-xl bg-cloud px-3 text-center text-[11px] leading-snug text-faint">
+                    {t("useMethodButton")}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
 
