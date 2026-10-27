@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
+import { ShieldIcon, CheckIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
 import { formatPrice, type PromoRule } from "@/data/catalog";
@@ -211,19 +212,36 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
             {/* Payment */}
             <section className="mt-8">
               <h3 className="font-mono text-xs uppercase tracking-[0.16em] text-ink">{t("payment")}</h3>
-              <div className="mt-4 border border-line bg-cloud p-5">
-                {paymentEnabled ? (
-                  <>
-                    <p className="text-sm text-ink">{t("payRevolutTitle")}</p>
-                    <p className="mt-2 text-xs leading-relaxed text-faint">{t("payRevolutNote")}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-ink">{t("paymentNotConfigured")}</p>
-                    <p className="mt-2 text-xs leading-relaxed text-faint">{t("paymentNote")}</p>
-                  </>
-                )}
-              </div>
+              {paymentEnabled ? (
+                <div className="mt-4 overflow-hidden border border-line bg-card">
+                  <div className="flex items-start gap-4 p-5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-on-ink">
+                      <ShieldIcon width={20} height={20} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink">{t("payRevolutTitle")}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-mute">{t("payRevolutNote")}</p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <span className="border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
+                          {t("payCard")}
+                        </span>
+                        <span className="border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink">
+                          Revolut Pay
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 border-t border-line bg-cloud px-5 py-3">
+                    <CheckIcon width={14} height={14} className="shrink-0 text-ink" />
+                    <span className="text-[11px] leading-relaxed text-faint">{t("securePayNote")}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4 border border-line bg-cloud p-5">
+                  <p className="text-sm text-ink">{t("paymentNotConfigured")}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-faint">{t("paymentNote")}</p>
+                </div>
+              )}
             </section>
 
             {error && <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{error}</p>}
@@ -251,7 +269,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                 ← {t("stepBack")}
               </button>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-faint">{paymentEnabled ? t("securePayNote") : t("unpaidNote")}</p>
+            {!paymentEnabled && <p className="mt-3 text-xs leading-relaxed text-faint">{t("unpaidNote")}</p>}
           </div>
 
           <OrderSummary lines={lines} subtotal={subtotal} discount={discount} total={total} promo={promo} t={t} tkit={tkit} tpatch={tpatch} />

@@ -360,7 +360,8 @@
     "payRevolutNote": "Serás redirigido al checkout seguro de Revolut para pagar con tarjeta o Revolut Pay. El pedido se confirma en cuanto se recibe el pago.",
     "payNow": "Pagar {total}",
     "redirecting": "Redirigiendo…",
-    "securePayNote": "Los pagos los procesa Revolut de forma segura. Nunca vemos ni guardamos los datos de tu tarjeta."
+    "securePayNote": "Los pagos los procesa Revolut de forma segura. Nunca vemos ni guardamos los datos de tu tarjeta.",
+    "payCard": "Tarjeta"
   },
   "track": {
     "eyebrow": "Pedidos",

@@ -360,7 +360,8 @@
     "payRevolutNote": "You will be redirected to Revolut’s secure checkout to complete your payment by card or Revolut Pay. Your order is confirmed once payment is received.",
     "payNow": "Pay {total}",
     "redirecting": "Redirecting…",
-    "securePayNote": "Payments are processed securely by Revolut. We never see or store your card details."
+    "securePayNote": "Payments are processed securely by Revolut. We never see or store your card details.",
+    "payCard": "Card"
   },
   "track": {
     "eyebrow": "Orders",
