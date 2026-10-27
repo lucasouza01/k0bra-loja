@@ -41,6 +41,8 @@ export type PlaceOrderResult = {
   orderNumber: string;
   /** When Revolut is configured, the hosted checkout URL to redirect to. */
   paymentUrl?: string;
+  /** When payment setup failed, a human-readable reason (order stays PENDING). */
+  error?: string;
 };
 
 /**
@@ -138,12 +140,19 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
         redirectUrl: `${origin}/checkout/complete?order=${encodeURIComponent(orderNumber)}`,
         customerEmail: input.email.trim(),
       });
-      await setOrderRevolutId(orderNumber, rev.id);
+      // Storing the id is best-effort — don't let it block the payment redirect.
+      try {
+        await setOrderRevolutId(orderNumber, rev.id);
+      } catch {
+        /* column/DB hiccup — webhook can still match by order number */
+      }
       if (rev.checkoutUrl) return { orderNumber, paymentUrl: rev.checkoutUrl };
-    } catch {
-      // Payment-provider failure must not lose the order — it stays PENDING and
-      // can be paid/managed from the admin. The customer sees the normal
-      // confirmation (no payment claimed).
+      return { orderNumber, error: "PAYMENT_NO_URL" };
+    } catch (e) {
+      // Surface the real reason so payment issues can be diagnosed, rather than
+      // silently showing a success the customer never paid for. The order stays
+      // PENDING and can be managed from the admin.
+      return { orderNumber, error: e instanceof Error ? e.message : "PAYMENT_FAILED" };
     }
   }
 

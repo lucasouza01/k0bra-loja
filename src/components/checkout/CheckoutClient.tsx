@@ -66,6 +66,11 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           kitChoice: l.kitChoice,
         })),
       });
+      // Payment setup failed → keep the cart and show the real reason.
+      if (res.error) {
+        setError(res.error);
+        return;
+      }
       clearCart();
       // Revolut configured → redirect to the hosted checkout to pay.
       if (res.paymentUrl) {

@@ -58,9 +58,8 @@ export async function createRevolutOrder(input: {
       amount: Math.max(0, Math.round(input.amountMinor)),
       currency: input.currency,
       // Our own order number, echoed back on the Revolut order for reconciliation.
-      merchant_order_data: { reference: input.orderNumber },
+      merchant_order_ext_ref: input.orderNumber,
       redirect_url: input.redirectUrl,
-      ...(input.customerEmail ? { customer: { email: input.customerEmail } } : {}),
     }),
     cache: "no-store",
   });
