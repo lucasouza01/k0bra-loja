@@ -6,7 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
-import { PlusIcon, MinusIcon } from "@/components/ui/Icons";
+import { PlusIcon, MinusIcon, CartIcon, ArrowRightIcon } from "@/components/ui/Icons";
 import { addToCart, closeCart } from "@/cart/store";
 import {
   CAT_SLUG,
@@ -340,16 +340,24 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {/* Actions */}
         {outOfStock ? (
-          <div className="mt-8 flex h-14 items-center justify-center border border-line-strong bg-cloud px-8 font-mono text-xs uppercase tracking-[0.16em] text-mute">
+          <div className="mt-8 flex h-14 items-center justify-center rounded-full bg-cloud px-8 text-sm font-medium text-mute">
             {t("outOfStock")}
           </div>
         ) : (
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={onAdd} className="inline-flex h-14 flex-1 items-center justify-center bg-ink px-8 font-mono text-xs uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2">
-              {t("addToCart")}
+            <button
+              type="button"
+              onClick={onAdd}
+              className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-8 text-sm font-semibold text-on-ink shadow-[0_14px_34px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
+            >
+              <CartIcon width={18} height={18} /> {t("addToCart")}
             </button>
-            <button type="button" onClick={onQuickBuy} className="inline-flex h-14 flex-1 items-center justify-center border border-line-strong px-8 font-mono text-xs uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-on-ink">
-              {t("quickBuy")}
+            <button
+              type="button"
+              onClick={onQuickBuy}
+              className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-8 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-on-ink"
+            >
+              {t("quickBuy")} <ArrowRightIcon width={16} height={16} />
             </button>
           </div>
         )}
