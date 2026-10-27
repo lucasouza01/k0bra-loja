@@ -371,7 +371,8 @@
     "freeReturns": "Retours gratuits sous 30 jours",
     "learnMore": "En savoir plus",
     "cardDetails": "Détails de la carte",
-    "loadingCard": "Chargement du champ de carte sécurisé…"
+    "loadingCard": "Chargement du champ de carte sécurisé…",
+    "useMethodButton": "Utilisez le bouton ci-dessus pour finaliser le paiement."
   },
   "track": {
     "eyebrow": "Commandes",

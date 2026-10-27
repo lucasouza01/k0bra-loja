@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { RevolutCheckoutCardField, RevolutCheckoutInstance } from "@revolut/checkout";
+import { CardIcon, RevolutPayIcon, AppleIcon, GoogleIcon } from "@/components/ui/Icons";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
-import { ShieldIcon, CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
+import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
@@ -45,10 +46,14 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const [error, setError] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
-  // Revolut inline card field (created once the order exists on step 2).
+  // Revolut payment (created once the order exists on step 2).
+  type PayMethod = "card" | "revolutPay" | "applePay" | "googlePay";
   const [pay, setPay] = useState<{ token: string; mode: "prod" | "sandbox"; orderNo: string } | null>(null);
+  const [method, setMethod] = useState<PayMethod>("card");
+  const [wallet, setWallet] = useState<"applePay" | "googlePay" | null>(null);
+  const [rcReady, setRcReady] = useState(0);
   const [cardLoading, setCardLoading] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const mountRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<RevolutCheckoutCardField | null>(null);
   const rcRef = useRef<RevolutCheckoutInstance | null>(null);
 
@@ -134,45 +139,77 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     }
   }
 
-  /** Mount the Revolut card field inside our form once we have an order token. */
+  /** Create the Revolut instance once we have an order token, and detect
+   *  whether this device supports Apple Pay / Google Pay. */
   useEffect(() => {
-    if (step !== 2 || !pay || !cardRef.current) return;
-    let destroyed = false;
-    setCardLoading(true);
+    if (step !== 2 || !pay) return;
+    let cancelled = false;
     (async () => {
       try {
         const RevolutCheckout = (await import("@revolut/checkout")).default;
         const rc = await RevolutCheckout(pay.token, pay.mode);
-        if (destroyed || !cardRef.current) {
-          rc.destroy();
-          return;
-        }
+        if (cancelled) { rc.destroy(); return; }
         rcRef.current = rc;
-        fieldRef.current = rc.createCardField({
-          target: cardRef.current,
-          onSuccess() {
-            clearCart();
-            router.push(`/checkout/complete?order=${encodeURIComponent(pay.orderNo)}`);
-          },
-          onError(e) {
-            setError((e && e.message) || t("errorGeneric"));
-            setSubmitting(false);
-          },
-        });
+        try {
+          const probe = rc.paymentRequest({ target: document.createElement("div"), onSuccess() {}, onError() {} });
+          const available = await probe.canMakePayment();
+          if (!cancelled) setWallet(available ?? null);
+          probe.destroy();
+        } catch { /* wallet detection is best-effort */ }
+        if (!cancelled) setRcReady((n) => n + 1);
       } catch {
-        setError(t("errorGeneric"));
-      } finally {
-        if (!destroyed) setCardLoading(false);
+        if (!cancelled) setError(t("errorGeneric"));
       }
     })();
     return () => {
-      destroyed = true;
+      cancelled = true;
       try { fieldRef.current?.destroy(); } catch { /* noop */ }
       try { rcRef.current?.destroy(); } catch { /* noop */ }
       fieldRef.current = null;
       rcRef.current = null;
+      setWallet(null);
     };
-  }, [step, pay, router, t]);
+  }, [step, pay, t]);
+
+  /** Mount the selected payment method's widget into the form. */
+  useEffect(() => {
+    if (step !== 2 || !pay || !rcRef.current || !mountRef.current || rcReady === 0) return;
+    const rc = rcRef.current;
+    const target = mountRef.current;
+    target.innerHTML = "";
+    try { fieldRef.current?.destroy(); } catch { /* noop */ }
+    fieldRef.current = null;
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setCardLoading(method === "card");
+    const complete = () => {
+      clearCart();
+      router.push(`/checkout/complete?order=${encodeURIComponent(pay.orderNo)}`);
+    };
+    const fail = (e?: { message?: string }) => {
+      setError((e && e.message) || t("errorGeneric"));
+      setSubmitting(false);
+    };
+    try {
+      if (method === "card") {
+        fieldRef.current = rc.createCardField({ target, onSuccess: complete, onError: fail });
+        setCardLoading(false);
+      } else if (method === "revolutPay") {
+        rc.revolutPay({ target, email: form.email.trim() || undefined, onSuccess: complete, onError: fail });
+      } else {
+        const pr = rc.paymentRequest({ target, requestPayerEmail: true, onSuccess: complete, onError: fail });
+        pr.canMakePayment().then((m) => { if (m) pr.render(); }).catch(() => {});
+      }
+    } catch {
+      setError(t("errorGeneric"));
+      setCardLoading(false);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+    return () => {
+      try { fieldRef.current?.destroy(); } catch { /* noop */ }
+      fieldRef.current = null;
+      try { target.innerHTML = ""; } catch { /* noop */ }
+    };
+  }, [step, pay, method, rcReady, router, t, form.email]);
 
   /** Submit the inline card field (Revolut validates + charges the order). */
   function onPayCard() {
@@ -202,10 +239,18 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   }
 
   function backToDetails() {
-    setPay(null); // drop the card field / token; a fresh order is made on re-entry
+    setPay(null); // drop the widget / token; a fresh order is made on re-entry
+    setMethod("card");
     setError(null);
     setStep(1);
   }
+
+  const METHODS: { id: PayMethod; label: string; icon: typeof CardIcon }[] = [
+    { id: "card", label: t("payCard"), icon: CardIcon },
+    { id: "revolutPay", label: "Revolut Pay", icon: RevolutPayIcon },
+    { id: "applePay", label: "Apple Pay", icon: AppleIcon },
+    { id: "googlePay", label: "Google Pay", icon: GoogleIcon },
+  ];
 
   const card = "rounded-3xl border border-black/5 bg-card p-6 shadow-[0_24px_60px_-28px_rgba(20,20,20,0.3)] sm:p-8";
 
@@ -319,13 +364,41 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <h2 className="text-sm font-semibold text-ink">{t("payment")}</h2>
               {paymentEnabled ? (
                 <div className="mt-4 rounded-2xl border border-line p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <ShieldIcon width={16} height={16} className="text-ink" />
-                    <span className="text-[13px] font-medium text-ink">{t("cardDetails")}</span>
+                  {/* Method tabs */}
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {METHODS.map((m) => {
+                      const unavailable =
+                        (m.id === "applePay" && wallet !== "applePay") ||
+                        (m.id === "googlePay" && wallet !== "googlePay");
+                      const active = method === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          disabled={unavailable}
+                          onClick={() => { setError(null); setMethod(m.id); }}
+                          className={cn(
+                            "flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-[11px] font-medium transition-colors",
+                            active
+                              ? "border-ink bg-cloud/60 text-ink"
+                              : unavailable
+                                ? "cursor-not-allowed border-line text-faint/40"
+                                : "border-line text-mute hover:border-line-strong",
+                          )}
+                        >
+                          <m.icon width={15} height={15} /> {m.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  {/* Revolut secure card field mounts here */}
-                  <div ref={cardRef} className="min-h-[44px] rounded-xl border border-line bg-paper px-3 py-3" />
+
+                  {/* The selected method's secure widget mounts here */}
+                  <div ref={mountRef} className="mt-3 min-h-[48px] rounded-xl border border-line bg-paper px-3 py-3" />
                   {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
+                  {method !== "card" && (
+                    <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>
+                  )}
+
                   <div className="mt-3 flex items-center gap-2">
                     <CheckIcon width={14} height={14} className="shrink-0 text-ink" />
                     <span className="text-[11px] leading-relaxed text-faint">{t("securePayNote")}</span>
@@ -392,16 +465,22 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <button type="button" onClick={backToDetails} className="flex h-14 items-center justify-center rounded-xl bg-cloud text-sm font-medium text-ink transition-colors hover:bg-line">
                 ← {t("stepBack")}
               </button>
-              <button
-                type="button"
-                onClick={paymentEnabled ? onPayCard : onPlaceUnpaid}
-                disabled={submitting || (paymentEnabled && (cardLoading || !pay))}
-                className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-50"
-              >
-                {submitting
-                  ? t("placing")
-                  : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
-              </button>
+              {!paymentEnabled || method === "card" ? (
+                <button
+                  type="button"
+                  onClick={paymentEnabled ? onPayCard : onPlaceUnpaid}
+                  disabled={submitting || (paymentEnabled && (cardLoading || !pay))}
+                  className="flex h-14 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-neutral-900 to-black text-sm font-medium text-white transition-opacity hover:opacity-95 disabled:opacity-50"
+                >
+                  {submitting
+                    ? t("placing")
+                    : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
+                </button>
+              ) : (
+                <div className="flex h-14 items-center justify-center rounded-xl bg-cloud px-3 text-center text-[11px] leading-snug text-faint">
+                  {t("useMethodButton")}
+                </div>
+              )}
             </>
           )}
         </div>

@@ -371,7 +371,8 @@
     "freeReturns": "Devoluciones gratis en 30 días",
     "learnMore": "Saber más",
     "cardDetails": "Datos de la tarjeta",
-    "loadingCard": "Cargando el campo seguro de la tarjeta…"
+    "loadingCard": "Cargando el campo seguro de la tarjeta…",
+    "useMethodButton": "Usa el botón de arriba para completar el pago."
   },
   "track": {
     "eyebrow": "Pedidos",
