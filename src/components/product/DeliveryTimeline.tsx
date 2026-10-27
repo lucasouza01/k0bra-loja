@@ -42,26 +42,26 @@ export function DeliveryTimeline() {
   }, [locale]);
 
   return (
-    <div className="mt-8 rounded-2xl border border-line bg-card p-5">
+    <div className="mt-8 border-t border-line pt-6">
       <p className="eyebrow mb-5 text-mute">{t("title")}</p>
-      <ol className="relative space-y-6">
-        <span className="absolute bottom-5 left-[17px] top-5 w-px bg-line" aria-hidden />
+      <ol className="flex items-start">
         {STAGES.map((s, i) => {
           const Icon = s.icon;
           return (
-            <li key={s.key} className="relative flex items-start gap-3.5">
+            <li key={s.key} className="relative flex flex-1 flex-col items-center px-1 text-center">
+              {i < STAGES.length - 1 && (
+                <span className="absolute left-1/2 top-[17px] -z-0 h-px w-full bg-line" aria-hidden />
+              )}
               <span
                 className={cn(
-                  "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border",
+                  "relative z-10 flex h-9 w-9 items-center justify-center rounded-full border",
                   i === 0 ? "border-ink bg-ink text-on-ink" : "border-line bg-card text-ink",
                 )}
               >
                 <Icon width={16} height={16} />
               </span>
-              <div className="pt-0.5">
-                <p className="text-sm font-semibold text-ink">{t(s.key)}</p>
-                <p className="min-h-[18px] text-[13px] text-mute">{dates ? dates[i] : ""}</p>
-              </div>
+              <p className="mt-2.5 text-[13px] font-semibold leading-tight text-ink">{t(s.key)}</p>
+              <p className="mt-0.5 min-h-[16px] text-[11px] leading-tight text-mute">{dates ? dates[i] : ""}</p>
             </li>
           );
         })}
