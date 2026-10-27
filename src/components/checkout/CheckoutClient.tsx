@@ -86,12 +86,25 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const mountRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<RevolutCheckoutCardField | null>(null);
   const rcRef = useRef<RevolutCheckoutInstance | null>(null);
+  // Stable refs so the payment-mount effects don't re-run on every render
+  // (useTranslations/useRouter return fresh identities each render). Synced in
+  // an effect below — refs must not be written during render.
+  const tRef = useRef(t);
+  const routerRef = useRef(router);
+  const emailRef = useRef(form.email);
 
   const subtotal = cartSubtotal(state);
   const discount = cartDiscount(state);
   const total = cartTotal(state);
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const missing = FIELDS.filter((f) => !form[f].trim());
+
+  // Keep the stable refs in sync (updated after render, not during).
+  useEffect(() => {
+    tRef.current = t;
+    routerRef.current = router;
+    emailRef.current = form.email;
+  });
 
   // Detect the device OS once (client-side) to show only the relevant wallet.
   useEffect(() => {
@@ -191,7 +204,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         rcRef.current = rc;
         if (!cancelled) setRcReady((n) => n + 1);
       } catch {
-        if (!cancelled) setError(t("errorGeneric"));
+        if (!cancelled) setError(tRef.current("errorGeneric"));
       }
     })();
     return () => {
@@ -201,7 +214,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
       fieldRef.current = null;
       rcRef.current = null;
     };
-  }, [step, pay, t]);
+  }, [step, pay]);
 
   /** Mount the selected payment method's widget into the form. */
   useEffect(() => {
@@ -215,10 +228,10 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     setCardLoading(method === "card");
     const complete = () => {
       clearCart();
-      router.push(`/checkout/complete?order=${encodeURIComponent(pay.orderNo)}`);
+      routerRef.current.push(`/checkout/complete?order=${encodeURIComponent(pay.orderNo)}`);
     };
     const fail = (e?: { message?: string }) => {
-      setError((e && e.message) || t("errorGeneric"));
+      setError((e && e.message) || tRef.current("errorGeneric"));
       setSubmitting(false);
     };
     try {
@@ -226,13 +239,13 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         fieldRef.current = rc.createCardField({ target, onSuccess: complete, onError: fail });
         setCardLoading(false);
       } else if (method === "revolutPay") {
-        rc.revolutPay({ target, email: form.email.trim() || undefined, onSuccess: complete, onError: fail });
+        rc.revolutPay({ target, email: emailRef.current.trim() || undefined, onSuccess: complete, onError: fail });
       } else {
         const pr = rc.paymentRequest({ target, requestPayerEmail: true, onSuccess: complete, onError: fail });
         pr.canMakePayment().then((m) => { if (m) pr.render(); }).catch(() => {});
       }
     } catch {
-      setError(t("errorGeneric"));
+      setError(tRef.current("errorGeneric"));
       setCardLoading(false);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -241,7 +254,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
       fieldRef.current = null;
       try { target.innerHTML = ""; } catch { /* noop */ }
     };
-  }, [step, pay, method, rcReady, router, t, form.email]);
+  }, [step, pay, method, rcReady]);
 
   /** Submit the inline card field (Revolut validates + charges the order). */
   function onPayCard() {
