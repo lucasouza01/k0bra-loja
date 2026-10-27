@@ -366,7 +366,10 @@
     "securePayNote": "Payments are processed securely by Revolut. We never see or store your card details.",
     "payCard": "Card",
     "continuePayment": "Continue to payment",
-    "step1Hint": "Complete your details, then continue to payment."
+    "step1Hint": "Complete your details, then continue to payment.",
+    "quantityLine": "Quantity",
+    "freeReturns": "Free returns within 30 days",
+    "learnMore": "Learn more"
   },
   "track": {
     "eyebrow": "Orders",

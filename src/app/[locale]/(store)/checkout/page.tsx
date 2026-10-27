@@ -17,20 +17,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CheckoutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: "checkout" });
   const paymentEnabled = revolutConfigured();
 
   return (
-    <section className="py-14">
+    <section className="bg-cloud/40 py-10 sm:py-16">
       <Container>
-        <p className="eyebrow mb-3 text-mute">{t("eyebrow")}</p>
-        <h1 className="display text-4xl text-ink sm:text-5xl">{t("title")}</h1>
-        {!paymentEnabled && (
-          <div className="mt-5 border border-line-strong bg-cloud px-4 py-3">
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">{t("previewBanner")}</p>
-          </div>
-        )}
-        <div className="mt-10">
+        <div className="mx-auto w-full max-w-2xl">
           <CheckoutClient paymentEnabled={paymentEnabled} />
         </div>
       </Container>

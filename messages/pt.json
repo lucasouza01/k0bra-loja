@@ -366,7 +366,10 @@
     "securePayNote": "Os pagamentos são processados em segurança pela Revolut. Nunca vemos nem guardamos os dados do teu cartão.",
     "payCard": "Cartão",
     "continuePayment": "Continuar para pagamento",
-    "step1Hint": "Preenche os teus dados e continua para o pagamento."
+    "step1Hint": "Preenche os teus dados e continua para o pagamento.",
+    "quantityLine": "Quantidade",
+    "freeReturns": "Devoluções grátis em 30 dias",
+    "learnMore": "Saber mais"
   },
   "track": {
     "eyebrow": "Encomendas",
