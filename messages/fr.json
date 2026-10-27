@@ -314,7 +314,8 @@
       "address": "Adresse",
       "city": "Ville",
       "postal": "Code postal",
-      "country": "Pays"
+      "country": "Pays",
+      "name": "Nom complet"
     },
     "delivery": "Mode de livraison",
     "deliveryOptions": {
@@ -343,7 +344,9 @@
     "errorGeneric": "Une erreur s'est produite. Réessayez.",
     "steps": {
       "shipping": "Livraison",
-      "review": "Vérification"
+      "review": "Vérification",
+      "details": "Vos informations",
+      "payment": "Paiement"
     },
     "continueReview": "Continuer vers la vérification",
     "stepBack": "Retour",
@@ -361,7 +364,9 @@
     "payNow": "Payer {total}",
     "redirecting": "Redirection…",
     "securePayNote": "Les paiements sont traités en toute sécurité par Revolut. Nous ne voyons ni ne stockons jamais vos données de carte.",
-    "payCard": "Carte"
+    "payCard": "Carte",
+    "continuePayment": "Continuer vers le paiement",
+    "step1Hint": "Complétez vos informations, puis passez au paiement."
   },
   "track": {
     "eyebrow": "Commandes",

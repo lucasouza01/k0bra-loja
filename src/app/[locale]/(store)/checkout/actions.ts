@@ -53,16 +53,10 @@ export type PlaceOrderResult = {
  * PENDING / unpaid (no payment is processed or simulated).
  */
 export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
-  const customer = [
-    input.firstName,
-    input.lastName,
-    input.email,
-    input.address,
-    input.city,
-    input.postal,
-    input.country,
-  ];
-  if (customer.some((v) => !v || !v.trim())) throw new Error("MISSING_FIELDS");
+  // Minimum viable details to ship an order. Last name is optional (the
+  // checkout collects a single full-name field).
+  const required = [input.firstName, input.email, input.address, input.city, input.postal, input.country];
+  if (required.some((v) => !v || !v.trim())) throw new Error("MISSING_FIELDS");
   if (!input.email.includes("@")) throw new Error("MISSING_FIELDS");
   if (!input.items?.length) throw new Error("EMPTY");
 

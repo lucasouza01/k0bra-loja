@@ -314,7 +314,8 @@
       "address": "Morada",
       "city": "Cidade",
       "postal": "Código postal",
-      "country": "País"
+      "country": "País",
+      "name": "Nome completo"
     },
     "delivery": "Método de entrega",
     "deliveryOptions": {
@@ -343,7 +344,9 @@
     "errorGeneric": "Algo correu mal. Tenta novamente.",
     "steps": {
       "shipping": "Envio",
-      "review": "Revisão"
+      "review": "Revisão",
+      "details": "Os teus dados",
+      "payment": "Pagamento"
     },
     "continueReview": "Continuar para revisão",
     "stepBack": "Voltar",
@@ -361,7 +364,9 @@
     "payNow": "Pagar {total}",
     "redirecting": "A redirecionar…",
     "securePayNote": "Os pagamentos são processados em segurança pela Revolut. Nunca vemos nem guardamos os dados do teu cartão.",
-    "payCard": "Cartão"
+    "payCard": "Cartão",
+    "continuePayment": "Continuar para pagamento",
+    "step1Hint": "Preenche os teus dados e continua para o pagamento."
   },
   "track": {
     "eyebrow": "Encomendas",

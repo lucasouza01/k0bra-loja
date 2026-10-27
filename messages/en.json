@@ -314,7 +314,8 @@
       "address": "Address",
       "city": "City",
       "postal": "Postal code",
-      "country": "Country"
+      "country": "Country",
+      "name": "Full name"
     },
     "delivery": "Delivery method",
     "deliveryOptions": {
@@ -343,7 +344,9 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "steps": {
       "shipping": "Shipping",
-      "review": "Review"
+      "review": "Review",
+      "details": "Your details",
+      "payment": "Payment"
     },
     "continueReview": "Continue to review",
     "stepBack": "Back",
@@ -361,7 +364,9 @@
     "payNow": "Pay {total}",
     "redirecting": "Redirecting…",
     "securePayNote": "Payments are processed securely by Revolut. We never see or store your card details.",
-    "payCard": "Card"
+    "payCard": "Card",
+    "continuePayment": "Continue to payment",
+    "step1Hint": "Complete your details, then continue to payment."
   },
   "track": {
     "eyebrow": "Orders",
