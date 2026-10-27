@@ -21,6 +21,19 @@ const emptyForm: Record<Field, string> = { name: "", email: "", address: "", cit
 const inputCls =
   "h-12 w-full rounded-xl border border-line bg-paper px-4 text-sm text-ink transition-colors placeholder:text-faint focus:border-ink focus:bg-card focus:outline-none";
 
+/** Small accepted-card badges shown next to the Card method. */
+function CardBrands() {
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      {["VISA", "MC", "AMEX"].map((b) => (
+        <span key={b} className="rounded bg-cloud px-1.5 py-0.5 text-[9px] font-semibold tracking-tight text-mute">
+          {b}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** Price with the euro amount prominent and the cents small/raised, mockup-style. */
 function Money({ value, className }: { value: number; className?: string }) {
   return (
@@ -363,41 +376,40 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
             <section>
               <h2 className="text-sm font-semibold text-ink">{t("payment")}</h2>
               {paymentEnabled ? (
-                <div className="mt-4 rounded-2xl border border-line p-4">
-                  {/* Method tabs */}
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="mt-4">
+                  {/* Method radio list (Stripe-style) */}
+                  <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
                     {METHODS.map((m) => {
                       const unavailable =
                         (m.id === "applePay" && wallet !== "applePay") ||
                         (m.id === "googlePay" && wallet !== "googlePay");
                       const active = method === m.id;
                       return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          disabled={unavailable}
-                          onClick={() => { setError(null); setMethod(m.id); }}
-                          className={cn(
-                            "flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-[11px] font-medium transition-colors",
-                            active
-                              ? "border-ink bg-cloud/60 text-ink"
-                              : unavailable
-                                ? "cursor-not-allowed border-line text-faint/40"
-                                : "border-line text-mute hover:border-line-strong",
+                        <div key={m.id} className={cn(unavailable && "opacity-40")}>
+                          <button
+                            type="button"
+                            disabled={unavailable}
+                            onClick={() => { setError(null); setMethod(m.id); }}
+                            className={cn("flex w-full items-center gap-3 px-4 py-3.5 text-left", unavailable && "cursor-not-allowed")}
+                          >
+                            <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", active ? "border-ink" : "border-line-strong/50")}>
+                              {active && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}
+                            </span>
+                            <m.icon width={20} height={20} className="shrink-0 text-ink" />
+                            <span className="flex-1 text-sm font-medium text-ink">{m.label}</span>
+                            {m.id === "card" && <CardBrands />}
+                          </button>
+                          {active && (
+                            <div className="px-4 pb-4">
+                              <div ref={mountRef} className="min-h-[48px] rounded-xl border border-line bg-paper px-3 py-3" />
+                              {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
+                              {m.id !== "card" && <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>}
+                            </div>
                           )}
-                        >
-                          <m.icon width={15} height={15} /> {m.label}
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
-
-                  {/* The selected method's secure widget mounts here */}
-                  <div ref={mountRef} className="mt-3 min-h-[48px] rounded-xl border border-line bg-paper px-3 py-3" />
-                  {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
-                  {method !== "card" && (
-                    <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>
-                  )}
 
                   <div className="mt-3 flex items-center gap-2">
                     <CheckIcon width={14} height={14} className="shrink-0 text-ink" />
