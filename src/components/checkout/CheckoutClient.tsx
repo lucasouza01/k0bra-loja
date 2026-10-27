@@ -28,6 +28,21 @@ const primaryBtn =
 const secondaryBtn =
   "flex h-12 items-center justify-center rounded-full bg-transparent text-sm font-medium text-mute transition-colors hover:bg-cloud sm:h-14 sm:bg-cloud sm:text-ink sm:hover:bg-line";
 
+/** Accepted card brands shown below the payment methods. */
+function AcceptedCards({ label }: { label: string }) {
+  const brands = ["VISA", "Mastercard", "Maestro", "Amex"];
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">{label}</span>
+      {brands.map((b) => (
+        <span key={b} className="rounded-md bg-cloud px-2 py-1 text-[10px] font-semibold tracking-tight text-mute">
+          {b}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** Decorative card graphic shown above the secure field (cosmetic — the real
  *  card number stays inside Revolut's secure field and is never exposed here). */
 function CardVisual({ name }: { name: string }) {
@@ -80,7 +95,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   type PayMethod = "card" | "revolutPay" | "applePay" | "googlePay";
   const [pay, setPay] = useState<{ token: string; mode: "prod" | "sandbox"; orderNo: string } | null>(null);
   const [method, setMethod] = useState<PayMethod>("card");
-  const [os, setOs] = useState<"ios" | "android" | "other">("other");
+  const [walletAvailable, setWalletAvailable] = useState<"applePay" | "googlePay" | null>(null);
   const [rcReady, setRcReady] = useState(0);
   const [cardLoading, setCardLoading] = useState(false);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -111,15 +126,6 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     emailRef.current = form.email;
     totalRef.current = total;
   });
-
-  // Detect the device OS once (client-side) to show only the relevant wallet.
-  useEffect(() => {
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-    const isIpadOS = /Macintosh/.test(ua) && typeof document !== "undefined" && "ontouchend" in document;
-    const next = /android/i.test(ua) ? "android" : /iphone|ipad|ipod/i.test(ua) || isIpadOS ? "ios" : "other";
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOs(next);
-  }, []);
 
   function splitName() {
     const parts = form.name.trim().split(/\s+/);
@@ -214,6 +220,19 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
             const payments = await RevolutCheckout.payments({ locale: "auto", mode: pay.mode, publicToken });
             if (!cancelled) paymentsRef.current = payments;
             else payments.destroy();
+            // Detect which wallet this browser/device can actually use.
+            try {
+              const probe = payments.paymentRequest(document.createElement("div"), {
+                amount: Math.round(totalRef.current * 100),
+                currency: "EUR",
+                createOrder: () => Promise.resolve({ publicId: pay.token }),
+                onSuccess() {},
+                onError() {},
+              });
+              const m = await probe.canMakePayment();
+              if (!cancelled) setWalletAvailable(m ?? null);
+              probe.destroy();
+            } catch { /* wallet detection best-effort */ }
           } catch { /* payments module optional */ }
         }
         if (!cancelled) setRcReady((n) => n + 1);
@@ -338,12 +357,13 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     { id: "googlePay", label: "Google Pay", icon: GoogleIcon },
   ];
   // Card always available; Revolut Pay + wallets need the payments module
-  // (public key). Wallets further limited to the matching device OS.
+  // (public key). Wallets shown only where the browser can actually pay with
+  // them (Apple Pay in Safari/Apple, Google Pay in Chrome/Android).
   const visibleMethods = METHODS.filter((m) => {
     if (m.id === "card") return true;
     if (!publicToken) return false;
-    if (m.id === "applePay") return os === "ios";
-    if (m.id === "googlePay") return os === "android";
+    if (m.id === "applePay") return walletAvailable === "applePay";
+    if (m.id === "googlePay") return walletAvailable === "googlePay";
     return true; // revolutPay
   });
 
@@ -504,6 +524,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                   <p className="mt-2 text-xs leading-relaxed text-faint">{t("paymentNote")}</p>
                 </div>
               )}
+              <AcceptedCards label={t("acceptedCards")} />
             </section>
           </div>
         )}

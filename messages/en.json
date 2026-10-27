@@ -372,7 +372,8 @@
     "learnMore": "Learn more",
     "cardDetails": "Card details",
     "loadingCard": "Loading secure card field…",
-    "useMethodButton": "Use the button above to complete the payment."
+    "useMethodButton": "Use the button above to complete the payment.",
+    "acceptedCards": "We accept"
   },
   "track": {
     "eyebrow": "Orders",
