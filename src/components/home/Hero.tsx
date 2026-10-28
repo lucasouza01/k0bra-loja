@@ -29,7 +29,7 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
         <Container>
           <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h1 className="display text-[clamp(2rem,5.5vw,4.5rem)] leading-[0.95] text-on-ink">
+            <h1 className="text-[clamp(2.25rem,6vw,5rem)] italic leading-[1.02] text-on-ink [font-family:var(--font-fancy),serif]">
               For the love of the game.
             </h1>
             <Link

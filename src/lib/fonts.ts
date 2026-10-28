@@ -1,4 +1,4 @@
-import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 
 /**
  * Brand typefaces, self-hosted at build time by `next/font`.
@@ -22,5 +22,14 @@ export const inter = Inter({
 export const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
+  display: "swap",
+});
+
+/** Elegant editorial display (italic serif) for stylised headlines. */
+export const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["italic", "normal"],
+  variable: "--font-fancy",
   display: "swap",
 });

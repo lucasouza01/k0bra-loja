@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { archivo, inter, jetbrainsMono } from "@/lib/fonts";
+import { archivo, inter, jetbrainsMono, playfair } from "@/lib/fonts";
 import "../globals.css";
 
 type LayoutParams = { params: Promise<{ locale: string }> };
@@ -35,7 +35,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable} ${playfair.variable}`}
     >
       <head>
         {/* Set the theme before paint (no flash): stored choice, else OS preference. */}
