@@ -29,24 +29,15 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
         <Container>
           <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
-            <p className="eyebrow mb-4 text-on-ink/80">{t("eyebrow")}</p>
-            <h1 className="display text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] text-on-ink">
-              Built for the
-              <br />
-              love of the game.
+            <h1 className="display text-[clamp(2rem,5.5vw,4.5rem)] leading-[0.95] text-on-ink">
+              For the love of the game.
             </h1>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-on-ink/90 sm:text-lg">{t("supporting")}</p>
-            <div className="mt-8 flex flex-col items-center gap-4">
-              <Button href="/jerseys" size="lg" variant="onDark">
-                {t("ctaPrimary")}
-              </Button>
-              <Link
-                href="/retro"
-                className="font-mono text-sm uppercase tracking-[0.14em] text-on-ink underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
-              >
-                {t("ctaSecondary")}
-              </Link>
-            </div>
+            <Link
+              href="/jerseys"
+              className="mt-8 inline-flex h-14 items-center justify-center rounded-full bg-paper px-10 text-sm font-semibold text-ink transition-colors hover:bg-on-ink"
+            >
+              {t("ctaPrimary")}
+            </Link>
           </div>
         </Container>
       </section>
