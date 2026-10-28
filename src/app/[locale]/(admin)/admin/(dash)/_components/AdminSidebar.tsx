@@ -71,17 +71,44 @@ export function AdminSidebar({ email }: { email: string }) {
     </nav>
   );
 
+  // Key modules for the mobile bottom tab bar (the rest live under "Menu").
+  const TABS = ["", "products", "orders", "analytics"];
+
   return (
     <>
-      {/* Mobile toggle */}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-[var(--accent)] px-5 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--accent-ink)] shadow-lg lg:hidden admin-shadow-lg"
-        aria-expanded={open}
-      >
-        {open ? "Close" : "Menu"}
-      </button>
+      {/* Mobile bottom tab bar */}
+      <nav className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-line bg-ink text-on-ink lg:hidden">
+        {TABS.map((slug) => {
+          const m = moduleBySlug(slug);
+          if (!m) return null;
+          const href = moduleHref(slug);
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={slug || "overview"}
+              href={href}
+              className={cn(
+                "flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors",
+                active ? "text-on-ink" : "text-on-ink/45",
+              )}
+            >
+              <ModuleIcon slug={slug} className="h-5 w-5" />
+              <span className="truncate">{m.title}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={open}
+          className={cn("flex flex-1 flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors", open ? "text-on-ink" : "text-on-ink/45")}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <span>Menu</span>
+        </button>
+      </nav>
 
       {/* Sidebar */}
       <aside
