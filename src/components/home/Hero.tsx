@@ -22,24 +22,21 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
   // scrim for legibility — Nike-style.
   if (imageUrl) {
     return (
-      <section className="band relative isolate flex min-h-[72vh] items-end overflow-hidden bg-ink text-on-ink lg:min-h-[88vh]">
+      <section className="band relative isolate flex min-h-[78vh] items-center justify-center overflow-hidden bg-ink text-on-ink lg:min-h-[90vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        {/* Scrims: darken bottom and left so the overlaid text stays readable. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/5" aria-hidden />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/55 to-transparent" aria-hidden />
+        {/* Scrim: even darkening so centred text stays readable. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
         <Container>
-          <div className="relative z-10 max-w-xl py-14 sm:py-20">
-            <p className="eyebrow mb-5 text-on-ink-mute">{t("eyebrow")}</p>
-            <h1 className="display text-[clamp(2.5rem,7vw,6rem)] text-on-ink">
+          <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+            <p className="eyebrow mb-4 text-on-ink/80">{t("eyebrow")}</p>
+            <h1 className="display text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] text-on-ink">
               Built for the
               <br />
-              love of the
-              <br />
-              game.
+              love of the game.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-on-ink/90 sm:text-lg">{t("supporting")}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-6">
+            <div className="mt-8 flex flex-col items-center gap-4">
               <Button href="/jerseys" size="lg" variant="onDark">
                 {t("ctaPrimary")}
               </Button>
