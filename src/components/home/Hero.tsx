@@ -22,19 +22,19 @@ export function Hero({ imageUrl }: { imageUrl?: string | null }) {
   // scrim for legibility — Nike-style.
   if (imageUrl) {
     return (
-      <section className="band relative isolate flex min-h-[78vh] items-center justify-center overflow-hidden bg-ink text-on-ink lg:min-h-[90vh]">
+      <section className="band relative isolate flex min-h-[78vh] items-end justify-center overflow-hidden bg-ink text-on-ink lg:min-h-[90vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {/* Scrim: even darkening so centred text stays readable. */}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
         <Container>
-          <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h1 className="text-[clamp(2.25rem,6vw,5rem)] italic leading-[1.02] text-on-ink [font-family:var(--font-fancy),serif]">
+          <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center pb-14 text-center sm:pb-20">
+            <h1 className="text-[clamp(1.5rem,3.6vw,2.75rem)] italic leading-[1.05] text-on-ink [font-family:var(--font-fancy),serif]">
               For the love of the game.
             </h1>
             <Link
               href="/jerseys"
-              className="mt-8 inline-flex h-14 items-center justify-center rounded-full bg-paper px-10 text-sm font-semibold text-ink transition-colors hover:bg-on-ink"
+              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-paper px-9 text-sm font-semibold text-ink transition-colors hover:bg-on-ink"
             >
               {t("ctaPrimary")}
             </Link>
