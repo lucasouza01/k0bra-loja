@@ -14,17 +14,21 @@ const HERO_BACK: Colorway = { primary: "#15402b", secondary: "#e8c558", number: 
  * locale; supporting copy and CTAs are translated. Visual is original jersey
  * artwork (no real campaign imagery or brands).
  */
-export function Hero({ imageUrl }: { imageUrl?: string | null }) {
+export function Hero({ imageUrl, mobileImageUrl }: { imageUrl?: string | null; mobileImageUrl?: string | null }) {
   const t = useTranslations("hero");
 
   // With a hero image set: a full-bleed, edge-to-edge campaign banner (the photo
   // covers the whole section) with the headline + CTAs overlaid and a gradient
   // scrim for legibility — Nike-style.
-  if (imageUrl) {
+  const desktopSrc = imageUrl || mobileImageUrl;
+  const mobileSrc = mobileImageUrl || imageUrl;
+  if (desktopSrc) {
     return (
       <section className="band relative isolate flex min-h-[78vh] items-end justify-center overflow-hidden bg-ink text-on-ink lg:min-h-[90vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={mobileSrc ?? ""} alt="" className="absolute inset-0 h-full w-full object-cover lg:hidden" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={desktopSrc ?? ""} alt="" className="absolute inset-0 hidden h-full w-full object-cover lg:block" />
         {/* Scrim: even darkening so centred text stays readable. */}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
         <Container>

@@ -19,15 +19,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "home" });
-  const [d, heroImageUrl, reviews] = await Promise.all([
+  const [d, heroImageUrl, heroImageMobileUrl, reviews] = await Promise.all([
     getHomeData(),
     getSetting("heroImageUrl"),
+    getSetting("heroImageMobileUrl"),
     getReviews(12),
   ]);
 
   return (
     <>
-      <Hero imageUrl={heroImageUrl} />
+      <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}

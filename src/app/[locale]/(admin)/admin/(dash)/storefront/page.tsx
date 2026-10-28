@@ -31,9 +31,15 @@ export default async function StorefrontPage({
           generated artwork. Product and collection photos are managed on each product / category.
         </p>
         <form action={updateMediaAction} className="max-w-md">
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Hero image</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Hero image — desktop</span>
           <div className="mt-2">
             <ImageField name="heroImageUrl" defaultValue={settings.heroImageUrl ?? ""} />
+          </div>
+          <span className="mt-6 block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+            Hero image — mobile <span className="text-faint">(optional; falls back to desktop)</span>
+          </span>
+          <div className="mt-2">
+            <ImageField name="heroImageMobileUrl" defaultValue={settings.heroImageMobileUrl ?? ""} />
           </div>
           <button
             type="submit"
