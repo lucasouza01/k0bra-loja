@@ -181,9 +181,9 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         </p>
         <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
           {onSale && <span className="text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
-          <span className={cn(onSale ? "font-bold text-[#c0392b]" : "text-ink")}>{formatPrice(unitPrice)}</span>
+          <span className={cn(onSale && "font-bold", "text-ink")}>{formatPrice(unitPrice)}</span>
           {onSale && (
-            <span className="rounded bg-[#c0392b] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white">
+            <span className="rounded bg-ink px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-on-ink">
               −{salePercent(jersey)}%
             </span>
           )}
@@ -193,11 +193,6 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             </span>
           )}
         </p>
-        {onSale && (
-          <p className="mt-2 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-[#c0392b]">
-            {tprod("sale")} · {t("youSave", { amount: formatPrice(jersey.priceEur - base) })}
-          </p>
-        )}
         <p className="mt-5 max-w-md text-sm leading-relaxed text-mute">{jersey.description}</p>
 
         {/* Kit (derived from the number of photos; jumps the gallery) */}
@@ -282,14 +277,11 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {/* Personalization */}
         <div className="mt-6">
-          <div className="mb-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
-              + {formatPrice(PERSONALIZATION_EUR)}
-            </span>
-          </div>
           <div className="flex gap-3">
             <label className="flex flex-1 flex-col gap-1.5">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{t("shirtName")}</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+                {t("shirtName")} <span className="text-faint">· + {formatPrice(PERSONALIZATION_EUR)}</span>
+              </span>
               <input
                 type="text"
                 value={pname}
