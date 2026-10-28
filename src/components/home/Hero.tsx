@@ -38,7 +38,7 @@ export function Hero({ imageUrl, mobileImageUrl }: { imageUrl?: string | null; m
             </h1>
             <Link
               href="/jerseys"
-              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-paper px-9 text-sm font-semibold text-ink transition-colors hover:bg-on-ink"
+              className="mt-6 hidden h-12 items-center justify-center rounded-full bg-paper px-9 text-sm font-semibold text-ink transition-colors hover:bg-on-ink sm:inline-flex"
             >
               {t("ctaPrimary")}
             </Link>
