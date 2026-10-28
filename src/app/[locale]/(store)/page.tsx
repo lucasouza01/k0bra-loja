@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
-import { HomeMarquee } from "@/components/home/HomeMarquee";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
@@ -29,8 +28,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Hero imageUrl={heroImageUrl} />
-
-      <HomeMarquee message={t("marquee")} />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}
