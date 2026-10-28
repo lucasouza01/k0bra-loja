@@ -8,6 +8,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
 import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
+import { CardBrands } from "@/components/ui/CardBrands";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
@@ -30,15 +31,10 @@ const secondaryBtn =
 
 /** Accepted card brands shown below the payment methods. */
 function AcceptedCards({ label }: { label: string }) {
-  const brands = ["VISA", "Mastercard", "Maestro", "Amex"];
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">{label}</span>
-      {brands.map((b) => (
-        <span key={b} className="rounded-md bg-cloud px-2 py-1 text-[10px] font-semibold tracking-tight text-mute">
-          {b}
-        </span>
-      ))}
+      <CardBrands />
     </div>
   );
 }

@@ -249,7 +249,8 @@
     "shirtNamePlaceholder": "LUCAS",
     "preview": "Aperçu",
     "inclPersonalization": "incl. personnalisation {amount}",
-    "kit": "Maillot"
+    "kit": "Maillot",
+    "youSave": "Vous économisez {amount}"
   },
   "patch": {
     "none": "Sans Badges",

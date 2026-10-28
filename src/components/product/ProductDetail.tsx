@@ -7,7 +7,8 @@ import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { DeliveryTimeline } from "./DeliveryTimeline";
-import { PlusIcon, MinusIcon, CartIcon } from "@/components/ui/Icons";
+import { CartIcon } from "@/components/ui/Icons";
+import { CardBrands } from "@/components/ui/CardBrands";
 import { addToCart } from "@/cart/store";
 import {
   CAT_SLUG,
@@ -40,7 +41,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
   const [size, setSize] = useState<string | null>(null);
   const [patch, setPatch] = useState<PatchId>("none");
-  const [qty, setQty] = useState(1);
+  const qty = 1;
   const [pname, setPname] = useState("");
   const [pnumber, setPnumber] = useState("");
   const [view, setView] = useState<View>("front");
@@ -90,6 +91,11 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
     <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
       {/* Gallery — stays in view on desktop while the buy box scrolls */}
       <div className="lg:sticky lg:top-24 lg:self-start">
+        <nav aria-label="Breadcrumb" className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+          <Link href="/" className="hover:text-ink">{t("home")}</Link>
+          <span className="px-2">/</span>
+          <Link href={`/${CAT_SLUG[jersey.category]}`} className="hover:text-ink">{tcat(jersey.category)}</Link>
+        </nav>
         <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-line bg-cloud">
           {onSale && (
             <div className="absolute left-3 top-3 z-10">
@@ -167,13 +173,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
       {/* Buy box */}
       <div>
-        <nav aria-label="Breadcrumb" className="font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
-          <Link href="/" className="hover:text-ink">{t("home")}</Link>
-          <span className="px-2">/</span>
-          <Link href={`/${CAT_SLUG[jersey.category]}`} className="hover:text-ink">{tcat(jersey.category)}</Link>
-        </nav>
-
-        <h1 className="display mt-4 text-4xl text-ink sm:text-5xl">{jersey.team}</h1>
+        <h1 className="display text-4xl text-ink sm:text-5xl">{jersey.team}</h1>
         <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
           {!hasKits && <>{tkit(jersey.kit)} · </>}
           {jersey.season ? <>{jersey.season} · </> : null}
@@ -181,10 +181,10 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         </p>
         <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
           {onSale && <span className="text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
-          <span className="text-ink">{formatPrice(unitPrice)}</span>
+          <span className={cn(onSale ? "font-bold text-[#c0392b]" : "text-ink")}>{formatPrice(unitPrice)}</span>
           {onSale && (
-            <span className="bg-ink px-2 py-1 text-[11px] uppercase tracking-[0.1em] text-on-ink">
-              {tprod("sale")} −{salePercent(jersey)}%
+            <span className="rounded bg-[#c0392b] px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white">
+              −{salePercent(jersey)}%
             </span>
           )}
           {personalized && (
@@ -193,6 +193,11 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             </span>
           )}
         </p>
+        {onSale && (
+          <p className="mt-2 font-mono text-[12px] font-semibold uppercase tracking-[0.1em] text-[#c0392b]">
+            {tprod("sale")} · {t("youSave", { amount: formatPrice(jersey.priceEur - base) })}
+          </p>
+        )}
         <p className="mt-5 max-w-md text-sm leading-relaxed text-mute">{jersey.description}</p>
 
         {/* Kit (derived from the number of photos; jumps the gallery) */}
@@ -277,13 +282,11 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {/* Personalization */}
         <div className="mt-6">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("personalize")}</span>
+          <div className="mb-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
               + {formatPrice(PERSONALIZATION_EUR)}
             </span>
           </div>
-          <p className="mb-3 text-[12px] leading-relaxed text-faint">{t("personalizeNote")}</p>
           <div className="flex gap-3">
             <label className="flex flex-1 flex-col gap-1.5">
               <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{t("shirtName")}</span>
@@ -317,20 +320,6 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
           )}
         </div>
 
-        {/* Quantity */}
-        <div className="mt-6">
-          <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("quantity")}</span>
-          <div className="inline-flex items-center border border-line-strong">
-            <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label={t("decrease")} className="inline-flex h-11 w-11 items-center justify-center text-ink disabled:opacity-30 hover:bg-cloud">
-              <MinusIcon width={16} height={16} />
-            </button>
-            <span className="w-12 text-center font-mono text-sm">{qty}</span>
-            <button type="button" onClick={() => setQty((q) => Math.min(10, q + 1))} disabled={qty >= 10} aria-label={t("increase")} className="inline-flex h-11 w-11 items-center justify-center text-ink disabled:opacity-30 hover:bg-cloud">
-              <PlusIcon width={16} height={16} />
-            </button>
-          </div>
-        </div>
-
         {/* Actions */}
         {outOfStock ? (
           <div className="mt-8 flex h-16 w-full items-center justify-center rounded-full bg-cloud px-8 text-base font-medium text-mute">
@@ -347,16 +336,10 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         )}
 
         {/* Accepted card brands */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {["VISA", "Mastercard", "Maestro", "Amex"].map((b) => (
-            <span key={b} className="rounded-md bg-cloud px-2 py-1 text-[10px] font-semibold tracking-tight text-mute">
-              {b}
-            </span>
-          ))}
-        </div>
+        <CardBrands className="mt-4" />
 
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-          {jersey.stock > 0 ? t("inStock") : t("outOfStock")} · {t("demoData")}
+          {jersey.stock > 0 ? t("inStock") : t("outOfStock")}
         </p>
 
         <DeliveryTimeline />

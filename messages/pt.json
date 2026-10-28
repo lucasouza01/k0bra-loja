@@ -249,7 +249,8 @@
     "shirtNamePlaceholder": "LUCAS",
     "preview": "Pré-visualização",
     "inclPersonalization": "inclui personalização de {amount}",
-    "kit": "Equipamento"
+    "kit": "Equipamento",
+    "youSave": "Poupas {amount}"
   },
   "patch": {
     "none": "Sem Emblemas",
