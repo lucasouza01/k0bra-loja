@@ -24,24 +24,52 @@ export function Hero({ imageUrl, mobileImageUrl }: { imageUrl?: string | null; m
   const mobileSrc = mobileImageUrl || imageUrl;
   if (desktopSrc) {
     return (
-      <section className="band relative isolate flex min-h-[78vh] items-end justify-center overflow-hidden bg-ink text-on-ink lg:min-h-[90vh]">
+      <section className="band relative isolate flex min-h-[80vh] items-end overflow-hidden bg-ink text-on-ink lg:min-h-[92vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={mobileSrc ?? ""} alt="" className="absolute inset-0 h-full w-full object-cover lg:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={desktopSrc ?? ""} alt="" className="absolute inset-0 hidden h-full w-full object-cover lg:block" />
-        {/* Scrim: even darkening so centred text stays readable. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
+        {/* Scrim */}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/45" aria-hidden />
+
+        {/* Editorial vertical grid lines */}
+        <div className="pointer-events-none absolute inset-0 z-[5] mx-auto hidden max-w-6xl grid-cols-4 sm:grid" aria-hidden>
+          <div className="border-l border-on-ink/10" />
+          <div className="border-l border-on-ink/10" />
+          <div className="border-l border-on-ink/10" />
+          <div className="border-x border-on-ink/10" />
+        </div>
+
+        {/* Corner metadata labels */}
+        <div className="pointer-events-none absolute inset-0 z-[6]" aria-hidden>
+          <span className="absolute left-5 top-5 font-mono text-[10px] uppercase tracking-[0.2em] text-on-ink/55 sm:left-7 sm:top-7">K0bra — Football</span>
+          <span className="absolute right-5 top-5 font-mono text-[10px] uppercase tracking-[0.2em] text-on-ink/55 sm:right-7 sm:top-7">SZN 25/26</span>
+          <span className="absolute bottom-5 left-5 font-mono text-[10px] uppercase tracking-[0.2em] text-on-ink/45 sm:bottom-7 sm:left-7">EU · Worldwide</span>
+          <span className="absolute bottom-5 right-5 font-mono text-[10px] uppercase tracking-[0.2em] text-on-ink/45 sm:bottom-7 sm:right-7">№ 01</span>
+        </div>
+
         <Container>
-          <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center pb-14 text-center sm:pb-20">
-            <h1 className="text-[clamp(1.5rem,3.6vw,2.75rem)] italic leading-[1.05] text-on-ink [font-family:var(--font-fancy),serif]">
+          <div className="relative z-10 flex flex-col items-start pb-16 sm:pb-24">
+            <h1 className="max-w-3xl text-[clamp(1.75rem,4.6vw,3.6rem)] italic leading-[1.02] text-on-ink [font-family:var(--font-fancy),serif]">
               For the love of the game.
             </h1>
-            <Link
-              href="/jerseys"
-              className="mt-6 hidden h-12 items-center justify-center rounded-full bg-ice px-9 text-sm font-semibold text-[#06090e] transition-[filter] hover:brightness-110 sm:inline-flex"
-            >
-              {t("ctaPrimary")}
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              {([["clubs", "Clubs"], ["national-teams", "Nations"], ["retro", "Retro"]] as const).map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={`/${href}`}
+                  className="font-mono text-[11px] uppercase tracking-[0.16em] text-on-ink underline decoration-1 underline-offset-4 transition-colors hover:text-ice"
+                >
+                  {label}
+                </Link>
+              ))}
+              <Link
+                href="/jerseys"
+                className="hidden h-11 items-center justify-center rounded-full bg-ice px-7 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#06090e] transition-[filter] hover:brightness-110 sm:inline-flex"
+              >
+                {t("ctaPrimary")}
+              </Link>
+            </div>
           </div>
         </Container>
       </section>
