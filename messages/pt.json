@@ -37,7 +37,8 @@
     "eyebrow": "Nova temporada · Mundial",
     "supporting": "Equipamentos de clube, camisolas de seleção e clássicos retro — desenhados internamente e feitos para vestir, não para emoldurar.",
     "ctaPrimary": "Comprar Camisolas",
-    "ctaSecondary": "Descobrir Retro"
+    "ctaSecondary": "Descobrir Retro",
+    "reviewsLine": "{count, plural, one {# avaliação} other {# avaliações}}"
   },
   "categories": {
     "eyebrow": "Coleções",

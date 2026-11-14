@@ -37,7 +37,8 @@
     "eyebrow": "New season · Worldwide",
     "supporting": "Original club kits, national shirts and retro classics — designed in-house and made to be worn, not framed.",
     "ctaPrimary": "Shop Jerseys",
-    "ctaSecondary": "Discover Retro"
+    "ctaSecondary": "Discover Retro",
+    "reviewsLine": "{count, plural, one {# review} other {# reviews}}"
   },
   "categories": {
     "eyebrow": "Collections",

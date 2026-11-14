@@ -37,7 +37,8 @@
     "eyebrow": "Nouvelle saison · Mondial",
     "supporting": "Maillots de club, maillots de sélection et classiques rétro — conçus en interne et faits pour être portés, pas encadrés.",
     "ctaPrimary": "Voir les Maillots",
-    "ctaSecondary": "Découvrir le Rétro"
+    "ctaSecondary": "Découvrir le Rétro",
+    "reviewsLine": "{count, plural, one {# avis} other {# avis}}"
   },
   "categories": {
     "eyebrow": "Collections",

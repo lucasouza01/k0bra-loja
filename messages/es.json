@@ -37,7 +37,8 @@
     "eyebrow": "Nueva temporada · Mundial",
     "supporting": "Equipaciones de club, camisetas de selección y clásicos retro — diseñados internamente y hechos para vestir, no para enmarcar.",
     "ctaPrimary": "Comprar Camisetas",
-    "ctaSecondary": "Descubrir Retro"
+    "ctaSecondary": "Descubrir Retro",
+    "reviewsLine": "{count, plural, one {# reseña} other {# reseñas}}"
   },
   "categories": {
     "eyebrow": "Colecciones",

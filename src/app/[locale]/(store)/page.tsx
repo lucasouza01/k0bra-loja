@@ -9,7 +9,7 @@ import { OurStory } from "@/components/home/OurStory";
 import { Container } from "@/components/ui/Container";
 import { ReviewGallery } from "@/components/reviews/ReviewGallery";
 import { getHomeData } from "@/lib/home";
-import { getReviews } from "@/lib/reviews";
+import { getReviews, averageRating } from "@/lib/reviews";
 import { getSetting } from "@/lib/settings";
 
 // Products come from the database, so render on request.
@@ -28,7 +28,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} />
+      <Hero
+        imageUrl={heroImageUrl}
+        mobileImageUrl={heroImageMobileUrl}
+        rating={averageRating(reviews)}
+        reviewCount={reviews.length}
+      />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}
