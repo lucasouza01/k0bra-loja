@@ -559,5 +559,23 @@
     "ready": "Commande prête",
     "delivered": "Livré",
     "note": "Dates estimées, non garanties — mises à jour à l’expédition."
+  },
+  "features": {
+    "quality": {
+      "title": "Qualité",
+      "sub": "Maillots choisis avec soin, fidèles au kit."
+    },
+    "personalise": {
+      "title": "Personnalisation",
+      "sub": "Nom et numéro imprimés, comme un joueur."
+    },
+    "secure": {
+      "title": "Paiement sécurisé",
+      "sub": "Carte, Apple Pay, Google Pay et Revolut Pay."
+    },
+    "returns": {
+      "title": "Retours 30 jours",
+      "sub": "Retours faciles sous 30 jours."
+    }
   }
 }

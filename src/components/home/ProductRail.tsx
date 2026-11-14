@@ -31,18 +31,18 @@ export function ProductRail({
   return (
     <section className={cn("py-20", tone === "cloud" ? "border-y border-line bg-cloud" : "bg-paper")}>
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong/20 pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
           <div>
-            <p className="eyebrow mb-3 text-mute">{eyebrow}</p>
-            <h2 className="display text-3xl text-ink sm:text-4xl">{title}</h2>
+            <p className="eyebrow mb-2 text-mute">{eyebrow}</p>
+            <h2 className="text-3xl tracking-tight text-ink sm:text-4xl [font-family:var(--font-fancy),serif]">{title}</h2>
           </div>
           {viewAllHref && viewAllLabel && (
             <Link
               href={viewAllHref}
-              className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:text-mute"
+              className="group inline-flex h-10 items-center gap-2 rounded-full bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-on-ink transition-colors hover:bg-ink-2"
             >
               {viewAllLabel}
-              <ArrowRightIcon width={16} height={16} className="transition-transform group-hover:translate-x-1" />
+              <ArrowRightIcon width={14} height={14} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           )}
         </div>

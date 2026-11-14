@@ -559,5 +559,23 @@
     "ready": "Pedido listo",
     "delivered": "Entregado",
     "note": "Fechas estimadas, no garantizadas — se actualizan al enviar."
+  },
+  "features": {
+    "quality": {
+      "title": "Calidad",
+      "sub": "Camisetas elegidas con cuidado, fieles al kit."
+    },
+    "personalise": {
+      "title": "Personalización",
+      "sub": "Nombre y número impresos, como un jugador."
+    },
+    "secure": {
+      "title": "Pago seguro",
+      "sub": "Tarjeta, Apple Pay, Google Pay y Revolut Pay."
+    },
+    "returns": {
+      "title": "Devoluciones 30 días",
+      "sub": "Devoluciones fáciles en 30 días."
+    }
   }
 }

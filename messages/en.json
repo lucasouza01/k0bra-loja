@@ -559,5 +559,23 @@
     "ready": "Order ready",
     "delivered": "Delivered",
     "note": "Estimated dates, not guaranteed — updated at dispatch."
+  },
+  "features": {
+    "quality": {
+      "title": "Match quality",
+      "sub": "Carefully sourced shirts, true to the kit."
+    },
+    "personalise": {
+      "title": "Personalisation",
+      "sub": "Add a printed name & number, like a player."
+    },
+    "secure": {
+      "title": "Secure checkout",
+      "sub": "Card, Apple Pay, Google Pay & Revolut Pay."
+    },
+    "returns": {
+      "title": "30-day returns",
+      "sub": "Easy returns within 30 days of delivery."
+    }
   }
 }

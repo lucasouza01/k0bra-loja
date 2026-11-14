@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
+import { FeatureBar } from "@/components/home/FeatureBar";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
@@ -34,6 +35,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         rating={averageRating(reviews)}
         reviewCount={reviews.length}
       />
+
+      <FeatureBar />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}

@@ -559,5 +559,23 @@
     "ready": "Encomenda pronta",
     "delivered": "Entregue",
     "note": "Datas estimadas, não garantidas — atualizadas no envio."
+  },
+  "features": {
+    "quality": {
+      "title": "Qualidade",
+      "sub": "Camisolas escolhidas a dedo, fiéis ao equipamento."
+    },
+    "personalise": {
+      "title": "Personalização",
+      "sub": "Nome e número impressos, como um jogador."
+    },
+    "secure": {
+      "title": "Pagamento seguro",
+      "sub": "Cartão, Apple Pay, Google Pay e Revolut Pay."
+    },
+    "returns": {
+      "title": "Devoluções 30 dias",
+      "sub": "Devoluções fáceis em 30 dias."
+    }
   }
 }
