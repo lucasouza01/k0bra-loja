@@ -111,6 +111,18 @@ export default async function StorefrontPage({
               <ImageField name="ourStoryImage2Url" defaultValue={settings.ourStoryImage2Url ?? ""} />
             </div>
 
+            {/* All-jerseys funnel tiles */}
+            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">All-jerseys tiles (Clubs / Nations)</p>
+            <p className="mb-2 mt-1 text-[11px] text-faint">The two image tiles on the /jerseys page. Nations has a built-in default.</p>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Clubs tile image</span>
+            <div className="mt-2">
+              <ImageField name="browseClubsImageUrl" defaultValue={settings.browseClubsImageUrl ?? ""} />
+            </div>
+            <span className="mt-3 block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Nations tile image</span>
+            <div className="mt-2">
+              <ImageField name="browseNationsImageUrl" defaultValue={settings.browseNationsImageUrl ?? ""} />
+            </div>
+
             {/* Footer logo GIF */}
             <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Footer logo (GIF)</p>
             <p className="mb-2 mt-1 text-[11px] text-faint">Replaces the big K0BRA wordmark at the bottom — e.g. a spinning 3D logo GIF.</p>

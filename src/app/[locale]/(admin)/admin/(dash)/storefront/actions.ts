@@ -28,6 +28,9 @@ export async function updateHomeMediaAction(formData: FormData) {
     ourStoryImage2Url: str("ourStoryImage2Url"),
     // Footer spinning-logo GIF.
     footerLogoGifUrl: str("footerLogoGifUrl"),
+    // All-jerseys funnel tiles (Clubs / Nations).
+    browseClubsImageUrl: str("browseClubsImageUrl"),
+    browseNationsImageUrl: str("browseNationsImageUrl"),
   });
   revalidatePath("/admin/storefront");
   revalidatePath("/", "layout");
