@@ -41,6 +41,18 @@ export default async function StorefrontPage({
           <div className="mt-2">
             <ImageField name="heroImageMobileUrl" defaultValue={settings.heroImageMobileUrl ?? ""} />
           </div>
+          <label className="mt-6 block">
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+              Hero badge <span className="text-faint">(optional promo pill, e.g. “15% off new season”)</span>
+            </span>
+            <input
+              name="heroBadge"
+              defaultValue={settings.heroBadge ?? ""}
+              maxLength={40}
+              placeholder="Leave empty for no badge"
+              className="mt-2 h-11 w-full border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+            />
+          </label>
           <button
             type="submit"
             className="mt-4 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"

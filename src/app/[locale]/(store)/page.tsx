@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
+import { CategoryPills } from "@/components/home/CategoryPills";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
@@ -25,10 +26,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getSetting("heroImageMobileUrl"),
     getReviews(12),
   ]);
+  const heroBadge = await getSetting("heroBadge");
 
   return (
     <>
-      <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} />
+      <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} badge={heroBadge} />
+
+      <CategoryPills />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}

@@ -14,7 +14,15 @@ const HERO_BACK: Colorway = { primary: "#15402b", secondary: "#e8c558", number: 
  * locale; supporting copy and CTAs are translated. Visual is original jersey
  * artwork (no real campaign imagery or brands).
  */
-export function Hero({ imageUrl, mobileImageUrl }: { imageUrl?: string | null; mobileImageUrl?: string | null }) {
+export function Hero({
+  imageUrl,
+  mobileImageUrl,
+  badge,
+}: {
+  imageUrl?: string | null;
+  mobileImageUrl?: string | null;
+  badge?: string | null;
+}) {
   const t = useTranslations("hero");
 
   // With a hero image set: a full-bleed, edge-to-edge campaign banner (the photo
@@ -31,6 +39,14 @@ export function Hero({ imageUrl, mobileImageUrl }: { imageUrl?: string | null; m
         <img src={desktopSrc ?? ""} alt="" className="absolute inset-0 hidden h-full w-full object-cover lg:block" />
         {/* Scrim: even darkening so centred text stays readable. */}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-ink/40" aria-hidden />
+
+        {/* Optional promo badge (admin-set, so the claim is the owner's). */}
+        {badge && (
+          <span className="absolute bottom-5 right-5 z-10 inline-flex items-center rounded-full bg-paper/95 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink shadow-lg sm:bottom-8 sm:right-8">
+            {badge}
+          </span>
+        )}
+
         <Container>
           <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center pb-14 text-center sm:pb-20">
             <h1 className="text-[clamp(1.5rem,3.6vw,2.75rem)] italic leading-[1.05] text-on-ink [font-family:var(--font-fancy),serif]">
@@ -38,7 +54,7 @@ export function Hero({ imageUrl, mobileImageUrl }: { imageUrl?: string | null; m
             </h1>
             <Link
               href="/jerseys"
-              className="mt-6 hidden h-12 items-center justify-center rounded-full bg-paper px-9 text-sm font-semibold text-ink transition-colors hover:bg-on-ink sm:inline-flex"
+              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-paper px-9 text-sm font-semibold text-ink transition-colors hover:bg-on-ink"
             >
               {t("ctaPrimary")}
             </Link>
