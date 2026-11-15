@@ -107,6 +107,42 @@ export function StarIcon(props: IconProps) {
   );
 }
 
+export function JerseyIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 4 4 6l1.5 4L8 9v11h8V9l2.5 1L20 6l-5-2a3 3 0 0 1-6 0z" />
+    </svg>
+  );
+}
+
+export function JacketIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 4 4 6l1.5 4L8 9v11h8V9l2.5 1L20 6l-5-2" />
+      <path d="M12 4v16" />
+      <path d="M9 4l3 3 3-3" />
+    </svg>
+  );
+}
+
+export function FlagIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M6 21V4" />
+      <path d="M6 4h12l-2.5 3.5L18 11H6" />
+    </svg>
+  );
+}
+
+export function ClockIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  );
+}
+
 export function HeartIcon(props: IconProps) {
   // Filled when the caller passes fill="currentColor".
   return (
