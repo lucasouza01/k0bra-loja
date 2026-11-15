@@ -4,8 +4,9 @@ import { routing } from "./i18n/routing";
 /**
  * Next.js 16 renamed the `middleware` file convention to `proxy`. next-intl's
  * middleware still returns a standard handler, which we export as the default
- * proxy function. It handles locale detection (via the `Accept-Language`
- * header) and redirects/rewrites for the locale prefix.
+ * proxy function. Locale auto-detection is disabled in the routing config, so
+ * every visitor lands on English by default; it still handles redirects/rewrites
+ * for the locale prefix when a visitor switches language.
  */
 export default createMiddleware(routing);
 
