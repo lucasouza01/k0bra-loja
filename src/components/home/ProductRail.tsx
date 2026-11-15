@@ -39,7 +39,7 @@ export function ProductRail({
           {viewAllHref && viewAllLabel && (
             <Link
               href={viewAllHref}
-              className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:text-mute"
+              className="group hidden items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:text-mute sm:inline-flex"
             >
               {viewAllLabel}
               <ArrowRightIcon width={16} height={16} className="transition-transform group-hover:translate-x-1" />
@@ -61,6 +61,17 @@ export function ProductRail({
               <JerseyCard key={jersey.id} jersey={jersey} />
             ))}
           </div>
+        )}
+
+        {/* Mobile: the "view all" link sits below the rail instead of the header. */}
+        {viewAllHref && viewAllLabel && (
+          <Link
+            href={viewAllHref}
+            className="mt-8 flex items-center justify-center gap-2 border border-line-strong py-3.5 font-mono text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-on-ink sm:hidden"
+          >
+            {viewAllLabel}
+            <ArrowRightIcon width={16} height={16} />
+          </Link>
         )}
       </Container>
     </section>
