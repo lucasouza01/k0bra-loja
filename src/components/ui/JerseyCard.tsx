@@ -19,8 +19,8 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const out = jersey.stock <= 0;
 
   return (
-    <article className="group flex flex-col border border-line bg-card transition-colors hover:border-line-strong">
-      <div className="relative aspect-[4/5] overflow-hidden bg-cloud">
+    <article className="group flex flex-col border border-line bg-card p-2.5 transition-colors hover:border-line-strong sm:p-3">
+      <div className="relative aspect-[4/5] overflow-hidden border border-line bg-cloud">
         <Link href={href} aria-label={jersey.title} className="block h-full w-full focus-visible:outline-none">
           <ProductImage
             imageUrl={jersey.imageUrl}
@@ -61,8 +61,8 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
         <QuickAddButton jersey={jersey} className="absolute bottom-3 right-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 lg:opacity-0 max-lg:opacity-100" />
       </div>
 
-      {/* Centred caption + VIEW PRODUCT pill (reference detail). */}
-      <div className="flex flex-1 flex-col items-center gap-1.5 border-t border-line px-3 py-4 text-center">
+      {/* Centred caption + VIEW PRODUCT pill, inside the product box. */}
+      <div className="flex flex-1 flex-col items-center gap-1.5 px-1 pb-1 pt-4 text-center">
         <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">
           <Link href={href} className="transition-colors hover:text-mute">{jersey.team}</Link>
         </h3>
