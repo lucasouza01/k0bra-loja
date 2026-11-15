@@ -1,4 +1,5 @@
 import { Archivo, Inter, JetBrains_Mono, Playfair_Display, Dancing_Script } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
  * Brand typefaces, self-hosted at build time by `next/font`.
@@ -39,5 +40,19 @@ export const handwriting = Dancing_Script({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-hand",
+  display: "swap",
+});
+
+/** Propaganda — soviet-poster display face (self-hosted, free/commercial OK). */
+export const propaganda = localFont({
+  src: "../assets/fonts/propaganda.ttf",
+  variable: "--font-propaganda",
+  display: "swap",
+});
+
+/** Engravier Initials — ornamental engraved capitals (self-hosted). */
+export const engravier = localFont({
+  src: "../assets/fonts/engravier.ttf",
+  variable: "--font-engravier",
   display: "swap",
 });
