@@ -62,7 +62,9 @@ export function Hero({
           <Container>
             <div className="pb-10 sm:pb-14">
               <h1 className="display text-white text-[clamp(2.25rem,7vw,4rem)] leading-[0.95] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-                Built for the love of the game.
+                Built for the love
+                <br />
+                of the game.
               </h1>
               <Link
                 href="/jerseys"
