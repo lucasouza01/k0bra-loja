@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ProductImage } from "./ProductImage";
 import { QuickAddButton } from "./QuickAddButton";
+import { WishlistButton } from "./WishlistButton";
 import { effectivePrice, formatPrice, isOnSale, salePercent, type Jersey } from "@/data/catalog";
 
 /**
@@ -31,20 +32,23 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
           />
         </Link>
 
-        {/* Top-right tag */}
+        {/* Top-left status tag (SALE / NEW / out of stock) */}
         {out ? (
-          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
+          <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
             {t("outOfStock")}
           </span>
         ) : onSale ? (
-          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
+          <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
             {t("sale")}
           </span>
         ) : jersey.isNew ? (
-          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
+          <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
             {t("new")}
           </span>
         ) : null}
+
+        {/* Top-right wishlist heart (SOUL detail). */}
+        <WishlistButton id={jersey.id} label={t("wishlist")} className="absolute right-3 top-3" />
 
         {/* Bottom-left discount */}
         {onSale && (
@@ -69,6 +73,23 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
         <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-faint">
           {tcat(jersey.category)} · {jersey.season}
         </p>
+
+        {/* Kit colourway swatches — this jersey's own palette (SOUL detail).
+            Decorative: the store sells one colourway per product, so these are
+            not selectable options. */}
+        <span className="mt-0.5 flex items-center gap-1.5" aria-hidden>
+          <span
+            className="h-3 w-3 rounded-full border border-line"
+            style={{ backgroundColor: jersey.colorway.primary }}
+          />
+          {jersey.colorway.secondary && jersey.colorway.secondary !== jersey.colorway.primary && (
+            <span
+              className="h-3 w-3 rounded-full border border-line"
+              style={{ backgroundColor: jersey.colorway.secondary }}
+            />
+          )}
+        </span>
+
         <Link
           href={href}
           className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-ink transition-colors hover:bg-ink hover:text-on-ink"

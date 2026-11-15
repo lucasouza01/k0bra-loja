@@ -84,7 +84,8 @@
     "viewDetails": "Voir les détails",
     "sale": "Promo",
     "outOfStock": "Épuisé",
-    "viewProduct": "Voir le produit"
+    "viewProduct": "Voir le produit",
+    "wishlist": "Ajouter aux favoris"
   },
   "kit": {
     "home": "Domicile",
