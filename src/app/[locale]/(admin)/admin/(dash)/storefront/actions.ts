@@ -15,6 +15,25 @@ export async function updateMediaAction(formData: FormData) {
   redirect("/admin/storefront?ok=media");
 }
 
+export async function updateHomeMediaAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  const str = (k: string, max = 2000) => String(formData.get(k) ?? "").trim().slice(0, max);
+  await setSettings({
+    // Portrait feature block (after the first rail).
+    featureImageUrl: str("featureImageUrl"),
+    featureTitle: str("featureTitle", 80),
+    featureText: str("featureText", 240),
+    // Our Story overlapping collage.
+    ourStoryImageUrl: str("ourStoryImageUrl"),
+    ourStoryImage2Url: str("ourStoryImage2Url"),
+    // Footer spinning-logo GIF.
+    footerLogoGifUrl: str("footerLogoGifUrl"),
+  });
+  revalidatePath("/admin/storefront");
+  revalidatePath("/", "layout");
+  redirect("/admin/storefront?ok=homemedia");
+}
+
 export async function updatePromoAction(formData: FormData) {
   if (!(await getSession())) redirect("/admin/login");
   // Welcome-offer popup. Leaving the title empty disables the popup entirely.

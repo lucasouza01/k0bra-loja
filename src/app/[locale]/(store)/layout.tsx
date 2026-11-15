@@ -5,12 +5,13 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getSession } from "@/lib/auth";
+import { getSettings } from "@/lib/settings";
 
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("a11y");
   // Show the Admin link in the nav only when an admin is signed in.
-  const isAdmin = !!(await getSession());
+  const [isAdmin, settings] = await Promise.all([getSession().then(Boolean), getSettings()]);
   return (
     <>
       <a
@@ -24,7 +25,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer />
+      <Footer logoGifUrl={settings.footerLogoGifUrl ?? null} />
       <CartDrawer />
     </>
   );

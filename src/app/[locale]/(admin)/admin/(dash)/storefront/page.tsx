@@ -4,7 +4,7 @@ import { listCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
-import { updateMediaAction, updatePromoAction } from "./actions";
+import { updateMediaAction, updatePromoAction, updateHomeMediaAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Storefront" };
@@ -22,7 +22,9 @@ export default async function StorefrontPage({
     <>
       <PageHeader module={mod} />
 
-      {(ok === "media" || ok === "promo") && <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>}
+      {(ok === "media" || ok === "promo" || ok === "homemedia") && (
+        <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>
+      )}
 
       {/* Photos / hero image */}
       <Panel title="Photos — hero & store images">
@@ -61,6 +63,68 @@ export default async function StorefrontPage({
           </button>
         </form>
       </Panel>
+
+      {/* Homepage media & images — one place to set every homepage picture */}
+      <div className="mt-6">
+        <Panel title="Homepage media & images">
+          <p className="mb-4 text-[12px] leading-relaxed text-faint">
+            Set every homepage picture here — paste a URL or upload a file. Leave a field empty to hide that block or
+            fall back to the default. (Product and category photos live on each product / category.)
+          </p>
+          <form action={updateHomeMediaAction} className="max-w-md">
+            {/* Portrait feature block */}
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Feature block (below the first rail)</p>
+            <p className="mb-2 mt-1 text-[11px] text-faint">A portrait image with a title and a short line of text. Empty image = hidden.</p>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Portrait image</span>
+            <div className="mt-2">
+              <ImageField name="featureImageUrl" defaultValue={settings.featureImageUrl ?? ""} />
+            </div>
+            <label className="mt-3 block">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Title</span>
+              <input
+                name="featureTitle"
+                defaultValue={settings.featureTitle ?? ""}
+                maxLength={80}
+                className="mt-2 h-11 w-full border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+            <label className="mt-3 block">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Short text</span>
+              <textarea
+                name="featureText"
+                defaultValue={settings.featureText ?? ""}
+                maxLength={240}
+                rows={2}
+                className="mt-2 w-full border border-line-strong bg-card px-3 py-2 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+
+            {/* Our Story collage */}
+            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Our Story collage</p>
+            <p className="mb-2 mt-1 text-[11px] text-faint">Two photos; the second overlaps the top-right corner of the first.</p>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Image 1 (back)</span>
+            <div className="mt-2">
+              <ImageField name="ourStoryImageUrl" defaultValue={settings.ourStoryImageUrl ?? ""} />
+            </div>
+            <span className="mt-3 block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Image 2 (front / corner)</span>
+            <div className="mt-2">
+              <ImageField name="ourStoryImage2Url" defaultValue={settings.ourStoryImage2Url ?? ""} />
+            </div>
+
+            {/* Footer logo GIF */}
+            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Footer logo (GIF)</p>
+            <p className="mb-2 mt-1 text-[11px] text-faint">Replaces the big K0BRA wordmark at the bottom — e.g. a spinning 3D logo GIF.</p>
+            <ImageField name="footerLogoGifUrl" defaultValue={settings.footerLogoGifUrl ?? ""} />
+
+            <button
+              type="submit"
+              className="mt-5 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
+            >
+              Save homepage media
+            </button>
+          </form>
+        </Panel>
+      </div>
 
       {/* Welcome-offer popup */}
       <div className="mt-6">

@@ -5,6 +5,7 @@ import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
 import { RecentlyShipped } from "@/components/home/RecentlyShipped";
+import { FeatureBlock } from "@/components/home/FeatureBlock";
 import { OurStory } from "@/components/home/OurStory";
 import { Container } from "@/components/ui/Container";
 import { ReviewGallery } from "@/components/reviews/ReviewGallery";
@@ -50,6 +51,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         viewAllLabel={t("retro.viewAll")}
         carousel
         tightTop
+      />
+
+      <FeatureBlock
+        imageUrl={settings.featureImageUrl ?? null}
+        title={settings.featureTitle ?? null}
+        text={settings.featureText ?? null}
       />
 
       <TeamCrests
@@ -101,6 +108,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         body={t("ourStory.body")}
         ctaHref="/about"
         ctaLabel={t("ourStory.cta")}
+        imageUrl={settings.ourStoryImageUrl ?? null}
+        image2Url={settings.ourStoryImage2Url ?? null}
       />
     </>
   );
