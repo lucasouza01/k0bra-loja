@@ -4,10 +4,10 @@ import { ProductImage } from "./ProductImage";
 import { effectivePrice, formatPrice, isOnSale, type Jersey } from "@/data/catalog";
 
 /**
- * Minimalist boxed product card: a framed image with generous whitespace, then
- * the team name, price and a quiet "VIEW PRODUCT" button — all inside a thin
- * bordered box. Only a SALE / out-of-stock tag overlays the image; nothing else,
- * to keep it clean (reference style).
+ * Product card, "THE GRID" style: a full-bleed portrait product photo inside a
+ * thin-bordered frame, with the name and price overlaid at the bottom over a
+ * soft gradient. The whole card links to the product; only a SALE / out-of-stock
+ * tag overlays the top. Clean and minimal.
  */
 export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const t = useTranslations("product");
@@ -16,48 +16,39 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const out = jersey.stock <= 0;
 
   return (
-    <article className="group flex flex-col border border-line bg-card p-3 transition-colors hover:border-line-strong sm:p-4">
-      <div className="relative aspect-[4/5] overflow-hidden bg-cloud">
-        <Link href={href} aria-label={jersey.title} className="block h-full w-full focus-visible:outline-none">
-          <ProductImage
-            imageUrl={jersey.imageUrl}
-            colorway={jersey.colorway}
-            title={jersey.title}
-            seed={jersey.id}
-            className="h-full w-full p-6 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-            imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-          />
-        </Link>
+    <article className="group border border-line bg-cloud">
+      <Link href={href} aria-label={jersey.title} className="relative block aspect-[3/4] overflow-hidden focus-visible:outline-none">
+        <ProductImage
+          imageUrl={jersey.imageUrl}
+          colorway={jersey.colorway}
+          title={jersey.title}
+          seed={jersey.id}
+          className="h-full w-full p-5 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        />
 
-        {/* Minimal status tag */}
+        {/* Status tag */}
         {out ? (
-          <span className="absolute left-2 top-2 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
+          <span className="absolute left-3 top-3 bg-black/55 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur-sm">
             {t("outOfStock")}
           </span>
         ) : onSale ? (
-          <span className="absolute left-2 top-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
+          <span className="absolute left-3 top-3 bg-black/55 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur-sm">
             {t("sale")}
           </span>
         ) : null}
-      </div>
 
-      {/* Centred caption + quiet VIEW PRODUCT button. */}
-      <div className="flex flex-1 flex-col items-center gap-2 px-1 pb-1 pt-5 text-center">
-        <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">
-          <Link href={href} className="transition-colors hover:text-mute">{jersey.team}</Link>
-        </h3>
-        <span className="flex items-baseline justify-center gap-2 font-mono text-[12px]">
-          {onSale && <span className="text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
-          <span className="text-ink">{formatPrice(effectivePrice(jersey))}</span>
-        </span>
-        <Link
-          href={href}
-          className="mt-2 inline-flex items-center gap-1.5 border border-line px-5 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-ink"
-        >
-          {t("viewProduct")}
-          <span aria-hidden>→</span>
-        </Link>
-      </div>
+        {/* Name + price overlaid at the bottom over a gradient. */}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-3 pb-4 pt-16 text-center">
+          <h3 className="text-[13px] font-bold uppercase leading-tight tracking-[0.06em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
+            {jersey.team}
+          </h3>
+          <span className="mt-1 flex items-baseline justify-center gap-2 font-mono text-[12px] text-white/90">
+            {onSale && <span className="text-white/55 line-through">{formatPrice(jersey.priceEur)}</span>}
+            <span>{formatPrice(effectivePrice(jersey))}</span>
+          </span>
+        </div>
+      </Link>
     </article>
   );
 }
