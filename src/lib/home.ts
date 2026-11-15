@@ -21,6 +21,7 @@ async function salesByProduct(): Promise<Map<string, number>> {
 export type TeamCard = { name: string; slug: string; count: number; sample: Jersey };
 
 export type HomeData = {
+  bestSellers: Jersey[];
   modernClassics: Jersey[];
   featuredClubs: TeamCard[];
   nations: TeamCard[];
@@ -52,6 +53,23 @@ export async function getHomeData(): Promise<HomeData> {
       .filter((p) => slugs.some((s) => inCategory(p, s)))
       .sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title));
   };
+
+  // "Best sellers": admin picks a category if any, else real units sold first.
+  // With too little sales data to be meaningful, pad with new / recent products
+  // so the lead rail is never empty (owner can always curate it explicitly).
+  const withSales = all
+    .filter((p) => sold(p) > 0)
+    .sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title));
+  const bestSellers = pinned("bestSellers").length
+    ? pinned("bestSellers").slice(0, 12)
+    : withSales.length >= 4
+      ? withSales.slice(0, 8)
+      : [
+          ...withSales,
+          ...all
+            .filter((p) => sold(p) === 0)
+            .sort((a, b) => Number(b.isNew) - Number(a.isNew) || year(b.title) - year(a.title)),
+        ].slice(0, 8);
 
   const retroAll = all.filter((p) => p.category === "retro");
 
@@ -109,5 +127,5 @@ export async function getHomeData(): Promise<HomeData> {
     .sort((a, b) => b.count - a.count || nationRank(a.name) - nationRank(b.name))
     .slice(0, 6);
 
-  return { modernClassics, featuredClubs, nations, retro, specials, windbreakers };
+  return { bestSellers, modernClassics, featuredClubs, nations, retro, specials, windbreakers };
 }

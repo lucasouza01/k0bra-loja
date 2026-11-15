@@ -87,6 +87,7 @@ export const PRODUCT_STATUSES: ProductStatus[] = ["active", "draft", "archived"]
  * the products of the category instead of its automatic selection.
  */
 export const HOME_SECTIONS = [
+  { id: "bestSellers", label: "Best Sellers" },
   { id: "modernClassics", label: "Modern Classics" },
   { id: "retro", label: "Best Sellers — Retro" },
   { id: "specials", label: "Specials" },

@@ -44,11 +44,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <CategoryPills />
 
       <ProductRail
+        eyebrow={t("bestSellers.eyebrow")}
+        title={t("bestSellers.title")}
+        items={d.bestSellers}
+        viewAllHref="/jerseys"
+        viewAllLabel={t("bestSellers.viewAll")}
+        carousel
+      />
+
+      <ProductRail
         eyebrow={t("modernClassics.eyebrow")}
         title={t("modernClassics.title")}
         items={d.modernClassics}
         viewAllHref="/retro"
         viewAllLabel={t("retro.viewAll")}
+        tone="cloud"
       />
 
       <TeamCrests

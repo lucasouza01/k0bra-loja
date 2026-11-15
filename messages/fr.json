@@ -449,7 +449,12 @@
       "body": "K0bra est une boutique indépendante de maillots de football — clubs, sélections et les pièces rétro qui ont marqué les époques. Design original, prix honnêtes, sans bruit.",
       "cta": "À propos"
     },
-    "marquee": "Voir la collection · Retours gratuits sous 30 jours · Fait par amour du jeu"
+    "marquee": "Voir la collection · Retours gratuits sous 30 jours · Fait par amour du jeu",
+    "bestSellers": {
+      "eyebrow": "Les plus prisés",
+      "title": "Meilleures Ventes",
+      "viewAll": "Voir tout"
+    }
   },
   "account": {
     "eyebrow": "Compte",

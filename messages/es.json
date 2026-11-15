@@ -449,7 +449,12 @@
       "body": "K0bra es una tienda independiente de camisetas de fútbol — clubes, selecciones y las piezas retro que marcaron épocas. Diseño original, precios honestos, sin ruido.",
       "cta": "Sobre nosotros"
     },
-    "marquee": "Ver la colección · Devoluciones gratis en 30 días · Hecho por amor al juego"
+    "marquee": "Ver la colección · Devoluciones gratis en 30 días · Hecho por amor al juego",
+    "bestSellers": {
+      "eyebrow": "Lo más buscado",
+      "title": "Más Vendidos",
+      "viewAll": "Ver todos"
+    }
   },
   "account": {
     "eyebrow": "Cuenta",
