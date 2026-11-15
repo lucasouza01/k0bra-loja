@@ -34,7 +34,8 @@ export function Hero({
   const two = Boolean(a && b && a !== b);
   if (a) {
     return (
-      <section className="band relative isolate overflow-hidden bg-ink text-on-ink">
+      // Pull up under the (transparent) navbar so the image sits behind it.
+      <section className="band relative isolate -mt-16 overflow-hidden bg-ink text-on-ink">
         {/* Asymmetric image collage. */}
         <div className={cn("grid h-[72vh] sm:h-[86vh]", two ? "grid-cols-5" : "grid-cols-1")}>
           <div className={cn("relative overflow-hidden", two && "col-span-3")}>
