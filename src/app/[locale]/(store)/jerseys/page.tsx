@@ -24,7 +24,7 @@ export default async function JerseysBrowsePage({ params }: { params: Promise<{ 
   const settings = await getSettings();
 
   const tiles = [
-    { href: "/clubs", label: t("clubs"), image: settings.browseClubsImageUrl || null },
+    { href: "/clubs", label: t("clubs"), image: settings.browseClubsImageUrl || "/browse/clubs.webp" },
     { href: "/national-teams", label: t("nations"), image: settings.browseNationsImageUrl || "/browse/nations.webp" },
   ];
 
