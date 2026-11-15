@@ -35,18 +35,18 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
             {t("outOfStock")}
           </span>
         ) : onSale ? (
-          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ice">
+          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
             {t("sale")}
           </span>
         ) : jersey.isNew ? (
-          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ice">
+          <span className="absolute right-3 top-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
             {t("new")}
           </span>
         ) : null}
 
         {/* Bottom-left discount */}
         {onSale && (
-          <span className="absolute bottom-3 left-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ice">
+          <span className="absolute bottom-3 left-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink">
             −{salePercent(jersey)}%
           </span>
         )}

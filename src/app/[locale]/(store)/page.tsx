@@ -1,6 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
-import { FeatureBar } from "@/components/home/FeatureBar";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
@@ -10,7 +9,7 @@ import { OurStory } from "@/components/home/OurStory";
 import { Container } from "@/components/ui/Container";
 import { ReviewGallery } from "@/components/reviews/ReviewGallery";
 import { getHomeData } from "@/lib/home";
-import { getReviews, averageRating } from "@/lib/reviews";
+import { getReviews } from "@/lib/reviews";
 import { getSetting } from "@/lib/settings";
 
 // Products come from the database, so render on request.
@@ -29,14 +28,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <Hero
-        imageUrl={heroImageUrl}
-        mobileImageUrl={heroImageMobileUrl}
-        rating={averageRating(reviews)}
-        reviewCount={reviews.length}
-      />
-
-      <FeatureBar />
+      <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} />
 
       <ProductRail
         eyebrow={t("modernClassics.eyebrow")}

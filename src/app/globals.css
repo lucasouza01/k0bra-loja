@@ -10,28 +10,25 @@
  * Tailwind's `@theme` so they are both utilities and raw CSS variables.
  */
 @theme {
-  /* Surfaces — cold cinematic (steel blue-black) by default */
-  --color-paper: #090c12; /* page background (deep cold blue-black) */
-  --color-card: #0e1219; /* product cards / panels */
-  --color-cloud: #131a24; /* product-image backdrop / subtle panels (cold steel) */
-  --color-cloud-2: #1a2330; /* slightly deeper panel */
-  --color-ink: #e9f1f8; /* icy white — primary text, solid buttons, light bands */
-  --color-ink-2: #cfdbe6; /* icy surface variant */
+  /* Surfaces */
+  --color-paper: #f6f5f1; /* page background (porcelain / off-white) */
+  --color-card: #ffffff; /* product cards */
+  --color-cloud: #eceae3; /* product-image backdrop / subtle panels */
+  --color-cloud-2: #e4e1d8; /* slightly deeper panel */
+  --color-ink: #141414; /* charcoal — primary text, buttons, dark sections */
+  --color-ink-2: #262626; /* dark surface variant */
 
   /* Text */
-  --color-fg: #e9f1f8; /* primary text (icy off-white) */
-  --color-mute: #92a6b8; /* secondary text (cold grey-blue) */
-  --color-faint: #647789; /* tertiary text (cold) */
-  --color-on-ink: #090c12; /* dark text on icy/solid surfaces */
-  --color-on-ink-mute: #3b4a5a; /* secondary text on icy surfaces */
+  --color-fg: #141414; /* primary text on light */
+  --color-mute: #595953; /* secondary text (AA on paper) */
+  --color-faint: #76756e; /* tertiary text (AA on paper) */
+  --color-on-ink: #f6f5f1; /* text on charcoal surfaces */
+  --color-on-ink-mute: #b9b7ae; /* secondary text on charcoal */
 
   /* Lines */
-  --color-line: #1d2835; /* subtle cold dividers */
-  --color-line-strong: #3a4d60; /* emphasis dividers / outlined controls */
-  --color-line-dark: #cfdbe6; /* dividers on icy surfaces */
-
-  /* Icy accent — small cold highlights (SALE, active, hover) */
-  --color-ice: #7cc2ea;
+  --color-line: #e2e0d8; /* 1px dividers on light */
+  --color-line-strong: #141414; /* emphasis dividers / outlined buttons */
+  --color-line-dark: #343431; /* dividers on charcoal surfaces */
 
   /* Typefaces (wired to next/font CSS variables) */
   --font-display: var(--font-display), "Arial Narrow", sans-serif;
@@ -49,7 +46,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -66,45 +63,41 @@ body {
  * sets data-theme to "light"/"dark" (defaulting to the OS preference) before
  * paint. Admin keeps its own palette via the `.admin` scope, unaffected.
  */
-/* Dark = the cold cinematic default (deep steel blue-black, icy text). */
-:root[data-theme="dark"],
-:root:not([data-theme="light"]) {
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #090c12;
-  --color-card: #0e1219;
-  --color-cloud: #131a24;
-  --color-cloud-2: #1a2330;
-  --color-ink: #e9f1f8;
-  --color-ink-2: #cfdbe6;
-  --color-fg: #e9f1f8;
-  --color-mute: #92a6b8;
-  --color-faint: #647789;
-  --color-on-ink: #090c12;
-  --color-on-ink-mute: #3b4a5a;
-  --color-line: #1d2835;
-  --color-line-strong: #3a4d60;
-  --color-line-dark: #cfdbe6;
-  --color-ice: #7cc2ea;
+  --color-paper: #000000;
+  --color-card: #0a0a0a;
+  --color-cloud: #121212;
+  --color-cloud-2: #1a1a1a;
+  --color-ink: #f2f1ec;
+  --color-ink-2: #dddcd6;
+  --color-fg: #f2f1ec;
+  --color-mute: #a9a89f;
+  --color-faint: #86857c;
+  --color-on-ink: #141414;
+  --color-on-ink-mute: #4c4c47;
+  --color-line: #2e2e2a;
+  --color-line-strong: #4b4b45;
+  --color-line-dark: #c9c9c3;
 }
-
-/* Light = a cold icy-pale variant (for the theme toggle). */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --color-paper: #e8eef3;
-  --color-card: #f4f8fb;
-  --color-cloud: #dce6ee;
-  --color-cloud-2: #d1dde7;
-  --color-ink: #0d1620;
-  --color-ink-2: #1c2a38;
-  --color-fg: #0d1620;
-  --color-mute: #4a5a6a;
-  --color-faint: #6b7c8c;
-  --color-on-ink: #e8eef3;
-  --color-on-ink-mute: #aebccb;
-  --color-line: #cbd8e3;
-  --color-line-strong: #0d1620;
-  --color-line-dark: #334455;
-  --color-ice: #2b7fb8;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: #000000;
+    --color-card: #0a0a0a;
+    --color-cloud: #121212;
+    --color-cloud-2: #1a1a1a;
+    --color-ink: #f2f1ec;
+    --color-ink-2: #dddcd6;
+    --color-fg: #f2f1ec;
+    --color-mute: #a9a89f;
+    --color-faint: #86857c;
+    --color-on-ink: #141414;
+    --color-on-ink-mute: #4c4c47;
+    --color-line: #2e2e2a;
+    --color-line-strong: #4b4b45;
+    --color-line-dark: #c9c9c3;
+  }
 }
 
 /*
@@ -113,22 +106,21 @@ body {
  * the whole subtree, so a band always renders as a dark surface with light text.
  */
 .band {
-  color-scheme: dark;
-  --color-paper: #06090e; /* dark band surface */
-  --color-card: #0b1017;
-  --color-cloud: #10161f;
-  --color-cloud-2: #161e28;
-  --color-ink: #0b1017; /* bg-ink → dark surface within a band */
-  --color-ink-2: #161e28;
-  --color-fg: #eaf2f9; /* default text on the dark band is light */
-  --color-mute: #8ea2b4;
-  --color-faint: #5f7284;
-  --color-on-ink: #eaf2f9; /* text on ink/dark → icy light */
-  --color-on-ink-mute: #93a6b8;
-  --color-line: #1b2633;
-  --color-line-strong: #38485b;
-  --color-line-dark: #cfdbe6;
-  --color-ice: #7cc2ea;
+  color-scheme: light;
+  --color-paper: #f6f5f1;
+  --color-card: #ffffff;
+  --color-cloud: #eceae3;
+  --color-cloud-2: #e4e1d8;
+  --color-ink: #141414;
+  --color-ink-2: #262626;
+  --color-fg: #141414;
+  --color-mute: #595953;
+  --color-faint: #76756e;
+  --color-on-ink: #f6f5f1;
+  --color-on-ink-mute: #b9b7ae;
+  --color-line: #e2e0d8;
+  --color-line-strong: #141414;
+  --color-line-dark: #343431;
 }
 
 /* Theme-toggle icon: show the sun in light mode, the moon in dark mode. */
@@ -251,35 +243,4 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/*
- * Cinematic texture: a faint film grain + cold vignette over the whole store,
- * to lift the flat surfaces (the reference's moody, icy feel). Pointer-events
- * none so it never blocks interaction; hidden for the admin scope and for
- * reduced-motion/light use it stays subtle. SVG noise is inlined (no request).
- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  background: radial-gradient(130% 100% at 50% 0%, transparent 55%, rgba(5, 10, 18, 0.45) 100%);
-}
-/* Admin keeps its own clean SaaS skin — no grain/vignette there. */
-.admin ~ *::before,
-body:has(.admin)::before,
-body:has(.admin)::after {
-  display: none;
 }

@@ -37,8 +37,7 @@
     "eyebrow": "Nouvelle saison · Mondial",
     "supporting": "Maillots de club, maillots de sélection et classiques rétro — conçus en interne et faits pour être portés, pas encadrés.",
     "ctaPrimary": "Voir les Maillots",
-    "ctaSecondary": "Découvrir le Rétro",
-    "reviewsLine": "{count, plural, one {# avis} other {# avis}}"
+    "ctaSecondary": "Découvrir le Rétro"
   },
   "categories": {
     "eyebrow": "Collections",
@@ -559,23 +558,5 @@
     "ready": "Commande prête",
     "delivered": "Livré",
     "note": "Dates estimées, non garanties — mises à jour à l’expédition."
-  },
-  "features": {
-    "quality": {
-      "title": "Qualité",
-      "sub": "Maillots choisis avec soin, fidèles au kit."
-    },
-    "personalise": {
-      "title": "Personnalisation",
-      "sub": "Nom et numéro imprimés, comme un joueur."
-    },
-    "secure": {
-      "title": "Paiement sécurisé",
-      "sub": "Carte, Apple Pay, Google Pay et Revolut Pay."
-    },
-    "returns": {
-      "title": "Retours 30 jours",
-      "sub": "Retours faciles sous 30 jours."
-    }
   }
 }

@@ -37,8 +37,7 @@
     "eyebrow": "New season · Worldwide",
     "supporting": "Original club kits, national shirts and retro classics — designed in-house and made to be worn, not framed.",
     "ctaPrimary": "Shop Jerseys",
-    "ctaSecondary": "Discover Retro",
-    "reviewsLine": "{count, plural, one {# review} other {# reviews}}"
+    "ctaSecondary": "Discover Retro"
   },
   "categories": {
     "eyebrow": "Collections",
@@ -559,23 +558,5 @@
     "ready": "Order ready",
     "delivered": "Delivered",
     "note": "Estimated dates, not guaranteed — updated at dispatch."
-  },
-  "features": {
-    "quality": {
-      "title": "Match quality",
-      "sub": "Carefully sourced shirts, true to the kit."
-    },
-    "personalise": {
-      "title": "Personalisation",
-      "sub": "Add a printed name & number, like a player."
-    },
-    "secure": {
-      "title": "Secure checkout",
-      "sub": "Card, Apple Pay, Google Pay & Revolut Pay."
-    },
-    "returns": {
-      "title": "30-day returns",
-      "sub": "Easy returns within 30 days of delivery."
-    }
   }
 }
