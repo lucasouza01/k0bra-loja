@@ -3,26 +3,19 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
+import { cn } from "@/lib/cn";
 import type { Colorway } from "@/data/catalog";
 
 const HERO_FRONT: Colorway = { primary: "#c0392b", secondary: "#f6f5f1", number: "10", numberColor: "#f6f5f1", pattern: "plain" };
 const HERO_BACK: Colorway = { primary: "#15402b", secondary: "#e8c558", number: "9", numberColor: "#f6f5f1", pattern: "plain" };
 
-// Category pills overlaid on the campaign image (real storefront links).
-const HERO_PILLS = [
-  { href: "/jerseys", key: "jerseys" },
-  { href: "/clubs", key: "clubs" },
-  { href: "/national-teams", key: "national" },
-  { href: "/retro", key: "retro" },
-] as const;
-
 /**
- * Cinematic campaign hero — a full-bleed dark editorial image with the brand
- * headline set large in the lower-left, category pills and a corner emblem
- * overlaid (OFFCULTURE-style). The headline "Built for the love of the game."
- * is a brand line and stays English in every locale; CTA/pills are translated.
- * The visual is the store's own uploaded photo (no real campaign imagery or
- * brands); with no image set it falls back to the original jersey artwork.
+ * Campaign hero — an asymmetric two-image collage over a dark band with a
+ * caption block (brand headline + catalog link), SOUL-style. The headline
+ * "Built for the love of the game." is a brand line and stays English in every
+ * locale; the CTA is translated. Visuals are the store's own uploaded photos
+ * (no real campaign imagery or brands); with no image set it falls back to the
+ * jersey artwork. A single uploaded image renders as one full-bleed tile.
  */
 export function Hero({
   imageUrl,
@@ -34,76 +27,48 @@ export function Hero({
   badge?: string | null;
 }) {
   const t = useTranslations("hero");
-  const tn = useTranslations("nav.links");
 
-  // With a hero image set: a full-bleed, edge-to-edge cinematic banner — the
-  // photo covers the whole section, headline anchored bottom-left over a heavy
-  // scrim, framed by a thin hairline at the bottom edge.
-  const desktopSrc = imageUrl || mobileImageUrl;
-  const mobileSrc = mobileImageUrl || imageUrl;
-  if (desktopSrc) {
+  // Two distinct uploaded photos → asymmetric collage; one → a single tile.
+  const a = imageUrl || mobileImageUrl;
+  const b = mobileImageUrl || imageUrl;
+  const two = Boolean(a && b && a !== b);
+  if (a) {
     return (
-      <section className="band relative isolate flex min-h-[82vh] items-end overflow-hidden bg-black text-on-ink lg:min-h-screen">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={mobileSrc ?? ""} alt="" className="absolute inset-0 h-full w-full object-cover lg:hidden" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={desktopSrc ?? ""} alt="" className="absolute inset-0 hidden h-full w-full object-cover lg:block" />
-        {/* Scrims: darken the bottom (headline) and the top (nav legibility). */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/55" aria-hidden />
-        <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/70 to-transparent" aria-hidden />
+      <section className="band bg-ink text-on-ink">
+        {/* Asymmetric image collage. */}
+        <div className={cn("grid h-[56vh] sm:h-[74vh]", two ? "grid-cols-5" : "grid-cols-1")}>
+          <div className={cn("relative overflow-hidden", two && "col-span-3")}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={a} alt="" className="h-full w-full object-cover" />
+            {badge && (
+              <span className="absolute left-4 top-4 inline-flex items-center rounded-full bg-paper/95 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink shadow-lg">
+                {badge}
+              </span>
+            )}
+          </div>
+          {two && (
+            <div className="relative col-span-2 overflow-hidden border-l border-line-dark">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={b ?? ""} alt="" className="h-full w-full object-cover" />
+            </div>
+          )}
+        </div>
 
-        {/* Optional promo badge (admin-set, so the claim is the owner's). */}
-        {badge && (
-          <span className="absolute right-5 top-20 z-10 inline-flex items-center rounded-full bg-paper/95 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink shadow-lg sm:right-8 sm:top-24">
-            {badge}
-          </span>
-        )}
-
-        {/* Corner emblem — echoes the reference's coin stamp. */}
-        <span className="absolute bottom-6 left-5 z-10 hidden h-12 w-12 place-items-center rounded-full border border-white/45 font-mono text-[9px] tracking-[0.2em] text-white/90 sm:grid sm:left-8">
-          K0
-        </span>
-
+        {/* Caption block: brand headline + catalog link. */}
         <Container>
-          <div className="relative z-10 w-full pb-12 sm:pb-16">
-            {/* Category pills over the image. */}
-            <div className="no-scrollbar mb-6 flex gap-2.5 overflow-x-auto sm:mb-8">
-              {HERO_PILLS.map((p) => (
-                <Link
-                  key={p.href}
-                  href={p.href}
-                  className="shrink-0 whitespace-nowrap rounded-full border border-white/40 px-5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-black"
-                >
-                  {tn(p.key)}
-                </Link>
-              ))}
-            </div>
-
-            <h1 className="display text-on-ink text-[clamp(2.5rem,8.5vw,6.75rem)]">
-              Built for the
-              <br />
-              love of the game.
+          <div className="flex flex-col gap-5 py-9 sm:flex-row sm:items-end sm:justify-between sm:py-12">
+            <h1 className="display max-w-2xl text-on-ink text-[clamp(1.9rem,5.2vw,3.75rem)]">
+              Built for the love of the game.
             </h1>
-
-            <div className="mt-7 flex flex-wrap items-center gap-5">
-              <Link
-                href="/jerseys"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-white/70 bg-white px-8 text-sm font-semibold text-black transition-colors hover:bg-transparent hover:text-white"
-              >
-                {t("ctaPrimary")}
-              </Link>
-              <Link
-                href="/retro"
-                className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/90 underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
-              >
-                {t("ctaSecondary")}
-              </Link>
-            </div>
+            <Link
+              href="/jerseys"
+              className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-on-ink underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
+            >
+              {t("ctaPrimary")}
+              <span aria-hidden>→</span>
+            </Link>
           </div>
         </Container>
-
-        {/* Thin framing hairline at the bottom edge (reference detail). */}
-        <div className="absolute inset-x-0 bottom-0 z-10 h-px bg-white/60" aria-hidden />
       </section>
     );
   }
