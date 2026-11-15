@@ -40,7 +40,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
 
         {/* Name + price overlaid at the bottom over a gradient. */}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-3 pb-4 pt-16 text-center">
-          <h3 className="text-[13px] font-bold uppercase leading-tight tracking-[0.06em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
+          <h3 className="text-[15px] uppercase leading-tight tracking-[0.04em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] [font-family:var(--font-engravier),serif]">
             {jersey.team}
           </h3>
           <span className="mt-1 flex items-baseline justify-center gap-2 font-mono text-[12px] text-white/90">
