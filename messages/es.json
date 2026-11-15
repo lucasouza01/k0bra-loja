@@ -83,7 +83,8 @@
     "jersey": "Camiseta",
     "viewDetails": "Ver detalles",
     "sale": "Oferta",
-    "outOfStock": "Agotado"
+    "outOfStock": "Agotado",
+    "viewProduct": "Ver producto"
   },
   "kit": {
     "home": "Local",

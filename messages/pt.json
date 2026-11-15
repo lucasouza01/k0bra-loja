@@ -83,7 +83,8 @@
     "jersey": "Camisola",
     "viewDetails": "Ver detalhes",
     "sale": "Promo",
-    "outOfStock": "Esgotado"
+    "outOfStock": "Esgotado",
+    "viewProduct": "Ver produto"
   },
   "kit": {
     "home": "Principal",

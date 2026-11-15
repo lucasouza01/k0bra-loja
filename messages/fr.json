@@ -83,7 +83,8 @@
     "jersey": "Maillot",
     "viewDetails": "Voir les détails",
     "sale": "Promo",
-    "outOfStock": "Épuisé"
+    "outOfStock": "Épuisé",
+    "viewProduct": "Voir le produit"
   },
   "kit": {
     "home": "Domicile",

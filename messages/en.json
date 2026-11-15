@@ -83,7 +83,8 @@
     "jersey": "Jersey",
     "viewDetails": "View details",
     "sale": "Sale",
-    "outOfStock": "Out of stock"
+    "outOfStock": "Out of stock",
+    "viewProduct": "View product"
   },
   "kit": {
     "home": "Home",
