@@ -563,5 +563,27 @@
     "ready": "Pedido listo",
     "delivered": "Entregado",
     "note": "Fechas estimadas, no garantizadas — se actualizan al enviar."
+  },
+  "browse": {
+    "title": "Todas las Camisetas",
+    "lead": "",
+    "clubs": "Clubes",
+    "clubsLead": "Explora por liga y luego club.",
+    "nations": "Selecciones",
+    "nationsLead": "Explora por región.",
+    "leagues": "Ligas",
+    "regionsAll": "Todas las regiones",
+    "back": "Todas las camisetas",
+    "chooseLeague": "Elige una liga",
+    "pickClub": "Elige un club",
+    "regions": {
+      "Europe": "Europa",
+      "South America": "Sudamérica",
+      "Africa": "África",
+      "North America": "Norteamérica",
+      "Asia": "Asia",
+      "Oceania": "Oceanía",
+      "Other": "Otras"
+    }
   }
 }

@@ -563,5 +563,27 @@
     "ready": "Commande prête",
     "delivered": "Livré",
     "note": "Dates estimées, non garanties — mises à jour à l’expédition."
+  },
+  "browse": {
+    "title": "Tous les Maillots",
+    "lead": "",
+    "clubs": "Clubs",
+    "clubsLead": "Parcourez par ligue, puis par club.",
+    "nations": "Sélections",
+    "nationsLead": "Parcourez par région.",
+    "leagues": "Ligues",
+    "regionsAll": "Toutes les régions",
+    "back": "Tous les maillots",
+    "chooseLeague": "Choisis une ligue",
+    "pickClub": "Choisis un club",
+    "regions": {
+      "Europe": "Europe",
+      "South America": "Amérique du Sud",
+      "Africa": "Afrique",
+      "North America": "Amérique du Nord",
+      "Asia": "Asie",
+      "Oceania": "Océanie",
+      "Other": "Autres"
+    }
   }
 }

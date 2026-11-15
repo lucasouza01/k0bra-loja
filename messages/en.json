@@ -563,5 +563,27 @@
     "ready": "Order ready",
     "delivered": "Delivered",
     "note": "Estimated dates, not guaranteed — updated at dispatch."
+  },
+  "browse": {
+    "title": "All Jerseys",
+    "lead": "",
+    "clubs": "Clubs",
+    "clubsLead": "Browse by league, then club.",
+    "nations": "National Teams",
+    "nationsLead": "Browse by region.",
+    "leagues": "Leagues",
+    "regionsAll": "All regions",
+    "back": "All jerseys",
+    "chooseLeague": "Pick a league",
+    "pickClub": "Pick a club",
+    "regions": {
+      "Europe": "Europe",
+      "South America": "South America",
+      "Africa": "Africa",
+      "North America": "North America",
+      "Asia": "Asia",
+      "Oceania": "Oceania",
+      "Other": "Other"
+    }
   }
 }

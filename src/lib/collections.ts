@@ -1,7 +1,7 @@
 import "server-only";
 import { getActiveProducts } from "./products";
 import { toSlug, type Jersey } from "@/data/catalog";
-import { deriveCollection, deriveLeague, leagueRank } from "./taxonomy";
+import { deriveCollection, deriveLeague, leagueRank, isCountry, regionOf, regionRank, clubRank } from "./taxonomy";
 
 /** A product's collection: its explicit field, else derived from the title. */
 export function collectionOf(p: Jersey): string {
@@ -47,6 +47,41 @@ export async function listLeagues(): Promise<GroupCard[]> {
   const leagues = group(await getActiveProducts(), leagueOf);
   // Order by the preferred league sequence, then alphabetically.
   return leagues.sort((a, b) => leagueRank(a.name) - leagueRank(b.name) || a.name.localeCompare(b.name));
+}
+
+// ---- Browse funnel: Clubs → Leagues → Club, and Nations → by region ----
+
+/** Club leagues only (every league except the "National Teams" bucket). */
+export async function listClubLeagues(): Promise<GroupCard[]> {
+  const leagues = await listLeagues();
+  return leagues.filter((l) => l.name !== "National Teams");
+}
+
+/** Club collections that belong to a given league slug (famous clubs first). */
+export async function clubsInLeague(slug: string): Promise<{ name: string; clubs: GroupCard[] }> {
+  const products = (await getActiveProducts()).filter((p) => {
+    const l = leagueOf(p);
+    return l && toSlug(l) === slug && !isCountry(collectionOf(p));
+  });
+  const clubs = group(products, collectionOf).sort(
+    (a, b) => clubRank(a.name) - clubRank(b.name) || a.name.localeCompare(b.name),
+  );
+  const name = products[0] ? leagueOf(products[0]) : slug;
+  return { name, clubs };
+}
+
+/** National-team collections grouped by continent/region. */
+export async function listNationsByRegion(): Promise<{ region: string; nations: GroupCard[] }[]> {
+  const products = (await getActiveProducts()).filter((p) => isCountry(collectionOf(p)));
+  const nations = group(products, collectionOf);
+  const byRegion = new Map<string, GroupCard[]>();
+  for (const n of nations) {
+    const region = regionOf(n.name);
+    (byRegion.get(region) ?? byRegion.set(region, []).get(region)!).push(n);
+  }
+  return [...byRegion.entries()]
+    .map(([region, list]) => ({ region, nations: list.sort((a, b) => a.name.localeCompare(b.name)) }))
+    .sort((a, b) => regionRank(a.region) - regionRank(b.region));
 }
 
 export async function productsInCollection(slug: string): Promise<{ name: string; items: Jersey[] }> {

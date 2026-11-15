@@ -563,5 +563,27 @@
     "ready": "Encomenda pronta",
     "delivered": "Entregue",
     "note": "Datas estimadas, não garantidas — atualizadas no envio."
+  },
+  "browse": {
+    "title": "Todas as Camisolas",
+    "lead": "",
+    "clubs": "Clubes",
+    "clubsLead": "Navega por liga e depois clube.",
+    "nations": "Seleções",
+    "nationsLead": "Navega por região.",
+    "leagues": "Ligas",
+    "regionsAll": "Todas as regiões",
+    "back": "Todas as camisolas",
+    "chooseLeague": "Escolhe uma liga",
+    "pickClub": "Escolhe um clube",
+    "regions": {
+      "Europe": "Europa",
+      "South America": "América do Sul",
+      "Africa": "África",
+      "North America": "América do Norte",
+      "Asia": "Ásia",
+      "Oceania": "Oceânia",
+      "Other": "Outras"
+    }
   }
 }

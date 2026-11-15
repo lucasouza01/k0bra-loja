@@ -79,6 +79,41 @@ export function nationRank(name: string): number {
   return i < 0 ? 999 : i;
 }
 
+// National-team "category": the continent/region a country belongs to, used to
+// group nations in the browse funnel (keyed by lowercased country word).
+export const NATION_REGION: Record<string, string> = {
+  portugal: "Europe", spain: "Europe", "españa": "Europe", espanha: "Europe", italy: "Europe", italia: "Europe",
+  germany: "Europe", deutschland: "Europe", france: "Europe", england: "Europe", netherlands: "Europe",
+  holland: "Europe", belgium: "Europe", croatia: "Europe", poland: "Europe", switzerland: "Europe", sweden: "Europe",
+  denmark: "Europe", wales: "Europe", scotland: "Europe", ireland: "Europe", austria: "Europe", serbia: "Europe",
+  turkey: "Europe", "türkiye": "Europe", greece: "Europe", russia: "Europe", ukraine: "Europe", czech: "Europe",
+  norway: "Europe", slovenia: "Europe", slovakia: "Europe", hungary: "Europe", romania: "Europe", bulgaria: "Europe",
+  finland: "Europe", iceland: "Europe",
+  brazil: "South America", brasil: "South America", argentina: "South America", uruguay: "South America",
+  colombia: "South America", chile: "South America", peru: "South America", ecuador: "South America",
+  paraguay: "South America", venezuela: "South America", bolivia: "South America",
+  morocco: "Africa", senegal: "Africa", nigeria: "Africa", ghana: "Africa", cameroon: "Africa",
+  "ivory coast": "Africa", egypt: "Africa", algeria: "Africa", tunisia: "Africa",
+  japan: "Asia", korea: "Asia", "saudi arabia": "Asia", qatar: "Asia", iran: "Asia", china: "Asia", australia: "Asia",
+  mexico: "North America", "méxico": "North America", usa: "North America", "united states": "North America",
+  canada: "North America", "costa rica": "North America", panama: "North America", jamaica: "North America",
+};
+
+export const REGION_ORDER = ["Europe", "South America", "Africa", "North America", "Asia", "Oceania", "Other"];
+export function regionRank(name: string): number {
+  const i = REGION_ORDER.indexOf(name);
+  return i < 0 ? 999 : i;
+}
+
+/** The continent/region category for a national team name (else "Other"). */
+export function regionOf(name: string): string {
+  const n = name.toLowerCase();
+  for (const [country, region] of Object.entries(NATION_REGION)) {
+    if (new RegExp(`(^|[^a-z])${escRe(country)}([^a-z]|$)`, "i").test(n)) return region;
+  }
+  return "Other";
+}
+
 function escRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

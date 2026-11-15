@@ -16,18 +16,18 @@ export function Footer({ logoGifUrl }: { logoGifUrl?: string | null }) {
   const linkCls = "text-sm text-on-ink-mute transition-colors hover:text-on-ink";
 
   return (
-    <footer className="band mt-24 bg-ink text-on-ink">
-      <Container className="py-14">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+    <footer className="band mt-16 bg-ink text-on-ink">
+      <Container className="py-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-xs">
-            <Wordmark size="lg" tone="light" />
-            <p className="mt-4 text-sm leading-relaxed text-on-ink-mute">
+            <Wordmark tone="light" />
+            <p className="mt-3 text-[13px] leading-relaxed text-on-ink-mute">
               {/* Brand line — intentionally English in every locale. */}
               Original football jerseys, designed in-house for the love of the game.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-x-14 gap-y-8">
+          <div className="flex flex-wrap gap-x-10 gap-y-6">
             <nav aria-label={t("columns.shop")}>
               <h2 className="eyebrow mb-4 text-on-ink-mute">{t("columns.shop")}</h2>
               <ul className="flex flex-col gap-2.5">
@@ -69,7 +69,7 @@ export function Footer({ logoGifUrl }: { logoGifUrl?: string | null }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-line-dark pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-3 border-t border-line-dark pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-xs text-on-ink-mute">© {year} K0bra. {t("rights")}</p>
           <LocaleSwitcher tone="light" />
         </div>
@@ -83,7 +83,7 @@ export function Footer({ logoGifUrl }: { logoGifUrl?: string | null }) {
         </div>
       ) : (
         <div className="overflow-hidden border-t border-line-dark" aria-hidden>
-          <p className="display select-none px-4 py-8 text-center text-[clamp(3rem,16vw,12rem)] leading-none text-on-ink/90">
+          <p className="display select-none px-4 py-5 text-center text-[clamp(2.25rem,11vw,7rem)] leading-none text-on-ink/90">
             K0BRA
           </p>
         </div>
