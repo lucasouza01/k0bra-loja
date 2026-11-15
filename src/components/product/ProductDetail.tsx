@@ -173,7 +173,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
       {/* Buy box */}
       <div>
-        <h1 className="text-4xl uppercase leading-tight text-ink sm:text-5xl [font-family:var(--font-engravier),serif]">{jersey.team}</h1>
+        <h1 className="display text-4xl text-ink sm:text-5xl">{jersey.team}</h1>
         <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
           {!hasKits && <>{tkit(jersey.kit)} · </>}
           {jersey.season ? <>{jersey.season} · </> : null}
