@@ -72,6 +72,13 @@ export function Footer() {
           <LocaleSwitcher tone="light" />
         </div>
       </Container>
+
+      {/* Oversized brand wordmark band (reference signature). */}
+      <div className="overflow-hidden border-t border-line-dark" aria-hidden>
+        <p className="display select-none px-4 py-8 text-center text-[clamp(3rem,16vw,12rem)] leading-none text-on-ink/90">
+          K0BRA
+        </p>
+      </div>
     </footer>
   );
 }

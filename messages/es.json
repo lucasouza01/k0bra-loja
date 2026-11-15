@@ -511,14 +511,12 @@
     "relatedNote": "Artículos relacionados de la misma categoría"
   },
   "promo": {
-    "label": "Código promocional",
-    "placeholder": "Código promocional",
-    "apply": "Aplicar",
-    "applying": "…",
-    "applied": "Código",
-    "remove": "Quitar",
-    "invalid": "Ese código no es válido.",
-    "discount": "Descuento"
+    "close": "Cerrar",
+    "codeLabel": "Tu código",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "applyNote": "Aplícalo en el pago",
+    "shopNow": "Comprar ahora"
   },
   "reviews": {
     "eyebrow": "Lo que dicen los clientes",

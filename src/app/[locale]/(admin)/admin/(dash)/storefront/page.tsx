@@ -4,7 +4,7 @@ import { listCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
-import { updateMediaAction } from "./actions";
+import { updateMediaAction, updatePromoAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Storefront" };
@@ -22,7 +22,7 @@ export default async function StorefrontPage({
     <>
       <PageHeader module={mod} />
 
-      {ok === "media" && <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>}
+      {(ok === "media" || ok === "promo") && <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>}
 
       {/* Photos / hero image */}
       <Panel title="Photos — hero & store images">
@@ -61,6 +61,66 @@ export default async function StorefrontPage({
           </button>
         </form>
       </Panel>
+
+      {/* Welcome-offer popup */}
+      <div className="mt-6">
+        <Panel title="Welcome offer popup">
+          <p className="mb-4 text-[12px] leading-relaxed text-faint">
+            A one-time popup shown to new visitors. It reveals a discount <strong>code</strong> to copy — it does not
+            collect email (the store has no email sending), so nothing is implied that can’t be delivered. Leave the
+            <strong> title empty</strong> to disable the popup. Use a code you created in the Discounts module.
+          </p>
+          <form action={updatePromoAction} className="max-w-md">
+            <label className="block">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+                Title <span className="text-faint">(empty = popup off)</span>
+              </span>
+              <input
+                name="promoPopupTitle"
+                defaultValue={settings.promoPopupTitle ?? ""}
+                maxLength={60}
+                placeholder="e.g. Unlock 10% off"
+                className="mt-2 h-11 w-full border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+            <label className="mt-4 block">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Subtext</span>
+              <textarea
+                name="promoPopupText"
+                defaultValue={settings.promoPopupText ?? ""}
+                maxLength={200}
+                rows={2}
+                placeholder="Join the drop list for early access to new kits."
+                className="mt-2 w-full border border-line-strong bg-card px-3 py-2 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+            <label className="mt-4 block">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+                Discount code <span className="text-faint">(must exist in Discounts)</span>
+              </span>
+              <input
+                name="promoPopupCode"
+                defaultValue={settings.promoPopupCode ?? ""}
+                maxLength={40}
+                placeholder="WELCOME10"
+                className="mt-2 h-11 w-full border border-line-strong bg-card px-3 font-mono text-sm uppercase tracking-[0.1em] text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+            <span className="mt-4 block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+              Image <span className="text-faint">(optional, shown beside the text)</span>
+            </span>
+            <div className="mt-2">
+              <ImageField name="promoPopupImageUrl" defaultValue={settings.promoPopupImageUrl ?? ""} />
+            </div>
+            <button
+              type="submit"
+              className="mt-4 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
+            >
+              Save popup
+            </button>
+          </form>
+        </Panel>
+      </div>
 
       <div className="mt-6">
         <Panel

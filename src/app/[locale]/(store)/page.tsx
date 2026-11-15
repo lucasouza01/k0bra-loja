@@ -9,9 +9,10 @@ import { RecentlyShipped } from "@/components/home/RecentlyShipped";
 import { OurStory } from "@/components/home/OurStory";
 import { Container } from "@/components/ui/Container";
 import { ReviewGallery } from "@/components/reviews/ReviewGallery";
+import { PromoPopup } from "@/components/marketing/PromoPopup";
 import { getHomeData } from "@/lib/home";
 import { getReviews } from "@/lib/reviews";
-import { getSetting } from "@/lib/settings";
+import { getSetting, getSettings } from "@/lib/settings";
 
 // Products come from the database, so render on request.
 export const dynamic = "force-dynamic";
@@ -26,11 +27,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getSetting("heroImageMobileUrl"),
     getReviews(12),
   ]);
-  const heroBadge = await getSetting("heroBadge");
+  const settings = await getSettings();
+  const heroBadge = settings.heroBadge ?? null;
 
   return (
     <>
       <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} badge={heroBadge} />
+
+      <PromoPopup
+        title={settings.promoPopupTitle ?? null}
+        text={settings.promoPopupText ?? null}
+        code={settings.promoPopupCode ?? null}
+        imageUrl={settings.promoPopupImageUrl ?? null}
+      />
 
       <CategoryPills />
 

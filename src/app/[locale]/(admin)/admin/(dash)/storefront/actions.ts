@@ -14,3 +14,16 @@ export async function updateMediaAction(formData: FormData) {
   revalidatePath("/admin/storefront");
   redirect("/admin/storefront?ok=media");
 }
+
+export async function updatePromoAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  // Welcome-offer popup. Leaving the title empty disables the popup entirely.
+  const promoPopupTitle = String(formData.get("promoPopupTitle") ?? "").trim().slice(0, 60);
+  const promoPopupText = String(formData.get("promoPopupText") ?? "").trim().slice(0, 200);
+  const promoPopupCode = String(formData.get("promoPopupCode") ?? "").trim().slice(0, 40).toUpperCase();
+  const promoPopupImageUrl = String(formData.get("promoPopupImageUrl") ?? "").trim();
+  await setSettings({ promoPopupTitle, promoPopupText, promoPopupCode, promoPopupImageUrl });
+  revalidatePath("/admin/storefront");
+  revalidatePath("/", "layout");
+  redirect("/admin/storefront?ok=promo");
+}
