@@ -18,6 +18,7 @@ export function ProductRail({
   viewAllLabel,
   tone = "paper",
   carousel = false,
+  tightTop = false,
 }: {
   eyebrow: string;
   title: string;
@@ -26,10 +27,17 @@ export function ProductRail({
   viewAllLabel?: string;
   tone?: "paper" | "cloud";
   carousel?: boolean;
+  tightTop?: boolean;
 }) {
   if (items.length === 0) return null;
   return (
-    <section className={cn("py-20", tone === "cloud" ? "border-y border-line bg-cloud" : "bg-paper")}>
+    <section
+      className={cn(
+        "pb-20",
+        tightTop ? "pt-8" : "pt-20",
+        tone === "cloud" ? "border-y border-line bg-cloud" : "bg-paper",
+      )}
+    >
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong/20 pb-5">
           <div>

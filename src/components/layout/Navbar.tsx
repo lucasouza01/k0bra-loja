@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/cn";
 import { NAV_LINKS } from "@/lib/nav";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
@@ -27,29 +26,11 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
   const t = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const cart = useCart();
   const bagCount = cartCount(cart);
 
-  // Transparent over the hero at the top of the page; gains a solid background
-  // once the page is scrolled (or the search panel is open) for legibility.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  const solid = scrolled || searchOpen;
-
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 transition-colors duration-300",
-        solid
-          ? "border-b border-line bg-paper/95 backdrop-blur"
-          : "bg-gradient-to-b from-black/55 via-black/20 to-transparent",
-      )}
-    >
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
       <Container>
         <div className="flex h-16 items-center gap-4">
           <div className="flex items-center gap-1">

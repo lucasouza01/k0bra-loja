@@ -34,18 +34,12 @@ export function Hero({
   const two = Boolean(a && b && a !== b);
   if (a) {
     return (
-      // Pull up under the (transparent) navbar so the image sits behind it.
-      <section className="band -mt-16 bg-ink text-on-ink">
+      <section className="band relative isolate overflow-hidden bg-ink text-on-ink">
         {/* Asymmetric image collage. */}
-        <div className={cn("grid h-[56vh] sm:h-[74vh]", two ? "grid-cols-5" : "grid-cols-1")}>
+        <div className={cn("grid h-[72vh] sm:h-[86vh]", two ? "grid-cols-5" : "grid-cols-1")}>
           <div className={cn("relative overflow-hidden", two && "col-span-3")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={a} alt="" className="h-full w-full object-cover" />
-            {badge && (
-              <span className="absolute left-4 top-4 inline-flex items-center rounded-full bg-paper/95 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink shadow-lg">
-                {badge}
-              </span>
-            )}
           </div>
           {two && (
             <div className="relative col-span-2 overflow-hidden border-l border-line-dark">
@@ -55,21 +49,30 @@ export function Hero({
           )}
         </div>
 
-        {/* Caption block: brand headline + catalog link. */}
-        <Container>
-          <div className="flex flex-col gap-5 py-9 sm:flex-row sm:items-end sm:justify-between sm:py-12">
-            <h1 className="display max-w-2xl text-on-ink text-[clamp(1.9rem,5.2vw,3.75rem)]">
-              Built for the love of the game.
-            </h1>
-            <Link
-              href="/jerseys"
-              className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-on-ink underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
-            >
-              {t("ctaPrimary")}
-              <span aria-hidden>→</span>
-            </Link>
-          </div>
-        </Container>
+        {/* Optional promo badge (admin-set). */}
+        {badge && (
+          <span className="absolute right-4 top-4 z-10 inline-flex items-center rounded-full bg-paper/95 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-ink shadow-lg sm:right-6 sm:top-6">
+            {badge}
+          </span>
+        )}
+
+        {/* Headline over the image — handwritten cursive, no solid block. */}
+        <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/25 to-transparent pt-28">
+          <Container>
+            <div className="pb-10 sm:pb-14">
+              <h1 className="text-white [font-family:var(--font-hand),cursive] text-[clamp(2.75rem,10vw,6rem)] font-semibold leading-[0.95] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
+                Built for the love of the game.
+              </h1>
+              <Link
+                href="/jerseys"
+                className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
+              >
+                {t("ctaPrimary")}
+                <span aria-hidden>→</span>
+              </Link>
+            </div>
+          </Container>
+        </div>
       </section>
     );
   }

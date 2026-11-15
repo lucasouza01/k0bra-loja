@@ -1,4 +1,4 @@
-import { Archivo, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono, Playfair_Display, Dancing_Script } from "next/font/google";
 
 /**
  * Brand typefaces, self-hosted at build time by `next/font`.
@@ -31,5 +31,13 @@ export const playfair = Playfair_Display({
   weight: ["500", "600", "700"],
   style: ["italic", "normal"],
   variable: "--font-fancy",
+  display: "swap",
+});
+
+/** Handwritten cursive script for the hero headline over the image. */
+export const handwriting = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-hand",
   display: "swap",
 });

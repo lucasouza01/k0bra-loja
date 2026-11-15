@@ -4,7 +4,6 @@ import { CategoryPills } from "@/components/home/CategoryPills";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
-import { EditorialBand } from "@/components/home/EditorialBand";
 import { RecentlyShipped } from "@/components/home/RecentlyShipped";
 import { OurStory } from "@/components/home/OurStory";
 import { Container } from "@/components/ui/Container";
@@ -50,15 +49,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         viewAllHref="/retro"
         viewAllLabel={t("retro.viewAll")}
         carousel
-      />
-
-      <ProductRail
-        eyebrow={t("modernClassics.eyebrow")}
-        title={t("modernClassics.title")}
-        items={d.modernClassics}
-        viewAllHref="/retro"
-        viewAllLabel={t("retro.viewAll")}
-        tone="cloud"
+        tightTop
       />
 
       <TeamCrests
@@ -75,14 +66,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         unit={t("nations.unit")}
         viewAllHref="/national-teams"
         viewAllLabel={t("nations.viewAll")}
-      />
-
-      <EditorialBand
-        eyebrow={t("band.eyebrow")}
-        title={t("band.title")}
-        body={t("band.body")}
-        ctaHref="/jerseys"
-        ctaLabel={t("band.cta")}
       />
 
       <ProductRail
