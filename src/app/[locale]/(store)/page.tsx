@@ -44,11 +44,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <CategoryPills />
 
       <ProductRail
+        eyebrow={t("retro.eyebrow")}
+        title={t("retro.title")}
+        items={d.retro}
+        viewAllHref="/retro"
+        viewAllLabel={t("retro.viewAll")}
+        carousel
+      />
+
+      <ProductRail
         eyebrow={t("modernClassics.eyebrow")}
         title={t("modernClassics.title")}
         items={d.modernClassics}
         viewAllHref="/retro"
         viewAllLabel={t("retro.viewAll")}
+        tone="cloud"
       />
 
       <TeamCrests
@@ -65,16 +75,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         unit={t("nations.unit")}
         viewAllHref="/national-teams"
         viewAllLabel={t("nations.viewAll")}
-      />
-
-      <ProductRail
-        eyebrow={t("retro.eyebrow")}
-        title={t("retro.title")}
-        items={d.retro}
-        viewAllHref="/retro"
-        viewAllLabel={t("retro.viewAll")}
-        tone="cloud"
-        carousel
       />
 
       <EditorialBand
