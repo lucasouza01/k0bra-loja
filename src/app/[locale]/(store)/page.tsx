@@ -49,7 +49,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           { key: "classic", href: "/clubs", items: d.featured.classic },
           { key: "retro", href: "/retro", items: d.featured.retro },
           { key: "national", href: "/national-teams", items: d.featured.national },
-          { key: "special", href: "/jerseys", items: d.featured.special },
+          { key: "windbreakers", href: "/windbreakers", items: d.featured.windbreakers },
         ]}
       />
 

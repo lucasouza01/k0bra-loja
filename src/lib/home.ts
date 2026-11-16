@@ -22,7 +22,7 @@ export type TeamCard = { name: string; slug: string; count: number; sample: Jers
 
 export type HomeData = {
   bestSellers: Jersey[];
-  featured: { classic: Jersey[]; retro: Jersey[]; national: Jersey[]; special: Jersey[] };
+  featured: { classic: Jersey[]; retro: Jersey[]; national: Jersey[]; windbreakers: Jersey[] };
   modernClassics: Jersey[];
   featuredClubs: TeamCard[];
   nations: TeamCard[];
@@ -84,7 +84,7 @@ export async function getHomeData(): Promise<HomeData> {
     classic: top8(all.filter((p) => year(p.title) >= 2022)),
     retro: top8(all.filter((p) => year(p.title) > 0 && year(p.title) <= 2023)),
     national: top8(all.filter(isNat)),
-    special: top8(all.filter((p) => /special|edition|collab|alternate|third|anniversary/i.test(p.title))),
+    windbreakers: top8(all.filter((p) => p.category === "windbreakers" || /jacket|windbreak|track ?top|tracksuit|hoodie|anorak/i.test(p.title))),
   };
 
   // "Modern classics": admin picks if any, else retro pieces from 2000 on.
