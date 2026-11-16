@@ -585,5 +585,25 @@
       "Oceania": "Oceânia",
       "Other": "Outras"
     }
+  },
+  "shopCollections": {
+    "heading": "Comprar por coleção",
+    "shopNow": "Comprar",
+    "retro": {
+      "title": "Retro",
+      "desc": "Equipamentos icónicos, de 2022 e anteriores"
+    },
+    "nations": {
+      "title": "Nacional",
+      "desc": "Todos os equipamentos das seleções"
+    },
+    "specials": {
+      "title": "Especial",
+      "desc": "Equipamentos alternativos, limitados e de colaboração"
+    },
+    "windbreakers": {
+      "title": "Corta-ventos",
+      "desc": "Casacos e outerwear"
+    }
   }
 }

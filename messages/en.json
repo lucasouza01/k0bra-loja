@@ -585,5 +585,25 @@
       "Oceania": "Oceania",
       "Other": "Other"
     }
+  },
+  "shopCollections": {
+    "heading": "Shop by collection",
+    "shopNow": "Shop now",
+    "retro": {
+      "title": "Retro",
+      "desc": "Iconic kits, 2022 and earlier"
+    },
+    "nations": {
+      "title": "National",
+      "desc": "Every national-team shirt"
+    },
+    "specials": {
+      "title": "Special",
+      "desc": "Alternate, limited & collab kits"
+    },
+    "windbreakers": {
+      "title": "Windbreakers",
+      "desc": "Jackets & outerwear"
+    }
   }
 }

@@ -585,5 +585,25 @@
       "Oceania": "Océanie",
       "Other": "Autres"
     }
+  },
+  "shopCollections": {
+    "heading": "Acheter par collection",
+    "shopNow": "Acheter",
+    "retro": {
+      "title": "Rétro",
+      "desc": "Maillots iconiques, 2022 et avant"
+    },
+    "nations": {
+      "title": "Nations",
+      "desc": "Tous les maillots de sélection"
+    },
+    "specials": {
+      "title": "Spécial",
+      "desc": "Maillots alternatifs, limités et collabs"
+    },
+    "windbreakers": {
+      "title": "Coupe-vent",
+      "desc": "Vestes et outerwear"
+    }
   }
 }

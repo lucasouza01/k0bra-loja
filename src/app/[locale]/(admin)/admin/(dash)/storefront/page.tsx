@@ -123,15 +123,14 @@ export default async function StorefrontPage({
               <ImageField name="browseNationsImageUrl" defaultValue={settings.browseNationsImageUrl ?? ""} />
             </div>
 
-            {/* Category cards under the hero */}
-            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Category cards (under the hero)</p>
-            <p className="mb-2 mt-1 text-[11px] text-faint">Cover photo per category. Empty = a sample product photo is used.</p>
+            {/* Collection cards ("Shop by collection") */}
+            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Shop-by-collection cards</p>
+            <p className="mb-2 mt-1 text-[11px] text-faint">Cover photo per collection. Empty = a sample product photo is used.</p>
             {[
-              { name: "catImgJerseys", label: "Jerseys" },
-              { name: "catImgWindbreakers", label: "Windbreakers" },
-              { name: "catImgClubs", label: "Clubs" },
-              { name: "catImgNational", label: "National Teams" },
               { name: "catImgRetro", label: "Retro" },
+              { name: "catImgNational", label: "National" },
+              { name: "catImgSpecials", label: "Special" },
+              { name: "catImgWindbreakers", label: "Windbreakers" },
             ].map((f) => (
               <div key={f.name} className="mt-3">
                 <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{f.label}</span>

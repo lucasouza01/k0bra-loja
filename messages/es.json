@@ -585,5 +585,25 @@
       "Oceania": "Oceanía",
       "Other": "Otras"
     }
+  },
+  "shopCollections": {
+    "heading": "Comprar por colección",
+    "shopNow": "Comprar",
+    "retro": {
+      "title": "Retro",
+      "desc": "Camisetas icónicas, de 2022 y anteriores"
+    },
+    "nations": {
+      "title": "Selecciones",
+      "desc": "Camisetas de todas las selecciones"
+    },
+    "specials": {
+      "title": "Especial",
+      "desc": "Equipaciones alternativas, limitadas y colaboraciones"
+    },
+    "windbreakers": {
+      "title": "Cortavientos",
+      "desc": "Chaquetas y outerwear"
+    }
   }
 }

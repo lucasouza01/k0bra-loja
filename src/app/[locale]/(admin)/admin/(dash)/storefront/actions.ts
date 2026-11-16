@@ -37,6 +37,7 @@ export async function updateHomeMediaAction(formData: FormData) {
     catImgClubs: str("catImgClubs"),
     catImgNational: str("catImgNational"),
     catImgRetro: str("catImgRetro"),
+    catImgSpecials: str("catImgSpecials"),
   });
   revalidatePath("/admin/storefront");
   revalidatePath("/", "layout");
