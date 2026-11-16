@@ -75,12 +75,15 @@ export async function getHomeData(): Promise<HomeData> {
   const retroAll = all.filter((p) => p.category === "retro");
 
   // "Featured now" tabs — up to 8 per tab, most-sold then most recent.
+  // Classic = 2022→now, Retro = 2023 and earlier (both clubs only — national
+  // teams have their own exclusive tab). Nations = only national-team shirts.
   const top8 = (arr: Jersey[]): Jersey[] =>
     [...arr].sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title)).slice(0, 8);
+  const isNat = (p: Jersey) => isCountry(collectionOf(p));
   const featured = {
-    classic: top8(all.filter((p) => p.category === "club")),
-    retro: top8(retroAll),
-    national: top8(all.filter((p) => p.category === "national")),
+    classic: top8(all.filter((p) => !isNat(p) && year(p.title) >= 2022)),
+    retro: top8(all.filter((p) => !isNat(p) && year(p.title) > 0 && year(p.title) <= 2023)),
+    national: top8(all.filter(isNat)),
     special: top8(all.filter((p) => /special|edition|collab|alternate|third|anniversary/i.test(p.title))),
   };
 
