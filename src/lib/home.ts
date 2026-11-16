@@ -36,6 +36,20 @@ function year(title: string): number {
   return m ? Number(m[0]) : 0;
 }
 
+/** Start year from a `season` string ("25/26" → 2025, "98/99" → 1998, "2023/24" → 2023). */
+function seasonStartYear(season: string | null | undefined): number {
+  const m = (season ?? "").match(/\d{2,4}/);
+  if (!m) return 0;
+  const raw = m[0];
+  let n = Number(raw);
+  if (raw.length <= 2) n = n <= 40 ? 2000 + n : 1900 + n;
+  return n;
+}
+/** A product's year: from its season field, else from the title. */
+function prodYear(p: Jersey): number {
+  return seasonStartYear(p.season) || year(p.title);
+}
+
 export async function getHomeData(): Promise<HomeData> {
   const [all, sales, homeCats] = await Promise.all([
     getActiveProducts(),
@@ -81,8 +95,8 @@ export async function getHomeData(): Promise<HomeData> {
     [...arr].sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title)).slice(0, 8);
   const isNat = (p: Jersey) => isCountry(collectionOf(p));
   const featured = {
-    classic: top8(all.filter((p) => year(p.title) >= 2022)),
-    retro: top8(all.filter((p) => year(p.title) > 0 && year(p.title) <= 2023)),
+    classic: top8(all.filter((p) => prodYear(p) >= 2022)),
+    retro: top8(all.filter((p) => prodYear(p) > 0 && prodYear(p) <= 2023)),
     national: top8(all.filter(isNat)),
     windbreakers: top8(all.filter((p) => /jacket|windbreak|track ?top|tracksuit|hoodie|anorak|coat|outerwear/i.test(p.title))),
   };
