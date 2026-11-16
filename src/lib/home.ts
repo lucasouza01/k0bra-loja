@@ -84,7 +84,7 @@ export async function getHomeData(): Promise<HomeData> {
     classic: top8(all.filter((p) => year(p.title) >= 2022)),
     retro: top8(all.filter((p) => year(p.title) > 0 && year(p.title) <= 2023)),
     national: top8(all.filter(isNat)),
-    windbreakers: top8(all.filter((p) => p.category === "windbreakers" || /jacket|windbreak|track ?top|tracksuit|hoodie|anorak/i.test(p.title))),
+    windbreakers: top8(all.filter((p) => /jacket|windbreak|track ?top|tracksuit|hoodie|anorak|coat|outerwear/i.test(p.title))),
   };
 
   // "Modern classics": admin picks if any, else retro pieces from 2000 on.
