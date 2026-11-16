@@ -50,9 +50,12 @@
     }
   },
   "featured": {
-    "eyebrow": "Most wanted",
-    "title": "Featured Jerseys",
-    "viewAll": "View all"
+    "heading": "Featured now",
+    "seeAll": "See all",
+    "classic": "Classic",
+    "retro": "Retro",
+    "national": "National",
+    "special": "Special"
   },
   "latest": {
     "eyebrow": "Just landed",

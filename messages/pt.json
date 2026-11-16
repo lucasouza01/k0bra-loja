@@ -50,9 +50,12 @@
     }
   },
   "featured": {
-    "eyebrow": "Mais procuradas",
-    "title": "Camisolas em Destaque",
-    "viewAll": "Ver tudo"
+    "heading": "Em destaque agora",
+    "seeAll": "Ver tudo",
+    "classic": "Clássico",
+    "retro": "Retro",
+    "national": "Nacional",
+    "special": "Especial"
   },
   "latest": {
     "eyebrow": "Acabadas de chegar",

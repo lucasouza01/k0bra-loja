@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
 import { CategoryPills } from "@/components/home/CategoryPills";
+import { FeaturedTabs } from "@/components/home/FeaturedTabs";
 import { ProductRail } from "@/components/home/ProductRail";
 import { TeamCrests } from "@/components/home/TeamCrests";
 import { NationsRail } from "@/components/home/NationsRail";
@@ -43,14 +44,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <CategoryPills />
 
-      <ProductRail
-        eyebrow={t("retro.eyebrow")}
-        title={t("retro.title")}
-        items={d.retro}
-        viewAllHref="/retro"
-        viewAllLabel={t("retro.viewAll")}
-        carousel
-        tightTop
+      <FeaturedTabs
+        tabs={[
+          { key: "classic", href: "/clubs", items: d.featured.classic },
+          { key: "retro", href: "/retro", items: d.featured.retro },
+          { key: "national", href: "/national-teams", items: d.featured.national },
+          { key: "special", href: "/jerseys", items: d.featured.special },
+        ]}
       />
 
       <FeatureBlock

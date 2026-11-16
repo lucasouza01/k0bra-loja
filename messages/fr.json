@@ -50,9 +50,12 @@
     }
   },
   "featured": {
-    "eyebrow": "Les plus demandés",
-    "title": "Maillots en Vedette",
-    "viewAll": "Tout voir"
+    "heading": "En vedette",
+    "seeAll": "Voir tout",
+    "classic": "Classique",
+    "retro": "Rétro",
+    "national": "Nations",
+    "special": "Spécial"
   },
   "latest": {
     "eyebrow": "Tout juste arrivés",

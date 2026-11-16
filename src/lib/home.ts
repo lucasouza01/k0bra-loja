@@ -22,6 +22,7 @@ export type TeamCard = { name: string; slug: string; count: number; sample: Jers
 
 export type HomeData = {
   bestSellers: Jersey[];
+  featured: { classic: Jersey[]; retro: Jersey[]; national: Jersey[]; special: Jersey[] };
   modernClassics: Jersey[];
   featuredClubs: TeamCard[];
   nations: TeamCard[];
@@ -72,6 +73,16 @@ export async function getHomeData(): Promise<HomeData> {
         ].slice(0, 8);
 
   const retroAll = all.filter((p) => p.category === "retro");
+
+  // "Featured now" tabs — up to 8 per tab, most-sold then most recent.
+  const top8 = (arr: Jersey[]): Jersey[] =>
+    [...arr].sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title)).slice(0, 8);
+  const featured = {
+    classic: top8(all.filter((p) => p.category === "club")),
+    retro: top8(retroAll),
+    national: top8(all.filter((p) => p.category === "national")),
+    special: top8(all.filter((p) => /special|edition|collab|alternate|third|anniversary/i.test(p.title))),
+  };
 
   // "Modern classics": admin picks if any, else retro pieces from 2000 on.
   const modernClassics = pinned("modernClassics").length
@@ -127,5 +138,5 @@ export async function getHomeData(): Promise<HomeData> {
     .sort((a, b) => b.count - a.count || nationRank(a.name) - nationRank(b.name))
     .slice(0, 6);
 
-  return { bestSellers, modernClassics, featuredClubs, nations, retro, specials, windbreakers };
+  return { bestSellers, featured, modernClassics, featuredClubs, nations, retro, specials, windbreakers };
 }

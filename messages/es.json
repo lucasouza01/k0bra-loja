@@ -50,9 +50,12 @@
     }
   },
   "featured": {
-    "eyebrow": "Las más buscadas",
-    "title": "Camisetas Destacadas",
-    "viewAll": "Ver todo"
+    "heading": "Destacados ahora",
+    "seeAll": "Ver todo",
+    "classic": "Clásico",
+    "retro": "Retro",
+    "national": "Selecciones",
+    "special": "Especial"
   },
   "latest": {
     "eyebrow": "Recién llegadas",
