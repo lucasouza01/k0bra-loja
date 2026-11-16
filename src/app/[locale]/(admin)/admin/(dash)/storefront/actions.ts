@@ -31,6 +31,12 @@ export async function updateHomeMediaAction(formData: FormData) {
     // All-jerseys funnel tiles (Clubs / Nations).
     browseClubsImageUrl: str("browseClubsImageUrl"),
     browseNationsImageUrl: str("browseNationsImageUrl"),
+    // Category cards under the hero.
+    catImgJerseys: str("catImgJerseys"),
+    catImgWindbreakers: str("catImgWindbreakers"),
+    catImgClubs: str("catImgClubs"),
+    catImgNational: str("catImgNational"),
+    catImgRetro: str("catImgRetro"),
   });
   revalidatePath("/admin/storefront");
   revalidatePath("/", "layout");
