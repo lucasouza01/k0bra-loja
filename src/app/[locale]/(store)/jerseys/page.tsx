@@ -47,16 +47,6 @@ export default async function JerseysBrowsePage({ params }: { params: Promise<{ 
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20" aria-hidden />
 
-              {/* Decorative bookmark mark (matches the reference; not interactive). */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
-                </svg>
-              </span>
-
               <h2 className="display relative z-10 p-6 text-3xl text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] sm:text-4xl">
                 {tile.label}
               </h2>
