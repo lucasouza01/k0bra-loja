@@ -49,6 +49,10 @@ model User {
   email        String   @unique
   passwordHash String
   name         String
+  /// Explicit consent to marketing email (win-back etc.). Transactional email
+  /// (account / order updates) never depends on this.
+  marketingOptIn Boolean @default(false)
+  locale       String   @default("en") // language the customer signed up in
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   orders       Order[]
@@ -104,8 +108,29 @@ model Order {
   carrier        String?
   notes          String?
   subtotalEur    Int
+  locale         String      @default("en") // language used at checkout (for emails)
+  stockDeducted  Boolean     @default(false) // stock already taken off for this order
+  paidAt         DateTime?
+  deliveredAt    DateTime?
   createdAt      DateTime    @default(now())
   items          OrderItem[]
+}
+
+/// One row per automated email attempt. (kind, refKey) is unique so the same
+/// automation never emails twice for the same event. `status` is "sent",
+/// "skipped" (no provider / automation off) or "failed".
+model EmailLog {
+  id        String   @id @default(cuid())
+  kind      String
+  refKey    String
+  to        String
+  subject   String
+  status    String
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@unique([kind, refKey])
+  @@index([createdAt])
 }
 
 model OrderItem {

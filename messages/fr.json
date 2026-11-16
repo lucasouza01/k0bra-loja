@@ -492,7 +492,8 @@
       "passwordShort": "Le mot de passe doit comporter au moins 8 caractères.",
       "emailExists": "Un compte existe déjà avec cet e-mail.",
       "generic": "Une erreur s'est produite. Réessayez."
-    }
+    },
+    "marketingOptIn": "Je souhaite recevoir des e-mails sur les nouveautés et offres (facultatif)."
   },
   "recent": {
     "eyebrow": "De la boutique",
@@ -608,6 +609,71 @@
     "windbreakers": {
       "title": "Coupe-vent",
       "desc": "Vestes et outerwear"
+    }
+  },
+  "emails": {
+    "common": {
+      "hi": "Bonjour {name},",
+      "order": "Commande {order}",
+      "size": "Taille",
+      "qty": "Qté",
+      "kit": "Tenue",
+      "print": "Flocage",
+      "subtotal": "Sous-total",
+      "discount": "Remise",
+      "total": "Total",
+      "shipTo": "Livraison à",
+      "shop": "Visiter la boutique",
+      "account": "Voir mes commandes",
+      "footer": "Vous recevez cet e-mail en raison de votre commande ou de votre compte K0bra.",
+      "unsubscribe": "Se désabonner des e-mails marketing",
+      "unsubscribed": "Vous êtes désabonné des e-mails marketing de K0bra."
+    },
+    "welcome": {
+      "subject": "Bienvenue chez K0bra",
+      "heading": "Bienvenue chez K0bra",
+      "body": "Votre compte est prêt. Connectez-vous à tout moment pour voir vos commandes et commander plus vite.",
+      "cta": "Accéder à mon compte"
+    },
+    "orderReceived": {
+      "subject": "Nous avons reçu votre commande {order}",
+      "heading": "Commande reçue",
+      "body": "Merci pour votre commande. Elle est enregistrée et en attente de paiement — rien n’a été débité en ligne. Nous vous contacterons pour la suite."
+    },
+    "paymentConfirmed": {
+      "subject": "Commande {order} confirmée — paiement reçu",
+      "heading": "Paiement reçu",
+      "body": "Merci — nous avons reçu votre paiement et votre commande est confirmée. Nous vous écrirons à nouveau lors de l’expédition."
+    },
+    "shipped": {
+      "subject": "Votre commande {order} a été expédiée",
+      "heading": "Votre commande est en route",
+      "body": "Bonne nouvelle — votre commande a été expédiée.",
+      "tracking": "Code de suivi",
+      "carrier": "Transporteur",
+      "noTracking": "Aucun code de suivi n’a été fourni pour cet envoi."
+    },
+    "delivered": {
+      "subject": "Votre commande {order} a été livrée",
+      "heading": "Livrée",
+      "body": "D’après nos informations, votre commande a été livrée. Nous espérons qu’elle vous plaît. En cas de souci, répondez à cet e-mail."
+    },
+    "abandoned": {
+      "subject": "Vous n’avez pas terminé votre commande",
+      "heading": "Encore en réflexion ?",
+      "body": "Votre commande {order} n’a pas été finalisée et rien n’a été débité. Les articles ci-dessous sont peut-être encore dans votre panier — vous pouvez finaliser à tout moment.",
+      "cta": "Retour au paiement"
+    },
+    "review": {
+      "subject": "Que pensez-vous de votre commande {order} ?",
+      "heading": "Donnez-nous votre avis",
+      "body": "Vous avez votre commande depuis quelques jours. Nous aimerions votre avis sincère — répondez à cet e-mail avec votre avis (une photo est la bienvenue). Avec votre accord, nous pourrions le mettre en avant dans la boutique."
+    },
+    "winback": {
+      "subject": "Cela fait un moment",
+      "heading": "Des nouveautés depuis votre dernière visite",
+      "body": "Cela fait un moment depuis votre dernière commande. Découvrez les nouveautés de la boutique.",
+      "cta": "Voir les nouveautés"
     }
   }
 }

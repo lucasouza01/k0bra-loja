@@ -78,6 +78,10 @@ export function AccountPortal() {
             <input name="password" type="password" autoComplete="new-password" minLength={8} required className={field} />
             <span className="font-sans text-[11px] normal-case tracking-normal text-faint">{t("passwordHint")}</span>
           </label>
+          <label className="flex items-start gap-2.5 font-sans text-[12px] normal-case leading-relaxed tracking-normal text-mute">
+            <input name="marketingOptIn" type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-current" />
+            <span>{t("marketingOptIn")}</span>
+          </label>
           {err(signUpState.error) && (
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{err(signUpState.error)}</p>
           )}

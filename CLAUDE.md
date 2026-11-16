@@ -162,9 +162,42 @@ from the session at checkout (guests stay null). `getUserOrders(userId)` filters
 strictly by id — never email — so accounts are isolated. Nav "Account" links to
 `/account` (redirects to the portal when logged out).
 
-**Still not built** (do not add unless asked): real payment processing, real
-carrier/shipping integration, email notifications (incl. email verification /
-password reset), admin management of customer accounts.
+**Still not built** (do not add unless asked): real carrier/shipping
+integration, SMS, certified invoicing, email verification / password reset,
+abandoned-*cart* recovery (the bag is browser-only), chatbot, back-in-stock
+alerts, birthday coupons, returns portal, admin management of customer accounts.
+
+## Automations & email
+
+`src/lib/automations.ts` is the single place for store automations (registry
+`AUTOMATIONS`, per-rule on/off via the `auto.<key>` Setting, managed in
+Admin → Automations with a live email log, "send test" and "run daily now").
+
+- **Email** goes through Resend over plain `fetch` (`src/lib/email/provider.ts`,
+  env `RESEND_API_KEY` + `EMAIL_FROM`). **Without a provider nothing is sent** —
+  each attempt is written to `EmailLog` as `skipped`, never faked. Templates in
+  `src/lib/email/templates.ts`; copy lives in the `emails` message namespace
+  (en/pt/es/fr) and is sent in the language stored on `Order.locale` /
+  `User.locale`.
+- **Exactly-once**: `dispatch()` claims the unique `(kind, refKey)` row in
+  `EmailLog` before sending, so replayed webhooks / repeated cron runs never
+  double-send; a failed send releases the claim so the next run retries.
+- **Event rules**: welcome (sign-up), order received (order placed with no
+  gateway), order & payment confirmation (order → PAID via
+  `markPaidByRevolutId` in the webhook or admin), shipped (+ tracking/carrier),
+  delivered, team new-order notice.
+- **Always change order status through `changeOrderStatus()`** (not a raw
+  update): it stamps `paidAt` / `deliveredAt`, syncs stock and fires the emails.
+- **Stock sync**: paid-like status → stock deducted per size once
+  (`Order.stockDeducted`); CANCELLED / REFUNDED → restored.
+- **Daily cron** `/api/cron/daily` (Vercel Cron, `vercel.json`, guarded by
+  `CRON_SECRET`): abandoned-checkout reminder (PENDING with a Revolut id, 1–72 h,
+  one per customer per week, skipped if they paid on a later attempt), review
+  request (5 days after DELIVERED), win-back (60 days, **only**
+  `User.marketingOptIn`, signed unsubscribe link → `/api/unsubscribe`), daily
+  sales + low-stock report to the team.
+- **Consent**: marketing email needs the explicit opt-in checkbox at sign-up;
+  transactional email never depends on it. DEMO orders never trigger anything.
 
 ## Backend, admin & database
 
@@ -257,7 +290,8 @@ password reset), admin management of customer accounts.
   didn't use.** Honest by design.
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
-  Claude-powered recommendations). `.env` is gitignored.
+  Claude-powered recommendations), `RESEND_API_KEY` / `EMAIL_FROM` / `SITE_URL` /
+  `CRON_SECRET` (email automations). `.env` is gitignored.
 
 ## Deployment (Vercel + Neon)
 

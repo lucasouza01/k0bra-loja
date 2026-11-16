@@ -14,6 +14,8 @@ import { createOrder, setOrderRevolutId } from "@/lib/orders";
 import { findActiveDiscount } from "@/lib/discounts";
 import { createRevolutOrder, revolutConfigured, revolutMode } from "@/lib/revolut";
 import { getCurrentUser } from "@/lib/user-auth";
+import { getLocale } from "next-intl/server";
+import { onOrderPlaced } from "@/lib/automations";
 
 export type PlaceOrderInput = {
   email: string;
@@ -117,10 +119,15 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     postal: input.postal.trim(),
     country: input.country.trim(),
     deliveryMethod: input.deliveryMethod,
+    locale: await getLocale().catch(() => "en"),
     discountCode: rule?.code ?? null,
     discountEur,
     items,
   });
+
+  // Order automations. Without a payment gateway this sends the "order
+  // received" email now; with one, the confirmation waits for the payment.
+  await onOrderPlaced(orderNumber);
 
   // When Revolut is configured, create a Merchant order for the authoritative
   // payable total and hand back the hosted checkout URL to redirect the

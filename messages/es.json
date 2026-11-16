@@ -492,7 +492,8 @@
       "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
       "emailExists": "Ya existe una cuenta con este correo.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "marketingOptIn": "Quiero recibir correos sobre novedades y ofertas (opcional)."
   },
   "recent": {
     "eyebrow": "De la tienda",
@@ -608,6 +609,71 @@
     "windbreakers": {
       "title": "Cortavientos",
       "desc": "Chaquetas y outerwear"
+    }
+  },
+  "emails": {
+    "common": {
+      "hi": "Hola {name},",
+      "order": "Pedido {order}",
+      "size": "Talla",
+      "qty": "Cant.",
+      "kit": "Equipación",
+      "print": "Estampado",
+      "subtotal": "Subtotal",
+      "discount": "Descuento",
+      "total": "Total",
+      "shipTo": "Envío a",
+      "shop": "Visitar la tienda",
+      "account": "Ver mis pedidos",
+      "footer": "Recibes este correo por tu pedido o tu cuenta en K0bra.",
+      "unsubscribe": "Cancelar correos de marketing",
+      "unsubscribed": "Has cancelado los correos de marketing de K0bra."
+    },
+    "welcome": {
+      "subject": "Bienvenido a K0bra",
+      "heading": "Bienvenido a K0bra",
+      "body": "Tu cuenta está lista. Inicia sesión cuando quieras para ver tus pedidos y comprar más rápido.",
+      "cta": "Ir a mi cuenta"
+    },
+    "orderReceived": {
+      "subject": "Hemos recibido tu pedido {order}",
+      "heading": "Pedido recibido",
+      "body": "Gracias por tu pedido. Está registrado y pendiente de pago — no se ha cobrado nada online. Te contactaremos sobre los siguientes pasos."
+    },
+    "paymentConfirmed": {
+      "subject": "Pedido {order} confirmado — pago recibido",
+      "heading": "Pago recibido",
+      "body": "Gracias — hemos recibido tu pago y tu pedido está confirmado. Te escribiremos de nuevo cuando se envíe."
+    },
+    "shipped": {
+      "subject": "Tu pedido {order} ha sido enviado",
+      "heading": "Tu pedido está en camino",
+      "body": "Buenas noticias — tu pedido ha sido enviado.",
+      "tracking": "Código de seguimiento",
+      "carrier": "Transportista",
+      "noTracking": "No se indicó código de seguimiento para este envío."
+    },
+    "delivered": {
+      "subject": "Tu pedido {order} fue entregado",
+      "heading": "Entregado",
+      "body": "Según nuestros registros, tu pedido ha sido entregado. Esperamos que te encante. Si algo no está bien, responde a este correo."
+    },
+    "abandoned": {
+      "subject": "No terminaste tu pedido",
+      "heading": "¿Aún lo estás pensando?",
+      "body": "Tu pedido {order} no se completó y no se cobró nada. Los artículos de abajo pueden seguir en tu bolsa — puedes terminar la compra cuando quieras.",
+      "cta": "Volver al pago"
+    },
+    "review": {
+      "subject": "¿Qué tal tu pedido {order}?",
+      "heading": "Cuéntanos qué te parece",
+      "body": "Ya tienes tu pedido desde hace unos días. Nos encantaría tu opinión sincera — responde a este correo con tu reseña (una foto es muy bienvenida). Con tu permiso, podríamos destacarla en la tienda."
+    },
+    "winback": {
+      "subject": "Ha pasado un tiempo",
+      "heading": "Novedades desde tu última visita",
+      "body": "Ha pasado un tiempo desde tu último pedido. Mira lo nuevo en la tienda.",
+      "cta": "Ver novedades"
     }
   }
 }

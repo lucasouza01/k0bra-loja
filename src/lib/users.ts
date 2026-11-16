@@ -24,10 +24,23 @@ function verifyPassword(password: string, stored: string): boolean {
 
 const normEmail = (e: string) => e.trim().toLowerCase();
 
-export async function createUser(input: { email: string; password: string; name: string }): Promise<PublicUser> {
+export async function createUser(input: {
+  email: string;
+  password: string;
+  name: string;
+  /** Explicit marketing-email consent given at sign-up (defaults to no). */
+  marketingOptIn?: boolean;
+  locale?: string;
+}): Promise<PublicUser> {
   await ensureSchema();
   const user = await prisma.user.create({
-    data: { email: normEmail(input.email), passwordHash: hashPassword(input.password), name: input.name.trim() },
+    data: {
+      email: normEmail(input.email),
+      passwordHash: hashPassword(input.password),
+      name: input.name.trim(),
+      marketingOptIn: input.marketingOptIn === true,
+      locale: input.locale || "en",
+    },
   });
   return { id: user.id, email: user.email, name: user.name };
 }

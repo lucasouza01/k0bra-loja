@@ -492,7 +492,8 @@
       "passwordShort": "A palavra-passe deve ter pelo menos 8 caracteres.",
       "emailExists": "Já existe uma conta com este email.",
       "generic": "Algo correu mal. Tenta novamente."
-    }
+    },
+    "marketingOptIn": "Quero receber emails sobre novidades e ofertas (opcional)."
   },
   "recent": {
     "eyebrow": "Da loja",
@@ -608,6 +609,71 @@
     "windbreakers": {
       "title": "Corta-ventos",
       "desc": "Casacos e outerwear"
+    }
+  },
+  "emails": {
+    "common": {
+      "hi": "Olá {name},",
+      "order": "Encomenda {order}",
+      "size": "Tamanho",
+      "qty": "Qtd",
+      "kit": "Equipamento",
+      "print": "Estampagem",
+      "subtotal": "Subtotal",
+      "discount": "Desconto",
+      "total": "Total",
+      "shipTo": "Envio para",
+      "shop": "Visitar a loja",
+      "account": "Ver as minhas encomendas",
+      "footer": "Recebes este email por causa da tua encomenda ou conta na K0bra.",
+      "unsubscribe": "Cancelar emails de marketing",
+      "unsubscribed": "Deixaste de receber emails de marketing da K0bra."
+    },
+    "welcome": {
+      "subject": "Bem-vindo à K0bra",
+      "heading": "Bem-vindo à K0bra",
+      "body": "A tua conta está pronta. Entra quando quiseres para ver as tuas encomendas e comprar mais depressa.",
+      "cta": "Ir para a minha conta"
+    },
+    "orderReceived": {
+      "subject": "Recebemos a tua encomenda {order}",
+      "heading": "Encomenda recebida",
+      "body": "Obrigado pela tua encomenda. Está registada e a aguardar pagamento — nada foi cobrado online. Vamos contactar-te sobre os próximos passos."
+    },
+    "paymentConfirmed": {
+      "subject": "Encomenda {order} confirmada — pagamento recebido",
+      "heading": "Pagamento recebido",
+      "body": "Obrigado — recebemos o teu pagamento e a encomenda está confirmada. Enviamos novo email quando for expedida."
+    },
+    "shipped": {
+      "subject": "A tua encomenda {order} foi enviada",
+      "heading": "A tua encomenda vai a caminho",
+      "body": "Boas notícias — a tua encomenda foi expedida.",
+      "tracking": "Código de rastreio",
+      "carrier": "Transportadora",
+      "noTracking": "Não foi indicado código de rastreio para este envio."
+    },
+    "delivered": {
+      "subject": "A tua encomenda {order} foi entregue",
+      "heading": "Entregue",
+      "body": "Segundo os nossos registos, a tua encomenda foi entregue. Esperamos que gostes. Se algo não estiver bem, responde a este email."
+    },
+    "abandoned": {
+      "subject": "Não terminaste a tua encomenda",
+      "heading": "Ainda a pensar?",
+      "body": "A tua encomenda {order} não foi concluída e nada foi cobrado. Os artigos abaixo podem ainda estar no teu saco — podes terminar a compra quando quiseres.",
+      "cta": "Voltar ao checkout"
+    },
+    "review": {
+      "subject": "O que achaste da encomenda {order}?",
+      "heading": "Diz-nos o que achaste",
+      "body": "Já tens a tua encomenda há alguns dias. Gostávamos de saber a tua opinião sincera — responde a este email com a tua avaliação (uma foto é muito bem-vinda). Com a tua autorização, podemos destacá-la na loja."
+    },
+    "winback": {
+      "subject": "Já lá vai algum tempo",
+      "heading": "Novidades desde a tua última visita",
+      "body": "Já passou algum tempo desde a tua última encomenda. Vê o que há de novo na loja.",
+      "cta": "Ver novidades"
     }
   }
 }

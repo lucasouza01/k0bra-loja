@@ -27,6 +27,8 @@ export type NewOrderInput = {
   postal: string;
   country: string;
   deliveryMethod: string;
+  /** Storefront language at checkout — used for the customer's order emails. */
+  locale?: string;
   /** Promo code applied (already re-validated server-side by the caller). */
   discountCode?: string | null;
   /** Amount discounted in euros (authoritative, computed server-side). */
@@ -66,6 +68,7 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
           postal: input.postal,
           country: input.country,
           deliveryMethod: input.deliveryMethod,
+          locale: input.locale || "en",
           subtotalEur: subtotal,
           items: {
             create: input.items.map((i) => ({
@@ -106,10 +109,6 @@ export async function getOrderByNumber(orderNumber: string) {
   return prisma.order.findUnique({ where: { orderNumber }, include: { items: true } });
 }
 
-export async function setOrderStatus(id: string, status: string) {
-  return prisma.order.update({ where: { id }, data: { status } });
-}
-
 export async function updateOrderMeta(
   id: string,
   meta: { trackingCode?: string | null; carrier?: string | null; notes?: string | null },
@@ -127,19 +126,6 @@ export async function updateOrderMeta(
 /** Attach a Revolut order id to one of our orders (by our order number). */
 export async function setOrderRevolutId(orderNumber: string, revolutOrderId: string) {
   return prisma.order.update({ where: { orderNumber }, data: { revolutOrderId } });
-}
-
-/**
- * Mark the order with this Revolut order id as PAID — only from PENDING, so a
- * replayed webhook can't move a shipped/cancelled order. Returns the updated
- * count (0 when no matching pending order).
- */
-export async function markOrderPaidByRevolutId(revolutOrderId: string): Promise<number> {
-  const res = await prisma.order.updateMany({
-    where: { revolutOrderId, status: "PENDING" },
-    data: { status: "PAID" },
-  });
-  return res.count;
 }
 
 export async function countOrders() {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { markOrderPaidByRevolutId } from "@/lib/orders";
+import { markPaidByRevolutId } from "@/lib/automations";
 import { getRevolutOrder, verifyRevolutWebhook } from "@/lib/revolut";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,9 @@ export async function POST(req: Request) {
     const remote = await getRevolutOrder(event.order_id);
     if (remote && (remote.state === "COMPLETED" || remote.state === "completed")) {
       await ensureSchema();
-      await markOrderPaidByRevolutId(event.order_id);
+      // Marks PAID atomically, then runs the paid automations once (stock
+      // deduction, confirmation email, team notification).
+      await markPaidByRevolutId(event.order_id);
     }
   }
 

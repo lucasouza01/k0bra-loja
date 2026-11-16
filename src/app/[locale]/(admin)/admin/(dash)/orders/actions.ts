@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { setOrderStatus, updateOrderMeta } from "@/lib/orders";
+import { updateOrderMeta } from "@/lib/orders";
+import { changeOrderStatus } from "@/lib/automations";
 import { getSession } from "@/lib/auth";
 import { ORDER_STATUSES } from "../_components/order-status";
 
@@ -12,7 +13,8 @@ export async function setStatusAction(id: string, formData: FormData) {
   if (!(await getSession())) redirect("/admin/login");
   const status = String(formData.get("status") ?? "PENDING");
   if (!(ORDER_STATUSES as readonly string[]).includes(status)) return;
-  await setOrderStatus(id, status);
+  // Status change + its automations (stock, customer emails).
+  await changeOrderStatus(id, status);
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/orders");
   redirect(`/admin/orders/${id}`);
@@ -22,7 +24,8 @@ export async function setStatusAction(id: string, formData: FormData) {
 export async function quickSetStatusAction(id: string, status: string) {
   if (!(await getSession())) redirect("/admin/login");
   if (!(ORDER_STATUSES as readonly string[]).includes(status)) return;
-  await setOrderStatus(id, status);
+  // Status change + its automations (stock, customer emails).
+  await changeOrderStatus(id, status);
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
 }

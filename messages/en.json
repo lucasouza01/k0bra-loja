@@ -492,7 +492,8 @@
       "passwordShort": "Password must be at least 8 characters.",
       "emailExists": "An account with this email already exists.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "marketingOptIn": "Email me about new drops and offers (optional)."
   },
   "recent": {
     "eyebrow": "From the shop",
@@ -608,6 +609,71 @@
     "windbreakers": {
       "title": "Windbreakers",
       "desc": "Jackets & outerwear"
+    }
+  },
+  "emails": {
+    "common": {
+      "hi": "Hi {name},",
+      "order": "Order {order}",
+      "size": "Size",
+      "qty": "Qty",
+      "kit": "Kit",
+      "print": "Print",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "total": "Total",
+      "shipTo": "Shipping to",
+      "shop": "Visit the store",
+      "account": "View your orders",
+      "footer": "You are receiving this email because of your order or account at K0bra.",
+      "unsubscribe": "Unsubscribe from marketing emails",
+      "unsubscribed": "You have been unsubscribed from K0bra marketing emails."
+    },
+    "welcome": {
+      "subject": "Welcome to K0bra",
+      "heading": "Welcome to K0bra",
+      "body": "Your account is ready. Sign in any time to see your orders and check out faster.",
+      "cta": "Go to my account"
+    },
+    "orderReceived": {
+      "subject": "We received your order {order}",
+      "heading": "Order received",
+      "body": "Thanks for your order. It is registered and awaiting payment — nothing has been charged online. We will contact you about the next steps."
+    },
+    "paymentConfirmed": {
+      "subject": "Order {order} confirmed — payment received",
+      "heading": "Payment received",
+      "body": "Thank you — we received your payment and your order is confirmed. We will email you again when it ships."
+    },
+    "shipped": {
+      "subject": "Your order {order} has shipped",
+      "heading": "Your order is on its way",
+      "body": "Good news — your order has been dispatched.",
+      "tracking": "Tracking code",
+      "carrier": "Carrier",
+      "noTracking": "A tracking code was not provided for this shipment."
+    },
+    "delivered": {
+      "subject": "Your order {order} was delivered",
+      "heading": "Delivered",
+      "body": "Our records show your order has been delivered. We hope you love it. If anything is not right, just reply to this email."
+    },
+    "abandoned": {
+      "subject": "You did not finish your order",
+      "heading": "Still thinking it over?",
+      "body": "Your order {order} was not completed and nothing was charged. The items below may still be in your bag — you can finish checking out any time.",
+      "cta": "Return to checkout"
+    },
+    "review": {
+      "subject": "How is your order {order}?",
+      "heading": "Tell us what you think",
+      "body": "You have had your order for a few days now. We would love your honest feedback — just reply to this email with your review (a photo is very welcome). With your permission we may feature it in the store."
+    },
+    "winback": {
+      "subject": "It has been a while",
+      "heading": "New kits since your last visit",
+      "body": "It has been some time since your last order. Take a look at what is new in the store.",
+      "cta": "See what is new"
     }
   }
 }
