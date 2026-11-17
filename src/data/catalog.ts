@@ -179,6 +179,35 @@ export function formatPrice(priceEur: number): string {
 }
 
 /** True when a valid sale price is set below the regular price. */
+/** The year a kit is from. Reads the `season` field first ("25/26" → 2025,
+ *  "98/99" → 1998, "2023/24" → 2023), falling back to a 4-digit year in the
+ *  title. Returns 0 when no year can be found (e.g. "Special"). */
+export function seasonStartYear(season: string | null | undefined): number {
+  const m = (season ?? "").match(/\d{2,4}/);
+  if (!m) return 0;
+  const raw = m[0];
+  let n = Number(raw);
+  if (raw.length <= 2) n = n <= 40 ? 2000 + n : 1900 + n; // "25"→2025, "98"→1998
+  return n;
+}
+export function jerseyYear(j: Pick<Jersey, "season" | "title">): number {
+  const fromSeason = seasonStartYear(j.season);
+  if (fromSeason) return fromSeason;
+  const m = j.title.match(/\b(19|20)\d{2}\b/);
+  return m ? Number(m[0]) : 0;
+}
+
+/** The cut-off: kits from BEFORE this year count as retro. */
+export const RETRO_BEFORE_YEAR = 2022;
+
+/** A kit is retro when it is explicitly tagged retro, or its year predates the
+ *  cut-off (everything before 2022). Year-less kits are not auto-retro. */
+export function isRetro(j: Pick<Jersey, "season" | "title" | "category">): boolean {
+  if (j.category === "retro") return true;
+  const y = jerseyYear(j);
+  return y > 0 && y < RETRO_BEFORE_YEAR;
+}
+
 export function isOnSale(j: Pick<Jersey, "priceEur" | "salePriceEur">): boolean {
   return typeof j.salePriceEur === "number" && j.salePriceEur > 0 && j.salePriceEur < j.priceEur;
 }

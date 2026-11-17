@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { productCategorySlugs, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
+import { isRetro, productCategorySlugs, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 
 /**
@@ -150,7 +150,8 @@ export async function getProductsForListing(slug: string): Promise<Jersey[]> {
     case "national-teams":
       return (await prisma.product.findMany({ where: { ...active, category: "national" }, orderBy: ORDER })).map(mapProduct);
     case "retro":
-      return (await prisma.product.findMany({ where: { ...active, category: "retro" }, orderBy: ORDER })).map(mapProduct);
+      // Retro = explicitly tagged retro OR any kit from before 2022 (by season).
+      return (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct).filter(isRetro);
     default:
       return [];
   }
