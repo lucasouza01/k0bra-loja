@@ -45,7 +45,7 @@ export async function CategoryPills() {
     <section className="bg-paper py-12 sm:py-16">
       <Container>
         <h2 className="text-2xl font-bold text-ink sm:text-3xl">{t("heading")}</h2>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {cards.map((c) => (
             <Link
               key={c.href + c.title}
