@@ -8,6 +8,7 @@ import {
   sanitizeShirtNumber,
   type Colorway,
 } from "@/data/catalog";
+import { patchLabelFor } from "@/data/patches";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createOrder, setOrderRevolutId } from "@/lib/orders";
@@ -81,13 +82,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     const surcharge = personalizationEur({ name, number });
     const base = effectivePrice(p); // sale price when on sale, else regular — from DB
     const kit = ["home", "away", "third", "fourth"].includes(i.kitChoice ?? "") ? i.kitChoice! : p.kit;
+    // Re-validate the chosen patch against what this shirt can actually carry
+    // (league / year-gated trophy), storing the real label — never a patch the
+    // team hadn't earned. An invalid choice falls back to no patch.
+    const patch = patchLabelFor({ title: p.title, season: p.season, collection: p.collection }, i.patch) ?? "No patch";
     return {
       productId: p.id,
       team: p.team,
       kit,
       season: p.season,
       size: i.size,
-      patch: i.patch,
+      patch,
       quantity: Math.max(1, Math.min(10, Math.round(i.quantity))),
       priceEur: base + surcharge, // authoritative price from DB + surcharge
       nameOnShirt: name || null,

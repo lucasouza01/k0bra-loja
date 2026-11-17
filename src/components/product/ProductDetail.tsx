@@ -16,7 +16,6 @@ import {
   formatPrice,
   galleryImages,
   isOnSale,
-  PATCH_OPTIONS,
   PERSONALIZATION_EUR,
   salePercent,
   SHIRT_NAME_MAX,
@@ -26,6 +25,7 @@ import {
   type Jersey,
   type PatchId,
 } from "@/data/catalog";
+import { patchesFor } from "@/data/patches";
 import { cn } from "@/lib/cn";
 
 type View = "front" | "back" | "detail";
@@ -39,6 +39,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const tcat = useTranslations("categories.items");
   const tpatch = useTranslations("patch");
 
+  const patchOptions = patchesFor(jersey);
   const [size, setSize] = useState<string | null>(null);
   const [patch, setPatch] = useState<PatchId>("none");
   const qty = 1;
@@ -254,26 +255,28 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
           {error && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t("selectSize")}</p>}
         </div>
 
-        {/* Patch */}
-        <div className="mt-6">
-          <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("patch")}</span>
-          <div className="flex flex-wrap gap-2">
-            {PATCH_OPTIONS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-pressed={patch === p.id}
-                onClick={() => setPatch(p.id)}
-                className={cn(
-                  "h-11 border px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors",
-                  patch === p.id ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink hover:bg-cloud",
-                )}
-              >
-                {tpatch(p.id)}
-              </button>
-            ))}
+        {/* Patch — real, year-gated options for this shirt (league / trophy). */}
+        {patchOptions.length > 1 && (
+          <div className="mt-6">
+            <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("patch")}</span>
+            <div className="flex flex-wrap gap-2">
+              {patchOptions.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={patch === p.id}
+                  onClick={() => setPatch(p.id)}
+                  className={cn(
+                    "h-11 border px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors",
+                    patch === p.id ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink hover:bg-cloud",
+                  )}
+                >
+                  {p.label ?? tpatch(p.id)}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Personalization */}
         <div className="mt-6">
