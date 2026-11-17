@@ -56,3 +56,10 @@ export const engravier = localFont({
   variable: "--font-engravier",
   display: "swap",
 });
+
+/** Universal Serif — display serif (self-hosted). */
+export const universalSerif = localFont({
+  src: "../assets/fonts/universal-serif.ttf",
+  variable: "--font-universal",
+  display: "swap",
+});

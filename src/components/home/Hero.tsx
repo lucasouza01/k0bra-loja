@@ -61,7 +61,7 @@ export function Hero({
         <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/25 to-transparent pt-28">
           <Container>
             <div className="pb-10 sm:pb-14">
-              <h1 className="display text-white text-[clamp(2.25rem,7vw,4rem)] leading-[0.95] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
+              <h1 className="text-white text-[clamp(2.25rem,7vw,4rem)] uppercase leading-[0.95] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] [font-family:var(--font-universal),serif]">
                 Built for the love
                 <br />
                 of the game.

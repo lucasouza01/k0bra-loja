@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { archivo, inter, jetbrainsMono, playfair, handwriting, propaganda, engravier } from "@/lib/fonts";
+import { archivo, inter, jetbrainsMono, playfair, handwriting, propaganda, engravier, universalSerif } from "@/lib/fonts";
 import "../globals.css";
 
 type LayoutParams = { params: Promise<{ locale: string }> };
@@ -35,7 +35,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${handwriting.variable} ${propaganda.variable} ${engravier.variable}`}
+      className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${handwriting.variable} ${propaganda.variable} ${engravier.variable} ${universalSerif.variable}`}
     >
       <head>
         {/* Set the theme before paint (no flash): stored choice, else the brand
