@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { DeliveryTimeline } from "./DeliveryTimeline";
 import { CartIcon } from "@/components/ui/Icons";
+import { WishlistButton } from "@/components/ui/WishlistButton";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { addToCart } from "@/cart/store";
 import {
@@ -97,7 +98,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
           <span className="px-2">/</span>
           <Link href={`/${CAT_SLUG[jersey.category]}`} className="hover:text-ink">{tcat(jersey.category)}</Link>
         </nav>
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-line bg-cloud">
+        <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-line bg-cloud">
           {onSale && (
             <div className="absolute left-3 top-3 z-10">
               <Badge tone="solid">{tprod("sale")} −{salePercent(jersey)}%</Badge>
@@ -134,7 +135,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                 aria-label={`${jersey.title} ${i + 1}`}
                 aria-pressed={i === imgIndex}
                 className={cn(
-                  "flex h-20 w-20 items-center justify-center overflow-hidden border bg-cloud transition-colors",
+                  "flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border bg-cloud transition-colors",
                   i === imgIndex ? "border-ink" : "border-line hover:border-line-strong",
                 )}
               >
@@ -239,7 +240,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                   title={out ? t("outOfStock") : undefined}
                   onClick={() => { setSize(s); setError(false); }}
                   className={cn(
-                    "h-11 min-w-12 border px-3 font-mono text-sm transition-colors",
+                    "h-11 min-w-12 rounded-full border px-4 font-mono text-sm transition-colors",
                     out
                       ? "cursor-not-allowed border-line text-faint line-through opacity-50"
                       : size === s
@@ -321,13 +322,20 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             {t("outOfStock")}
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={onAdd}
-            className="mt-8 inline-flex h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-base font-semibold text-on-ink shadow-[0_16px_38px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
-          >
-            <CartIcon width={20} height={20} /> {t("addToCart")}
-          </button>
+          <div className="mt-8 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="inline-flex h-16 flex-1 items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-base font-semibold text-on-ink shadow-[0_16px_38px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
+            >
+              <CartIcon width={20} height={20} /> {t("addToCart")}
+            </button>
+            <WishlistButton
+              id={jersey.id}
+              label={tprod("wishlist")}
+              className="h-16 w-16 shrink-0 rounded-full border-line-strong"
+            />
+          </div>
         )}
 
         {/* Accepted card brands */}

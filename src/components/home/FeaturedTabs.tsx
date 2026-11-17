@@ -27,15 +27,18 @@ export function FeaturedTabs({ tabs }: { tabs: FeaturedTab[] }) {
       <Container>
         <h2 className="text-2xl font-bold text-ink sm:text-3xl">{t("heading")}</h2>
 
-        <div className="no-scrollbar mt-5 flex gap-6 overflow-x-auto border-b border-line">
+        <div className="no-scrollbar mt-5 flex gap-2.5 overflow-x-auto pb-1">
           {shown.map((tab, i) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setActive(i)}
+              aria-pressed={i === active}
               className={cn(
-                "shrink-0 -mb-px border-b-2 pb-3 text-lg font-semibold transition-colors",
-                i === active ? "border-ink text-ink" : "border-transparent text-faint hover:text-mute",
+                "shrink-0 rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors",
+                i === active
+                  ? "border-ink bg-ink text-on-ink"
+                  : "border-line-strong bg-card text-ink hover:bg-cloud",
               )}
             >
               {t(tab.key)}

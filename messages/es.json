@@ -89,7 +89,9 @@
     "sale": "Oferta",
     "outOfStock": "Agotado",
     "viewProduct": "Ver producto",
-    "wishlist": "Guardar en favoritos"
+    "wishlist": "Guardar en favoritos",
+    "addToBag": "Añadir",
+    "added": "Añadido ✓"
   },
   "kit": {
     "home": "Local",
