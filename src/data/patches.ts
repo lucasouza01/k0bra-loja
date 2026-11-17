@@ -8,7 +8,7 @@
  */
 import { jerseyYear, type Jersey, type PatchId } from "./catalog";
 import { deriveCollection, isCountry, CLUB_LEAGUE } from "@/lib/taxonomy";
-import { CLUB_CONTINENTAL, NATION_WORLDCUP, WORLD_CUP_YEARS } from "./honours";
+import { CLUB_CONTINENTAL, CLUB_LEAGUE_FULL, NATION_WORLDCUP, TROPHY_RANK, WORLD_CUP_YEARS } from "./honours";
 
 export type PatchOption = {
   id: PatchId;
@@ -37,10 +37,14 @@ export function patchesFor(j: PatchInput): PatchOption[] {
     return options;
   }
 
-  const league = CLUB_LEAGUE[key];
+  const league = CLUB_LEAGUE_FULL[key] ?? CLUB_LEAGUE[key];
   if (league) options.push({ id: "local", label: league });
-  const cont = CLUB_CONTINENTAL[key];
-  if (cont && year > 0 && year >= cont.since) options.push({ id: "continental", label: cont.trophy });
+  // The most prestigious continental trophy the club had already won by this
+  // shirt's season (so e.g. Man City before 2022/23 gets no Champions League).
+  const won = (CLUB_CONTINENTAL[key] ?? [])
+    .filter((t) => year > 0 && year >= t.since)
+    .sort((a, b) => (TROPHY_RANK[b.trophy] ?? 0) - (TROPHY_RANK[a.trophy] ?? 0))[0];
+  if (won) options.push({ id: "continental", label: won.trophy });
   return options;
 }
 
