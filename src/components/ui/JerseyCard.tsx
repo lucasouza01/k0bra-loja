@@ -16,7 +16,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
   const out = jersey.stock <= 0;
 
   return (
-    <article className="group border border-line bg-cloud">
+    <article className="group bg-cloud">
       <Link href={href} aria-label={jersey.title} className="relative block aspect-[3/4] overflow-hidden focus-visible:outline-none">
         <ProductImage
           imageUrl={jersey.imageUrl}
