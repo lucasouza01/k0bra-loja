@@ -47,6 +47,10 @@ export type EmailOrder = {
     priceEur: number;
     nameOnShirt?: string | null;
     numberOnShirt?: string | null;
+    /** Real product photo (primary), shown as a thumbnail when present. */
+    imageUrl?: string | null;
+    /** Kit primary colour — used as the thumbnail fallback tint. */
+    color?: string | null;
   }[];
 };
 
@@ -111,7 +115,7 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
     const o = c.order;
     text.push(t("common.order", { order: o.orderNumber }));
     const rows: string[] = [
-      `<tr><td colspan="2" style="padding:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${FAINT};font-weight:700">${esc(
+      `<tr><td colspan="3" style="padding:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${FAINT};font-weight:700">${esc(
         t("common.order", { order: o.orderNumber }),
       )}</td></tr>`,
     ];
@@ -121,10 +125,17 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
       if (print) meta.push(`${t("common.print")} ${print}`);
       const line = formatPrice(i.priceEur * i.quantity);
       text.push(`- ${i.team} (${meta.join(", ")}) — ${line}`);
+      const thumbInner = i.imageUrl
+        ? `<img src="${esc(i.imageUrl)}" width="56" height="56" alt="" style="display:block;width:56px;height:56px;border-radius:14px;object-fit:cover" />`
+        : `<div style="width:56px;height:56px;border-radius:14px;background:${esc(i.color || SOFT)}"></div>`;
       rows.push(
-        `<tr><td style="padding:12px 0;border-top:1px solid ${LINE}"><div style="font-size:14px;color:${INK};font-weight:600">${esc(
-          i.team,
-        )}</div><div style="margin-top:3px;font-size:12px;color:${FAINT}">${esc(meta.join(" · "))}</div></td><td align="right" valign="top" style="padding:12px 0;border-top:1px solid ${LINE};font-size:14px;color:${INK};white-space:nowrap">${esc(line)}</td></tr>`,
+        `<tr>` +
+          `<td valign="top" style="padding:12px 14px 12px 0;border-top:1px solid ${LINE};width:56px">${thumbInner}</td>` +
+          `<td valign="middle" style="padding:12px 0;border-top:1px solid ${LINE}"><div style="font-size:14px;color:${INK};font-weight:600">${esc(
+            i.team,
+          )}</div><div style="margin-top:3px;font-size:12px;color:${FAINT}">${esc(meta.join(" · "))}</div></td>` +
+          `<td align="right" valign="middle" style="padding:12px 0;border-top:1px solid ${LINE};font-size:14px;color:${INK};white-space:nowrap">${esc(line)}</td>` +
+          `</tr>`,
       );
     }
     if (!c.hideTotals) {
@@ -137,7 +148,7 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
       totals.forEach(([label, value, strong], idx) => {
         text.push(`${label}: ${value}`);
         rows.push(
-          `<tr><td style="padding:${idx === 0 ? "12px 0 6px" : "6px 0"};${idx === 0 ? `border-top:2px solid ${INK};` : ""}font-size:${strong ? "15px" : "13px"};color:${strong ? INK : MUTE};font-weight:${strong ? 700 : 400}">${esc(label)}</td><td align="right" style="padding:${idx === 0 ? "12px 0 6px" : "6px 0"};${idx === 0 ? `border-top:2px solid ${INK};` : ""}font-size:${strong ? "15px" : "13px"};color:${INK};font-weight:${strong ? 700 : 400};white-space:nowrap">${esc(value)}</td></tr>`,
+          `<tr><td colspan="2" style="padding:${idx === 0 ? "12px 0 6px" : "6px 0"};${idx === 0 ? `border-top:2px solid ${INK};` : ""}font-size:${strong ? "15px" : "13px"};color:${strong ? INK : MUTE};font-weight:${strong ? 700 : 400}">${esc(label)}</td><td align="right" style="padding:${idx === 0 ? "12px 0 6px" : "6px 0"};${idx === 0 ? `border-top:2px solid ${INK};` : ""}font-size:${strong ? "15px" : "13px"};color:${INK};font-weight:${strong ? 700 : 400};white-space:nowrap">${esc(value)}</td></tr>`,
         );
       });
     }

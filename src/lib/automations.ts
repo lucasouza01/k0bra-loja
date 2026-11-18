@@ -127,7 +127,19 @@ async function safely(label: string, fn: () => Promise<unknown>) {
   }
 }
 
-function toEmailOrder(o: FullOrder): EmailOrder {
+async function toEmailOrder(o: FullOrder): Promise<EmailOrder> {
+  // Look up the primary product photo for each line so the email can show real
+  // thumbnails; items without a photo fall back to the kit's colour tile.
+  const ids = [...new Set(o.items.map((i) => i.productId).filter((v): v is string => Boolean(v)))];
+  const imageById = new Map<string, string | null>();
+  if (ids.length) {
+    try {
+      const products = await prisma.product.findMany({ where: { id: { in: ids } }, select: { id: true, imageUrl: true } });
+      for (const p of products) imageById.set(p.id, p.imageUrl);
+    } catch {
+      /* image lookup is best-effort — the email still sends without thumbnails */
+    }
+  }
   return {
     orderNumber: o.orderNumber,
     firstName: o.firstName,
@@ -146,6 +158,8 @@ function toEmailOrder(o: FullOrder): EmailOrder {
       priceEur: i.priceEur,
       nameOnShirt: i.nameOnShirt,
       numberOnShirt: i.numberOnShirt,
+      imageUrl: i.productId ? imageById.get(i.productId) ?? null : null,
+      color: (i.colorway as { primary?: string } | null)?.primary ?? null,
     })),
   };
 }
@@ -194,7 +208,7 @@ async function sendOrderEmail(
     heading: t(`${ns}.heading`),
     paragraphs,
     facts,
-    order: toEmailOrder(o),
+    order: await toEmailOrder(o),
     hideTotals: kind === "shipped" || kind === "delivered" || kind === "review-request",
   });
   return dispatch(kind, o.orderNumber, o.email, t(`${ns}.subject`, { order: o.orderNumber }), body);
@@ -208,7 +222,7 @@ async function notifyTeamNewOrder(o: FullOrder) {
     locale: "en",
     heading: `New order ${o.orderNumber}`,
     paragraphs: [`${o.firstName} ${o.lastName} (${o.email}) — ${total} — status ${o.status}.`],
-    order: toEmailOrder(o),
+    order: await toEmailOrder(o),
     cta: siteUrl() ? { label: "Open in admin", href: `${siteUrl()}/admin/orders/${o.id}` } : undefined,
   });
   await dispatch("admin-new-order", o.orderNumber, to, `New order ${o.orderNumber} — ${total}`, body);
@@ -366,7 +380,7 @@ async function jobAbandonedCheckout(now: number): Promise<Record<string, number>
       greetingName: o.firstName,
       heading: t("abandoned.heading"),
       paragraphs: [t("abandoned.body", { order: o.orderNumber })],
-      order: toEmailOrder(o),
+      order: await toEmailOrder(o),
       hideTotals: true,
       cta: { label: t("abandoned.cta"), href: storeLink(locale, "/checkout") },
     });
