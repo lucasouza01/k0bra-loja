@@ -66,13 +66,15 @@ export type EmailContent = {
 };
 
 const INK = "#141414";
-const MUTE = "#595953";
-const FAINT = "#8a897f";
-const LINE = "#e6e4dc";
-const PAPER = "#efede7"; // outer background (warm porcelain)
+const MUTE = "#6b6a63";
+const FAINT = "#9a988f";
+const LINE = "#eceae6";
+const PAPER = "#e8e6e3"; // soft light-grey app background
 const CARD = "#ffffff";
-const SOFT = "#f6f5f1"; // light panel (order summary)
+const SOFT = "#f5f4f1"; // light panel (order summary)
 const ON_INK = "#f3f1ea";
+const SHADOW = "0 12px 32px rgba(20,20,20,0.07)";
+const SOFT_SHADOW = "0 6px 18px rgba(20,20,20,0.05)";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 
 /** Build the HTML + plain-text bodies for one email. All dynamic text is escaped. */
@@ -140,7 +142,7 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
       });
     }
     body.push(
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 4px;background:${SOFT};border:1px solid ${LINE};border-radius:12px"><tr><td style="padding:20px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.join(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 4px;background:${SOFT};border:1px solid ${LINE};border-radius:18px;box-shadow:${SOFT_SHADOW}"><tr><td style="padding:22px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.join(
         "",
       )}</table></td></tr></table>`,
     );
@@ -159,9 +161,9 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
   if (c.cta) {
     text.push(`${c.cta.label}: ${c.cta.href}`, "");
     body.push(
-      `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 4px"><tr><td style="border-radius:999px;background:${INK}"><a href="${esc(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 4px"><tr><td style="border-radius:999px;background:${INK};box-shadow:${SOFT_SHADOW}" align="center"><a href="${esc(
         c.cta.href,
-      )}" style="display:inline-block;border-radius:999px;background:${INK};color:${ON_INK};text-decoration:none;font-family:${FONT};font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:15px 34px">${esc(
+      )}" style="display:block;border-radius:999px;background:${INK};color:${ON_INK};text-decoration:none;font-family:${FONT};font-size:14px;font-weight:700;letter-spacing:0.3px;padding:17px 34px">${esc(
         c.cta.label,
       )}</a></td></tr></table>`,
     );
@@ -196,19 +198,19 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
     `<!doctype html><html lang="${c.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
     `<body style="margin:0;padding:0;background:${PAPER};font-family:${FONT}">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:28px 14px">` +
-    `<table role="presentation" width="564" cellpadding="0" cellspacing="0" style="max-width:564px;width:100%;background:${CARD};border:1px solid ${LINE};border-radius:16px;overflow:hidden">` +
-    // Header
-    `<tr><td style="background:${INK};padding:26px 32px" align="center">` +
-    `<div style="font-size:24px;font-weight:800;letter-spacing:4px;color:${ON_INK}">K0BRA</div>` +
-    `<div style="margin-top:6px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#b4b2a8">Built for the love of the game</div>` +
+    `<table role="presentation" width="564" cellpadding="0" cellspacing="0" style="max-width:564px;width:100%;background:${CARD};border:1px solid ${LINE};border-radius:26px;overflow:hidden;box-shadow:${SHADOW}">` +
+    // Header — clean white top with the wordmark (app-style, no dark band)
+    `<tr><td style="padding:28px 32px 20px;border-bottom:1px solid ${LINE}" align="center">` +
+    `<div style="font-size:22px;font-weight:800;letter-spacing:4px;color:${INK}">K0BRA</div>` +
+    `<div style="margin-top:6px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:${FAINT}">Built for the love of the game</div>` +
     `</td></tr>` +
     // Content
-    `<tr><td style="padding:34px 32px 30px">` +
-    `<h1 style="margin:0 0 18px;font-size:23px;line-height:1.15;letter-spacing:-0.4px;color:${INK};text-transform:uppercase;font-weight:800">${esc(
+    `<tr><td style="padding:32px 32px 30px">` +
+    `<h1 style="margin:0 0 18px;font-size:22px;line-height:1.2;letter-spacing:-0.3px;color:${INK};font-weight:800">${esc(
       c.heading,
     )}</h1>${body.join("")}</td></tr>` +
     // Footer
-    `<tr><td style="padding:22px 32px;background:${SOFT};border-top:1px solid ${LINE}" align="center">` +
+    `<tr><td style="padding:24px 32px;background:${SOFT};border-top:1px solid ${LINE}" align="center">` +
     (navHtml ? `<p style="margin:0 0 12px">${navHtml}</p>` : "") +
     `<p style="margin:0;font-size:11px;line-height:1.6;color:${FAINT}">${esc(footer)}</p>` +
     subHtml +
