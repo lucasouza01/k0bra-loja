@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
+import { ensureSchema } from "./db-bootstrap";
 import type { Colorway } from "@/data/catalog";
 
 export type NewOrderItem = {
@@ -45,6 +46,7 @@ function genOrderNumber() {
  * are recorded as PENDING / unpaid so they can be managed in the dashboard.
  */
 export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: string }> {
+  await ensureSchema();
   const subtotal = input.items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
   // Discount is clamped to the subtotal so the recorded total can never be
   // negative, even if the caller passed an out-of-range amount.
@@ -98,14 +100,17 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
 }
 
 export async function listOrders() {
+  await ensureSchema();
   return prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
 }
 
 export async function getOrder(id: string) {
+  await ensureSchema();
   return prisma.order.findUnique({ where: { id }, include: { items: true } });
 }
 
 export async function getOrderByNumber(orderNumber: string) {
+  await ensureSchema();
   return prisma.order.findUnique({ where: { orderNumber }, include: { items: true } });
 }
 
@@ -113,6 +118,7 @@ export async function updateOrderMeta(
   id: string,
   meta: { trackingCode?: string | null; carrier?: string | null; notes?: string | null },
 ) {
+  await ensureSchema();
   return prisma.order.update({
     where: { id },
     data: {
@@ -125,13 +131,16 @@ export async function updateOrderMeta(
 
 /** Attach a Revolut order id to one of our orders (by our order number). */
 export async function setOrderRevolutId(orderNumber: string, revolutOrderId: string) {
+  await ensureSchema();
   return prisma.order.update({ where: { orderNumber }, data: { revolutOrderId } });
 }
 
 export async function countOrders() {
+  await ensureSchema();
   return prisma.order.count();
 }
 
 export async function listShippedOrders(limit = 6) {
+  await ensureSchema();
   return prisma.order.findMany({ where: { status: "SHIPPED" }, orderBy: { createdAt: "desc" }, take: limit, include: { items: true } });
 }

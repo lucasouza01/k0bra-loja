@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "./prisma";
+import { ensureSchema } from "./db-bootstrap";
 
 /**
  * Derived reporting, computed live from the orders in the database. Nothing here
@@ -10,7 +11,8 @@ import { prisma } from "./prisma";
 
 type OrderWithItems = Awaited<ReturnType<typeof listAll>>[number];
 
-function listAll() {
+async function listAll() {
+  await ensureSchema();
   return prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
 }
 

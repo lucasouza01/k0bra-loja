@@ -292,6 +292,7 @@ async function afterStatusChange(prev: string, o: FullOrder) {
 
 /** Change an order's status and run the automations tied to that transition. */
 export async function changeOrderStatus(id: string, status: string) {
+  await ensureSchema();
   const before = await prisma.order.findUnique({ where: { id } });
   if (!before) return null;
   if (before.status === status) return before;
@@ -313,6 +314,7 @@ export async function changeOrderStatus(id: string, status: string) {
  * a replayed webhook is a no-op) and run the paid automations once.
  */
 export async function markPaidByRevolutId(revolutOrderId: string): Promise<number> {
+  await ensureSchema();
   const res = await prisma.order.updateMany({
     where: { revolutOrderId, status: "PENDING" },
     data: { status: "PAID", paidAt: new Date() },
