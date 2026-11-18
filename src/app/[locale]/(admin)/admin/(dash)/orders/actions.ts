@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { ensureSchema } from "@/lib/db-bootstrap";
 import { updateOrderMeta } from "@/lib/orders";
 import { changeOrderStatus } from "@/lib/automations";
 import { getSession } from "@/lib/auth";
@@ -39,6 +40,7 @@ const DEMO_TAG = "DEMO";
  */
 export async function generateDemoOrdersAction() {
   if (!(await getSession())) redirect("/admin/login");
+  await ensureSchema();
   const products = await prisma.product.findMany({ where: { status: "active" }, take: 60 });
   if (products.length === 0) redirect("/admin/orders?demo=noproducts");
 
@@ -89,6 +91,7 @@ export async function generateDemoOrdersAction() {
 
 export async function clearDemoOrdersAction() {
   if (!(await getSession())) redirect("/admin/login");
+  await ensureSchema();
   await prisma.order.deleteMany({ where: { notes: DEMO_TAG } });
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
