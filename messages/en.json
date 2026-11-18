@@ -627,7 +627,8 @@
       "account": "View your orders",
       "footer": "You are receiving this email because of your order or account at K0bra.",
       "unsubscribe": "Unsubscribe from marketing emails",
-      "unsubscribed": "You have been unsubscribed from K0bra marketing emails."
+      "unsubscribed": "You have been unsubscribed from K0bra marketing emails.",
+      "help": "Help"
     },
     "welcome": {
       "subject": "Welcome to K0bra",

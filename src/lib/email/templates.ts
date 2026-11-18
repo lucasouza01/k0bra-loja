@@ -67,95 +67,154 @@ export type EmailContent = {
 
 const INK = "#141414";
 const MUTE = "#595953";
-const LINE = "#e2e0d8";
-const PAPER = "#f6f5f1";
+const FAINT = "#8a897f";
+const LINE = "#e6e4dc";
+const PAPER = "#efede7"; // outer background (warm porcelain)
+const CARD = "#ffffff";
+const SOFT = "#f6f5f1"; // light panel (order summary)
+const ON_INK = "#f3f1ea";
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 
 /** Build the HTML + plain-text bodies for one email. All dynamic text is escaped. */
 export function renderEmail(c: EmailContent): { html: string; text: string } {
   const t = emailT(c.locale);
   const text: string[] = [];
-  const html: string[] = [];
+  const body: string[] = [];
 
   if (c.greetingName) {
     const hi = t("common.hi", { name: c.greetingName });
     text.push(hi, "");
-    html.push(`<p style="margin:0 0 16px;font-size:15px;color:${INK}">${esc(hi)}</p>`);
+    body.push(`<p style="margin:0 0 14px;font-size:16px;line-height:1.5;color:${INK}">${esc(hi)}</p>`);
   }
   for (const p of c.paragraphs) {
     text.push(p, "");
-    html.push(`<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:${MUTE}">${esc(p)}</p>`);
+    body.push(`<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:${MUTE}">${esc(p)}</p>`);
   }
+
   if (c.facts?.length) {
-    html.push(`<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;font-size:14px">`);
+    body.push(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 4px;border-collapse:separate">`,
+    );
     for (const f of c.facts) {
       text.push(`${f.label}: ${f.value}`);
-      html.push(
-        `<tr><td style="padding:4px 16px 4px 0;color:${MUTE}">${esc(f.label)}</td><td style="padding:4px 0;color:${INK};font-weight:600">${esc(f.value)}</td></tr>`,
+      body.push(
+        `<tr><td style="padding:9px 0;border-bottom:1px solid ${LINE};font-size:13px;color:${MUTE}">${esc(f.label)}</td><td align="right" style="padding:9px 0;border-bottom:1px solid ${LINE};font-size:13px;color:${INK};font-weight:600">${esc(f.value)}</td></tr>`,
       );
     }
-    html.push(`</table>`);
+    body.push(`</table>`);
     text.push("");
   }
 
   if (c.order) {
     const o = c.order;
-    const title = t("common.order", { order: o.orderNumber });
-    text.push(title);
-    html.push(
-      `<p style="margin:8px 0 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${INK};font-weight:700">${esc(title)}</p>`,
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${LINE};font-size:14px">`,
-    );
+    text.push(t("common.order", { order: o.orderNumber }));
+    const rows: string[] = [
+      `<tr><td colspan="2" style="padding:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${FAINT};font-weight:700">${esc(
+        t("common.order", { order: o.orderNumber }),
+      )}</td></tr>`,
+    ];
     for (const i of o.items) {
       const print = [i.nameOnShirt, i.numberOnShirt].filter(Boolean).join(" ");
       const meta = [`${t("common.size")} ${i.size}`, `${t("common.kit")} ${i.kit}`, `${t("common.qty")} ${i.quantity}`];
       if (print) meta.push(`${t("common.print")} ${print}`);
       const line = formatPrice(i.priceEur * i.quantity);
       text.push(`- ${i.team} (${meta.join(", ")}) — ${line}`);
-      html.push(
-        `<tr><td style="padding:10px 0;border-bottom:1px solid ${LINE}"><div style="color:${INK};font-weight:600">${esc(i.team)}</div><div style="color:${MUTE};font-size:12px">${esc(meta.join(" · "))}</div></td><td align="right" style="padding:10px 0;border-bottom:1px solid ${LINE};color:${INK};white-space:nowrap">${esc(line)}</td></tr>`,
+      rows.push(
+        `<tr><td style="padding:12px 0;border-top:1px solid ${LINE}"><div style="font-size:14px;color:${INK};font-weight:600">${esc(
+          i.team,
+        )}</div><div style="margin-top:3px;font-size:12px;color:${FAINT}">${esc(meta.join(" · "))}</div></td><td align="right" valign="top" style="padding:12px 0;border-top:1px solid ${LINE};font-size:14px;color:${INK};white-space:nowrap">${esc(line)}</td></tr>`,
       );
     }
     if (!c.hideTotals) {
-      const rows: [string, string, boolean][] = [];
+      const totals: [string, string, boolean][] = [];
       if (o.discountEur > 0) {
-        rows.push([t("common.subtotal"), formatPrice(o.subtotalEur), false]);
-        rows.push([t("common.discount"), `−${formatPrice(o.discountEur)}`, false]);
+        totals.push([t("common.subtotal"), formatPrice(o.subtotalEur), false]);
+        totals.push([t("common.discount"), `−${formatPrice(o.discountEur)}`, false]);
       }
-      rows.push([t("common.total"), formatPrice(Math.max(0, o.subtotalEur - o.discountEur)), true]);
-      for (const [label, value, strong] of rows) {
+      totals.push([t("common.total"), formatPrice(Math.max(0, o.subtotalEur - o.discountEur)), true]);
+      totals.forEach(([label, value, strong], idx) => {
         text.push(`${label}: ${value}`);
-        html.push(
-          `<tr><td style="padding:8px 0;color:${strong ? INK : MUTE};font-weight:${strong ? 700 : 400}">${esc(label)}</td><td align="right" style="padding:8px 0;color:${INK};font-weight:${strong ? 700 : 400};white-space:nowrap">${esc(value)}</td></tr>`,
+        rows.push(
+          `<tr><td style="padding:${idx === 0 ? "12px 0 6px" : "6px 0"};${idx === 0 ? `border-top:2px solid ${INK};` : ""}font-size:${strong ? "15px" : "13px"};color:${strong ? INK : MUTE};font-weight:${strong ? 700 : 400}">${esc(label)}</td><td align="right" style="padding:${idx === 0 ? "12px 0 6px" : "6px 0"};${idx === 0 ? `border-top:2px solid ${INK};` : ""}font-size:${strong ? "15px" : "13px"};color:${INK};font-weight:${strong ? 700 : 400};white-space:nowrap">${esc(value)}</td></tr>`,
         );
-      }
+      });
+    }
+    body.push(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 4px;background:${SOFT};border:1px solid ${LINE};border-radius:12px"><tr><td style="padding:20px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.join(
+        "",
+      )}</table></td></tr></table>`,
+    );
+    if (!c.hideTotals) {
       const shipTo = `${o.firstName} ${o.lastName}`.trim() + `, ${o.address}, ${o.postal} ${o.city}, ${o.country}`;
       text.push("", `${t("common.shipTo")}: ${shipTo}`);
-      html.push(
-        `</table><p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:${MUTE}"><strong style="color:${INK}">${esc(t("common.shipTo"))}:</strong> ${esc(shipTo)}</p>`,
+      body.push(
+        `<p style="margin:14px 2px 0;font-size:13px;line-height:1.55;color:${MUTE}"><span style="display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${FAINT};font-weight:700">${esc(
+          t("common.shipTo"),
+        )}</span>${esc(shipTo)}</p>`,
       );
-    } else {
-      html.push(`</table>`);
     }
     text.push("");
   }
 
   if (c.cta) {
     text.push(`${c.cta.label}: ${c.cta.href}`, "");
-    html.push(
-      `<p style="margin:24px 0 0"><a href="${esc(c.cta.href)}" style="display:inline-block;background:${INK};color:${PAPER};text-decoration:none;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:14px 24px">${esc(c.cta.label)}</a></p>`,
+    body.push(
+      `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 4px"><tr><td style="border-radius:999px;background:${INK}"><a href="${esc(
+        c.cta.href,
+      )}" style="display:inline-block;border-radius:999px;background:${INK};color:${ON_INK};text-decoration:none;font-family:${FONT};font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:15px 34px">${esc(
+        c.cta.label,
+      )}</a></td></tr></table>`,
     );
   }
 
+  // Footer: quick links, brand line, unsubscribe, copyright.
+  const nav = [
+    { label: t("common.shop"), href: storeLink(c.locale, "/jerseys") },
+    { label: t("common.account"), href: storeLink(c.locale, "/account") },
+    { label: t("common.help"), href: storeLink(c.locale, "/faq") },
+  ].filter((l) => l.href);
+  const navHtml = nav
+    .map(
+      (l) =>
+        `<a href="${esc(l.href)}" style="color:${MUTE};text-decoration:none;font-size:11px;letter-spacing:1.5px;text-transform:uppercase">${esc(
+          l.label,
+        )}</a>`,
+    )
+    .join(`<span style="color:${LINE};padding:0 10px">·</span>`);
+
   const footer = t("common.footer");
   text.push("—", footer);
-  let footerHtml = esc(footer);
+  let subHtml = "";
   if (c.unsubscribeHref) {
     const u = t("common.unsubscribe");
     text.push(`${u}: ${c.unsubscribeHref}`);
-    footerHtml += ` <a href="${esc(c.unsubscribeHref)}" style="color:${MUTE}">${esc(u)}</a>`;
+    subHtml = `<p style="margin:10px 0 0"><a href="${esc(c.unsubscribeHref)}" style="color:${FAINT};font-size:11px">${esc(u)}</a></p>`;
   }
+  const year = new Date().getFullYear();
 
-  const doc = `<!doctype html><html lang="${c.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:${PAPER};font-family:Helvetica,Arial,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid ${LINE}"><tr><td style="background:${INK};padding:20px 28px;color:${PAPER};font-size:20px;font-weight:800;letter-spacing:1px">K0bra</td></tr><tr><td style="padding:28px"><h1 style="margin:0 0 18px;font-size:22px;line-height:1.2;color:${INK};text-transform:uppercase">${esc(c.heading)}</h1>${html.join("")}</td></tr><tr><td style="padding:18px 28px;border-top:1px solid ${LINE};font-size:11px;line-height:1.5;color:${MUTE}">${footerHtml}</td></tr></table></td></tr></table></body></html>`;
+  const doc =
+    `<!doctype html><html lang="${c.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
+    `<body style="margin:0;padding:0;background:${PAPER};font-family:${FONT}">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:28px 14px">` +
+    `<table role="presentation" width="564" cellpadding="0" cellspacing="0" style="max-width:564px;width:100%;background:${CARD};border:1px solid ${LINE};border-radius:16px;overflow:hidden">` +
+    // Header
+    `<tr><td style="background:${INK};padding:26px 32px" align="center">` +
+    `<div style="font-size:24px;font-weight:800;letter-spacing:4px;color:${ON_INK}">K0BRA</div>` +
+    `<div style="margin-top:6px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:#b4b2a8">Built for the love of the game</div>` +
+    `</td></tr>` +
+    // Content
+    `<tr><td style="padding:34px 32px 30px">` +
+    `<h1 style="margin:0 0 18px;font-size:23px;line-height:1.15;letter-spacing:-0.4px;color:${INK};text-transform:uppercase;font-weight:800">${esc(
+      c.heading,
+    )}</h1>${body.join("")}</td></tr>` +
+    // Footer
+    `<tr><td style="padding:22px 32px;background:${SOFT};border-top:1px solid ${LINE}" align="center">` +
+    (navHtml ? `<p style="margin:0 0 12px">${navHtml}</p>` : "") +
+    `<p style="margin:0;font-size:11px;line-height:1.6;color:${FAINT}">${esc(footer)}</p>` +
+    subHtml +
+    `<p style="margin:10px 0 0;font-size:11px;color:${FAINT}">© ${year} K0bra · k0bra.store</p>` +
+    `</td></tr>` +
+    `</table></td></tr></table></body></html>`;
 
   return { html: doc, text: text.join("\n") };
 }
