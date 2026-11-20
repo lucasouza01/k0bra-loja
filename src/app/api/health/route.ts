@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ensureSchema } from "@/lib/db-bootstrap";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -38,10 +39,28 @@ export async function GET() {
     },
   };
 
+  report.envVars = {
+    ...(report.envVars as Record<string, unknown>),
+    RESEND_API_KEY: Boolean(env.RESEND_API_KEY),
+    EMAIL_FROM: Boolean(env.EMAIL_FROM),
+    SITE_URL: Boolean(env.SITE_URL || env.NEXT_PUBLIC_SITE_URL),
+    CRON_SECRET: Boolean(env.CRON_SECRET),
+  };
+  report.node = process.version;
+
   // Try an actual DB round-trip.
   try {
     await prisma.$queryRaw`SELECT 1`;
     report.database = { connected: true };
+
+    // Run the runtime schema bootstrap and report whether it threw.
+    try {
+      await ensureSchema();
+      (report.database as Record<string, unknown>).schema = { applied: true };
+    } catch (e) {
+      (report.database as Record<string, unknown>).schema = { applied: false, error: redact(String(e)).slice(0, 400) };
+    }
+
     try {
       const products = await prisma.product.count();
       (report.database as Record<string, unknown>).productTable = { exists: true, products };
@@ -51,6 +70,14 @@ export async function GET() {
         note: "Tables not created yet — they are created automatically on the first store page load.",
         error: redact(String(e)).slice(0, 300),
       };
+    }
+
+    // Read one order the way the pages do — this surfaces a missing-column error.
+    try {
+      await prisma.order.findFirst({ select: { id: true, locale: true, stockDeducted: true, paidAt: true } });
+      (report.database as Record<string, unknown>).orderRead = { ok: true };
+    } catch (e) {
+      (report.database as Record<string, unknown>).orderRead = { ok: false, error: redact(String(e)).slice(0, 400) };
     }
   } catch (e) {
     report.database = {
