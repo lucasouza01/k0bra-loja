@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useCart } from "@/cart/useCart";
-import { applyPromo, removePromo } from "@/cart/store";
+import { applyPromo, removePromo, cartSubtotal } from "@/cart/store";
 import { applyPromoAction } from "@/app/[locale]/(store)/checkout/actions";
 import type { PromoType } from "@/data/catalog";
 import { cn } from "@/lib/cn";
@@ -16,26 +16,32 @@ import { cn } from "@/lib/cn";
  */
 export function PromoForm({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("promo");
-  const { promo } = useCart();
+  const state = useCart();
+  const { promo } = state;
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<null | "invalid" | "expired" | "usedUp" | "minSubtotal">(null);
 
   async function onApply() {
     const value = code.trim();
     if (!value) return;
     setBusy(true);
-    setError(false);
+    setError(null);
     try {
-      const res = await applyPromoAction(value);
+      const res = await applyPromoAction(value, cartSubtotal(state));
       if (res.ok) {
-        applyPromo({ code: res.rule.code, type: res.rule.type as PromoType, value: res.rule.value });
+        applyPromo({
+          code: res.rule.code,
+          type: res.rule.type as PromoType,
+          value: res.rule.value,
+          minSubtotalEur: res.rule.minSubtotalEur ?? null,
+        });
         setCode("");
       } else {
-        setError(true);
+        setError(res.reason);
       }
     } catch {
-      setError(true);
+      setError("invalid");
     } finally {
       setBusy(false);
     }
@@ -68,7 +74,7 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
           value={code}
           onChange={(e) => {
             setCode(e.target.value);
-            if (error) setError(false);
+            if (error) setError(null);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -90,7 +96,7 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
         </button>
       </div>
       {error && (
-        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t("invalid")}</p>
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t(error)}</p>
       )}
     </div>
   );

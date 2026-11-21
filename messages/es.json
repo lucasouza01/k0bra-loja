@@ -522,6 +522,17 @@
     "relatedNote": "Artículos relacionados de la misma categoría"
   },
   "promo": {
+    "label": "Código promocional",
+    "placeholder": "Código promocional",
+    "apply": "Aplicar",
+    "applying": "Aplicando…",
+    "applied": "Aplicado",
+    "remove": "Quitar",
+    "invalid": "Código no válido",
+    "discount": "Descuento",
+    "expired": "Este código ha caducado",
+    "usedUp": "Este código ya no está disponible",
+    "minSubtotal": "Total del pedido insuficiente para este código",
     "close": "Cerrar",
     "codeLabel": "Tu código",
     "copy": "Copiar",

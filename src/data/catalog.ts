@@ -110,7 +110,7 @@ export function inCategory(j: Pick<Jersey, "category" | "categories">, slug: str
 
 export type PromoType = "percentage" | "flat";
 /** A validated promo rule (client-safe; the authoritative check is server-side). */
-export type PromoRule = { code: string; type: PromoType; value: number };
+export type PromoRule = { code: string; type: PromoType; value: number; minSubtotalEur?: number | null };
 
 /**
  * Euro amount a promo takes off a given subtotal. Percentage → value% of the
@@ -120,6 +120,8 @@ export type PromoRule = { code: string; type: PromoType; value: number };
  */
 export function discountAmountEur(rule: PromoRule | null | undefined, subtotalEur: number): number {
   if (!rule || subtotalEur <= 0) return 0;
+  // Minimum-purchase gate: below the threshold the code yields no discount.
+  if (rule.minSubtotalEur && subtotalEur < rule.minSubtotalEur) return 0;
   const raw = rule.type === "percentage" ? Math.round((subtotalEur * rule.value) / 100) : rule.value;
   return Math.max(0, Math.min(raw, subtotalEur));
 }

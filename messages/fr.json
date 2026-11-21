@@ -522,6 +522,17 @@
     "relatedNote": "Articles liés de la même catégorie"
   },
   "promo": {
+    "label": "Code promo",
+    "placeholder": "Code promo",
+    "apply": "Appliquer",
+    "applying": "Application…",
+    "applied": "Appliqué",
+    "remove": "Retirer",
+    "invalid": "Code invalide",
+    "discount": "Remise",
+    "expired": "Ce code a expiré",
+    "usedUp": "Ce code n'est plus disponible",
+    "minSubtotal": "Total de commande insuffisant pour ce code",
     "close": "Fermer",
     "codeLabel": "Ton code",
     "copy": "Copier",

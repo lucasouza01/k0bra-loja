@@ -12,7 +12,7 @@ import { patchLabelFor } from "@/data/patches";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createOrder, setOrderRevolutId } from "@/lib/orders";
-import { findActiveDiscount } from "@/lib/discounts";
+import { findActiveDiscount, redeemDiscount, validatePromo, type PromoReason } from "@/lib/discounts";
 import { createRevolutOrder, revolutConfigured, revolutMode } from "@/lib/revolut";
 import { getCurrentUser } from "@/lib/user-auth";
 import { getLocale } from "next-intl/server";
@@ -105,7 +105,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   // discount from the authoritative subtotal — never trust an amount from the
   // client. An invalid/inactive code is silently ignored (no discount applied).
   const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
-  const rule = input.promoCode ? await findActiveDiscount(input.promoCode) : null;
+  const rule = input.promoCode ? await findActiveDiscount(input.promoCode, subtotal) : null;
   const discountEur = discountAmountEur(rule, subtotal);
   const payableEur = Math.max(0, subtotal - discountEur); // whole euros
 
@@ -129,6 +129,16 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     discountEur,
     items,
   });
+
+  // Count the redemption once the order exists (a used-up code is then rejected
+  // for the next customer). Best-effort — never block the order on it.
+  if (rule && discountEur > 0) {
+    try {
+      await redeemDiscount(rule.code);
+    } catch {
+      /* non-critical */
+    }
+  }
 
   // Order automations. Without a payment gateway this sends the "order
   // received" email now; with one, the confirmation waits for the payment.
@@ -187,8 +197,12 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
  */
 export async function applyPromoAction(
   code: string,
-): Promise<{ ok: true; rule: { code: string; type: string; value: number } } | { ok: false }> {
-  const rule = await findActiveDiscount(code ?? "");
-  if (!rule) return { ok: false };
-  return { ok: true, rule };
+  subtotalEur?: number,
+): Promise<
+  | { ok: true; rule: { code: string; type: string; value: number; minSubtotalEur?: number | null } }
+  | { ok: false; reason: PromoReason }
+> {
+  const res = await validatePromo(code ?? "", subtotalEur);
+  if (!res.ok) return { ok: false, reason: res.reason };
+  return { ok: true, rule: res.rule };
 }

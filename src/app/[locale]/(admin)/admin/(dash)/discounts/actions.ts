@@ -15,8 +15,26 @@ export async function createDiscountAction(formData: FormData) {
   if (!code || !Number.isFinite(value) || value <= 0) {
     redirect("/admin/discounts?error=invalid");
   }
+  // Optional conditions. Empty inputs → no condition (null).
+  const num = (k: string) => {
+    const n = Number(formData.get(k));
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  };
+  const endsRaw = String(formData.get("endsAt") ?? "").trim();
+  // A date input yields "YYYY-MM-DD"; treat it as the end of that day (UTC).
+  const endsAt = endsRaw ? new Date(`${endsRaw}T23:59:59Z`) : null;
+  const minSubtotalEur = num("minSubtotalEur");
+  const maxUses = num("maxUses");
   try {
-    await createDiscount({ code, type, value, active: true });
+    await createDiscount({
+      code,
+      type,
+      value,
+      active: true,
+      endsAt: endsAt && !Number.isNaN(endsAt.getTime()) ? endsAt : null,
+      minSubtotalEur,
+      maxUses,
+    });
   } catch (e) {
     // Duplicate code (unique constraint) → report it rather than crashing.
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {

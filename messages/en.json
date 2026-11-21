@@ -522,6 +522,17 @@
     "relatedNote": "Related items from the same category"
   },
   "promo": {
+    "label": "Promo code",
+    "placeholder": "Promo code",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "applied": "Applied",
+    "remove": "Remove",
+    "invalid": "Invalid code",
+    "discount": "Discount",
+    "expired": "This code has expired",
+    "usedUp": "This code is no longer available",
+    "minSubtotal": "Order total too low for this code",
     "close": "Close",
     "codeLabel": "Your code",
     "copy": "Copy",

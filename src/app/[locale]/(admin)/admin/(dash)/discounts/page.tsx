@@ -14,6 +14,26 @@ function fmtValue(type: string, value: number): string {
   return type === "percentage" ? `${value}%` : `€${value}`;
 }
 
+type DiscountRow = Awaited<ReturnType<typeof listDiscounts>>[number];
+
+/** Human-readable conditions attached to a code (min spend, usage, expiry). */
+function conditionsOf(d: DiscountRow): string[] {
+  const parts: string[] = [];
+  if (d.minSubtotalEur) parts.push(`min €${d.minSubtotalEur}`);
+  if (d.maxUses != null) parts.push(`${d.usedCount}/${d.maxUses} used`);
+  else if (d.usedCount > 0) parts.push(`${d.usedCount} used`);
+  if (d.endsAt) parts.push(`ends ${new Date(d.endsAt).toISOString().slice(0, 10)}`);
+  return parts;
+}
+
+/** Effective status: a code can be Active but expired or used up. */
+function statusOf(d: DiscountRow, now = Date.now()): { label: string; ok: boolean } {
+  if (!d.active) return { label: "Disabled", ok: false };
+  if (d.endsAt && now >= new Date(d.endsAt).getTime()) return { label: "Expired", ok: false };
+  if (d.maxUses != null && d.usedCount >= d.maxUses) return { label: "Used up", ok: false };
+  return { label: "Active", ok: true };
+}
+
 export default async function DiscountsPage({
   searchParams,
 }: {
@@ -22,7 +42,7 @@ export default async function DiscountsPage({
   const { error } = await searchParams;
   const mod = moduleBySlug("discounts")!;
   const discounts = await listDiscounts();
-  const active = discounts.filter((d) => d.active).length;
+  const active = discounts.filter((d) => statusOf(d).ok).length;
 
   return (
     <>
@@ -62,6 +82,20 @@ export default async function DiscountsPage({
                 <input name="value" type="number" min="1" required placeholder="10" className={input} />
               </label>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Min. subtotal €</span>
+                <input name="minSubtotalEur" type="number" min="1" placeholder="none" className={input} />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Max uses</span>
+                <input name="maxUses" type="number" min="1" placeholder="unlimited" className={input} />
+              </label>
+            </div>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Expiry date (optional)</span>
+              <input name="endsAt" type="date" className={input} />
+            </label>
             {error && (
               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b42318]">
                 {error === "duplicate" ? "That code already exists." : "Enter a code and a value above 0."}
@@ -82,20 +116,28 @@ export default async function DiscountsPage({
             <p className="py-8 text-center text-sm text-faint">No promo codes yet — create one on the left.</p>
           ) : (
             <ul className="divide-y divide-line">
-              {discounts.map((d) => (
+              {discounts.map((d) => {
+                const status = statusOf(d);
+                const conditions = conditionsOf(d);
+                return (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <span className="font-mono text-sm font-semibold text-ink">{d.code}</span>
-                    <span className="ml-3 font-mono text-[12px] text-mute">{fmtValue(d.type, d.value)} off</span>
+                    <div>
+                      <span className="font-mono text-sm font-semibold text-ink">{d.code}</span>
+                      <span className="ml-3 font-mono text-[12px] text-mute">{fmtValue(d.type, d.value)} off</span>
+                    </div>
+                    {conditions.length > 0 && (
+                      <p className="mt-0.5 font-mono text-[11px] text-faint">{conditions.join(" · ")}</p>
+                    )}
                   </div>
                   <div className="flex items-center gap-3">
                     <span
                       className={cn(
                         "inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]",
-                        d.active ? "bg-[#ecfdf3] text-[#067647]" : "bg-cloud text-mute",
+                        status.ok ? "bg-[#ecfdf3] text-[#067647]" : "bg-cloud text-mute",
                       )}
                     >
-                      {d.active ? "Active" : "Disabled"}
+                      {status.label}
                     </span>
                     <form action={toggleDiscountAction.bind(null, d.id, !d.active)}>
                       <button
@@ -115,7 +157,8 @@ export default async function DiscountsPage({
                     </form>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </Panel>

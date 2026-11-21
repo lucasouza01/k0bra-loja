@@ -61,13 +61,17 @@ model User {
 /// A promo / discount code. `type` is "percentage" (value = percent, e.g. 10)
 /// or "flat" (value = euros off). Validated server-side before it's honoured.
 model Discount {
-  id        String   @id @default(cuid())
-  code      String   @unique
-  type      String // "percentage" | "flat"
-  value     Int
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String    @id @default(cuid())
+  code           String    @unique
+  type           String // "percentage" | "flat"
+  value          Int
+  active         Boolean   @default(true)
+  endsAt         DateTime? // optional expiry — invalid on/after this instant
+  minSubtotalEur Int? // optional minimum cart subtotal (€) for the code to apply
+  maxUses        Int? // optional total-use cap across all orders
+  usedCount      Int       @default(0) // times redeemed on a placed order
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
 /// A customer review shown in the media gallery. `active` controls whether it
