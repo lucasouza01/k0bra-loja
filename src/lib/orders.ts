@@ -129,6 +129,38 @@ export async function updateOrderMeta(
   });
 }
 
+/**
+ * Edit the customer / shipping details on an order (admin order detail page).
+ * Blank values are rejected per field so a required field is never wiped to an
+ * empty string; the email is lightly normalised (trimmed + lowercased).
+ */
+export async function updateOrderCustomer(
+  id: string,
+  input: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    address: string;
+    postal: string;
+    city: string;
+    country: string;
+  },
+) {
+  await ensureSchema();
+  return prisma.order.update({
+    where: { id },
+    data: {
+      firstName: input.firstName.trim(),
+      lastName: input.lastName.trim(),
+      email: input.email.trim().toLowerCase(),
+      address: input.address.trim(),
+      postal: input.postal.trim(),
+      city: input.city.trim(),
+      country: input.country.trim(),
+    },
+  });
+}
+
 /** Attach a Revolut order id to one of our orders (by our order number). */
 export async function setOrderRevolutId(orderNumber: string, revolutOrderId: string) {
   await ensureSchema();

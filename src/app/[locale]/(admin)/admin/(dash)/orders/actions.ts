@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { updateOrderMeta } from "@/lib/orders";
+import { updateOrderMeta, updateOrderCustomer } from "@/lib/orders";
 import { changeOrderStatus } from "@/lib/automations";
 import { getSession } from "@/lib/auth";
 import { ORDER_STATUSES } from "../_components/order-status";
@@ -96,6 +96,28 @@ export async function clearDemoOrdersAction() {
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
   redirect("/admin/orders?demo=cleared");
+}
+
+export async function saveOrderCustomerAction(id: string, formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  const str = (k: string) => String(formData.get(k) ?? "").trim();
+  // Required fields: if any is blank, don't overwrite — just reload the page.
+  const fields = {
+    firstName: str("firstName"),
+    lastName: str("lastName"),
+    email: str("email"),
+    address: str("address"),
+    postal: str("postal"),
+    city: str("city"),
+    country: str("country"),
+  };
+  if (Object.values(fields).some((v) => v === "")) {
+    redirect(`/admin/orders/${id}?customer=missing`);
+  }
+  await updateOrderCustomer(id, fields);
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath("/admin/orders");
+  redirect(`/admin/orders/${id}?customer=saved`);
 }
 
 export async function saveOrderMetaAction(id: string, formData: FormData) {

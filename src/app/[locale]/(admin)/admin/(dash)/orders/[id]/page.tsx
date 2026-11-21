@@ -3,14 +3,21 @@ import { notFound } from "next/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { formatPrice, type Colorway } from "@/data/catalog";
 import { getOrder } from "@/lib/orders";
-import { setStatusAction, saveOrderMetaAction } from "../actions";
+import { setStatusAction, saveOrderMetaAction, saveOrderCustomerAction } from "../actions";
 import { ORDER_STATUSES, OrderStatusTag } from "../../_components/order-status";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Order" };
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ customer?: string }>;
+}) {
   const { id } = await params;
+  const { customer } = await searchParams;
   const order = await getOrder(id);
   if (!order) notFound();
 
@@ -113,14 +120,54 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
           <div>
             <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-ink">Customer</h2>
-            <dl className="mt-4 space-y-1 text-sm text-mute">
-              <dd className="text-ink">{order.firstName} {order.lastName}</dd>
-              <dd>{order.email}</dd>
-              <dd>{order.address}</dd>
-              <dd>{order.postal} {order.city}</dd>
-              <dd>{order.country}</dd>
-              <dd className="pt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Delivery: {order.deliveryMethod}</dd>
-            </dl>
+            {customer === "saved" && (
+              <p className="mt-3 border border-line bg-cloud px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+                Customer details saved.
+              </p>
+            )}
+            {customer === "missing" && (
+              <p className="mt-3 border border-line-strong px-3 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+                Not saved — all fields are required.
+              </p>
+            )}
+            <form action={saveOrderCustomerAction.bind(null, order.id)} className="mt-4 flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">First name</span>
+                  <input name="firstName" defaultValue={order.firstName} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Last name</span>
+                  <input name="lastName" defaultValue={order.lastName} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+                </label>
+              </div>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Email</span>
+                <input name="email" type="email" defaultValue={order.email} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Address</span>
+                <input name="address" defaultValue={order.address} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Postal code</span>
+                  <input name="postal" defaultValue={order.postal} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">City</span>
+                  <input name="city" defaultValue={order.city} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+                </label>
+              </div>
+              <label className="flex flex-col gap-1">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Country</span>
+                <input name="country" defaultValue={order.country} className="h-11 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink" />
+              </label>
+              <button type="submit" className="h-11 w-fit border border-line-strong px-5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-on-ink">
+                Save customer
+              </button>
+              <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Delivery: {order.deliveryMethod}</p>
+            </form>
           </div>
         </div>
       </div>
