@@ -158,6 +158,21 @@ export async function unpublishAllAction() {
   redirect("/admin/products");
 }
 
+/**
+ * Delete EVERY product (empties the storefront). Guarded by a typed
+ * confirmation ("DELETE") from the form so it can't fire by accident; also
+ * marks the catalogue initialised so the demo seed never reappears.
+ */
+export async function deleteAllProductsAction(formData: FormData) {
+  await guard();
+  const confirm = String(formData.get("confirm") ?? "").trim().toUpperCase();
+  if (confirm !== "DELETE") redirect("/admin/products?wipe=cancelled");
+  await deleteAllProducts();
+  revalidatePath("/admin/products");
+  revalidatePath("/admin");
+  redirect("/admin/products?wipe=done");
+}
+
 // ---- CSV import ----
 
 export type ImportState = { error: string | null; imported: number; errors: string[] };

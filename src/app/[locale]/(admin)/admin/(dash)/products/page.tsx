@@ -5,7 +5,7 @@ import { getAllProducts } from "@/lib/products";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { cn } from "@/lib/cn";
 import { PageHeader } from "../_components/ui";
-import { publishAllAction, unpublishAllAction } from "./actions";
+import { publishAllAction, unpublishAllAction, deleteAllProductsAction } from "./actions";
 
 const STATUS_CLS: Record<string, string> = {
   active: "bg-ink text-on-ink",
@@ -19,12 +19,14 @@ export const metadata = { title: "Admin — Products" };
 export default async function AdminProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; wipe?: string }>;
 }) {
   const all = await getAllProducts();
   const mod = moduleBySlug("products")!;
 
-  const q = ((await searchParams).q ?? "").trim();
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim();
+  const wipe = sp.wipe;
   const query = q.toLowerCase();
   const products = query
     ? all.filter((p) =>
@@ -69,6 +71,16 @@ export default async function AdminProductsPage({
           </div>
         }
       />
+      {wipe === "done" && (
+        <p className="mb-5 border border-line bg-cloud px-4 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+          All products deleted — the storefront is now empty.
+        </p>
+      )}
+      {wipe === "cancelled" && (
+        <p className="mb-5 border border-line-strong px-4 py-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+          Nothing deleted — type DELETE to confirm.
+        </p>
+      )}
       {/* Search */}
       <form method="get" className="mb-5 -mt-2 flex flex-wrap items-center gap-2">
         <input
@@ -175,6 +187,35 @@ export default async function AdminProductsPage({
             ))}
           </tbody>
         </table>
+      </div>
+
+      {/* Danger zone — empty the whole catalogue. */}
+      <div className="mt-10 border border-[#b4231f]/40 bg-[#fef3f2] p-5">
+        <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#b4231f]">Danger zone</h2>
+        <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-mute">
+          Delete <span className="font-semibold text-ink">all {all.length} products</span> and leave the storefront
+          empty. Orders keep their own copy of what was bought, so order history is unaffected. The demo jerseys will
+          not reappear. This cannot be undone — to restock, import a catalogue (Products → Import CSV).
+        </p>
+        <form action={deleteAllProductsAction} className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+              Type DELETE to confirm
+            </span>
+            <input
+              name="confirm"
+              autoComplete="off"
+              placeholder="DELETE"
+              className="h-9 w-40 border border-line-strong bg-card px-2 font-mono text-sm uppercase tracking-[0.1em] text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-[#b4231f]"
+            />
+          </label>
+          <button
+            type="submit"
+            className="h-9 bg-[#b4231f] px-4 font-mono text-[10px] uppercase tracking-[0.1em] text-white transition-opacity hover:opacity-90"
+          >
+            Delete all products
+          </button>
+        </form>
       </div>
     </>
   );
