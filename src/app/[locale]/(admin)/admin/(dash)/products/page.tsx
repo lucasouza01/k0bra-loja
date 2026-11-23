@@ -65,6 +65,16 @@ export default async function AdminProductsPage({
   };
   const photoLabel = (n: number) => (n === 0 ? "No photos" : n === 1 ? "1 photo" : `${n} photos`);
 
+  // Edit link that carries the current search + photo filter, so prev/next on
+  // the edit page walk this same filtered, grouped order.
+  const editHref = (pid: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (selected != null) params.set("photos", String(selected));
+    const s = params.toString();
+    return `/admin/products/${pid}${s ? `?${s}` : ""}`;
+  };
+
   return (
     <>
       <PageHeader
@@ -261,7 +271,7 @@ export default async function AdminProductsPage({
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/admin/products/${p.id}`} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 hover:text-mute">
+                      <Link href={editHref(p.id)} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 hover:text-mute">
                         Edit
                       </Link>
                     </td>
