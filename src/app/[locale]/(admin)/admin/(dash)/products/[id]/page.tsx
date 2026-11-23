@@ -86,16 +86,21 @@ export default async function EditProductPage({
           >
             Save changes
           </button>
-          {/* Provisional helper: swap the 2nd and 3rd photos (fix import order). */}
+          {/* Provisional helper: swap the 2nd and 3rd photos (saved immediately),
+              then jump to the next product in the current filter. */}
           <form action={swap}>
-            <input type="hidden" name="back" value={`/admin/products/${id}${suffix}`} />
+            <input
+              type="hidden"
+              name="back"
+              value={next ? editHref(next.id) : `/admin/products/${id}${suffix}`}
+            />
             <button
               type="submit"
               disabled={imageCount < 3}
-              title="Provisional: swap the 2nd and 3rd photos of this product"
+              title="Provisional: swap the 2nd and 3rd photos, save, and go to the next product"
               className="inline-flex h-9 items-center border border-dashed border-[#b4231f] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f] transition-colors hover:bg-[#fef3f2] disabled:cursor-not-allowed disabled:opacity-30"
             >
-              Swap img 2↔3
+              Swap 2↔3 &amp; next →
             </button>
           </form>
           {index >= 0 && (
