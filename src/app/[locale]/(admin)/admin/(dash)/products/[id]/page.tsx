@@ -4,7 +4,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { getAllProducts, getProductById } from "@/lib/products";
 import { listCategories } from "@/lib/categories";
 import { galleryImages } from "@/data/catalog";
-import { deleteProductAction, updateProductAction, swapImagesAction } from "../actions";
+import { deleteProductAction, updateProductAction, swapImagesAction, reorderImagesAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Edit product" };
@@ -28,6 +28,7 @@ export default async function EditProductPage({
   const update = updateProductAction.bind(null, id);
   const remove = deleteProductAction.bind(null, id);
   const swap = swapImagesAction.bind(null, id);
+  const reorder = reorderImagesAction.bind(null, id);
   const imageCount = (product.images ?? []).length;
   const cats = categories.filter((c) => c.kind === "base").map((c) => ({ slug: c.slug, label: c.label }));
 
@@ -101,6 +102,23 @@ export default async function EditProductPage({
               className="inline-flex h-9 items-center border border-dashed border-[#b4231f] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f] transition-colors hover:bg-[#fef3f2] disabled:cursor-not-allowed disabled:opacity-30"
             >
               Swap 2↔3 &amp; next →
+            </button>
+          </form>
+          {/* Provisional helper: reorder the first 6 photos to [1,4,2,5,3,6],
+              save, and jump to the next product in the current filter. */}
+          <form action={reorder}>
+            <input
+              type="hidden"
+              name="back"
+              value={next ? editHref(next.id) : `/admin/products/${id}${suffix}`}
+            />
+            <button
+              type="submit"
+              disabled={imageCount < 6}
+              title="Provisional: reorder the first 6 photos to 1,4,2,5,3,6 — save and go to the next product"
+              className="inline-flex h-9 items-center border border-dashed border-[#4f46e5] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#4f46e5] transition-colors hover:bg-[#eef2ff] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              Fix order 1·4·2·5·3·6 &amp; next →
             </button>
           </form>
           {index >= 0 && (

@@ -7,6 +7,7 @@ import {
   createProduct,
   deleteAllProducts,
   deleteProduct,
+  reorderProductImages,
   setAllProductsStatus,
   swapProductImages,
   updateProduct,
@@ -146,6 +147,19 @@ export async function updateProductAction(
 export async function swapImagesAction(id: string, formData: FormData) {
   await guard();
   await swapProductImages(id, 1, 2);
+  const back = String(formData.get("back") ?? `/admin/products/${id}`);
+  revalidatePath(`/admin/products/${id}`);
+  redirect(back.startsWith("/admin/products/") ? back : `/admin/products/${id}`);
+}
+
+/**
+ * Provisional helper: reorder a product's first 6 photos to [1,4,2,5,3,6]
+ * (0-based [0,3,1,4,2,5]) — 1st and 6th stay, 4th→2nd, 2nd→3rd, 5th→4th,
+ * 3rd→5th — then go to the next product (keeping the current filter).
+ */
+export async function reorderImagesAction(id: string, formData: FormData) {
+  await guard();
+  await reorderProductImages(id, [0, 3, 1, 4, 2, 5]);
   const back = String(formData.get("back") ?? `/admin/products/${id}`);
   revalidatePath(`/admin/products/${id}`);
   redirect(back.startsWith("/admin/products/") ? back : `/admin/products/${id}`);

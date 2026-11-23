@@ -243,6 +243,23 @@ export async function swapProductImages(id: string, i: number, j: number) {
   return prisma.product.update({ where: { id }, data: { images: imgs, imageUrl: imgs[0] ?? null } });
 }
 
+/**
+ * Reorder the leading images of a product's gallery by a permutation of 0-based
+ * indices (provisional admin helper). `perm[k]` is the OLD index that should end
+ * up at NEW position k. Any images not referenced by `perm` are kept after, in
+ * their original order. No-op when the gallery is too short for `perm`.
+ */
+export async function reorderProductImages(id: string, perm: number[]) {
+  const p = await prisma.product.findUnique({ where: { id }, select: { images: true } });
+  if (!p) return;
+  const imgs = [...(p.images ?? [])];
+  if (perm.some((i) => i < 0 || i >= imgs.length)) return; // not enough images → no-op
+  const lead = perm.map((i) => imgs[i]);
+  const rest = imgs.filter((_, i) => !perm.includes(i)); // trailing images, order kept
+  const next = [...lead, ...rest];
+  return prisma.product.update({ where: { id }, data: { images: next, imageUrl: next[0] ?? null } });
+}
+
 export async function deleteProduct(id: string) {
   return prisma.product.delete({ where: { id } });
 }
