@@ -109,7 +109,16 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
                             {o.status}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-right font-mono text-ink">{formatPrice(o.subtotalEur)}</td>
+                        <td className="px-4 py-4 text-right font-mono text-ink">
+                          {o.discountEur > 0 ? (
+                            <span className="flex flex-col items-end">
+                              <span className="text-[11px] text-faint line-through">{formatPrice(o.subtotalEur)}</span>
+                              <span>{formatPrice(Math.max(0, o.subtotalEur - o.discountEur))}</span>
+                            </span>
+                          ) : (
+                            formatPrice(o.subtotalEur)
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

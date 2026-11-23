@@ -107,7 +107,7 @@ export default async function AdminOrdersPage({
                 <th className="px-4 py-3 font-medium">Order</th>
                 <th className="px-4 py-3 font-medium">Customer</th>
                 <th className="px-4 py-3 font-medium">Items</th>
-                <th className="px-4 py-3 font-medium">Subtotal</th>
+                <th className="px-4 py-3 font-medium">Paid total</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium"></th>
@@ -119,7 +119,16 @@ export default async function AdminOrdersPage({
                   <td className="px-4 py-3 font-mono text-ink">{o.orderNumber}</td>
                   <td className="px-4 py-3 text-ink">{o.firstName} {o.lastName}</td>
                   <td className="px-4 py-3 text-mute">{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
-                  <td className="px-4 py-3 font-mono text-ink">{formatPrice(o.subtotalEur)}</td>
+                  <td className="px-4 py-3 font-mono text-ink">
+                    {o.discountEur > 0 ? (
+                      <span className="flex items-baseline gap-1.5">
+                        <span className="text-[11px] text-faint line-through">{formatPrice(o.subtotalEur)}</span>
+                        <span>{formatPrice(Math.max(0, o.subtotalEur - o.discountEur))}</span>
+                      </span>
+                    ) : (
+                      formatPrice(o.subtotalEur)
+                    )}
+                  </td>
                   <td className="px-4 py-3"><OrderStatusSelect id={o.id} status={o.status} /></td>
                   <td className="px-4 py-3 font-mono text-[11px] text-faint">{new Date(o.createdAt).toISOString().slice(0, 10)}</td>
                   <td className="px-4 py-3 text-right">
