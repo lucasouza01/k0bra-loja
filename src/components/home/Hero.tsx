@@ -94,9 +94,6 @@ export function Hero({
               <br />
               game.
             </h1>
-            <p className="mt-7 max-w-md text-base leading-relaxed text-on-ink-mute sm:text-lg">
-              {t("supporting")}
-            </p>
             <div className="mt-9 flex flex-wrap items-center gap-6">
               <Button href="/jerseys" size="lg" variant="onDark">
                 {t("ctaPrimary")}
