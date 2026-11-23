@@ -229,6 +229,20 @@ export async function updateProduct(id: string, input: ProductInput) {
   return prisma.product.update({ where: { id }, data: toData(input) });
 }
 
+/**
+ * Swap two images in a product's gallery by index (provisional admin helper,
+ * e.g. to fix the order of imported photos). No-op when an index is out of
+ * range. Keeps imageUrl pointing at the first image.
+ */
+export async function swapProductImages(id: string, i: number, j: number) {
+  const p = await prisma.product.findUnique({ where: { id }, select: { images: true } });
+  if (!p) return;
+  const imgs = [...(p.images ?? [])];
+  if (i < 0 || j < 0 || i >= imgs.length || j >= imgs.length || i === j) return;
+  [imgs[i], imgs[j]] = [imgs[j], imgs[i]];
+  return prisma.product.update({ where: { id }, data: { images: imgs, imageUrl: imgs[0] ?? null } });
+}
+
 export async function deleteProduct(id: string) {
   return prisma.product.delete({ where: { id } });
 }

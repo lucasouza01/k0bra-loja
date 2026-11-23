@@ -8,6 +8,7 @@ import {
   deleteAllProducts,
   deleteProduct,
   setAllProductsStatus,
+  swapProductImages,
   updateProduct,
   upsertProductBySlug,
   type ProductInput,
@@ -135,6 +136,19 @@ export async function updateProductAction(
   revalidatePath("/admin/inventory");
   revalidatePath(`/admin/products/${id}`);
   return { error: null, saved: true };
+}
+
+/**
+ * Provisional helper: swap a product's 2nd and 3rd images (0-based indices
+ * 1 and 2), then return to the same edit page (keeping the current filter via
+ * the "back" field). Used to fix the photo order of imported products.
+ */
+export async function swapImagesAction(id: string, formData: FormData) {
+  await guard();
+  await swapProductImages(id, 1, 2);
+  const back = String(formData.get("back") ?? `/admin/products/${id}`);
+  revalidatePath(`/admin/products/${id}`);
+  redirect(back.startsWith("/admin/products/") ? back : `/admin/products/${id}`);
 }
 
 export async function deleteProductAction(id: string) {

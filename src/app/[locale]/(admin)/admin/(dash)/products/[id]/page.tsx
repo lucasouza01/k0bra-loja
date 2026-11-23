@@ -4,7 +4,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { getAllProducts, getProductById } from "@/lib/products";
 import { listCategories } from "@/lib/categories";
 import { galleryImages } from "@/data/catalog";
-import { deleteProductAction, updateProductAction } from "../actions";
+import { deleteProductAction, updateProductAction, swapImagesAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Edit product" };
@@ -27,6 +27,8 @@ export default async function EditProductPage({
 
   const update = updateProductAction.bind(null, id);
   const remove = deleteProductAction.bind(null, id);
+  const swap = swapImagesAction.bind(null, id);
+  const imageCount = (product.images ?? []).length;
   const cats = categories.filter((c) => c.kind === "base").map((c) => ({ slug: c.slug, label: c.label }));
 
   // Rebuild the SAME ordered view as the Products list so prev/next walk the
@@ -84,6 +86,18 @@ export default async function EditProductPage({
           >
             Save changes
           </button>
+          {/* Provisional helper: swap the 2nd and 3rd photos (fix import order). */}
+          <form action={swap}>
+            <input type="hidden" name="back" value={`/admin/products/${id}${suffix}`} />
+            <button
+              type="submit"
+              disabled={imageCount < 3}
+              title="Provisional: swap the 2nd and 3rd photos of this product"
+              className="inline-flex h-9 items-center border border-dashed border-[#b4231f] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f] transition-colors hover:bg-[#fef3f2] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              Swap img 2↔3
+            </button>
+          </form>
           {index >= 0 && (
             <span className="font-mono text-[11px] text-faint">
               {index + 1} / {ordered.length}
