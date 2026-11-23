@@ -2,17 +2,8 @@ import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { getSetting, setSettings } from "./settings";
 import { isRetro, productCategorySlugs, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
-
-/**
- * Setting flag: once the catalogue has been initialised (seeded on a fresh DB,
- * or found already-populated), we never auto-seed again — so an intentionally
- * emptied store (admin "Delete all products") stays empty instead of the demo
- * jerseys reappearing on the next cold start.
- */
-const CATALOG_INITIALISED = "catalogInitialised";
 
 /**
  * Make the database usable on first read, with no build-time DB dependency and
@@ -48,11 +39,8 @@ async function ensureSeeded() {
   if (!readyPromise) {
     readyPromise = (async () => {
       await ensureSchema();
-      // Once initialised, never auto-seed again (keeps an emptied store empty).
-      if (await getSetting(CATALOG_INITIALISED)) return;
       const count = await prisma.product.count();
       if (count === 0) await seedAll();
-      await setSettings({ [CATALOG_INITIALISED]: "1" });
     })().catch((e) => {
       readyPromise = null; // allow retry on next request if it failed
       throw e;
@@ -248,10 +236,7 @@ export async function deleteProduct(id: string) {
 /** Remove every product (used by the "replace catalog" import option). Orders
  * are unaffected — OrderItem keeps its own snapshot and a nullable productId. */
 export async function deleteAllProducts() {
-  const res = await prisma.product.deleteMany({});
-  // Mark the catalogue initialised so an emptied store never re-seeds the demo.
-  await setSettings({ [CATALOG_INITIALISED]: "1" });
-  return res;
+  return prisma.product.deleteMany({});
 }
 
 /** Bulk-set the status of every product (e.g. publish/unpublish all at once). */
