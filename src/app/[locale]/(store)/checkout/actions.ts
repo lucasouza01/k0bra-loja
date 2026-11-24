@@ -6,7 +6,7 @@ import {
   personalizationEur,
   sanitizeShirtName,
   sanitizeShirtNumber,
-  shippingEurFor,
+  shippingCentsFor,
   type Colorway,
 } from "@/data/catalog";
 import { patchLabelFor } from "@/data/patches";
@@ -108,10 +108,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
   const rule = input.promoCode ? await findActiveDiscount(input.promoCode, subtotal) : null;
   const discountEur = discountAmountEur(rule, subtotal);
-  // Shipping is authoritative here — free over the threshold or with a
+  // Shipping is authoritative here (in cents) — free over the threshold or with a
   // free-shipping coupon, never trusted from the client.
-  const shippingEur = shippingEurFor(input.deliveryMethod, subtotal, !!rule?.freeShipping);
-  const payableEur = Math.max(0, subtotal - discountEur) + shippingEur; // whole euros
+  const shippingCents = shippingCentsFor(input.deliveryMethod, subtotal, !!rule?.freeShipping);
+  const payableCents = Math.max(0, subtotal - discountEur) * 100 + shippingCents;
 
   // Link the order to the signed-in customer (if any) — read from the session
   // cookie server-side, never trusted from the client — so it shows in their
@@ -131,7 +131,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     locale: await getLocale().catch(() => "en"),
     discountCode: rule?.code ?? null,
     discountEur,
-    shippingEur,
+    shippingEur: shippingCents, // column stores the cents value
     items,
   });
 
@@ -160,7 +160,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       const proto = h.get("x-forwarded-proto") ?? "https";
       const origin = host ? `${proto}://${host}` : "";
       const rev = await createRevolutOrder({
-        amountMinor: payableEur * 100,
+        amountMinor: payableCents,
         currency: "EUR",
         orderNumber,
         redirectUrl: `${origin}/checkout/complete?order=${encodeURIComponent(orderNumber)}`,

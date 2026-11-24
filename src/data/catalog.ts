@@ -118,22 +118,30 @@ export type PromoRule = {
   freeShipping?: boolean | null;
 };
 
-/** Shipping fees (whole euros). Free automatically over FREE_SHIPPING_OVER. */
-export const SHIPPING_EUR = { standard: 5, express: 10 } as const;
+/** Shipping fees in CENTS (products are whole euros; shipping can carry cents).
+ *  Free automatically over FREE_SHIPPING_OVER euros. The stored Order.shippingEur
+ *  column holds this cents value. */
+export const SHIPPING_CENTS = { standard: 490, express: 790 } as const;
 export const FREE_SHIPPING_OVER = 90;
-export type DeliveryMethod = keyof typeof SHIPPING_EUR;
+export type DeliveryMethod = keyof typeof SHIPPING_CENTS;
 
-/** Shipping charged for a delivery method — 0 when over the free threshold or a
- *  free-shipping coupon applies. `merchandiseSubtotal` is the pre-discount total. */
-export function shippingEurFor(method: string, merchandiseSubtotal: number, freeShippingCoupon = false): number {
+/** Shipping charged (in cents) for a delivery method — 0 when over the free
+ *  threshold or a free-shipping coupon applies. `merchandiseSubtotal` is euros. */
+export function shippingCentsFor(method: string, merchandiseSubtotal: number, freeShippingCoupon = false): number {
   if (freeShippingCoupon || merchandiseSubtotal >= FREE_SHIPPING_OVER) return 0;
   const m: DeliveryMethod = method === "express" ? "express" : "standard";
-  return SHIPPING_EUR[m];
+  return SHIPPING_CENTS[m];
 }
 
-/** Authoritative order total = (subtotal − discount, floored at 0) + shipping. */
+/** Authoritative order total in euros = (subtotal − discount, ≥0) + shipping.
+ *  `shippingEur` here is the stored cents value, so it is divided by 100. */
 export function orderTotalEur(o: { subtotalEur: number; discountEur: number; shippingEur?: number | null }): number {
-  return Math.max(0, o.subtotalEur - o.discountEur) + (o.shippingEur ?? 0);
+  return Math.max(0, o.subtotalEur - o.discountEur) + (o.shippingEur ?? 0) / 100;
+}
+
+/** Format a cents amount as euros (e.g. 490 → "€4,90"). */
+export function formatCents(cents: number): string {
+  return formatPrice(cents / 100);
 }
 
 /**
@@ -201,7 +209,8 @@ export const CAT_SLUG: Record<CategoryId, string> = {
 };
 
 export function formatPrice(priceEur: number): string {
-  return `€${priceEur.toFixed(0)}`;
+  // Whole euros stay clean (€45); amounts with cents show two decimals (€4,90).
+  return Number.isInteger(priceEur) ? `€${priceEur}` : `€${priceEur.toFixed(2).replace(".", ",")}`;
 }
 
 /** True when a valid sale price is set below the regular price. */

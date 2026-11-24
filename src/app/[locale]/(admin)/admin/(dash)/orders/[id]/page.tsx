@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
-import { formatPrice, orderTotalEur, type Colorway } from "@/data/catalog";
+import { formatPrice, formatCents, orderTotalEur, type Colorway } from "@/data/catalog";
 import { getOrder } from "@/lib/orders";
 import { setStatusAction, saveOrderMetaAction, saveOrderCustomerAction } from "../actions";
 import { ORDER_STATUSES, OrderStatusTag } from "../../_components/order-status";
@@ -75,7 +75,7 @@ export default async function OrderDetailPage({
             )}
             <div className="flex justify-between text-sm">
               <span className="text-mute">Shipping</span>
-              <span className="font-mono text-ink">{order.shippingEur > 0 ? formatPrice(order.shippingEur) : "Free"}</span>
+              <span className="font-mono text-ink">{order.shippingEur > 0 ? formatCents(order.shippingEur) : "Free"}</span>
             </div>
             <div className="flex justify-between pt-1 text-base">
               <span className="font-semibold text-ink">Total</span>

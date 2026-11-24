@@ -11,7 +11,7 @@ import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
-import { shippingEurFor } from "@/data/catalog";
+import { shippingCentsFor, formatCents } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
 
@@ -65,10 +65,13 @@ function CardVisual({ name }: { name: string }) {
 
 /** Price with the euro amount prominent and the cents small/raised, mockup-style. */
 function Money({ value, className }: { value: number; className?: string }) {
+  const cents = Math.round(value * 100);
+  const whole = Math.trunc(cents / 100);
+  const dec = String(Math.abs(cents % 100)).padStart(2, "0");
   return (
     <span className={cn("font-semibold tracking-tight text-ink", className)}>
-      €{value}
-      <span className="align-super text-[0.62em] font-medium text-faint">,00</span>
+      €{whole}
+      <span className="align-super text-[0.62em] font-medium text-faint">,{dec}</span>
     </span>
   );
 }
@@ -112,7 +115,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
 
   const subtotal = cartSubtotal(state);
   const discount = cartDiscount(state);
-  const shipping = shippingEurFor(delivery, subtotal, !!promo?.freeShipping);
+  const shipping = shippingCentsFor(delivery, subtotal, !!promo?.freeShipping) / 100; // euros
   const total = cartTotal(state) + shipping; // subtotal − discount + shipping
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const missing = FIELDS.filter((f) => !form[f].trim());
@@ -649,7 +652,7 @@ function DeliverySection({
       </div>
       <div className="mt-4 space-y-3">
         {(["standard", "express"] as const).map((d) => {
-          const price = shippingEurFor(d, subtotal, freeShipping);
+          const price = shippingCentsFor(d, subtotal, freeShipping);
           return (
           <button
             key={d}
@@ -667,7 +670,7 @@ function DeliverySection({
               <span className="block text-sm font-semibold text-ink">{t(`deliveryOptions.${d}.name`)}</span>
               <span className="block text-[12px] text-mute">{t(`deliveryOptions.${d}.note`)}</span>
             </span>
-            <span className="shrink-0 rounded-full bg-cloud px-3 py-1 text-[11px] font-semibold text-ink">{price === 0 ? t("free") : `€${price}`}</span>
+            <span className="shrink-0 rounded-full bg-cloud px-3 py-1 text-[11px] font-semibold text-ink">{price === 0 ? t("free") : formatCents(price)}</span>
             <ChevronDownIcon width={16} height={16} className="shrink-0 -rotate-90 text-faint" />
           </button>
           );

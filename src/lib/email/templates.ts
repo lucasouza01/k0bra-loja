@@ -4,7 +4,7 @@ import en from "../../../messages/en.json";
 import pt from "../../../messages/pt.json";
 import es from "../../../messages/es.json";
 import fr from "../../../messages/fr.json";
-import { formatPrice } from "@/data/catalog";
+import { formatPrice, formatCents } from "@/data/catalog";
 import { siteUrl } from "./provider";
 
 const MESSAGES = { en, pt, es, fr } as const;
@@ -153,14 +153,14 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
       );
     }
     if (!c.hideTotals) {
-      const shippingEur = o.shippingEur ?? 0;
+      const shippingCents = o.shippingEur ?? 0; // stored cents
       const totals: [string, string, boolean][] = [];
-      if (o.discountEur > 0 || shippingEur > 0) {
+      if (o.discountEur > 0 || shippingCents > 0) {
         totals.push([t("common.subtotal"), formatPrice(o.subtotalEur), false]);
         if (o.discountEur > 0) totals.push([t("common.discount"), `−${formatPrice(o.discountEur)}`, false]);
-        totals.push([t("common.shipping"), shippingEur === 0 ? t("common.free") : formatPrice(shippingEur), false]);
+        totals.push([t("common.shipping"), shippingCents === 0 ? t("common.free") : formatCents(shippingCents), false]);
       }
-      totals.push([t("common.total"), formatPrice(Math.max(0, o.subtotalEur - o.discountEur) + shippingEur), true]);
+      totals.push([t("common.total"), formatPrice(Math.max(0, o.subtotalEur - o.discountEur) + shippingCents / 100), true]);
       totals.forEach(([label, value, strong], idx) => {
         text.push(`${label}: ${value}`);
         rows.push(
