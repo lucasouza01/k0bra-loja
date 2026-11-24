@@ -1,9 +1,10 @@
 import { formatPrice } from "@/data/catalog";
 import { getAnalytics } from "@/lib/analytics";
-import { getFunnel, getSources, getLiveVisitors } from "@/lib/analytics-events";
+import { getFunnel, getSources, getLiveVisitors, getLiveDashboard } from "@/lib/analytics-events";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { PageHeader, Panel, StatTile } from "../_components/ui";
 import { AutoRefresh } from "./AutoRefresh";
+import { LiveView } from "./_live";
 
 const FUNNEL_DAYS = 30;
 
@@ -59,11 +60,12 @@ function BarList({
 }
 
 export default async function AnalyticsPage() {
-  const [a, funnel, sources, live] = await Promise.all([
+  const [a, funnel, sources, live, dash] = await Promise.all([
     getAnalytics(),
     getFunnel(FUNNEL_DAYS),
     getSources(FUNNEL_DAYS),
     getLiveVisitors(),
+    getLiveDashboard(),
   ]);
   const mod = moduleBySlug("analytics")!;
 
@@ -86,16 +88,10 @@ export default async function AnalyticsPage() {
       <AutoRefresh seconds={20} />
       <PageHeader module={mod} />
 
-      {/* Live + conversion headline */}
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-line bg-card p-4">
-          <div className="flex items-center gap-2">
-            <span className={`h-2.5 w-2.5 rounded-full ${live.length > 0 ? "bg-[#12b76a]" : "bg-line-strong"}`} />
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">On the site now</span>
-          </div>
-          <p className="mt-2 text-3xl font-semibold text-ink">{live.length}</p>
-          <p className="mt-1 text-[11px] text-faint">Active in the last 5 min · updates every 20s</p>
-        </div>
+      <LiveView d={dash} />
+
+      {/* 30-day context for the funnel */}
+      <div className="mb-8 grid gap-4 sm:grid-cols-3">
         <StatTile label={`Conversion (${FUNNEL_DAYS}d)`} value={pct(funnel.purchase, funnel.visitors)} sub="Visitors → purchase" />
         <StatTile label={`Visitors (${FUNNEL_DAYS}d)`} value={funnel.visitors} />
         <StatTile label={`Purchases (${FUNNEL_DAYS}d)`} value={funnel.purchase} />
