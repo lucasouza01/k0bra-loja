@@ -65,6 +65,8 @@ export type EmailContent = {
   /** Show the order's line items (and totals unless `hideTotals`). */
   hideTotals?: boolean;
   cta?: { label: string; href: string };
+  /** Highlighted discount-code box (e.g. a next-order reward or recovery offer). */
+  coupon?: { code: string; note: string };
   /** Marketing emails carry an unsubscribe link. */
   unsubscribeHref?: string;
 };
@@ -95,6 +97,17 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
   for (const p of c.paragraphs) {
     text.push(p, "");
     body.push(`<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:${MUTE}">${esc(p)}</p>`);
+  }
+
+  if (c.coupon) {
+    text.push(`${c.coupon.note}: ${c.coupon.code}`, "");
+    body.push(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr>` +
+        `<td align="center" style="padding:18px;border:1px dashed ${INK};border-radius:14px;background:${SOFT}">` +
+        `<div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${FAINT};font-weight:700">${esc(c.coupon.note)}</div>` +
+        `<div style="margin-top:8px;font-size:22px;letter-spacing:3px;font-weight:800;color:${INK}">${esc(c.coupon.code)}</div>` +
+        `</td></tr></table>`,
+    );
   }
 
   if (c.facts?.length) {

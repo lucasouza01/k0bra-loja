@@ -646,7 +646,9 @@
       "footer": "Vous recevez cet e-mail en raison de votre commande ou de votre compte K0bra.",
       "unsubscribe": "Se désabonner des e-mails marketing",
       "unsubscribed": "Vous êtes désabonné des e-mails marketing de K0bra.",
-      "help": "Aide"
+      "help": "Aide",
+      "rewardNote": "{percent}% de réduction sur ta prochaine commande",
+      "recoveryNote": "{percent}% de réduction pour finaliser ta commande"
     },
     "welcome": {
       "subject": "Bienvenue chez K0bra",
@@ -681,7 +683,8 @@
       "subject": "Vous n’avez pas terminé votre commande",
       "heading": "Encore en réflexion ?",
       "body": "Votre commande {order} n’a pas été finalisée et rien n’a été débité. Les articles ci-dessous sont peut-être encore dans votre panier — vous pouvez finaliser à tout moment.",
-      "cta": "Retour au paiement"
+      "cta": "Retour au paiement",
+      "offer": "Un petit coup de pouce pour finir — le code ci-dessus est pour toi."
     },
     "review": {
       "subject": "Que pensez-vous de votre commande {order} ?",

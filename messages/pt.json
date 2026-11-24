@@ -646,7 +646,9 @@
       "footer": "Recebes este email por causa da tua encomenda ou conta na K0bra.",
       "unsubscribe": "Cancelar emails de marketing",
       "unsubscribed": "Deixaste de receber emails de marketing da K0bra.",
-      "help": "Ajuda"
+      "help": "Ajuda",
+      "rewardNote": "{percent}% de desconto na tua próxima compra",
+      "recoveryNote": "{percent}% de desconto para concluíres o pedido"
     },
     "welcome": {
       "subject": "Bem-vindo à K0bra",
@@ -681,7 +683,8 @@
       "subject": "Não terminaste a tua encomenda",
       "heading": "Ainda a pensar?",
       "body": "A tua encomenda {order} não foi concluída e nada foi cobrado. Os artigos abaixo podem ainda estar no teu saco — podes terminar a compra quando quiseres.",
-      "cta": "Voltar ao checkout"
+      "cta": "Voltar ao checkout",
+      "offer": "Aqui vai um empurrãozinho para terminares — o código acima é teu."
     },
     "review": {
       "subject": "O que achaste da encomenda {order}?",

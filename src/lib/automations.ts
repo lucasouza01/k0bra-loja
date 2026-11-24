@@ -26,6 +26,7 @@ export type AutomationKey =
   | "abandoned-checkout"
   | "review-request"
   | "winback"
+  | "ltv-reward"
   | "daily-report";
 
 export type AutomationDef = {
@@ -52,6 +53,7 @@ export const AUTOMATIONS: AutomationDef[] = [
   { key: "abandoned-checkout", title: "Abandoned checkout reminder", trigger: "Daily: payment started but not completed (1–72 h old), one reminder per customer per week", audience: "customer", channel: "email", scheduled: true },
   { key: "review-request", title: "Review request", trigger: "Daily: 5 days after an order is marked DELIVERED", audience: "customer", channel: "email", scheduled: true },
   { key: "winback", title: "Win-back campaign", trigger: "Daily: opted-in customers with no order in 60 days", audience: "customer", channel: "email", scheduled: true, marketing: true },
+  { key: "ltv-reward", title: "Next-order reward coupon", trigger: "On PAID: a one-time next-order discount code is issued and emailed with the confirmation", audience: "customer", channel: "email" },
   { key: "daily-report", title: "Daily sales report + low-stock alert", trigger: "Daily: last 24 h of orders and products running low", audience: "team", channel: "email", scheduled: true },
 ];
 
@@ -74,6 +76,59 @@ export async function automationStates(): Promise<Record<AutomationKey, boolean>
 
 async function enabled(key: AutomationKey): Promise<boolean> {
   return (await automationStates())[key];
+}
+
+// --- Reward / recovery coupons (LTV + downsell) ---
+const REWARD = { percent: 10, days: 30 }; // next-order reward issued on PAID
+const RECOVERY = { percent: 10, days: 7 }; // recovery offer for an abandoned checkout
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function randomCode(prefix: string): string {
+  let s = "";
+  for (let i = 0; i < 6; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  return `${prefix}-${s}`;
+}
+
+/** Create a one-time percentage discount, retrying on a code collision. */
+async function createCoupon(prefix: string, percent: number, days: number): Promise<string | null> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const code = randomCode(prefix);
+    try {
+      await prisma.discount.create({
+        data: { code, type: "percentage", value: percent, active: true, maxUses: 1, endsAt: new Date(Date.now() + days * DAY) },
+      });
+      return code;
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue; // code collision — retry
+      return null;
+    }
+  }
+  return null;
+}
+
+function couponNote(locale: string | null, key: "rewardNote" | "recoveryNote", percent: number): string {
+  return emailT(emailLocale(locale))(`common.${key}`, { percent });
+}
+
+/** Issue the next-order reward for a paid order (once; idempotent via rewardCode). */
+async function issueReward(o: FullOrder): Promise<{ code: string; note: string } | null> {
+  if (isDemoOrder(o) || !(await enabled("ltv-reward"))) return null;
+  const note = couponNote(o.locale, "rewardNote", REWARD.percent);
+  if (o.rewardCode) return { code: o.rewardCode, note };
+  const code = await createCoupon("THANKS", REWARD.percent, REWARD.days);
+  if (!code) return null;
+  await prisma.order.update({ where: { id: o.id }, data: { rewardCode: code } });
+  return { code, note };
+}
+
+/** Issue a recovery offer for an abandoned order (once; idempotent via recoveryCode). */
+async function issueRecovery(o: FullOrder): Promise<{ code: string; note: string } | null> {
+  const note = couponNote(o.locale, "recoveryNote", RECOVERY.percent);
+  if (o.recoveryCode) return { code: o.recoveryCode, note };
+  const code = await createCoupon("COMEBACK", RECOVERY.percent, RECOVERY.days);
+  if (!code) return null;
+  await prisma.order.update({ where: { id: o.id }, data: { recoveryCode: code } });
+  return { code, note };
 }
 
 export type DispatchResult = "sent" | "skipped" | "failed" | "duplicate" | "disabled";
@@ -184,6 +239,7 @@ export async function onUserSignedUp(user: { id: string; email: string; name: st
 async function sendOrderEmail(
   kind: "order-received" | "payment-confirmed" | "shipped" | "delivered" | "review-request",
   o: FullOrder,
+  coupon?: { code: string; note: string },
 ): Promise<DispatchResult> {
   const locale = emailLocale(o.locale);
   const t = emailT(locale);
@@ -210,6 +266,7 @@ async function sendOrderEmail(
     facts,
     order: await toEmailOrder(o),
     hideTotals: kind === "shipped" || kind === "delivered" || kind === "review-request",
+    coupon,
   });
   return dispatch(kind, o.orderNumber, o.email, t(`${ns}.subject`, { order: o.orderNumber }), body);
 }
@@ -281,7 +338,13 @@ async function afterStatusChange(prev: string, o: FullOrder) {
   }
   if (o.status === prev) return;
   if (o.status === "PAID") {
-    await safely("payment-confirmed", () => sendOrderEmail("payment-confirmed", o));
+    let reward: { code: string; note: string } | undefined;
+    try {
+      reward = (await issueReward(o)) ?? undefined;
+    } catch (e) {
+      console.error("[automation:ltv-reward]", e);
+    }
+    await safely("payment-confirmed", () => sendOrderEmail("payment-confirmed", o, reward));
     await safely("admin-new-order", () => notifyTeamNewOrder(o));
   } else if (o.status === "SHIPPED") {
     await safely("shipped", () => sendOrderEmail("shipped", o));
@@ -313,6 +376,22 @@ export async function changeOrderStatus(id: string, status: string) {
  * Payment webhook: mark the PENDING order with this Revolut id PAID (atomic, so
  * a replayed webhook is a no-op) and run the paid automations once.
  */
+/**
+ * Get-or-create the next-order reward for a paid order, by order number. Used by
+ * the thank-you page so the code shows even if the webhook hasn't issued it yet;
+ * idempotent, so the page and the confirmation email always show the same code.
+ */
+export async function ensureOrderReward(orderNumber: string): Promise<{ code: string; note: string } | null> {
+  await ensureSchema();
+  const o = await prisma.order.findUnique({ where: { orderNumber }, include: { items: true } });
+  if (!o || o.status !== "PAID") return null;
+  try {
+    return await issueReward(o);
+  } catch {
+    return null;
+  }
+}
+
 export async function markPaidByRevolutId(revolutOrderId: string): Promise<number> {
   await ensureSchema();
   const res = await prisma.order.updateMany({
@@ -377,11 +456,21 @@ async function jobAbandonedCheckout(now: number): Promise<Record<string, number>
     if (recent > 0) continue;
     const locale = emailLocale(o.locale);
     const t = emailT(locale);
+    // Downsell: attach a one-time recovery offer to nudge them to finish.
+    let recovery: { code: string; note: string } | undefined;
+    try {
+      recovery = (await issueRecovery(o)) ?? undefined;
+    } catch (e) {
+      console.error("[automation:recovery]", e);
+    }
+    const paragraphs = [t("abandoned.body", { order: o.orderNumber })];
+    if (recovery) paragraphs.push(t("abandoned.offer"));
     const body = renderEmail({
       locale,
       greetingName: o.firstName,
       heading: t("abandoned.heading"),
-      paragraphs: [t("abandoned.body", { order: o.orderNumber })],
+      paragraphs,
+      coupon: recovery,
       order: await toEmailOrder(o),
       hideTotals: true,
       cta: { label: t("abandoned.cta"), href: storeLink(locale, "/checkout") },

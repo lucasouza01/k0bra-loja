@@ -646,7 +646,9 @@
       "footer": "You are receiving this email because of your order or account at K0bra.",
       "unsubscribe": "Unsubscribe from marketing emails",
       "unsubscribed": "You have been unsubscribed from K0bra marketing emails.",
-      "help": "Help"
+      "help": "Help",
+      "rewardNote": "{percent}% off your next order",
+      "recoveryNote": "{percent}% off to complete your order"
     },
     "welcome": {
       "subject": "Welcome to K0bra",
@@ -681,7 +683,8 @@
       "subject": "You did not finish your order",
       "heading": "Still thinking it over?",
       "body": "Your order {order} was not completed and nothing was charged. The items below may still be in your bag — you can finish checking out any time.",
-      "cta": "Return to checkout"
+      "cta": "Return to checkout",
+      "offer": "Here's a little something to finish your order — the code above is yours."
     },
     "review": {
       "subject": "How is your order {order}?",

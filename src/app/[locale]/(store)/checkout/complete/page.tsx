@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { TrackPurchase } from "@/components/analytics/TrackPurchase";
 import { UpsellRail } from "@/components/checkout/UpsellRail";
 import { getOrderByNumber } from "@/lib/orders";
+import { ensureOrderReward } from "@/lib/automations";
 import { getProductById, getRelatedProducts } from "@/lib/products";
 import type { Jersey } from "@/data/catalog";
 
@@ -36,6 +37,9 @@ export default async function CheckoutCompletePage({
 
   const order = orderNumber ? await getOrderByNumber(orderNumber) : null;
   const paid = order?.status === "PAID";
+
+  // Next-order reward coupon (get-or-create; same code as the email).
+  const reward = paid && order ? await ensureOrderReward(order.orderNumber) : null;
 
   // Post-purchase upsell: complementary items to the first product bought,
   // excluding everything already in this order. Only when the order is paid.
@@ -72,6 +76,12 @@ export default async function CheckoutCompletePage({
           <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-mute">
             {paid ? t("paidBody") : t("pendingBody")}
           </p>
+          {reward && (
+            <div className="mx-auto mt-6 max-w-sm border border-dashed border-line-strong bg-cloud px-5 py-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-faint">{reward.note}</p>
+              <p className="mt-1.5 font-mono text-xl font-bold tracking-[0.2em] text-ink">{reward.code}</p>
+            </div>
+          )}
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/account"

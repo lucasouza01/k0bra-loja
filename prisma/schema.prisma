@@ -99,6 +99,8 @@ model Order {
   discountCode   String? // promo code applied at checkout (re-validated server-side)
   discountEur    Int         @default(0) // amount discounted; total = subtotalEur - discountEur
   revolutOrderId String? // Revolut Merchant order id, when paid via Revolut (reconciled by webhook)
+  rewardCode     String? // LTV coupon issued to the buyer for their next order (on PAID)
+  recoveryCode   String? // one-time recovery coupon offered if checkout was abandoned
   email          String
   firstName      String
   lastName       String
