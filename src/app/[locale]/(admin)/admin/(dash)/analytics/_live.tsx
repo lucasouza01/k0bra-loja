@@ -34,6 +34,44 @@ function Sparkline({ data, w = 128, h = 34 }: { data: number[]; w?: number; h?: 
   );
 }
 
+// Rough continent outlines as [lat, lon] polygons — enough to render a
+// recognisable dotted world map (no mapping library / image needed).
+const CONTINENTS: [number, number][][] = [
+  [[71, -156], [69, -120], [60, -95], [50, -58], [45, -65], [40, -74], [30, -81], [25, -97], [20, -90], [22, -105], [30, -115], [40, -124], [48, -125], [55, -130], [60, -140], [66, -150]],
+  [[83, -30], [80, -18], [70, -22], [60, -43], [66, -52], [76, -60], [81, -45]],
+  [[12, -71], [10, -61], [5, -52], [0, -50], [-8, -35], [-23, -41], [-34, -54], [-52, -69], [-45, -74], [-30, -71], [-15, -76], [-2, -81], [6, -78]],
+  [[71, 24], [68, 14], [62, 6], [58, -6], [52, -10], [46, -2], [43, -9], [37, -9], [36, -2], [38, 16], [41, 28], [45, 30], [52, 30], [60, 28], [66, 24], [69, 30]],
+  [[37, -6], [35, 10], [33, 23], [31, 32], [16, 40], [11, 51], [0, 43], [-12, 40], [-26, 33], [-34, 20], [-29, 16], [-18, 12], [-6, 9], [4, 6], [5, -4], [10, -16], [15, -17], [21, -17], [30, -10], [35, -8]],
+  [[72, 55], [72, 105], [70, 140], [65, 170], [60, 160], [52, 145], [44, 135], [36, 126], [30, 122], [22, 112], [12, 105], [8, 100], [16, 94], [10, 80], [8, 77], [20, 70], [26, 60], [32, 50], [40, 48], [50, 52], [62, 55]],
+  [[-11, 131], [-12, 142], [-20, 149], [-28, 153], [-38, 147], [-37, 140], [-33, 129], [-32, 116], [-22, 114], [-14, 122]],
+  [[59, -3], [54, -1], [51, -5], [55, -7], [58, -6]],
+  [[45, 141], [38, 140], [34, 135], [33, 131], [37, 138], [42, 140]],
+  [[-35, 173], [-41, 175], [-46, 168], [-42, 171]],
+  [[2, 96], [-2, 104], [-8, 114], [-8, 140], [-2, 135], [0, 118], [5, 120], [6, 106]],
+  [[-12, 49], [-16, 50], [-25, 47], [-20, 44], [-14, 48]],
+];
+
+function inPoly(lat: number, lon: number, poly: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [yi, xi] = poly[i];
+    const [yj, xj] = poly[j];
+    if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+// Precomputed land dots (equirectangular, viewBox 360×180). Computed once.
+const LAND_DOTS: { x: number; y: number }[] = (() => {
+  const dots: { x: number; y: number }[] = [];
+  for (let lat = 80; lat >= -56; lat -= 4) {
+    for (let lon = -180; lon <= 178; lon += 4) {
+      if (CONTINENTS.some((p) => inPoly(lat, lon, p))) dots.push({ x: lon + 180, y: 90 - lat });
+    }
+  }
+  return dots;
+})();
+
 /** Equirectangular world panel with pulsing dots at live-visitor countries. */
 function WorldMap({ locations }: { locations: { country: string; count: number }[] }) {
   const W = 360;
@@ -45,13 +83,10 @@ function WorldMap({ locations }: { locations: { country: string; count: number }
   const maxC = Math.max(1, ...plotted.map((p) => p.count));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label="Live visitor locations">
-      <rect x="0" y="0" width={W} height={H} rx="10" className="fill-[color:var(--muted-bg,#f1f3f8)]" />
-      {/* graticule */}
-      {[30, 60, 90, 120, 150].map((x) => (
-        <line key={`v${x}`} x1={x * 2} y1="0" x2={x * 2} y2={H} stroke="currentColor" strokeWidth="0.5" className="text-line" opacity="0.5" />
-      ))}
-      {[45, 90, 135].map((y) => (
-        <line key={`h${y}`} x1="0" y1={y} x2={W} y2={y} stroke="currentColor" strokeWidth="0.5" className="text-line" opacity="0.5" />
+      <rect x="0" y="0" width={W} height={H} rx="10" className="fill-[color:var(--muted-bg,#eef1f6)]" />
+      {/* land (dotted continents) */}
+      {LAND_DOTS.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r="0.9" fill="#aab2c0" opacity="0.7" />
       ))}
       {plotted.map((p) => {
         const r = 2.5 + (p.count / maxC) * 4;
