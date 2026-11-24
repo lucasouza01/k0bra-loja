@@ -184,6 +184,19 @@ model AnalyticsEvent {
   @@index([type, createdAt])
 }
 
+/// A message from the storefront contact form. Read in Admin → Customer Service.
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model Setting {
   key   String @id
   value String
