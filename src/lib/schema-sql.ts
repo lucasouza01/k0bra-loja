@@ -158,4 +158,22 @@ CREATE TABLE IF NOT EXISTS "EmailLog" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "EmailLog_kind_refKey_key" ON "EmailLog"("kind", "refKey");
 CREATE INDEX IF NOT EXISTS "EmailLog_createdAt_idx" ON "EmailLog"("createdAt");
+CREATE TABLE IF NOT EXISTS "AnalyticsEvent" (
+    "id" TEXT NOT NULL,
+    "sessionId" TEXT NOT NULL,
+    "type" TEXT NOT NULL,
+    "path" TEXT,
+    "referrer" TEXT,
+    "source" TEXT,
+    "medium" TEXT,
+    "campaign" TEXT,
+    "country" TEXT,
+    "value" INTEGER,
+    "ref" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnalyticsEvent_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "AnalyticsEvent_createdAt_idx" ON "AnalyticsEvent"("createdAt");
+CREATE INDEX IF NOT EXISTS "AnalyticsEvent_sessionId_idx" ON "AnalyticsEvent"("sessionId");
+CREATE INDEX IF NOT EXISTS "AnalyticsEvent_type_createdAt_idx" ON "AnalyticsEvent"("type", "createdAt");
 `;

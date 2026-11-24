@@ -8,6 +8,7 @@ import {
   type PatchId,
   type PromoRule,
 } from "@/data/catalog";
+import { track } from "@/lib/track-client";
 
 /**
  * Client-side cart (bag) state. This is a per-browser convenience store backed
@@ -147,6 +148,7 @@ export function addToCart(input: {
   open = true;
   persist();
   commit();
+  track("add_to_cart", { path: typeof location !== "undefined" ? location.pathname : undefined });
 }
 
 export function setLineQty(lineId: string, quantity: number) {

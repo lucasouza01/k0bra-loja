@@ -157,6 +157,29 @@ model OrderItem {
 }
 
 /// Simple key/value store for editable site content (e.g. the hero image).
+/// A lightweight storefront analytics event (first-party, no PII). `sessionId`
+/// is a random per-browser id; `type` is page_view | add_to_cart | purchase |
+/// heartbeat. Funnel stages are derived from `type` + `path`. Attribution
+/// (source/medium/campaign/referrer) is first-touch, stored on every event.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  sessionId String
+  type      String
+  path      String?
+  referrer  String?
+  source    String?
+  medium    String?
+  campaign  String?
+  country   String?
+  value     Int? // order value in whole EUR (purchase events)
+  ref       String? // order number (purchase events) for de-dup
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([sessionId])
+  @@index([type, createdAt])
+}
+
 model Setting {
   key   String @id
   value String

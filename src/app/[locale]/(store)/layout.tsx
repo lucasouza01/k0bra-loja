@@ -4,6 +4,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { Tracker } from "@/components/analytics/Tracker";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 
@@ -27,6 +28,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       </main>
       <Footer logoGifUrl={settings.footerLogoGifUrl ?? null} />
       <CartDrawer />
+      <Tracker />
     </>
   );
 }

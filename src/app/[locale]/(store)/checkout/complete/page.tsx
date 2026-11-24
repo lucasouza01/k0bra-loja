@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
+import { TrackPurchase } from "@/components/analytics/TrackPurchase";
 import { getOrderByNumber } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,9 @@ export default async function CheckoutCompletePage({
 
   return (
     <section className="py-20">
+      {paid && order && (
+        <TrackPurchase value={Math.max(0, order.subtotalEur - order.discountEur)} orderRef={order.orderNumber} />
+      )}
       <Container className="max-w-xl">
         <div className="border border-line bg-paper px-6 py-12 text-center">
           <span
