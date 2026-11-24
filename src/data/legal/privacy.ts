@@ -135,9 +135,9 @@ export const PRIVACY: LegalDoc = {
       ],
     },
     {
-      h: "Contacto",
+      h: "Contacto e responsável pelo tratamento",
       p: [
-        "A K0bra é a responsável pelo tratamento dos teus dados pessoais. Para questões sobre esta política ou para exercer os teus direitos, contacta-nos por WhatsApp: +351 923 539 458.",
+        "A K0bra (NIF 506686582), com sede em Lisboa, 1170-300, Portugal, é a responsável pelo tratamento dos teus dados pessoais. Para questões sobre esta política ou para exercer os teus direitos, contacta-nos por WhatsApp: +351 923 539 458.",
       ],
     },
   ],

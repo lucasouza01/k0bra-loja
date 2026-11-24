@@ -70,7 +70,10 @@ export function Footer({ logoGifUrl }: { logoGifUrl?: string | null }) {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 border-t border-line-dark pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-xs text-on-ink-mute">© {year} K0bra. {t("rights")}</p>
+          <div className="space-y-1">
+            <p className="font-mono text-xs text-on-ink-mute">© {year} K0bra. {t("rights")}</p>
+            <p className="font-mono text-[11px] text-on-ink-mute">K0bra · NIF 506686582 · Lisboa, 1170-300, Portugal · WhatsApp +351 923 539 458</p>
+          </div>
           <LocaleSwitcher tone="light" />
         </div>
       </Container>
