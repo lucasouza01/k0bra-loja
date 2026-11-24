@@ -1,27 +1,12 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import {
-  PlaceholderBody,
-  placeholderMetadata,
-} from "@/components/PlaceholderPage";
+import { LegalArticle } from "@/components/legal/LegalArticle";
+import { PRIVACY } from "@/data/legal/privacy";
 
-const KEY = "privacy" as const;
-const GROUP = "legal" as const;
+export const metadata: Metadata = { title: "Política de Privacidade" };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return placeholderMetadata(locale, KEY);
-}
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderBody pageKey={KEY} group={GROUP} />;
+  return <LegalArticle doc={PRIVACY} groupLabel="Legal" />;
 }

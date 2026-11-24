@@ -1,0 +1,41 @@
+import { Container } from "@/components/ui/Container";
+
+export type LegalBlock = { h?: string; p?: string[]; ul?: string[] };
+export type LegalDoc = { title: string; updated: string; blocks: LegalBlock[] };
+
+/**
+ * Renders a legal/policy document (privacy, terms, returns…) in the storefront
+ * chrome: a heading, a last-updated line and a sequence of sections with
+ * paragraphs and bullet lists. Content lives in `src/data/legal`.
+ */
+export function LegalArticle({ doc, groupLabel }: { doc: LegalDoc; groupLabel?: string }) {
+  return (
+    <section className="py-16">
+      <Container className="max-w-3xl">
+        {groupLabel && <p className="eyebrow mb-4 text-mute">{groupLabel}</p>}
+        <h1 className="display text-4xl text-ink sm:text-5xl">{doc.title}</h1>
+        <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.12em] text-faint">{doc.updated}</p>
+
+        <div className="mt-10 space-y-8">
+          {doc.blocks.map((b, i) => (
+            <div key={i} className="space-y-3">
+              {b.h && <h2 className="text-lg font-semibold text-ink">{b.h}</h2>}
+              {b.p?.map((para, j) => (
+                <p key={j} className="text-[15px] leading-relaxed text-mute">
+                  {para}
+                </p>
+              ))}
+              {b.ul && (
+                <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-mute">
+                  {b.ul.map((li, j) => (
+                    <li key={j}>{li}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
