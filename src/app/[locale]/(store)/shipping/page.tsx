@@ -1,27 +1,12 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import {
-  PlaceholderBody,
-  placeholderMetadata,
-} from "@/components/PlaceholderPage";
+import { LegalArticle } from "@/components/legal/LegalArticle";
+import { SHIPPING_DOC } from "@/data/legal/shipping";
 
-const KEY = "shipping" as const;
-const GROUP = "help" as const;
+export const metadata: Metadata = { title: "Informação de Envio" };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return placeholderMetadata(locale, KEY);
-}
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function ShippingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderBody pageKey={KEY} group={GROUP} />;
+  return <LegalArticle doc={SHIPPING_DOC} groupLabel="Envios" />;
 }
