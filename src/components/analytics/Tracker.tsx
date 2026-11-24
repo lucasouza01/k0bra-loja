@@ -29,5 +29,12 @@ export function Tracker() {
     return () => clearInterval(id);
   }, []);
 
+  // When the visitor accepts analytics cookies, count the page they're on now.
+  useEffect(() => {
+    const onConsent = () => track("page_view", { path: pathRef.current });
+    window.addEventListener("k0bra:consent-changed", onConsent);
+    return () => window.removeEventListener("k0bra:consent-changed", onConsent);
+  }, []);
+
   return null;
 }

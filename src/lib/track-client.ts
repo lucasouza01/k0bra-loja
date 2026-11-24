@@ -52,12 +52,16 @@ function getAttribution(): Attr {
   }
 }
 
+import { hasAnalyticsConsent } from "./consent";
+
 export type TrackType = "page_view" | "add_to_cart" | "purchase" | "heartbeat";
 
-/** Send one analytics event (fire-and-forget; survives page navigation). */
+/** Send one analytics event (fire-and-forget; survives page navigation).
+ *  No-op until the visitor has accepted analytics cookies. */
 export function track(type: TrackType, extra?: { path?: string; value?: number; ref?: string }): void {
   try {
     if (typeof window === "undefined") return;
+    if (!hasAnalyticsConsent()) return;
     const attr = getAttribution();
     const payload = JSON.stringify({ sessionId: getSessionId(), type, ...attr, ...extra });
     if (typeof navigator !== "undefined" && navigator.sendBeacon) {
