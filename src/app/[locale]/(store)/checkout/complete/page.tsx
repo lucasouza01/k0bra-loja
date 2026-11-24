@@ -2,7 +2,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { TrackPurchase } from "@/components/analytics/TrackPurchase";
+import { UpsellRail } from "@/components/checkout/UpsellRail";
 import { getOrderByNumber } from "@/lib/orders";
+import { getProductById, getRelatedProducts } from "@/lib/products";
+import type { Jersey } from "@/data/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +36,19 @@ export default async function CheckoutCompletePage({
 
   const order = orderNumber ? await getOrderByNumber(orderNumber) : null;
   const paid = order?.status === "PAID";
+
+  // Post-purchase upsell: complementary items to the first product bought,
+  // excluding everything already in this order. Only when the order is paid.
+  let upsell: Jersey[] = [];
+  if (paid && order) {
+    const purchasedIds = new Set(order.items.map((i) => i.productId).filter(Boolean) as string[]);
+    const anchorId = order.items.find((i) => i.productId)?.productId ?? null;
+    const anchor = anchorId ? await getProductById(anchorId) : null;
+    if (anchor) {
+      const related = await getRelatedProducts(anchor, 8);
+      upsell = related.filter((p) => !purchasedIds.has(p.id)).slice(0, 4);
+    }
+  }
 
   return (
     <section className="py-20">
@@ -72,6 +88,11 @@ export default async function CheckoutCompletePage({
           </div>
         </div>
       </Container>
+      {upsell.length > 0 && (
+        <Container className="mt-4 max-w-5xl">
+          <UpsellRail products={upsell} />
+        </Container>
+      )}
     </section>
   );
 }

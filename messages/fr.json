@@ -521,6 +521,13 @@
     "poweredBy": "Recommandations générées par Claude Opus 4.8",
     "relatedNote": "Articles liés de la même catégorie"
   },
+  "upsell": {
+    "title": "Complétez votre collection",
+    "subtitle": "Sélectionnés pour aller avec votre commande",
+    "add": "Ajouter au panier",
+    "added": "Ajouté",
+    "soldOut": "Épuisé"
+  },
   "promo": {
     "label": "Code promo",
     "placeholder": "Code promo",
