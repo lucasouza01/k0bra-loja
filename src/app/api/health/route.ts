@@ -45,6 +45,10 @@ export async function GET() {
     EMAIL_FROM: Boolean(env.EMAIL_FROM),
     SITE_URL: Boolean(env.SITE_URL || env.NEXT_PUBLIC_SITE_URL),
     CRON_SECRET: Boolean(env.CRON_SECRET),
+    // Payments (Revolut). Keys are booleans; REVOLUT_ENV is shown (not secret).
+    REVOLUT_SECRET_KEY: Boolean(env.REVOLUT_SECRET_KEY),
+    REVOLUT_WEBHOOK_SECRET: Boolean(env.REVOLUT_WEBHOOK_SECRET),
+    REVOLUT_ENV: env.REVOLUT_ENV || "(unset → sandbox)",
   };
   report.node = process.version;
 
