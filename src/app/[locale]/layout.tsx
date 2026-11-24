@@ -13,12 +13,31 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://k0bra.store").replace(/\/$/, "");
+
 export async function generateMetadata({ params }: LayoutParams): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
+  const title = t("title");
+  const description = t("description");
   return {
-    title: { default: t("title"), template: "%s · K0bra" },
-    description: t("description"),
+    metadataBase: new URL(SITE_URL),
+    title: { default: title, template: "%s · K0bra" },
+    description,
+    applicationName: "K0bra",
+    openGraph: {
+      type: "website",
+      siteName: "K0bra",
+      title,
+      description,
+      url: "/",
+      locale,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
