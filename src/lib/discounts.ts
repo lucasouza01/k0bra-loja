@@ -30,7 +30,13 @@ async function ensureDiscounts() {
 
 /** The client-safe rule for a row (carries the min subtotal so the cart can gate it). */
 function toRule(d: Discount): PromoRule {
-  return { code: d.code, type: d.type as PromoType, value: d.value, minSubtotalEur: d.minSubtotalEur };
+  return {
+    code: d.code,
+    type: d.type as PromoType,
+    value: d.value,
+    minSubtotalEur: d.minSubtotalEur,
+    freeShipping: d.freeShipping,
+  };
 }
 
 /**
@@ -87,13 +93,16 @@ export async function createDiscount(input: {
   type: string;
   value: number;
   active: boolean;
+  freeShipping?: boolean;
   endsAt?: Date | null;
   minSubtotalEur?: number | null;
   maxUses?: number | null;
 }) {
   await ensureDiscounts();
   const type = (TYPES as string[]).includes(input.type) ? input.type : "percentage";
-  const value = Math.max(1, Math.round(input.value));
+  const freeShipping = !!input.freeShipping;
+  // A free-shipping-only code may have a 0 money value; otherwise require ≥1.
+  const value = freeShipping ? Math.max(0, Math.round(input.value)) : Math.max(1, Math.round(input.value));
   const minSubtotalEur =
     input.minSubtotalEur != null && input.minSubtotalEur > 0 ? Math.round(input.minSubtotalEur) : null;
   const maxUses = input.maxUses != null && input.maxUses > 0 ? Math.round(input.maxUses) : null;
@@ -103,6 +112,7 @@ export async function createDiscount(input: {
       type,
       value,
       active: input.active,
+      freeShipping,
       endsAt: input.endsAt ?? null,
       minSubtotalEur,
       maxUses,

@@ -6,6 +6,7 @@ import {
   personalizationEur,
   sanitizeShirtName,
   sanitizeShirtNumber,
+  shippingEurFor,
   type Colorway,
 } from "@/data/catalog";
 import { patchLabelFor } from "@/data/patches";
@@ -107,7 +108,10 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
   const rule = input.promoCode ? await findActiveDiscount(input.promoCode, subtotal) : null;
   const discountEur = discountAmountEur(rule, subtotal);
-  const payableEur = Math.max(0, subtotal - discountEur); // whole euros
+  // Shipping is authoritative here — free over the threshold or with a
+  // free-shipping coupon, never trusted from the client.
+  const shippingEur = shippingEurFor(input.deliveryMethod, subtotal, !!rule?.freeShipping);
+  const payableEur = Math.max(0, subtotal - discountEur) + shippingEur; // whole euros
 
   // Link the order to the signed-in customer (if any) — read from the session
   // cookie server-side, never trusted from the client — so it shows in their
@@ -127,6 +131,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     locale: await getLocale().catch(() => "en"),
     discountCode: rule?.code ?? null,
     discountEur,
+    shippingEur,
     items,
   });
 
@@ -199,7 +204,7 @@ export async function applyPromoAction(
   code: string,
   subtotalEur?: number,
 ): Promise<
-  | { ok: true; rule: { code: string; type: string; value: number; minSubtotalEur?: number | null } }
+  | { ok: true; rule: { code: string; type: string; value: number; minSubtotalEur?: number | null; freeShipping?: boolean | null } }
   | { ok: false; reason: PromoReason }
 > {
   const res = await validatePromo(code ?? "", subtotalEur);

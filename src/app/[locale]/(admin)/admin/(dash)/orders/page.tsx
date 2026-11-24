@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPrice } from "@/data/catalog";
+import { formatPrice, orderTotalEur } from "@/data/catalog";
 import { listOrders } from "@/lib/orders";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { PageHeader } from "../_components/ui";
@@ -123,10 +123,10 @@ export default async function AdminOrdersPage({
                     {o.discountEur > 0 ? (
                       <span className="flex items-baseline gap-1.5">
                         <span className="text-[11px] text-faint line-through">{formatPrice(o.subtotalEur)}</span>
-                        <span>{formatPrice(Math.max(0, o.subtotalEur - o.discountEur))}</span>
+                        <span>{formatPrice(orderTotalEur(o))}</span>
                       </span>
                     ) : (
-                      formatPrice(o.subtotalEur)
+                      formatPrice(orderTotalEur(o))
                     )}
                   </td>
                   <td className="px-4 py-3"><OrderStatusSelect id={o.id} status={o.status} /></td>

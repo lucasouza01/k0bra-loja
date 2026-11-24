@@ -380,7 +380,8 @@
     "cardDetails": "Card details",
     "loadingCard": "Loading secure card field…",
     "useMethodButton": "Use the button above to complete the payment.",
-    "acceptedCards": "We accept"
+    "acceptedCards": "We accept",
+    "free": "Free"
   },
   "track": {
     "eyebrow": "Orders",
@@ -647,8 +648,10 @@
       "unsubscribe": "Unsubscribe from marketing emails",
       "unsubscribed": "You have been unsubscribed from K0bra marketing emails.",
       "help": "Help",
-      "rewardNote": "{percent}% off your next order",
-      "recoveryNote": "{percent}% off to complete your order"
+      "rewardNote": "{percent}% + free shipping on your next order",
+      "recoveryNote": "Free shipping to finish your order",
+      "shipping": "Shipping",
+      "free": "Free"
     },
     "welcome": {
       "subject": "Welcome to K0bra",

@@ -35,6 +35,7 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
           type: res.rule.type as PromoType,
           value: res.rule.value,
           minSubtotalEur: res.rule.minSubtotalEur ?? null,
+          freeShipping: res.rule.freeShipping ?? null,
         });
         setCode("");
       } else {

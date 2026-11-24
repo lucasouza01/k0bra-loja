@@ -11,6 +11,7 @@ import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
+import { shippingEurFor } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
 
@@ -111,7 +112,8 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
 
   const subtotal = cartSubtotal(state);
   const discount = cartDiscount(state);
-  const total = cartTotal(state);
+  const shipping = shippingEurFor(delivery, subtotal, !!promo?.freeShipping);
+  const total = cartTotal(state) + shipping; // subtotal − discount + shipping
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const missing = FIELDS.filter((f) => !form[f].trim());
 
@@ -445,7 +447,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               </div>
             </section>
 
-            <DeliverySection delivery={delivery} setDelivery={setDelivery} t={t} />
+            <DeliverySection delivery={delivery} setDelivery={setDelivery} t={t} subtotal={subtotal} freeShipping={!!promo?.freeShipping} />
 
             <div className="border-t border-line pt-6">
               <PromoForm compact />
@@ -535,7 +537,10 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <dd className="font-semibold text-ink">−<Money value={discount} /></dd>
             </div>
           )}
-          <div className="flex items-center justify-between"><dt className="text-mute">{t("shippingLine")}</dt><dd className="text-sm text-faint">{t("rateTbd")}</dd></div>
+          <div className="flex items-center justify-between">
+            <dt className="text-mute">{t("shippingLine")}</dt>
+            <dd>{shipping === 0 ? <span className="text-sm font-semibold text-ink">{t("free")}</span> : <Money value={shipping} className="text-[15px]" />}</dd>
+          </div>
         </dl>
 
         {/* Total */}
@@ -625,10 +630,14 @@ function DeliverySection({
   delivery,
   setDelivery,
   t,
+  subtotal,
+  freeShipping,
 }: {
   delivery: "standard" | "express";
   setDelivery: (d: "standard" | "express") => void;
   t: ReturnType<typeof useTranslations>;
+  subtotal: number;
+  freeShipping: boolean;
 }) {
   return (
     <section>
@@ -639,7 +648,9 @@ function DeliverySection({
         </Link>
       </div>
       <div className="mt-4 space-y-3">
-        {(["standard", "express"] as const).map((d) => (
+        {(["standard", "express"] as const).map((d) => {
+          const price = shippingEurFor(d, subtotal, freeShipping);
+          return (
           <button
             key={d}
             type="button"
@@ -656,10 +667,11 @@ function DeliverySection({
               <span className="block text-sm font-semibold text-ink">{t(`deliveryOptions.${d}.name`)}</span>
               <span className="block text-[12px] text-mute">{t(`deliveryOptions.${d}.note`)}</span>
             </span>
-            <span className="shrink-0 rounded-full bg-cloud px-3 py-1 text-[11px] font-medium text-mute">{t("rateTbd")}</span>
+            <span className="shrink-0 rounded-full bg-cloud px-3 py-1 text-[11px] font-semibold text-ink">{price === 0 ? t("free") : `€${price}`}</span>
             <ChevronDownIcon width={16} height={16} className="shrink-0 -rotate-90 text-faint" />
           </button>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

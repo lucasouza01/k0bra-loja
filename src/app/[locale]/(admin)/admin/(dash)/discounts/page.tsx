@@ -16,6 +16,14 @@ function fmtValue(type: string, value: number): string {
 
 type DiscountRow = Awaited<ReturnType<typeof listDiscounts>>[number];
 
+/** The headline value of a code, accounting for free shipping. */
+function valueLabel(d: DiscountRow): string {
+  const money = fmtValue(d.type, d.value);
+  if (d.freeShipping && d.value <= 0) return "Free shipping";
+  if (d.freeShipping) return `${money} + free shipping`;
+  return `${money} off`;
+}
+
 /** Human-readable conditions attached to a code (min spend, usage, expiry). */
 function conditionsOf(d: DiscountRow): string[] {
   const parts: string[] = [];
@@ -79,7 +87,7 @@ export default async function DiscountsPage({
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Value</span>
-                <input name="value" type="number" min="1" required placeholder="10" className={input} />
+                <input name="value" type="number" min="0" placeholder="10" className={input} />
               </label>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -95,6 +103,10 @@ export default async function DiscountsPage({
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Expiry date (optional)</span>
               <input name="endsAt" type="date" className={input} />
+            </label>
+            <label className="flex items-center gap-2.5">
+              <input name="freeShipping" type="checkbox" className="h-4 w-4 accent-[var(--accent)]" />
+              <span className="text-[13px] text-ink">Also give free shipping</span>
             </label>
             {error && (
               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b42318]">
@@ -124,7 +136,7 @@ export default async function DiscountsPage({
                   <div className="min-w-0">
                     <div>
                       <span className="font-mono text-sm font-semibold text-ink">{d.code}</span>
-                      <span className="ml-3 font-mono text-[12px] text-mute">{fmtValue(d.type, d.value)} off</span>
+                      <span className="ml-3 font-mono text-[12px] text-mute">{valueLabel(d)}</span>
                     </div>
                     {conditions.length > 0 && (
                       <p className="mt-0.5 font-mono text-[11px] text-faint">{conditions.join(" · ")}</p>

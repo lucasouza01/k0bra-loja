@@ -66,6 +66,7 @@ model Discount {
   type           String // "percentage" | "flat"
   value          Int
   active         Boolean   @default(true)
+  freeShipping   Boolean   @default(false) // also waives the shipping fee
   endsAt         DateTime? // optional expiry — invalid on/after this instant
   minSubtotalEur Int? // optional minimum cart subtotal (€) for the code to apply
   maxUses        Int? // optional total-use cap across all orders
@@ -101,6 +102,7 @@ model Order {
   revolutOrderId String? // Revolut Merchant order id, when paid via Revolut (reconciled by webhook)
   rewardCode     String? // LTV coupon issued to the buyer for their next order (on PAID)
   recoveryCode   String? // one-time recovery coupon offered if checkout was abandoned
+  shippingEur    Int         @default(0) // shipping charged; total = subtotalEur - discountEur + shippingEur
   email          String
   firstName      String
   lastName       String

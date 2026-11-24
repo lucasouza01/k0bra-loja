@@ -110,7 +110,31 @@ export function inCategory(j: Pick<Jersey, "category" | "categories">, slug: str
 
 export type PromoType = "percentage" | "flat";
 /** A validated promo rule (client-safe; the authoritative check is server-side). */
-export type PromoRule = { code: string; type: PromoType; value: number; minSubtotalEur?: number | null };
+export type PromoRule = {
+  code: string;
+  type: PromoType;
+  value: number;
+  minSubtotalEur?: number | null;
+  freeShipping?: boolean | null;
+};
+
+/** Shipping fees (whole euros). Free automatically over FREE_SHIPPING_OVER. */
+export const SHIPPING_EUR = { standard: 5, express: 10 } as const;
+export const FREE_SHIPPING_OVER = 90;
+export type DeliveryMethod = keyof typeof SHIPPING_EUR;
+
+/** Shipping charged for a delivery method — 0 when over the free threshold or a
+ *  free-shipping coupon applies. `merchandiseSubtotal` is the pre-discount total. */
+export function shippingEurFor(method: string, merchandiseSubtotal: number, freeShippingCoupon = false): number {
+  if (freeShippingCoupon || merchandiseSubtotal >= FREE_SHIPPING_OVER) return 0;
+  const m: DeliveryMethod = method === "express" ? "express" : "standard";
+  return SHIPPING_EUR[m];
+}
+
+/** Authoritative order total = (subtotal − discount, floored at 0) + shipping. */
+export function orderTotalEur(o: { subtotalEur: number; discountEur: number; shippingEur?: number | null }): number {
+  return Math.max(0, o.subtotalEur - o.discountEur) + (o.shippingEur ?? 0);
+}
 
 /**
  * Euro amount a promo takes off a given subtotal. Percentage → value% of the

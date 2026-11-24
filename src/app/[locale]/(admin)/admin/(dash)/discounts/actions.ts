@@ -12,7 +12,9 @@ export async function createDiscountAction(formData: FormData) {
   const code = String(formData.get("code") ?? "").trim();
   const type = String(formData.get("type") ?? "percentage");
   const value = Math.round(Number(formData.get("value")));
-  if (!code || !Number.isFinite(value) || value <= 0) {
+  const freeShipping = formData.get("freeShipping") === "on";
+  // A free-shipping-only code can have a 0 money value; otherwise value must be > 0.
+  if (!code || !Number.isFinite(value) || (value <= 0 && !freeShipping)) {
     redirect("/admin/discounts?error=invalid");
   }
   // Optional conditions. Empty inputs → no condition (null).
@@ -29,8 +31,9 @@ export async function createDiscountAction(formData: FormData) {
     await createDiscount({
       code,
       type,
-      value,
+      value: value > 0 ? value : 0,
       active: true,
+      freeShipping,
       endsAt: endsAt && !Number.isNaN(endsAt.getTime()) ? endsAt : null,
       minSubtotalEur,
       maxUses,

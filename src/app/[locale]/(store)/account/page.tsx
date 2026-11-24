@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { getCurrentUser } from "@/lib/user-auth";
 import { getUserById, getUserOrders } from "@/lib/users";
-import { formatPrice } from "@/data/catalog";
+import { formatPrice, orderTotalEur } from "@/data/catalog";
 import { signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -113,10 +113,10 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
                           {o.discountEur > 0 ? (
                             <span className="flex flex-col items-end">
                               <span className="text-[11px] text-faint line-through">{formatPrice(o.subtotalEur)}</span>
-                              <span>{formatPrice(Math.max(0, o.subtotalEur - o.discountEur))}</span>
+                              <span>{formatPrice(orderTotalEur(o))}</span>
                             </span>
                           ) : (
-                            formatPrice(o.subtotalEur)
+                            formatPrice(orderTotalEur(o))
                           )}
                         </td>
                       </tr>

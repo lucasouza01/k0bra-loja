@@ -79,8 +79,9 @@ async function enabled(key: AutomationKey): Promise<boolean> {
 }
 
 // --- Reward / recovery coupons (LTV + downsell) ---
-const REWARD = { percent: 10, days: 30 }; // next-order reward issued on PAID
-const RECOVERY = { percent: 10, days: 7 }; // recovery offer for an abandoned checkout
+// percent = money % off; freeShipping also waives the shipping fee.
+const REWARD = { percent: 15, days: 30, freeShipping: true }; // next-order reward issued on PAID
+const RECOVERY = { percent: 0, days: 7, freeShipping: true }; // recovery offer for an abandoned checkout
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 function randomCode(prefix: string): string {
@@ -89,13 +90,13 @@ function randomCode(prefix: string): string {
   return `${prefix}-${s}`;
 }
 
-/** Create a one-time percentage discount, retrying on a code collision. */
-async function createCoupon(prefix: string, percent: number, days: number): Promise<string | null> {
+/** Create a one-time discount (percent off and/or free shipping), retrying on collision. */
+async function createCoupon(prefix: string, percent: number, days: number, freeShipping: boolean): Promise<string | null> {
   for (let attempt = 0; attempt < 4; attempt++) {
     const code = randomCode(prefix);
     try {
       await prisma.discount.create({
-        data: { code, type: "percentage", value: percent, active: true, maxUses: 1, endsAt: new Date(Date.now() + days * DAY) },
+        data: { code, type: "percentage", value: percent, active: true, freeShipping, maxUses: 1, endsAt: new Date(Date.now() + days * DAY) },
       });
       return code;
     } catch (e) {
@@ -115,7 +116,7 @@ async function issueReward(o: FullOrder): Promise<{ code: string; note: string }
   if (isDemoOrder(o) || !(await enabled("ltv-reward"))) return null;
   const note = couponNote(o.locale, "rewardNote", REWARD.percent);
   if (o.rewardCode) return { code: o.rewardCode, note };
-  const code = await createCoupon("THANKS", REWARD.percent, REWARD.days);
+  const code = await createCoupon("THANKS", REWARD.percent, REWARD.days, REWARD.freeShipping);
   if (!code) return null;
   await prisma.order.update({ where: { id: o.id }, data: { rewardCode: code } });
   return { code, note };
@@ -125,7 +126,7 @@ async function issueReward(o: FullOrder): Promise<{ code: string; note: string }
 async function issueRecovery(o: FullOrder): Promise<{ code: string; note: string } | null> {
   const note = couponNote(o.locale, "recoveryNote", RECOVERY.percent);
   if (o.recoveryCode) return { code: o.recoveryCode, note };
-  const code = await createCoupon("COMEBACK", RECOVERY.percent, RECOVERY.days);
+  const code = await createCoupon("COMEBACK", RECOVERY.percent, RECOVERY.days, RECOVERY.freeShipping);
   if (!code) return null;
   await prisma.order.update({ where: { id: o.id }, data: { recoveryCode: code } });
   return { code, note };
@@ -205,6 +206,7 @@ async function toEmailOrder(o: FullOrder): Promise<EmailOrder> {
     country: o.country,
     subtotalEur: o.subtotalEur,
     discountEur: o.discountEur,
+    shippingEur: o.shippingEur ?? 0,
     items: o.items.map((i) => ({
       team: i.team,
       kit: i.kit,

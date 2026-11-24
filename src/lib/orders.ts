@@ -34,6 +34,8 @@ export type NewOrderInput = {
   discountCode?: string | null;
   /** Amount discounted in euros (authoritative, computed server-side). */
   discountEur?: number;
+  /** Shipping charged in euros (authoritative, computed server-side). */
+  shippingEur?: number;
   items: NewOrderItem[];
 };
 
@@ -72,6 +74,7 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
           deliveryMethod: input.deliveryMethod,
           locale: input.locale || "en",
           subtotalEur: subtotal,
+          shippingEur: Math.max(0, Math.round(input.shippingEur ?? 0)),
           items: {
             create: input.items.map((i) => ({
               productId: i.productId ?? null,

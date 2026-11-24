@@ -39,6 +39,7 @@ export type EmailOrder = {
   country: string;
   subtotalEur: number;
   discountEur: number;
+  shippingEur?: number;
   items: {
     team: string;
     kit: string;
@@ -152,12 +153,14 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
       );
     }
     if (!c.hideTotals) {
+      const shippingEur = o.shippingEur ?? 0;
       const totals: [string, string, boolean][] = [];
-      if (o.discountEur > 0) {
+      if (o.discountEur > 0 || shippingEur > 0) {
         totals.push([t("common.subtotal"), formatPrice(o.subtotalEur), false]);
-        totals.push([t("common.discount"), `−${formatPrice(o.discountEur)}`, false]);
+        if (o.discountEur > 0) totals.push([t("common.discount"), `−${formatPrice(o.discountEur)}`, false]);
+        totals.push([t("common.shipping"), shippingEur === 0 ? t("common.free") : formatPrice(shippingEur), false]);
       }
-      totals.push([t("common.total"), formatPrice(Math.max(0, o.subtotalEur - o.discountEur)), true]);
+      totals.push([t("common.total"), formatPrice(Math.max(0, o.subtotalEur - o.discountEur) + shippingEur), true]);
       totals.forEach(([label, value, strong], idx) => {
         text.push(`${label}: ${value}`);
         rows.push(
