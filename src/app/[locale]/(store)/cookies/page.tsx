@@ -1,27 +1,12 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import {
-  PlaceholderBody,
-  placeholderMetadata,
-} from "@/components/PlaceholderPage";
+import { LegalArticle } from "@/components/legal/LegalArticle";
+import { COOKIES_DOC } from "@/data/legal/cookies";
 
-const KEY = "cookies" as const;
-const GROUP = "legal" as const;
+export const metadata: Metadata = { title: "Política de Cookies" };
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-  return placeholderMetadata(locale, KEY);
-}
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function CookiesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderBody pageKey={KEY} group={GROUP} />;
+  return <LegalArticle doc={COOKIES_DOC} groupLabel="Legal" />;
 }
