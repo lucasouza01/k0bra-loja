@@ -3,6 +3,7 @@ import type { Review } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { getActiveProducts } from "./products";
+import { getSetting, setSettings } from "./settings";
 import { REVIEWS as SEED_REVIEWS } from "@/data/reviews";
 import type { Jersey } from "@/data/catalog";
 
@@ -19,25 +20,21 @@ function norm(s: string): string {
 export type ReviewView = Review & { product: Jersey };
 
 let readyPromise: Promise<void> | null = null;
-/** Ensure the table exists and seed the example reviews once (so the gallery
- * isn't empty on a fresh store); the owner then edits them from the admin. */
+/** Ensure the table exists and, once, remove the old placeholder/example
+ * reviews — a live store never shows fabricated reviews. Real reviews are added
+ * by the owner in Admin → Reviews, and the gallery stays hidden until there are
+ * any. */
 async function ensureReviews() {
   if (!readyPromise) {
     readyPromise = (async () => {
       await ensureSchema();
-      const count = await prisma.review.count();
-      if (count === 0) {
-        await prisma.review.createMany({
-          data: SEED_REVIEWS.map((r, i) => ({
-            productName: r.productName,
-            author: r.author,
-            rating: r.rating,
-            title: r.title ?? null,
-            text: r.text,
-            active: true,
-            order: i,
-          })),
-        });
+      if (!(await getSetting("reviewsExamplesCleared"))) {
+        try {
+          await prisma.review.deleteMany({ where: { text: { in: SEED_REVIEWS.map((r) => r.text) } } });
+        } catch {
+          /* best-effort cleanup */
+        }
+        await setSettings({ reviewsExamplesCleared: "1" });
       }
     })().catch((e) => {
       readyPromise = null;
