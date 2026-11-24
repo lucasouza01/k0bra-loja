@@ -49,6 +49,11 @@ export async function GET() {
     REVOLUT_SECRET_KEY: Boolean(env.REVOLUT_SECRET_KEY),
     REVOLUT_WEBHOOK_SECRET: Boolean(env.REVOLUT_WEBHOOK_SECRET),
     REVOLUT_ENV: env.REVOLUT_ENV || "(unset → sandbox)",
+    // Advertising pixels (public ids; loaded only after cookie consent).
+    META_PIXEL: Boolean(env.NEXT_PUBLIC_META_PIXEL_ID),
+    GA_ID: Boolean(env.NEXT_PUBLIC_GA_ID),
+    GOOGLE_ADS_ID: Boolean(env.NEXT_PUBLIC_GOOGLE_ADS_ID),
+    TIKTOK_PIXEL: Boolean(env.NEXT_PUBLIC_TIKTOK_PIXEL_ID),
   };
   report.node = process.version;
 

@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Tracker } from "@/components/analytics/Tracker";
+import { Pixels } from "@/components/analytics/Pixels";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
@@ -30,6 +31,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <Footer logoGifUrl={settings.footerLogoGifUrl ?? null} />
       <CartDrawer />
       <Tracker />
+      <Pixels />
       <CookieBanner />
     </>
   );

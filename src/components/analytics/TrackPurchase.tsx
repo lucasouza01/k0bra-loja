@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { track } from "@/lib/track-client";
+import { pixelPurchase } from "@/lib/pixels";
 
 /**
  * Fires a single `purchase` analytics event on the thank-you page once the
@@ -18,6 +19,7 @@ export function TrackPurchase({ value, orderRef }: { value: number; orderRef: st
       /* ignore storage errors — still track below */
     }
     track("purchase", { value, ref: orderRef, path: "/checkout/complete" });
+    pixelPurchase(value, orderRef);
   }, [value, orderRef]);
   return null;
 }

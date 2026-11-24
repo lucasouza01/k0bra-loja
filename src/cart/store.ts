@@ -9,6 +9,7 @@ import {
   type PromoRule,
 } from "@/data/catalog";
 import { track } from "@/lib/track-client";
+import { pixelAddToCart } from "@/lib/pixels";
 
 /**
  * Client-side cart (bag) state. This is a per-browser convenience store backed
@@ -149,6 +150,7 @@ export function addToCart(input: {
   persist();
   commit();
   track("add_to_cart", { path: typeof location !== "undefined" ? location.pathname : undefined });
+  pixelAddToCart(effectivePrice(input.jersey));
 }
 
 export function setLineQty(lineId: string, quantity: number) {
