@@ -700,5 +700,24 @@
       "body": "Ha pasado un tiempo desde tu último pedido. Mira lo nuevo en la tienda.",
       "cta": "Ver novedades"
     }
+  },
+  "contact": {
+    "eyebrow": "Ayuda",
+    "title": "Contacto",
+    "intro": "¿Tienes alguna duda sobre un pedido, tallas o devoluciones? Escríbenos y responderemos lo antes posible. También puedes hablar con nosotros por WhatsApp:",
+    "name": "Nombre",
+    "email": "Email *",
+    "phone": "Teléfono",
+    "message": "Mensaje *",
+    "namePh": "Tu nombre",
+    "emailPh": "tu@email.com",
+    "phonePh": "(opcional)",
+    "messagePh": "¿En qué podemos ayudarte?",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sentTitle": "Mensaje enviado",
+    "sentBody": "¡Gracias! Hemos recibido tu mensaje y responderemos lo antes posible.",
+    "sendAnother": "Enviar otro",
+    "error": "Revisa el email y el mensaje e inténtalo de nuevo."
   }
 }

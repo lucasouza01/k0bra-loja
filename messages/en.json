@@ -700,5 +700,24 @@
       "body": "It has been some time since your last order. Take a look at what is new in the store.",
       "cta": "See what is new"
     }
+  },
+  "contact": {
+    "eyebrow": "Help",
+    "title": "Contact",
+    "intro": "Have a question about an order, sizes or returns? Write to us and we'll reply as soon as possible. You can also reach us on WhatsApp:",
+    "name": "Name",
+    "email": "Email *",
+    "phone": "Phone",
+    "message": "Message *",
+    "namePh": "Your name",
+    "emailPh": "you@email.com",
+    "phonePh": "(optional)",
+    "messagePh": "How can we help?",
+    "send": "Send",
+    "sending": "Sending…",
+    "sentTitle": "Message sent",
+    "sentBody": "Thank you! We've received your message and will reply as soon as possible.",
+    "sendAnother": "Send another",
+    "error": "Check your email and message and try again."
   }
 }

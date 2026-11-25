@@ -1,17 +1,63 @@
-import type { LegalDoc } from "@/components/legal/LegalArticle";
+import type { LegalDoc, LegalDocByLocale } from "@/components/legal/LegalArticle";
 
-/** K0bra returns & refunds policy (PT). 30-day window (exceeds the EU 14-day
- *  minimum); personalised shirts are excluded, matching the store's name/number
- *  personalisation. Refunds go back to the original payment method (Revolut). */
-export const RETURNS_DOC: LegalDoc = {
-  title: "Devoluções e Reembolsos",
-  updated: "Última atualização: 24 de novembro de 2026",
+/** K0bra returns & refunds policy, per locale. 30-day window; personalised
+ *  shirts excluded; refunds to the original payment method. ES/FR fall back to EN. */
+const en: LegalDoc = {
+  title: "Returns & Refunds",
+  updated: "Last updated: 25 November 2026",
   blocks: [
+    { p: ["We have a 30-day return policy — you have 30 days after receiving your item to request a return."] },
     {
+      h: "Conditions for a return",
       p: [
-        "Temos uma política de devoluções de 30 dias — ou seja, tens 30 dias após receberes o artigo para solicitar a devolução.",
+        "To be eligible for a return, your item must be in the same condition you received it: unworn or unused, with tags, and in its original packaging. You will also need the receipt or proof of purchase.",
       ],
     },
+    {
+      h: "How to start a return",
+      p: [
+        "To start a return, contact us on WhatsApp: +351 923 539 458.",
+        "Items sent back to us without first requesting a return will not be accepted.",
+      ],
+    },
+    {
+      h: "Return costs",
+      p: [
+        "Customers are responsible for any costs incurred when returning an item, including shipping charges and any fees charged by customs or the shipping carrier.",
+      ],
+    },
+    {
+      h: "Personalised items",
+      p: [
+        "You can't return a jersey personalised with your own chosen name and number.",
+        "You can always contact us with any return question on WhatsApp: +351 923 539 458.",
+      ],
+    },
+    {
+      h: "Damages and issues",
+      p: [
+        "Please inspect your order upon reception and contact us immediately if the item is defective, damaged, or if you receive the wrong item, so that we can evaluate the issue and make it right.",
+      ],
+    },
+    {
+      h: "Refunds",
+      p: [
+        "We will notify you once we've received and inspected your return, and let you know whether the refund was approved. If approved, you'll be automatically refunded to your original payment method within 10 business days. Remember it can take some time for your bank or card issuer to process and post the refund.",
+        "If more than 15 business days have passed since your return was approved, contact us on WhatsApp: +351 923 539 458.",
+      ],
+    },
+    {
+      h: "Consumer rights",
+      p: ["This policy does not affect your statutory consumer rights, including the right of withdrawal under applicable law."],
+    },
+  ],
+};
+
+const pt: LegalDoc = {
+  title: "Devoluções e Reembolsos",
+  updated: "Última atualização: 25 de novembro de 2026",
+  blocks: [
+    { p: ["Temos uma política de devoluções de 30 dias — ou seja, tens 30 dias após receberes o artigo para solicitar a devolução."] },
     {
       h: "Condições para devolver",
       p: [
@@ -53,9 +99,9 @@ export const RETURNS_DOC: LegalDoc = {
     },
     {
       h: "Direitos do consumidor",
-      p: [
-        "Esta política não afeta os teus direitos legais enquanto consumidor, incluindo o direito de livre resolução previsto na lei aplicável.",
-      ],
+      p: ["Esta política não afeta os teus direitos legais enquanto consumidor, incluindo o direito de livre resolução previsto na lei aplicável."],
     },
   ],
 };
+
+export const RETURNS_DOC: LegalDocByLocale = { en, pt };
