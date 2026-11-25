@@ -16,7 +16,7 @@ const LOCALE_NAME: Record<string, string> = { en: "English", pt: "Português", e
 export default async function RepliesPage() {
   const replies = await listReplies();
   return (
-    <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_340px] [&>*]:min-w-0">
       <div className="flex min-w-0 flex-col gap-4">
         {replies.map((r) => {
           const a = answersOf(r);

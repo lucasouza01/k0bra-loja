@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PROSPECT_STAGES, getProspect, stageLabel } from "@/lib/prospects";
 import { prisma } from "@/lib/prisma";
 import { aiConfigured } from "@/lib/claude";
+import { instagramConfigured } from "@/lib/instagram";
 import { cn } from "@/lib/cn";
 import { Panel } from "../../../_components/ui";
 import { CodePicker } from "../../_components/CodePicker";
@@ -14,6 +15,7 @@ import {
   deleteProspectAction,
   markDmSentAction,
   markFollowupSentAction,
+  refreshProspectAction,
   regenerateDraftsAction,
   saveDraftsAction,
   setStageAction,
@@ -90,7 +92,7 @@ export default async function ProspectPage({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_360px] [&>*]:min-w-0">
         <div className="flex min-w-0 flex-col gap-5">
           <Panel
             title="Messages to send"
@@ -172,7 +174,16 @@ export default async function ProspectPage({
             </Panel>
           </div>
 
-          <Panel title="Page details">
+          <Panel
+            title="Page details"
+            right={
+              instagramConfigured() ? (
+                <form action={refreshProspectAction.bind(null, p.id)}>
+                  <button className="text-[12px] text-mute hover:text-ink">Refresh from Instagram</button>
+                </form>
+              ) : undefined
+            }
+          >
             <form action={updateProspectAction.bind(null, p.id)} className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-2">
                 <label className="flex flex-col gap-1">

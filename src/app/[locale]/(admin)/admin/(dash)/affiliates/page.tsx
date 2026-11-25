@@ -14,9 +14,14 @@ import { cn } from "@/lib/cn";
 import { Panel, StatTile } from "../_components/ui";
 import { DmButton } from "./_components/DmButton";
 import { StageBoard } from "./_components/StageBoard";
-import { addProspectsAction, markDmSentAction, markFollowupSentAction, queueSettingsAction } from "./actions";
+import { addProspectsAction, discoverAction, markDmSentAction, markFollowupSentAction, queueSettingsAction } from "./actions";
+import { aiConfigured } from "@/lib/claude";
+import { instagramConfigured } from "@/lib/instagram";
+import { DiscoverButton } from "./_components/DiscoverButton";
 
 export const dynamic = "force-dynamic";
+// The discovery agent runs as a server action from this page (web search takes a while).
+export const maxDuration = 300;
 export const metadata = { title: "Admin — Affiliates · CRM" };
 
 const input =
@@ -45,7 +50,17 @@ function Meta({ p }: { p: Prospect }) {
 export default async function CrmPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; stage?: string; q?: string; tag?: string; added?: string; skipped?: string }>;
+  searchParams: Promise<{
+    view?: string;
+    stage?: string;
+    q?: string;
+    tag?: string;
+    added?: string;
+    skipped?: string;
+    found?: string;
+    verified?: string;
+    discoverError?: string;
+  }>;
 }) {
   const sp = await searchParams;
   const view = VIEWS.some((v) => v.key === sp.view) ? sp.view! : "today";
@@ -73,21 +88,49 @@ export default async function CrmPage({
             </Link>
           ))}
         </div>
-        {sp.added != null && (
+        {sp.discoverError ? (
+          <p className="text-[13px] text-[#b42318]">Agent: {sp.discoverError}</p>
+        ) : sp.added != null ? (
           <p className="text-[13px] text-mute">
-            Added {sp.added} page{sp.added === "1" ? "" : "s"}
-            {Number(sp.skipped) > 0 ? ` · ${sp.skipped} skipped (already in the CRM or invalid)` : ""}.
+            {sp.found != null ? `Agent found ${sp.found} pages · ` : ""}Added {sp.added} page{sp.added === "1" ? "" : "s"}
+            {Number(sp.skipped) > 0 ? ` · ${sp.skipped} skipped (already in the CRM or invalid)` : ""}
+            {sp.verified != null && Number(sp.verified) > 0 ? ` · ${sp.verified} verified on Instagram` : ""}.
           </p>
-        )}
+        ) : null}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_320px] [&>*]:min-w-0">
         <div className="min-w-0">
           {view === "today" && <TodayView />}
           {view === "board" && <BoardView />}
           {view === "list" && <ListView stage={sp.stage} q={sp.q} tag={sp.tag} />}
         </div>
         <aside className="flex flex-col gap-5">
+          <Panel title="Find pages (agent)">
+            {aiConfigured() ? (
+              <form action={discoverAction} className="flex flex-col gap-3">
+                <p className="text-[13px] leading-relaxed text-mute">
+                  Searches the web for football-edit pages with 3k–100k followers (Americas ranked lower), scores them and
+                  writes a DM in their language. It also tops the list up every morning.
+                </p>
+                <label className="flex items-center gap-2 text-[13px] text-mute">
+                  How many
+                  <input name="want" type="number" min="5" max="40" defaultValue={20} className={`${input} w-20`} />
+                </label>
+                <DiscoverButton />
+              </form>
+            ) : (
+              <p className="text-[13px] leading-relaxed text-mute">
+                Add <span className="font-mono text-ink">ANTHROPIC_API_KEY</span> to the server environment to let the agent
+                search for pages. Until then, paste handles below.
+              </p>
+            )}
+            <p className="mt-3 text-[11px] leading-relaxed text-faint">
+              {instagramConfigured()
+                ? "Instagram API connected: follower counts, engagement and last post are read from Instagram."
+                : "Follower numbers from the web are estimates. Connect the Instagram API (META_ACCESS_TOKEN + META_IG_USER_ID) for real numbers."}
+            </p>
+          </Panel>
           <Panel title="Add pages">
             <form action={addProspectsAction} className="flex flex-col gap-3">
               <input type="hidden" name="view" value={view} />

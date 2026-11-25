@@ -37,7 +37,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
         <StatTile label="Next payout" value={`€${nextTotal}`} sub={`on ${nextPayoutDay(dayKey())} · min €${AFFILIATE.minPayoutEur}`} href="/admin/affiliates/payouts" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr] [&>*]:min-w-0">
         <Panel title="New partner">
           <form action={createAffiliateAction} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">

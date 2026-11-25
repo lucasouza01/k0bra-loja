@@ -28,6 +28,8 @@ import {
 } from "@/lib/prospects";
 import { complimentFor, draftLibraryAnswer, draftReply, suggestMemorableCodes, type ReplyDraft } from "@/lib/outreach-ai";
 import { REPLY_LOCALES, deleteReply, saveReply, type Answers } from "@/lib/replies";
+import { discoverPages, refreshProspect } from "@/lib/discovery";
+import { instagramConfigured, lookupProfile } from "@/lib/instagram";
 
 async function guard() {
   if (!(await getSession())) redirect("/admin/login");
@@ -114,13 +116,20 @@ export async function addProspectsAction(formData: FormData) {
   const single = handles.length === 1;
   const followers = single ? num(formData.get("followers")) : null;
   const engagement = single ? num(formData.get("engagementPct")) : null;
+  // With the Meta API set up, read each page's real numbers (first 20).
+  const looked = instagramConfigured() ? await Promise.all(handles.slice(0, 20).map((h) => lookupProfile(h))) : [];
   const res = await addProspects(
-    handles.map((h) => ({
-      handle: h,
-      followers: followers != null ? Math.round(followers) : null,
-      engagementPct: engagement,
-      bio: single ? String(formData.get("bio") ?? "") : "",
-    })),
+    handles.map((h, i) => {
+      const ig = looked[i] ?? null;
+      return {
+        handle: h,
+        name: ig?.name,
+        bio: ig?.bio ?? (single ? String(formData.get("bio") ?? "") : ""),
+        followers: ig?.followers ?? (followers != null ? Math.round(followers) : null),
+        engagementPct: ig?.engagementPct ?? engagement,
+        lastPostAt: ig?.lastPostAt ?? null,
+      };
+    }),
   );
   revalidatePath(BASE, "layout");
   redirect(`${BASE}?view=${String(formData.get("view") ?? "today")}&added=${res.added}&skipped=${res.skipped}`);
@@ -243,4 +252,22 @@ export async function draftLibraryAnswerAction(question: string): Promise<ReplyD
   await guard();
   const q = String(question ?? "").trim().slice(0, 2000);
   return q ? draftLibraryAnswer(q) : null;
+}
+
+// ------------------------------------------------------------------ discovery agent
+
+/** Ask the agent to find new pages now (takes a minute or two). */
+export async function discoverAction(formData: FormData) {
+  await guard();
+  const want = Math.max(5, Math.min(40, Number(formData.get("want")) || 20));
+  const r = await discoverPages(want);
+  revalidatePath(BASE, "layout");
+  const q = r.ok ? `found=${r.found}&added=${r.added}&skipped=${r.skipped}&verified=${r.verified}` : `discoverError=${encodeURIComponent(r.reason ?? "failed")}`;
+  redirect(`${BASE}?view=today&${q}`);
+}
+
+export async function refreshProspectAction(id: string) {
+  await guard();
+  await refreshProspect(id);
+  revalidatePath(BASE, "layout");
 }
