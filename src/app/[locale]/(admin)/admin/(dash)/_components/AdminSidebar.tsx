@@ -14,7 +14,7 @@ const GROUPS: { label: string; slugs: string[] }[] = [
   { label: "People", slugs: ["customers", "support"] },
   { label: "Content", slugs: ["storefront", "reviews"] },
   { label: "Insights", slugs: ["analytics", "logs"] },
-  { label: "Growth", slugs: ["marketing", "automations", "agents"] },
+  { label: "Growth", slugs: ["affiliates", "marketing", "automations", "agents"] },
   { label: "System", slugs: ["api", "security", "code", "settings"] },
 ];
 

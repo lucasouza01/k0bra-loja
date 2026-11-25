@@ -191,4 +191,91 @@ CREATE TABLE IF NOT EXISTS "ContactMessage" (
     CONSTRAINT "ContactMessage_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "ContactMessage_createdAt_idx" ON "ContactMessage"("createdAt");
+CREATE TABLE IF NOT EXISTS "Affiliate" (
+    "id" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "handle" TEXT NOT NULL,
+    "name" TEXT NOT NULL DEFAULT '',
+    "token" TEXT NOT NULL,
+    "email" TEXT,
+    "payoutMethod" TEXT,
+    "payoutDetails" TEXT,
+    "locale" TEXT NOT NULL DEFAULT 'en',
+    "termsAcceptedAt" TIMESTAMP(3),
+    "active" BOOLEAN NOT NULL DEFAULT true,
+    "forfeited" BOOLEAN NOT NULL DEFAULT false,
+    "endedAt" TIMESTAMP(3),
+    "endedReason" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "Affiliate_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "Affiliate_code_key" ON "Affiliate"("code");
+CREATE UNIQUE INDEX IF NOT EXISTS "Affiliate_token_key" ON "Affiliate"("token");
+CREATE TABLE IF NOT EXISTS "AffiliatePayout" (
+    "id" TEXT NOT NULL,
+    "affiliateId" TEXT NOT NULL,
+    "amountEur" INTEGER NOT NULL,
+    "note" TEXT,
+    "paidAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AffiliatePayout_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "AffiliatePayout_affiliateId_idx" ON "AffiliatePayout"("affiliateId");
+ALTER TABLE "AffiliatePayout" ADD CONSTRAINT "AffiliatePayout_affiliateId_fkey" FOREIGN KEY ("affiliateId") REFERENCES "Affiliate"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE IF NOT EXISTS "AffiliateVisit" (
+    "affiliateId" TEXT NOT NULL,
+    "day" TEXT NOT NULL,
+    "count" INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT "AffiliateVisit_pkey" PRIMARY KEY ("affiliateId", "day")
+);
+ALTER TABLE "AffiliateVisit" ADD CONSTRAINT "AffiliateVisit_affiliateId_fkey" FOREIGN KEY ("affiliateId") REFERENCES "Affiliate"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE IF NOT EXISTS "Prospect" (
+    "id" TEXT NOT NULL,
+    "handle" TEXT NOT NULL,
+    "name" TEXT NOT NULL DEFAULT '',
+    "bio" TEXT NOT NULL DEFAULT '',
+    "followers" INTEGER,
+    "engagementPct" DOUBLE PRECISION,
+    "lastPostAt" TIMESTAMP(3),
+    "lang" TEXT NOT NULL DEFAULT 'en',
+    "region" TEXT,
+    "score" INTEGER,
+    "scoreNote" TEXT NOT NULL DEFAULT '',
+    "stage" TEXT NOT NULL DEFAULT 'found',
+    "tags" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "dmDraft" TEXT NOT NULL DEFAULT '',
+    "followupDraft" TEXT NOT NULL DEFAULT '',
+    "source" TEXT NOT NULL DEFAULT 'manual',
+    "queuedFor" TEXT,
+    "dmSentAt" TIMESTAMP(3),
+    "followupSentAt" TIMESTAMP(3),
+    "nextActionAt" TIMESTAMP(3),
+    "affiliateId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "Prospect_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "Prospect_handle_key" ON "Prospect"("handle");
+CREATE UNIQUE INDEX IF NOT EXISTS "Prospect_affiliateId_key" ON "Prospect"("affiliateId");
+CREATE INDEX IF NOT EXISTS "Prospect_stage_idx" ON "Prospect"("stage");
+CREATE INDEX IF NOT EXISTS "Prospect_queuedFor_idx" ON "Prospect"("queuedFor");
+CREATE TABLE IF NOT EXISTS "ProspectEvent" (
+    "id" TEXT NOT NULL,
+    "prospectId" TEXT NOT NULL,
+    "kind" TEXT NOT NULL,
+    "text" TEXT NOT NULL DEFAULT '',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ProspectEvent_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "ProspectEvent_prospectId_createdAt_idx" ON "ProspectEvent"("prospectId", "createdAt");
+ALTER TABLE "ProspectEvent" ADD CONSTRAINT "ProspectEvent_prospectId_fkey" FOREIGN KEY ("prospectId") REFERENCES "Prospect"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE IF NOT EXISTS "ReplyTemplate" (
+    "id" TEXT NOT NULL,
+    "question" TEXT NOT NULL,
+    "answers" JSONB NOT NULL,
+    "order" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ReplyTemplate_pkey" PRIMARY KEY ("id")
+);
 `;

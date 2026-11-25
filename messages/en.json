@@ -700,5 +700,99 @@
       "body": "It has been some time since your last order. Take a look at what is new in the store.",
       "cta": "See what is new"
     }
+  },
+  "partner": {
+    "title": "Partner area",
+    "private": "Private partner page",
+    "hello": "Hi, @{handle}",
+    "intro": "This page is just for you — keep the link private. It shows your code, how it's performing and your next payment.",
+    "ended": "This partnership has ended, so the code no longer works. Thanks for promoting K0bra.",
+    "terms": {
+      "title": "Programme rules",
+      "intro": "Your followers get {pct}% off with your code, and you earn €{eur} for every paid order placed with it. Before you start, please accept the rules:",
+      "r1": "Don't describe the shirts as official, licensed, original or authentic — K0bra makes no such claims.",
+      "r2": "No spam: don't post your code in other people's comments or DMs, and don't run paid ads on the K0bra name.",
+      "r3": "Orders placed with your own email don't earn commission (you still get the discount).",
+      "r4": "A sale is confirmed {days} days after payment; cancelled or refunded orders don't count.",
+      "r5": "Payments are made on day {day} of each month once your balance reaches €{min}.",
+      "r6": "K0bra can pause or end the partnership at any time; misuse voids unpaid commission.",
+      "agree": "I've read and accept these rules.",
+      "accept": "Accept and see my code",
+      "accepting": "Saving…"
+    },
+    "code": {
+      "title": "Your code",
+      "discount": "{pct}% off for your followers",
+      "commission": "€{eur} for you per sale",
+      "link": "Your link",
+      "linkHint": "Anyone who opens this link gets your code applied automatically for {days} days.",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "metrics": {
+      "title": "Performance",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "7d": "7 days",
+      "30d": "30 days",
+      "month": "This month",
+      "all": "All time",
+      "visits": "Link visits",
+      "conversion": "Conversion",
+      "orders": "Paid orders",
+      "vsPrev": "vs previous period",
+      "perDay": "Per day",
+      "note": "Visits count people who opened your link (once a day per person). Paid orders count every paid order with your code — including when it was typed in by hand — so conversion can read a little high."
+    },
+    "payout": {
+      "title": "Next payment",
+      "ready": "€{amount} on {date}",
+      "accumulating": "Building up — we pay once your confirmed balance reaches €{min}.",
+      "howItWorks": "Each sale is confirmed {days} days after payment, then paid on day {day} of the month.",
+      "totals": "So far",
+      "paidOrders": "{count, plural, =0 {No paid orders yet} one {# paid order} other {# paid orders}}",
+      "paidOut": "Paid to you: €{amount}"
+    },
+    "promote": {
+      "title": "How to promote — no face needed",
+      "bioTitle": "Bio",
+      "bio": "Add your link to your bio and \"{code} = discount on shirts\" to the text.",
+      "captionTitle": "Captions",
+      "caption": "End your edits' captions with the code: \"shirt from this edit → code {code}\".",
+      "storyTitle": "Stories",
+      "story": "Share a story with a link sticker pointing to your link, every now and then.",
+      "captionReady": "Ready-made caption",
+      "captionText": "Want this shirt? 🔥 Use code {code} for {pct}% off at K0bra.\nLink: {link}"
+    },
+    "details": {
+      "title": "Payment details",
+      "intro": "Add these whenever you like — we only use them to pay your commission.",
+      "email": "Email",
+      "method": "How to pay you",
+      "details": "Account",
+      "methods": {
+        "iban": "Bank transfer (IBAN)",
+        "revtag": "Revolut (@revtag)",
+        "paypal": "PayPal",
+        "other": "Other"
+      },
+      "placeholders": {
+        "iban": "PT50 0000 0000 0000 0000 0000 0",
+        "revtag": "@yourrevtag",
+        "paypal": "paypal email",
+        "other": "how we can pay you"
+      },
+      "selfNote": "Orders placed with this email don't earn commission.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "invalid": "Check the email and account details."
+    }
+  },
+  "outreach": {
+    "complimentDefault": "Really like your edits.",
+    "dm": "Hey @{handle}! {compliment}\n\nI'm from K0bra, a football shirt store. I'd like to propose a partnership: your followers get {pct}% off with your own code, and you earn €{eur} for every sale made with it. No need to show your face — the code in your bio and captions is enough.\n\nInterested? I can send you the details 🙌",
+    "followup": "Hey @{handle}, just bumping this in case it got lost 🙂 The offer stands: {pct}% off for your followers with your own code, and €{eur} for you on every sale. Shall I send the details?",
+    "welcome": "Welcome aboard, @{handle}! 🎉\n\nYour code: {code} ({pct}% off for your followers)\nYour link: {link}\n\nYour private page with your stats and next payment (keep it to yourself): {partner}\nOpen it once to accept the rules and you're ready to go.\n\nYou earn €{eur} for every paid order with your code. Tip: put the code in your bio and at the end of your captions."
   }
 }

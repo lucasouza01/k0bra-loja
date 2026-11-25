@@ -700,5 +700,99 @@
       "body": "Já passou algum tempo desde a tua última encomenda. Vê o que há de novo na loja.",
       "cta": "Ver novidades"
     }
+  },
+  "partner": {
+    "title": "Área de parceiro",
+    "private": "Página privada de parceiro",
+    "hello": "Olá, @{handle}",
+    "intro": "Esta página é só tua — guarda o link em privado. Mostra o teu código, como está a correr e o teu próximo pagamento.",
+    "ended": "Esta parceria terminou, por isso o código já não funciona. Obrigado por divulgares a K0bra.",
+    "terms": {
+      "title": "Regras do programa",
+      "intro": "Os teus seguidores têm {pct}% de desconto com o teu código, e tu ganhas €{eur} por cada encomenda paga com ele. Antes de começar, aceita as regras:",
+      "r1": "Não digas que as camisolas são oficiais, licenciadas, originais ou autênticas — a K0bra não faz essas afirmações.",
+      "r2": "Sem spam: não publiques o código em comentários ou DMs de outras pessoas, nem faças anúncios pagos com o nome K0bra.",
+      "r3": "Encomendas feitas com o teu próprio email não geram comissão (o desconto continua a valer).",
+      "r4": "Uma venda é confirmada {days} dias após o pagamento; encomendas canceladas ou reembolsadas não contam.",
+      "r5": "Os pagamentos são feitos no dia {day} de cada mês, quando o teu saldo chega a €{min}.",
+      "r6": "A K0bra pode pausar ou terminar a parceria a qualquer momento; uso indevido anula a comissão por pagar.",
+      "agree": "Li e aceito estas regras.",
+      "accept": "Aceitar e ver o meu código",
+      "accepting": "A guardar…"
+    },
+    "code": {
+      "title": "O teu código",
+      "discount": "{pct}% de desconto para os teus seguidores",
+      "commission": "€{eur} para ti por venda",
+      "link": "O teu link",
+      "linkHint": "Quem abrir este link fica com o teu código aplicado automaticamente durante {days} dias.",
+      "copy": "Copiar",
+      "copied": "Copiado"
+    },
+    "metrics": {
+      "title": "Desempenho",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "7d": "7 dias",
+      "30d": "30 dias",
+      "month": "Este mês",
+      "all": "Tudo",
+      "visits": "Acessos pelo link",
+      "conversion": "Conversão",
+      "orders": "Pedidos pagos",
+      "vsPrev": "vs período anterior",
+      "perDay": "Por dia",
+      "note": "Os acessos contam quem abriu o teu link (uma vez por dia por pessoa). Os pedidos pagos contam todas as encomendas pagas com o teu código — incluindo quando foi escrito à mão — por isso a conversão pode parecer um pouco alta."
+    },
+    "payout": {
+      "title": "Próximo pagamento",
+      "ready": "€{amount} a {date}",
+      "accumulating": "A acumular — pagamos quando o teu saldo confirmado chegar a €{min}.",
+      "howItWorks": "Cada venda é confirmada {days} dias após o pagamento e paga no dia {day} do mês.",
+      "totals": "Até agora",
+      "paidOrders": "{count, plural, =0 {Ainda sem pedidos pagos} one {# pedido pago} other {# pedidos pagos}}",
+      "paidOut": "Já recebeste: €{amount}"
+    },
+    "promote": {
+      "title": "Como divulgar — sem mostrar a cara",
+      "bioTitle": "Bio",
+      "bio": "Põe o teu link na bio e \"{code} = desconto em camisolas\" no texto.",
+      "captionTitle": "Legendas",
+      "caption": "Termina as legendas dos edits com o código: \"camisola do edit → código {code}\".",
+      "storyTitle": "Stories",
+      "story": "De vez em quando, partilha um story com sticker de link para o teu link.",
+      "captionReady": "Legenda pronta",
+      "captionText": "Queres esta camisola? 🔥 Usa o código {code} e tens {pct}% de desconto na K0bra.\nLink: {link}"
+    },
+    "details": {
+      "title": "Dados de pagamento",
+      "intro": "Preenche quando quiseres — só os usamos para te pagar a comissão.",
+      "email": "Email",
+      "method": "Como te pagamos",
+      "details": "Conta",
+      "methods": {
+        "iban": "Transferência (IBAN)",
+        "revtag": "Revolut (@revtag)",
+        "paypal": "PayPal",
+        "other": "Outro"
+      },
+      "placeholders": {
+        "iban": "PT50 0000 0000 0000 0000 0000 0",
+        "revtag": "@teurevtag",
+        "paypal": "email do paypal",
+        "other": "como te podemos pagar"
+      },
+      "selfNote": "Encomendas feitas com este email não geram comissão.",
+      "save": "Guardar",
+      "saving": "A guardar…",
+      "saved": "Guardado",
+      "invalid": "Verifica o email e os dados da conta."
+    }
+  },
+  "outreach": {
+    "complimentDefault": "Curto muito os teus edits.",
+    "dm": "Olá @{handle}! {compliment}\n\nSou da K0bra, uma loja de camisolas de futebol. Queria propor-te uma parceria: os teus seguidores têm {pct}% de desconto com um código teu, e tu ganhas €{eur} por cada venda feita com ele. Não precisas de mostrar a cara — basta o código na bio e nas legendas.\n\nTens interesse? Posso enviar-te os detalhes 🙌",
+    "followup": "Olá @{handle}, só a relembrar caso a mensagem se tenha perdido 🙂 A proposta mantém-se: {pct}% de desconto para os teus seguidores com o teu código e €{eur} para ti por cada venda. Envio-te os detalhes?",
+    "welcome": "Bem-vindo, @{handle}! 🎉\n\nO teu código: {code} ({pct}% de desconto para os teus seguidores)\nO teu link: {link}\n\nA tua página privada, com estatísticas e próximo pagamento (guarda-a só para ti): {partner}\nAbre-a uma vez para aceitar as regras e está tudo pronto.\n\nGanhas €{eur} por cada encomenda paga com o teu código. Dica: põe o código na bio e no fim das legendas."
   }
 }
