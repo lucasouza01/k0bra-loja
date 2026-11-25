@@ -35,7 +35,7 @@ export default async function SupportPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-ink">{m.name}</span>
                       {!m.handled && (
-                        <span className="inline-flex items-center rounded-full bg-[#eef2ff] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#4f46e5]">
+                        <span className="inline-flex items-center rounded-full bg-[color:var(--accent-soft)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[color:var(--accent)]">
                           New
                         </span>
                       )}
@@ -62,7 +62,7 @@ export default async function SupportPage() {
                   <form action={deleteMessageAction.bind(null, m.id)}>
                     <button
                       type="submit"
-                      className="h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#b42318] transition-colors hover:bg-[#fef3f2]"
+                      className="h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)] transition-colors hover:bg-[color:var(--danger-bg)]"
                     >
                       Delete
                     </button>

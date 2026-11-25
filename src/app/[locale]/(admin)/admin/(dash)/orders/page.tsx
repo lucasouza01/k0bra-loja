@@ -45,7 +45,7 @@ export default async function AdminOrdersPage({
             <form action={generateDemoOrdersAction}>
               <button
                 type="submit"
-                className="h-9 rounded-lg border border-line px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud"
+                className="h-9 rounded-full border border-line px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud"
               >
                 + Demo orders
               </button>
@@ -53,7 +53,7 @@ export default async function AdminOrdersPage({
             <form action={clearDemoOrdersAction}>
               <button
                 type="submit"
-                className="h-9 rounded-lg border border-dashed border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-mute transition-colors hover:border-[#b4231f] hover:text-[#b4231f]"
+                className="h-9 rounded-full border border-dashed border-line-strong px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-mute transition-colors hover:border-[color:var(--danger-fg)] hover:text-[color:var(--danger-fg)]"
               >
                 Clear demo
               </button>
@@ -74,11 +74,11 @@ export default async function AdminOrdersPage({
           name="q"
           defaultValue={q}
           placeholder="Search order #, customer, email…"
-          className="h-10 w-full max-w-sm border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+          className="h-10 w-full max-w-sm rounded-full border border-line-strong bg-card px-4 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
         />
         <button
           type="submit"
-          className="h-10 bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:opacity-90"
+          className="h-10 rounded-full bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:bg-ink-2"
         >
           Search
         </button>
@@ -92,7 +92,7 @@ export default async function AdminOrdersPage({
       <p className="mb-6 text-sm text-mute">
         {q
           ? `${orders.length} result${orders.length === 1 ? "" : "s"} for “${q}”`
-          : `${all.length} orders · recorded unpaid (no payment integration). Update status as you fulfil them.`}
+          : `${all.length} orders · status updates automatically once Revolut confirms payment.`}
       </p>
 
       {orders.length === 0 ? (

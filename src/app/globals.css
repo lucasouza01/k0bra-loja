@@ -184,49 +184,67 @@ body {
 }
 
 /*
- * Admin dashboard skin — a modern, SaaS-style theme scoped to `.admin` only, so
- * the storefront brand (monochrome, zero-radius) is untouched. It re-points the
- * design tokens to a cooler palette with soft radii + shadows and one indigo
- * accent, so existing utility classes (bg-card, border-line, text-mute, rounded-*)
- * adopt the new look with no markup churn.
+ * Admin dashboard skin — a dark, data-forward console scoped to `.admin` only,
+ * so the storefront brand (light, monochrome, zero-radius) is untouched. Built
+ * on the same near-black / off-white pair already proven in the storefront's
+ * own dark mode (see the dark :root block above) so it reads as "K0bra dark",
+ * not a generic SaaS theme bolted on. Existing utility classes (bg-card,
+ * border-line, text-mute, text-ink, bg-ink, rounded-*) adopt the new look with
+ * no markup churn — `ink` is the light foreground/button-fill colour here, and
+ * `on-ink` is the dark text that sits on top of it, exactly like the store's
+ * dark mode. Semantic state tokens (success/warning/danger) give every status
+ * chip a single, consistent vocabulary instead of one-off hex values.
  */
 .admin {
-  --color-paper: #f5f6f8;
-  --color-card: #ffffff;
-  --color-cloud: #f1f2f5;
-  --color-cloud-2: #e9ebf0;
-  --color-ink: #1a1c23;
-  --color-ink-2: #2a2d36;
-  --color-fg: #1a1c23;
-  --color-mute: #5b616e;
-  --color-faint: #99a0ac;
-  --color-on-ink: #ffffff;
-  --color-line: #e8e9ee;
-  --color-line-strong: #d4d7de;
+  --color-paper: #0b0c0f; /* app background */
+  --color-card: #15161b; /* card surface */
+  --color-cloud: #1b1d23; /* subtle panel / hover */
+  --color-cloud-2: #23262d; /* nested panel / pressed */
+  --color-ink: #f4f4f2; /* primary text + solid-fill buttons (light) */
+  --color-ink-2: #d9d9d6; /* hover variant of a solid-fill button */
+  --color-fg: #f4f4f2;
+  --color-mute: #9a9ca5; /* secondary text (AA on paper/card) */
+  --color-faint: #64666f; /* tertiary text */
+  --color-on-ink: #0b0c0f; /* text on an ink-filled (light) surface */
+  --color-on-ink-mute: #4a4b52;
+  --color-line: #23252b; /* 1px dividers */
+  --color-line-strong: #34363e; /* emphasis dividers / outlined buttons */
 
-  /* Soft radii (override the store's zero radius within admin only) */
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
+  /* Soft, generous radii (override the store's zero radius within admin only) */
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
 
   /* One accent for active nav, key figures and charts */
-  --accent: #4f46e5;
-  --accent-600: #4338ca;
-  --accent-soft: #eef2ff;
-  --accent-ink: #ffffff;
+  --accent: #818cf8;
+  --accent-600: #6366f1;
+  --accent-soft: rgba(129, 140, 248, 0.16);
+  --accent-ink: #0b0c0f;
+
+  /* Semantic state chips — one vocabulary for every status pill/badge/dot */
+  --success-bg: rgba(52, 211, 153, 0.16);
+  --success-fg: #34d399;
+  --warning-bg: rgba(251, 191, 36, 0.16);
+  --warning-fg: #fbbf24;
+  --danger-bg: rgba(248, 113, 113, 0.16);
+  --danger-fg: #f87171;
+  --danger-border: rgba(248, 113, 113, 0.32);
+  --neutral-fg: #64666f;
 
   background-color: var(--color-paper);
+  color: var(--color-fg);
+  color-scheme: dark;
 }
 
-/* Elevation helpers for admin cards */
+/* Elevation helpers for admin cards — soft, low-contrast glow for a dark surface */
 .admin-shadow {
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 20px -12px rgba(0, 0, 0, 0.5);
 }
 .admin-shadow-lg {
-  box-shadow: 0 2px 4px rgba(17, 24, 39, 0.04), 0 6px 16px rgba(17, 24, 39, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.6);
 }
 
 /* Visible, consistent focus ring for keyboard users. */

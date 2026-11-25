@@ -83,10 +83,10 @@ function WorldMap({ locations }: { locations: { country: string; count: number }
   const maxC = Math.max(1, ...plotted.map((p) => p.count));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label="Live visitor locations">
-      <rect x="0" y="0" width={W} height={H} rx="10" className="fill-[color:var(--muted-bg,#eef1f6)]" />
+      <rect x="0" y="0" width={W} height={H} rx="10" className="fill-cloud" />
       {/* land (dotted continents) */}
       {LAND_DOTS.map((d, i) => (
-        <circle key={i} cx={d.x} cy={d.y} r="0.9" fill="#aab2c0" opacity="0.7" />
+        <circle key={i} cx={d.x} cy={d.y} r="0.9" className="fill-faint" opacity="0.55" />
       ))}
       {plotted.map((p) => {
         const r = 2.5 + (p.count / maxC) * 4;
@@ -126,8 +126,8 @@ export function LiveView({ d }: { d: LiveDashboard }) {
     <div className="mb-10">
       <div className="mb-4 flex items-center gap-2">
         <span className="relative flex h-2.5 w-2.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#12b76a] opacity-60" />
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#12b76a]" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[color:var(--success-fg)] opacity-60" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[color:var(--success-fg)]" />
         </span>
         <h2 className="text-lg font-semibold text-ink">Live View</h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">· Just now</span>

@@ -3,27 +3,51 @@ import Link from "next/link";
 import { type AdminModule, type ModuleStatus, STATUS_LABEL } from "@/lib/admin-nav";
 import { cn } from "@/lib/cn";
 
-export function StatusBadge({ status }: { status: ModuleStatus }) {
+/** One semantic colour per state, used everywhere a status reads as a chip. */
+const STATE_CLS: Record<"success" | "warning" | "danger" | "neutral", string> = {
+  success: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]",
+  warning: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
+  danger: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]",
+  neutral: "bg-cloud-2 text-mute",
+};
+const STATE_DOT: Record<"success" | "warning" | "danger" | "neutral", string> = {
+  success: "bg-[color:var(--success-fg)]",
+  warning: "bg-[color:var(--warning-fg)]",
+  danger: "bg-[color:var(--danger-fg)]",
+  neutral: "bg-[color:var(--neutral-fg)]",
+};
+
+/** Reusable status/semantic chip — the one pill style every module shares. */
+export function Chip({
+  tone,
+  children,
+  dot = true,
+}: {
+  tone: "success" | "warning" | "danger" | "neutral";
+  children: ReactNode;
+  dot?: boolean;
+}) {
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em]",
-        status === "live" && "bg-[#ecfdf3] text-[#067647]",
-        status === "partial" && "bg-[#fff8eb] text-[#b54708]",
-        status === "integration" && "bg-cloud text-mute",
+        STATE_CLS[tone],
       )}
     >
-      <span
-        className={cn(
-          "h-1.5 w-1.5 rounded-full",
-          status === "live" && "bg-[#12b76a]",
-          status === "partial" && "bg-[#f79009]",
-          status === "integration" && "bg-faint",
-        )}
-      />
-      {STATUS_LABEL[status]}
+      {dot && <span className={cn("h-1.5 w-1.5 rounded-full", STATE_DOT[tone])} aria-hidden />}
+      {children}
     </span>
   );
+}
+
+const MODULE_TONE: Record<ModuleStatus, "success" | "warning" | "neutral"> = {
+  live: "success",
+  partial: "warning",
+  integration: "neutral",
+};
+
+export function StatusBadge({ status }: { status: ModuleStatus }) {
+  return <Chip tone={MODULE_TONE[status]}>{STATUS_LABEL[status]}</Chip>;
 }
 
 export function PageHeader({
@@ -34,12 +58,12 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
       <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint">
           {module.num} · {module.blurb}
         </p>
-        <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink">{module.title}</h1>
+        <h1 className="mt-1.5 text-[26px] font-semibold tracking-tight text-ink">{module.title}</h1>
       </div>
       <div className="flex items-center gap-3">
         <StatusBadge status={module.status} />
@@ -55,6 +79,7 @@ export function StatTile({
   sub,
   href,
   delta,
+  icon,
 }: {
   label: string;
   value: ReactNode;
@@ -62,32 +87,27 @@ export function StatTile({
   href?: string;
   /** Optional trend chip, e.g. { text: "+12%", dir: "up" }. */
   delta?: { text: string; dir: "up" | "down" | "flat" };
+  /** Optional small glyph shown beside the label (keeps the number the focus). */
+  icon?: ReactNode;
 }) {
+  const deltaTone = delta?.dir === "up" ? "success" : delta?.dir === "down" ? "danger" : "neutral";
   const inner = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{label}</p>
-        {delta && (
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[11px] font-medium",
-              delta.dir === "up" && "bg-[#ecfdf3] text-[#067647]",
-              delta.dir === "down" && "bg-[#fef3f2] text-[#b42318]",
-              delta.dir === "flat" && "bg-cloud text-mute",
-            )}
-          >
-            {delta.text}
-          </span>
-        )}
+        <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+          {icon}
+          {label}
+        </span>
+        {delta && <Chip tone={deltaTone} dot={false}>{delta.text}</Chip>}
       </div>
-      <p className="mt-3 text-[28px] font-semibold leading-none tracking-tight text-ink">{value}</p>
-      {sub && <p className="mt-2 text-[12px] leading-snug text-faint">{sub}</p>}
+      <p className="mt-3.5 text-[30px] font-semibold leading-none tracking-tight text-ink tabular-nums">{value}</p>
+      {sub && <p className="mt-2.5 text-[12px] leading-snug text-faint">{sub}</p>}
     </>
   );
-  const cls = "block rounded-xl border border-line bg-card p-5 admin-shadow";
+  const cls = "block rounded-2xl border border-line bg-card p-5 admin-shadow";
   if (href) {
     return (
-      <Link href={href} className={cn(cls, "transition-shadow hover:border-line-strong hover:shadow-md")}>
+      <Link href={href} className={cn(cls, "transition-colors hover:border-line-strong hover:bg-cloud")}>
         {inner}
       </Link>
     );
@@ -105,8 +125,8 @@ export function Panel({
   right?: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-line bg-card admin-shadow">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+    <section className="rounded-2xl border border-line bg-card admin-shadow">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         {right}
       </div>
@@ -133,18 +153,18 @@ export function ModuleScaffold({
   return (
     <>
       <PageHeader module={module} />
-      <div className="mb-7 rounded-xl border border-dashed border-line-strong bg-cloud p-5">
+      <div className="mb-7 rounded-2xl border border-dashed border-line-strong bg-cloud p-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">Not operational yet</p>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mute">{note}</p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         {groups.map((g) => (
-          <section key={g.title} className="rounded-xl border border-line bg-card p-5 admin-shadow">
+          <section key={g.title} className="rounded-2xl border border-line bg-card p-5 admin-shadow">
             <h3 className="text-sm font-semibold text-ink">{g.title}</h3>
             <ul className="mt-4 space-y-2">
               {g.items.map((it) => (
                 <li key={it} className="flex items-start gap-2 text-sm text-mute">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]/40" aria-hidden />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]/50" aria-hidden />
                   <span>{it}</span>
                 </li>
               ))}

@@ -180,7 +180,7 @@ export default async function AdminProductsPage({
                 selected === n
                   ? "border-ink bg-ink text-on-ink"
                   : n === 0
-                    ? "border-[#b4231f]/50 text-[#b4231f] hover:bg-[#fef3f2]"
+                    ? "border-[color:var(--danger-fg)]/50 text-[color:var(--danger-fg)] hover:bg-[color:var(--danger-bg)]"
                     : "border-line-strong text-ink hover:bg-cloud",
               )}
             >
@@ -253,13 +253,13 @@ export default async function AdminProductsPage({
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={p.stock <= 12 ? "font-mono font-semibold text-[#b4231f]" : "font-mono text-ink"}>{p.stock}</span>
+                      <span className={p.stock <= 12 ? "font-mono font-semibold text-[color:var(--danger-fg)]" : "font-mono text-ink"}>{p.stock}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={cn(
                           "font-mono",
-                          g.n === 0 ? "font-semibold text-[#b4231f]" : "text-ink",
+                          g.n === 0 ? "font-semibold text-[color:var(--danger-fg)]" : "text-ink",
                         )}
                       >
                         {g.n}

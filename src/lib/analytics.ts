@@ -4,9 +4,9 @@ import { ensureSchema } from "./db-bootstrap";
 
 /**
  * Derived reporting, computed live from the orders in the database. Nothing here
- * is fabricated: every figure is an aggregate of real placed orders. Because the
- * store processes no payments, monetary totals are the VALUE of placed orders
- * (unpaid), never "received revenue" — the UI labels them accordingly.
+ * is fabricated: every figure is an aggregate of real placed orders, across all
+ * statuses (pending, paid, shipped…) — so "order value" is gross order value,
+ * not confirmed/received revenue. The UI labels figures accordingly.
  */
 
 type OrderWithItems = Awaited<ReturnType<typeof listAll>>[number];
