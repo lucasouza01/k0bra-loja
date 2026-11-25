@@ -11,11 +11,12 @@ const input =
  * Code field with "Suggest" — readable code ideas (letters only, 5–10 chars,
  * not taken) derived from the page's handle. Click one to use it, or type.
  */
-export function CodePicker({ handleField = "handle", nameField = "name", initialHandle = "", initialName = "" }: {
+export function CodePicker({ handleField = "handle", nameField = "name", initialHandle = "", initialName = "", initialBio = "" }: {
   handleField?: string;
   nameField?: string;
   initialHandle?: string;
   initialName?: string;
+  initialBio?: string;
 }) {
   const [code, setCode] = useState("");
   const [ideas, setIdeas] = useState<string[]>([]);
@@ -27,7 +28,7 @@ export function CodePicker({ handleField = "handle", nameField = "name", initial
     const name = (form?.elements.namedItem(nameField) as HTMLInputElement | null)?.value || initialName;
     if (!handle) return;
     start(async () => {
-      const list = await suggestCodesAction(handle, name);
+      const list = await suggestCodesAction(handle, name, initialBio);
       setIdeas(list);
       if (!code && list[0]) setCode(list[0]);
     });

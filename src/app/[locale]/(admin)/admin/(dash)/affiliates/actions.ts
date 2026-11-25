@@ -9,9 +9,25 @@ import {
   deletePayout,
   recordPayout,
   setAffiliateState,
-  suggestCodes,
   updateAffiliateAdmin,
 } from "@/lib/affiliates";
+import {
+  addNote,
+  addProspects,
+  deleteProspect,
+  getProspect,
+  logIncoming,
+  logOutgoing,
+  markDmSent,
+  markFollowupSent,
+  parseHandles,
+  regenerateDrafts,
+  saveQueueSettings,
+  setStage,
+  updateProspectData,
+} from "@/lib/prospects";
+import { complimentFor, draftLibraryAnswer, draftReply, suggestMemorableCodes, type ReplyDraft } from "@/lib/outreach-ai";
+import { REPLY_LOCALES, deleteReply, saveReply, type Answers } from "@/lib/replies";
 
 async function guard() {
   if (!(await getSession())) redirect("/admin/login");
@@ -19,10 +35,10 @@ async function guard() {
 
 const BASE = "/admin/affiliates";
 
-/** Code ideas for a handle (readable, unused). */
-export async function suggestCodesAction(handle: string, name = ""): Promise<string[]> {
+/** Memorable, unused code ideas for a handle. */
+export async function suggestCodesAction(handle: string, name = "", bio = ""): Promise<string[]> {
   await guard();
-  return suggestCodes(String(handle ?? ""), String(name ?? ""));
+  return suggestMemorableCodes(String(handle ?? "").replace(/^@/, ""), String(name ?? ""), String(bio ?? ""));
 }
 
 /** Create a partner (20% code + private page) — from the form or a CRM card. */
@@ -78,4 +94,153 @@ export async function deletePayoutAction(payoutId: string) {
   await guard();
   await deletePayout(payoutId);
   revalidatePath(BASE, "layout");
+}
+
+// ------------------------------------------------------------------ CRM
+
+const num = (v: FormDataEntryValue | null) => {
+  const s = String(v ?? "").replace(/[\s,]/g, "").toLowerCase();
+  if (!s) return null;
+  const m = s.match(/^([\d.]+)(k|m)?$/);
+  if (!m) return null;
+  const n = Number(m[1]) * (m[2] === "k" ? 1_000 : m[2] === "m" ? 1_000_000 : 1);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Paste one or many @handles / profile links. Optional numbers apply to a single page. */
+export async function addProspectsAction(formData: FormData) {
+  await guard();
+  const handles = parseHandles(String(formData.get("handles") ?? ""));
+  const single = handles.length === 1;
+  const followers = single ? num(formData.get("followers")) : null;
+  const engagement = single ? num(formData.get("engagementPct")) : null;
+  const res = await addProspects(
+    handles.map((h) => ({
+      handle: h,
+      followers: followers != null ? Math.round(followers) : null,
+      engagementPct: engagement,
+      bio: single ? String(formData.get("bio") ?? "") : "",
+    })),
+  );
+  revalidatePath(BASE, "layout");
+  redirect(`${BASE}?view=${String(formData.get("view") ?? "today")}&added=${res.added}&skipped=${res.skipped}`);
+}
+
+export async function updateProspectAction(id: string, formData: FormData) {
+  await guard();
+  const last = String(formData.get("lastPostAt") ?? "");
+  const next = String(formData.get("nextActionAt") ?? "");
+  const followers = num(formData.get("followers"));
+  await updateProspectData(id, {
+    name: String(formData.get("name") ?? "").slice(0, 80),
+    bio: String(formData.get("bio") ?? "").slice(0, 500),
+    followers: followers != null ? Math.round(followers) : null,
+    engagementPct: num(formData.get("engagementPct")),
+    lastPostAt: last ? new Date(`${last}T12:00:00Z`) : null,
+    nextActionAt: next ? new Date(`${next}T09:00:00Z`) : null,
+    lang: String(formData.get("lang") ?? "en"),
+    region: String(formData.get("region") ?? "") || null,
+    tags: String(formData.get("tags") ?? "")
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean)
+      .slice(0, 12),
+  });
+  revalidatePath(BASE, "layout");
+}
+
+export async function saveDraftsAction(id: string, formData: FormData) {
+  await guard();
+  await updateProspectData(id, { dmDraft: String(formData.get("dmDraft") ?? ""), followupDraft: String(formData.get("followupDraft") ?? "") });
+  revalidatePath(BASE, "layout");
+}
+
+/** Rebuild the drafts in the page's language, with a specific opening line when AI is available. */
+export async function regenerateDraftsAction(id: string) {
+  await guard();
+  const p = await getProspect(id);
+  if (!p) return;
+  const line = await complimentFor(p);
+  await regenerateDrafts(id, line);
+  revalidatePath(BASE, "layout");
+}
+
+export async function setStageAction(id: string, stage: string) {
+  await guard();
+  await setStage(id, stage);
+  revalidatePath(BASE, "layout");
+}
+
+export async function markDmSentAction(id: string) {
+  await guard();
+  await markDmSent(id);
+  revalidatePath(BASE, "layout");
+}
+
+export async function markFollowupSentAction(id: string) {
+  await guard();
+  await markFollowupSent(id);
+  revalidatePath(BASE, "layout");
+}
+
+/** Save the page's message to the timeline and draft our answer. */
+export async function logIncomingAction(id: string, text: string): Promise<ReplyDraft | null> {
+  await guard();
+  const msg = String(text ?? "").trim().slice(0, 4000);
+  if (!msg) return null;
+  await logIncoming(id, msg);
+  const p = await getProspect(id);
+  revalidatePath(BASE, "layout");
+  return p ? draftReply(p, msg) : null;
+}
+
+export async function logOutgoingAction(id: string, text: string) {
+  await guard();
+  await logOutgoing(id, String(text ?? "").slice(0, 4000));
+  revalidatePath(BASE, "layout");
+}
+
+export async function addNoteAction(id: string, formData: FormData) {
+  await guard();
+  await addNote(id, String(formData.get("note") ?? "").slice(0, 4000));
+  revalidatePath(BASE, "layout");
+}
+
+export async function deleteProspectAction(id: string) {
+  await guard();
+  await deleteProspect(id);
+  revalidatePath(BASE, "layout");
+  redirect(`${BASE}?view=list`);
+}
+
+export async function queueSettingsAction(formData: FormData) {
+  await guard();
+  const intent = String(formData.get("intent") ?? "");
+  await saveQueueSettings({
+    target: intent === "target" ? Number(formData.get("target")) : undefined,
+    blocked: intent === "blocked",
+    clearBlock: intent === "clear",
+  });
+  revalidatePath(BASE, "layout");
+}
+
+// ------------------------------------------------------------------ Replies
+
+export async function saveReplyAction(id: string | null, formData: FormData) {
+  await guard();
+  const answers = Object.fromEntries(REPLY_LOCALES.map((l) => [l, String(formData.get(l) ?? "")])) as Answers;
+  await saveReply(id, String(formData.get("question") ?? ""), answers);
+  revalidatePath(`${BASE}/replies`);
+}
+
+export async function deleteReplyAction(id: string) {
+  await guard();
+  await deleteReply(id);
+  revalidatePath(`${BASE}/replies`);
+}
+
+export async function draftLibraryAnswerAction(question: string): Promise<ReplyDraft | null> {
+  await guard();
+  const q = String(question ?? "").trim().slice(0, 2000);
+  return q ? draftLibraryAnswer(q) : null;
 }

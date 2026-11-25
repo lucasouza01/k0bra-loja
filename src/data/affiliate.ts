@@ -150,17 +150,15 @@ export function codeIdeasFromHandle(handle: string, name = ""): string[] {
   const core = uniq.filter((p) => !["EDITS", "FC", "CF", "TV", "HD", "VIDS", "VID", "CLIPS"].includes(p));
   const head = core[0] ?? uniq[0] ?? "KOBRA";
   const raw = [
+    head.length >= 5 && head.length <= 8 ? head : "",
     uniq.slice(0, 2).join(""),
     `${head}EDITS`,
     `${head}FC`,
-    head,
     `${head}GOL`,
     `${head}TEN`,
     uniq.join(""),
   ];
-  const ok = raw
-    .map((c) => c.replace(/[^A-Z]/g, ""))
-    .map((c) => (c.length > 10 ? c.slice(0, 10) : c))
-    .filter((c) => c.length >= 5);
+  // Too-long ideas are dropped rather than cut (a chopped word is hard to remember).
+  const ok = raw.map((c) => c.replace(/[^A-Z]/g, "")).filter((c) => c.length >= 5 && c.length <= 10);
   return [...new Set(ok)];
 }
