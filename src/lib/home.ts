@@ -37,6 +37,42 @@ function year(title: string): number {
 }
 const prodYear = (p: Jersey): number => jerseyYear(p);
 
+/**
+ * Legendary shirts, most famous first: [team (lowercase collection), season
+ * start year]. Drives the order of the homepage "Featured now" tabs; a kit not
+ * in the catalogue is simply skipped.
+ */
+const ICONIC_KITS: [string, number][] = [
+  ["brazil", 2002], // 2002 World Cup — Ronaldo
+  ["argentina", 1986], // 1986 World Cup — Maradona
+  ["manchester united", 1998], // 1999 treble
+  ["ac milan", 2006], // 2007 Champions League — Kaká
+  ["barcelona", 2008], // 2009 sextuple
+  ["real madrid", 2001], // 2002 Champions League — Zidane volley
+  ["france", 1998], // 1998 World Cup — Zidane
+  ["italy", 2006], // 2006 World Cup
+  ["netherlands", 1988], // Euro 88 — Van Basten
+  ["napoli", 1987], // Maradona's Napoli
+  ["inter milan", 2009], // 2010 treble
+  ["juventus", 1997], // Del Piero / Zidane
+  ["arsenal", 2005], // Highbury farewell — Henry
+  ["liverpool", 2004], // Istanbul 2005
+  ["portugal", 2004], // Euro 2004 — Figo / young Ronaldo
+  ["germany", 1988], // Italia 90 champions
+  ["spain", 2010], // 2010 World Cup
+  ["chelsea", 2011], // 2012 Champions League
+  ["bayern munich", 2000], // 2001 Champions League
+  ["ajax", 1994], // 1995 Champions League
+  ["england", 1996], // Euro 96
+  ["nigeria", 1996], // 1996 Olympic gold
+  ["japan", 1998], // first World Cup, 1998
+  ["mexico", 1998], // France 98
+  ["usa", 1994], // USA 94
+  ["dortmund", 1997],
+  ["psg", 1994],
+  ["manchester city", 2013],
+];
+
 export async function getHomeData(): Promise<HomeData> {
   const [all, sales, homeCats] = await Promise.all([
     getActiveProducts(),
@@ -75,18 +111,50 @@ export async function getHomeData(): Promise<HomeData> {
 
   const retroAll = all.filter((p) => p.category === "retro");
 
-  // "Featured now" tabs — up to 8 per tab, most-sold then most recent.
-  // Classic = 2022→now, Retro = 2023 and earlier (both clubs and nations).
-  // Nations = only national-team shirts. Jackets / sweatshirts appear ONLY in
-  // the Windbreakers tab — never in Classic, Retro or Nations.
-  const top8 = (arr: Jersey[]): Jersey[] =>
-    [...arr].sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title)).slice(0, 8);
+  // "Featured now" tabs — 8 per tab, the most FAMOUS first, one per team:
+  // 1) legendary kits (ICONIC_KITS, in order), 2) club / nation fame,
+  // 3) real units sold, 4) most recent. Goalkeeper kits go after outfield ones.
+  // Classic = 2022→now, Retro = before 2022, Nations = national-team shirts.
+  // Jackets / sweatshirts appear ONLY in the Windbreakers tab.
   const isNat = (p: Jersey) => isCountry(collectionOf(p));
+  const team = (p: Jersey) => collectionOf(p).toLowerCase().trim();
+  const iconic = (p: Jersey): number => {
+    const y = prodYear(p);
+    const i = ICONIC_KITS.findIndex(([n, yr]) => n === team(p) && yr === y);
+    return i < 0 ? 999 : i;
+  };
+  const fame = (p: Jersey): number => (isNat(p) ? nationRank(collectionOf(p)) : clubRank(collectionOf(p)));
+  const isGk = (p: Jersey) => /goal ?keeper|\bgk\b/i.test(p.title);
+  const byFame = (a: Jersey, b: Jersey) =>
+    iconic(a) - iconic(b) ||
+    Number(isGk(a)) - Number(isGk(b)) ||
+    fame(a) - fame(b) ||
+    sold(b) - sold(a) ||
+    prodYear(b) - prodYear(a);
+  const top8 = (arr: Jersey[]): Jersey[] => {
+    const sorted = [...arr].sort(byFame);
+    const seen = new Set<string>();
+    const pick: Jersey[] = [];
+    for (const p of sorted) {
+      if (pick.length >= 8) break;
+      if (seen.has(team(p))) continue;
+      seen.add(team(p));
+      pick.push(p);
+    }
+    for (const p of sorted) {
+      if (pick.length >= 8) break;
+      if (!pick.includes(p)) pick.push(p);
+    }
+    return pick;
+  };
   const shirts = all.filter((p) => !isOuterwear(p));
+  // Retro skips the shirts already in Nations, so the two tabs never repeat.
+  const national = top8(shirts.filter(isNat));
+  const inNational = new Set(national.map((p) => p.id));
   const featured = {
     classic: top8(shirts.filter((p) => !isRetro(p) && prodYear(p) >= 2022)),
-    retro: top8(shirts.filter(isRetro)),
-    national: top8(shirts.filter(isNat)),
+    retro: top8(shirts.filter((p) => isRetro(p) && !inNational.has(p.id))),
+    national,
     windbreakers: top8(all.filter(isOuterwear)),
   };
 
