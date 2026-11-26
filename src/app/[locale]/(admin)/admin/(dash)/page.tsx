@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPrice } from "@/data/catalog";
+import { formatPrice, orderTotalEur } from "@/data/catalog";
 import { countLowStock, countOutOfStock, countProducts } from "@/lib/products";
 import { getOverviewStats, getOrdersTimeseries } from "@/lib/analytics";
 import { moduleBySlug } from "@/lib/admin-nav";
@@ -100,7 +100,7 @@ export default async function OverviewPage() {
         }
         meta={[
           { label: "orders · last 30 days", value: String(series.reduce((s, d) => s + d.orders, 0)) },
-          { label: "order value · last 30 days", value: formatPrice(series.reduce((s, d) => s + d.valueEur, 0)) },
+          { label: "revenue received · last 30 days", value: formatPrice(Math.round(series.reduce((s, d) => s + d.valueEur, 0) * 100) / 100) },
         ]}
         cta={{ label: stats.pending > 0 ? "Process orders" : "View orders", href: "/admin/orders" }}
         secondaryCta={{ label: "Add product", href: "/admin/products/new" }}
@@ -108,19 +108,19 @@ export default async function OverviewPage() {
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
-          label="Order value"
-          value={formatPrice(stats.orderValueEur)}
-          sub="Gross value of every order placed (any status)"
+          label="Revenue"
+          value={formatPrice(stats.revenueEur)}
+          sub={`Money received · ${stats.paidCount} paid order${stats.paidCount === 1 ? "" : "s"} · after coupons, incl. shipping`}
           delta={weekDelta(last7Value, prev7Value)}
         />
-        <StatTile label="Total orders" value={stats.orderCount} href="/admin/orders" delta={weekDelta(last7Orders, prev7Orders)} />
-        <StatTile label="Avg. order value" value={formatPrice(stats.aovEur)} sub="Order value ÷ orders" />
+        <StatTile label="Total orders" value={stats.orderCount} sub="Placed, any status" href="/admin/orders" delta={weekDelta(last7Orders, prev7Orders)} />
+        <StatTile label="Avg. order value" value={formatPrice(stats.aovEur)} sub="Revenue ÷ paid orders" />
         <StatTile label="Pending orders" value={stats.pending} sub="Awaiting processing" href="/admin/orders" />
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Products" value={products} href="/admin/products" />
-        <StatTile label="Units ordered" value={stats.unitsSold} />
+        <StatTile label="Units sold" value={stats.unitsSold} sub="From paid orders" />
         <StatTile label="Low stock (≤12)" value={lowStock} sub="Running low" href="/admin/inventory" />
         <StatTile label="Out of stock" value={outOfStock} sub="Needs restock" href="/admin/inventory" />
       </div>
@@ -149,10 +149,10 @@ export default async function OverviewPage() {
       {/* Chart */}
       <div className="mt-4">
         <Panel
-          title="Order value — last 30 days"
+          title="Revenue received — last 30 days"
           right={
             <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-              {series.reduce((s, d) => s + d.orders, 0)} orders · {formatPrice(series.reduce((s, d) => s + d.valueEur, 0))}
+              {series.reduce((s, d) => s + d.orders, 0)} orders · {formatPrice(Math.round(series.reduce((s, d) => s + d.valueEur, 0) * 100) / 100)} received
             </span>
           }
         >
@@ -181,7 +181,7 @@ export default async function OverviewPage() {
                       <th className="px-5 py-2.5 font-normal">Order</th>
                       <th className="px-3 py-2.5 font-normal">Customer</th>
                       <th className="px-3 py-2.5 font-normal">Status</th>
-                      <th className="px-5 py-2.5 text-right font-normal">Value</th>
+                      <th className="px-5 py-2.5 text-right font-normal">Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -198,7 +198,7 @@ export default async function OverviewPage() {
                         <td className="px-3 py-3">
                           <OrderStatusTag status={o.status} />
                         </td>
-                        <td className="px-5 py-3 text-right font-mono text-ink">{formatPrice(o.subtotalEur)}</td>
+                        <td className="px-5 py-3 text-right font-mono text-ink">{formatPrice(orderTotalEur(o))}</td>
                       </tr>
                     ))}
                   </tbody>

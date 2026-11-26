@@ -188,10 +188,10 @@ export default async function AnalyticsPage() {
 
       <h2 className="mb-4 font-mono text-[11px] uppercase tracking-[0.14em] text-faint">From orders</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile label="Order value" value={formatPrice(a.orderValueEur)} sub="Unpaid" />
-        <StatTile label="Orders" value={a.orderCount} />
-        <StatTile label="Units sold" value={a.unitsSold} />
-        <StatTile label="Avg. order value" value={formatPrice(a.aovEur)} />
+        <StatTile label="Revenue" value={formatPrice(a.revenueEur)} sub={`Money received · ${a.paidCount} paid order${a.paidCount === 1 ? "" : "s"}`} />
+        <StatTile label="Orders" value={a.orderCount} sub="Placed, any status" />
+        <StatTile label="Units sold" value={a.unitsSold} sub="From paid orders" />
+        <StatTile label="Avg. order value" value={formatPrice(a.aovEur)} sub="Revenue ÷ paid orders" />
       </div>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
@@ -210,7 +210,7 @@ export default async function AnalyticsPage() {
         <Panel title="Sales by size">
           <BarList rows={a.bySize.map((s) => ({ label: s.label, value: s.units, display: `${s.units} units` }))} />
         </Panel>
-        <Panel title="Order value by country">
+        <Panel title="Revenue by country">
           <BarList
             rows={a.byCountry.map((c) => ({ label: c.label, value: c.valueEur, display: formatPrice(c.valueEur) }))}
           />

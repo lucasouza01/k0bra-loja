@@ -2,7 +2,7 @@ import { formatPrice } from "@/data/catalog";
 import type { DayPoint } from "@/lib/analytics";
 
 /**
- * Area chart of order value per day (pure SVG, no client JS, real data). Bars
+ * Area chart of revenue received per day (pure SVG, no client JS, real data). Bars
  * behind it show the order count. Shows an empty state when there's no activity.
  */
 export function OrdersChart({ data }: { data: DayPoint[] }) {
@@ -32,14 +32,14 @@ export function OrdersChart({ data }: { data: DayPoint[] }) {
     return (
       <div className="flex h-[240px] flex-col items-center justify-center gap-1 text-center">
         <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-faint">No orders in the last {n} days</p>
-        <p className="text-[12px] text-faint">Order value over time will appear here as orders come in.</p>
+        <p className="text-[12px] text-faint">Revenue over time will appear here once orders are paid.</p>
       </div>
     );
   }
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-[240px] w-full" preserveAspectRatio="none" role="img" aria-label="Order value per day">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-[240px] w-full" preserveAspectRatio="none" role="img" aria-label="Revenue received per day">
         <defs>
           <linearGradient id="oc-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
