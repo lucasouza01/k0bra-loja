@@ -106,6 +106,19 @@ export function inCategory(j: Pick<Jersey, "category" | "categories">, slug: str
   return productCategorySlugs(j).includes(slug);
 }
 
+/** Outerwear title words (EN + PT/ES/FR) — jackets, windbreakers, sweatshirts, hoodies… */
+const OUTERWEAR_RE =
+  /\b(jackets?|windbreak\w*|wind ?runner|sweat ?shirts?|sweaters?|sweats?|hoodies?|hoody|track ?tops?|track ?jackets?|tracksuits?|anoraks?|coats?|outerwear|jumpers?|pullovers?|fleeces?|(half|quarter)[ -]?zip|casacos?|corta[ -]?ventos?|camisolas? de treino|chaquetas?|sudaderas?|cortavientos|vestes?|blousons?|coupe[ -]?vent|survêtements?)\b/i;
+
+/**
+ * Jackets / windbreakers / sweatshirts — anything in the "windbreakers" category
+ * or with an outerwear word in the title. These live only in the Windbreakers
+ * tab/listing, never among the shirts.
+ */
+export function isOuterwear(j: Pick<Jersey, "title" | "category" | "categories">): boolean {
+  return inCategory(j, "windbreakers") || OUTERWEAR_RE.test(j.title);
+}
+
 // ---- Promo / discount codes ----
 
 export type PromoType = "percentage" | "flat";

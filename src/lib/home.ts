@@ -4,7 +4,7 @@ import { getActiveProducts } from "./products";
 import { getHomeSectionCategories } from "./categories";
 import { collectionOf } from "./collections";
 import { clubRank, nationRank, isCountry } from "./taxonomy";
-import { toSlug, inCategory, isRetro, jerseyYear, type Jersey } from "@/data/catalog";
+import { toSlug, inCategory, isRetro, isOuterwear, jerseyYear, type Jersey } from "@/data/catalog";
 
 /** Units sold per product id, from real order items. */
 async function salesByProduct(): Promise<Map<string, number>> {
@@ -77,15 +77,17 @@ export async function getHomeData(): Promise<HomeData> {
 
   // "Featured now" tabs — up to 8 per tab, most-sold then most recent.
   // Classic = 2022→now, Retro = 2023 and earlier (both clubs and nations).
-  // Nations = only national-team shirts.
+  // Nations = only national-team shirts. Jackets / sweatshirts appear ONLY in
+  // the Windbreakers tab — never in Classic, Retro or Nations.
   const top8 = (arr: Jersey[]): Jersey[] =>
     [...arr].sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title)).slice(0, 8);
   const isNat = (p: Jersey) => isCountry(collectionOf(p));
+  const shirts = all.filter((p) => !isOuterwear(p));
   const featured = {
-    classic: top8(all.filter((p) => !isRetro(p) && prodYear(p) >= 2022)),
-    retro: top8(all.filter(isRetro)),
-    national: top8(all.filter(isNat)),
-    windbreakers: top8(all.filter((p) => /jacket|windbreak|track ?top|tracksuit|hoodie|anorak|coat|outerwear/i.test(p.title))),
+    classic: top8(shirts.filter((p) => !isRetro(p) && prodYear(p) >= 2022)),
+    retro: top8(shirts.filter(isRetro)),
+    national: top8(shirts.filter(isNat)),
+    windbreakers: top8(all.filter(isOuterwear)),
   };
 
   // "Modern classics": admin picks if any, else retro pieces from 2000 on.
@@ -114,9 +116,7 @@ export async function getHomeData(): Promise<HomeData> {
     : all.filter((p) => /\bspecial\b/i.test(p.title)).slice(0, 8);
   const windbreakers = pinned("windbreakers").length
     ? pinned("windbreakers").slice(0, 12)
-    : all
-        .filter((p) => /\b(jacket|windbreak\w*|sweatshirt|track ?top|tracksuit|hoodie)\b/i.test(p.title))
-        .slice(0, 8);
+    : all.filter(isOuterwear).slice(0, 8);
 
   // Group every active product by its collection, splitting clubs vs nations by
   // whether the collection name is a country. Keeps a count and a cover sample.
