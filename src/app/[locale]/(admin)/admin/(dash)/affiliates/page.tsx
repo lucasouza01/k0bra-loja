@@ -352,8 +352,8 @@ async function ListView({ stage, q, tag }: { stage?: string; q?: string; tag?: s
                     {stageLabel(p.stage)}
                     {p.lastEvent?.kind === "reply_in" && <span className="ml-1.5 text-[11px] text-[color:var(--accent)]">• waiting for you</span>}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{k(p.followers)}</td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums">{p.score ?? "—"}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-ink">{k(p.followers)}</td>
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-ink">{p.score ?? "—"}</td>
                   <td className="px-3 py-2.5 text-[12px] text-mute">{p.lastEvent ? p.lastEvent.createdAt.toISOString().slice(0, 10) : "—"}</td>
                   <td className="px-5 py-2.5 text-[12px] text-mute">{p.nextActionAt ? p.nextActionAt.toISOString().slice(0, 10) : "—"}</td>
                 </tr>

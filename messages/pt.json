@@ -701,6 +701,25 @@
       "cta": "Ver novidades"
     }
   },
+  "contact": {
+    "eyebrow": "Ajuda",
+    "title": "Contacto",
+    "intro": "Tens alguma dúvida sobre uma encomenda, tamanhos ou devoluções? Escreve-nos e respondemos o mais depressa possível. Também podes falar connosco por WhatsApp:",
+    "name": "Nome",
+    "email": "Email *",
+    "phone": "Telemóvel",
+    "message": "Mensagem *",
+    "namePh": "O teu nome",
+    "emailPh": "tu@email.com",
+    "phonePh": "(opcional)",
+    "messagePh": "Em que podemos ajudar?",
+    "send": "Enviar",
+    "sending": "A enviar…",
+    "sentTitle": "Mensagem enviada",
+    "sentBody": "Obrigado! Recebemos a tua mensagem e respondemos o mais depressa possível.",
+    "sendAnother": "Enviar outra",
+    "error": "Verifica o email e a mensagem e tenta novamente."
+  },
   "partner": {
     "title": "Área de parceiro",
     "private": "Página privada de parceiro",

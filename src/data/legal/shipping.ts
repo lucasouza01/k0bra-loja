@@ -1,16 +1,46 @@
-import type { LegalDoc } from "@/components/legal/LegalArticle";
+import type { LegalDoc, LegalDocByLocale } from "@/components/legal/LegalArticle";
 
-/** K0bra shipping information (PT). Matches the store's real shipping options
- *  (standard €4,90 / express €7,90, free over €90) and fulfilment process. */
-export const SHIPPING_DOC: LegalDoc = {
-  title: "Informação de Envio",
-  updated: "Última atualização: 24 de novembro de 2026",
+/** K0bra shipping information, per locale. Matches the real shipping options
+ *  (standard €4,90 / express €7,90, free over €90). ES/FR fall back to EN. */
+const en: LegalDoc = {
+  title: "Shipping Information",
+  updated: "Last updated: 25 November 2026",
   blocks: [
+    { p: ["At K0bra, we aim to provide a smooth and reliable shipping experience for football fans worldwide."] },
     {
+      h: "Processing time",
       p: [
-        "Na K0bra, queremos proporcionar uma experiência de envio simples e fiável a adeptos de futebol em todo o mundo.",
+        "Orders are usually processed within 1 to 3 business days after purchase.",
+        "With priority (Express) shipping, the processing time drops to 0 days — your order is prepared and dispatched the same business day.",
       ],
     },
+    {
+      h: "Delivery time",
+      p: ["Estimated delivery time is typically 2 to 4 weeks, depending on your location and local shipping conditions."],
+    },
+    {
+      h: "Shipping costs",
+      ul: ["Standard — €4.90", "Express (priority) — €7.90", "Free shipping on orders over €90"],
+    },
+    {
+      h: "Order tracking",
+      p: ["All orders include tracking. Once your order has been shipped, you will receive a tracking number by email."],
+    },
+    {
+      h: "Important information",
+      p: [
+        "During busy periods, holidays or product launches, shipping times may occasionally be slightly longer.",
+        "If you have any questions about your order, contact us any time on WhatsApp: +351 923 539 458.",
+      ],
+    },
+  ],
+};
+
+const pt: LegalDoc = {
+  title: "Informação de Envio",
+  updated: "Última atualização: 25 de novembro de 2026",
+  blocks: [
+    { p: ["Na K0bra, queremos proporcionar uma experiência de envio simples e fiável a adeptos de futebol em todo o mundo."] },
     {
       h: "Tempo de processamento",
       p: [
@@ -20,23 +50,15 @@ export const SHIPPING_DOC: LegalDoc = {
     },
     {
       h: "Tempo de entrega",
-      p: [
-        "O tempo de entrega estimado é normalmente de 2 a 4 semanas, consoante a tua localização e as condições de envio locais.",
-      ],
+      p: ["O tempo de entrega estimado é normalmente de 2 a 4 semanas, consoante a tua localização e as condições de envio locais."],
     },
     {
       h: "Custos de envio",
-      ul: [
-        "Standard — €4,90",
-        "Express (prioritário) — €7,90",
-        "Envio grátis em encomendas acima de €90",
-      ],
+      ul: ["Standard — €4,90", "Express (prioritário) — €7,90", "Envio grátis em encomendas acima de €90"],
     },
     {
       h: "Seguimento da encomenda",
-      p: [
-        "Todas as encomendas incluem seguimento. Assim que a tua encomenda for expedida, recebes o número de seguimento por email.",
-      ],
+      p: ["Todas as encomendas incluem seguimento. Assim que a tua encomenda for expedida, recebes o número de seguimento por email."],
     },
     {
       h: "Informação importante",
@@ -47,3 +69,5 @@ export const SHIPPING_DOC: LegalDoc = {
     },
   ],
 };
+
+export const SHIPPING_DOC: LegalDocByLocale = { en, pt };

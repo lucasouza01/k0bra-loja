@@ -109,7 +109,7 @@ export default async function DiscountsPage({
               <span className="text-[13px] text-ink">Also give free shipping</span>
             </label>
             {error && (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b42318]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)]">
                 {error === "duplicate" ? "That code already exists." : "Enter a code and a value above 0."}
               </p>
             )}
@@ -146,7 +146,7 @@ export default async function DiscountsPage({
                     <span
                       className={cn(
                         "inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]",
-                        status.ok ? "bg-[#ecfdf3] text-[#067647]" : "bg-cloud text-mute",
+                        status.ok ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-cloud text-mute",
                       )}
                     >
                       {status.label}
@@ -162,7 +162,7 @@ export default async function DiscountsPage({
                     <form action={deleteDiscountAction.bind(null, d.id)}>
                       <button
                         type="submit"
-                        className="h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#b42318] transition-colors hover:bg-[#fef3f2]"
+                        className="h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)] transition-colors hover:bg-[color:var(--danger-bg)]"
                       >
                         Delete
                       </button>

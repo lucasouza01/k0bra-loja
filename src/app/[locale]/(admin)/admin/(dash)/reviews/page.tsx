@@ -96,7 +96,7 @@ export default async function ReviewsPage({
               />
             </label>
             {error && (
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b42318]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)]">
                 Fill in product, author, rating and text.
               </p>
             )}
@@ -137,7 +137,7 @@ export default async function ReviewsPage({
                       <p className="mt-1.5 flex flex-wrap items-center gap-2">
                         <span className="font-mono text-[11px] text-ink">{r.productName}</span>
                         {!matched && (
-                          <span className="rounded-full bg-[#fff8eb] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#b54708]">
+                          <span className="rounded-full bg-[color:var(--warning-bg)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--warning-fg)]">
                             No product match
                           </span>
                         )}
@@ -147,7 +147,7 @@ export default async function ReviewsPage({
                       <span
                         className={cn(
                           "inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]",
-                          r.active ? "bg-[#ecfdf3] text-[#067647]" : "bg-cloud text-mute",
+                          r.active ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-cloud text-mute",
                         )}
                       >
                         {r.active ? "Published" : "Hidden"}
@@ -163,7 +163,7 @@ export default async function ReviewsPage({
                       <form action={deleteReviewAction.bind(null, r.id)}>
                         <button
                           type="submit"
-                          className="h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#b42318] transition-colors hover:bg-[#fef3f2]"
+                          className="h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)] transition-colors hover:bg-[color:var(--danger-bg)]"
                         >
                           Delete
                         </button>

@@ -56,7 +56,7 @@ export default async function CategoriesPage({
         }
       />
 
-      {err && <p className="mb-5 font-mono text-[12px] text-[#b4231f]">{ERR[err] ?? "Something went wrong."}</p>}
+      {err && <p className="mb-5 font-mono text-[12px] text-[color:var(--danger-fg)]">{ERR[err] ?? "Something went wrong."}</p>}
       {okMsg && <p className="mb-5 font-mono text-[12px] text-ink">{okMsg}</p>}
 
       {/* Create — front and centre */}
@@ -167,7 +167,7 @@ export default async function CategoriesPage({
                 <form action={deleteCategoryAction.bind(null, c.id)}>
                   <button
                     type="submit"
-                    className="h-10 border border-dashed border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-mute transition-colors hover:border-[#b4231f] hover:text-[#b4231f]"
+                    className="h-10 border border-dashed border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-mute transition-colors hover:border-[color:var(--danger-fg)] hover:text-[color:var(--danger-fg)]"
                   >
                     Delete
                   </button>

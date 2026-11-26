@@ -59,7 +59,7 @@ export default async function PayoutsPage() {
                         <span className="rounded-full bg-[#fff8eb] px-2 py-0.5 text-[11px] text-[#b54708]">missing payment details</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right font-medium tabular-nums">
+                    <td className="px-3 py-3 text-right font-medium tabular-nums text-ink">
                       €{a.ledger.dueEur}
                       {a.ledger.dueEur < AFFILIATE.minPayoutEur && <span className="ml-1 text-[11px] font-normal text-faint">(below min)</span>}
                     </td>

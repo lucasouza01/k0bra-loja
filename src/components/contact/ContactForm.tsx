@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { submitContactAction } from "@/app/[locale]/(store)/contact/actions";
 
 const field =
@@ -11,6 +12,7 @@ const labelText = "font-mono text-[11px] uppercase tracking-[0.12em] text-mute";
 /** Storefront contact form. Submissions are saved to the admin (Customer
  *  Service) — no email is sent. */
 export function ContactForm() {
+  const t = useTranslations("contact");
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<null | "ok" | "error">(null);
@@ -42,16 +44,14 @@ export function ContactForm() {
   if (status === "ok") {
     return (
       <div className="border border-line bg-cloud p-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">Mensagem enviada</p>
-        <p className="mt-2 text-sm leading-relaxed text-mute">
-          Obrigado! Recebemos a tua mensagem e respondemos o mais depressa possível.
-        </p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink">{t("sentTitle")}</p>
+        <p className="mt-2 text-sm leading-relaxed text-mute">{t("sentBody")}</p>
         <button
           type="button"
           onClick={() => setStatus(null)}
           className="mt-5 h-11 border border-line-strong px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
         >
-          Enviar outra
+          {t("sendAnother")}
         </button>
       </div>
     );
@@ -60,19 +60,19 @@ export function ContactForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <label className={labelCls}>
-        <span className={labelText}>Nome</span>
-        <input name="name" value={form.name} onChange={set("name")} className={field} placeholder="O teu nome" autoComplete="name" />
+        <span className={labelText}>{t("name")}</span>
+        <input name="name" value={form.name} onChange={set("name")} className={field} placeholder={t("namePh")} autoComplete="name" />
       </label>
       <label className={labelCls}>
-        <span className={labelText}>Email *</span>
-        <input name="email" type="email" required value={form.email} onChange={set("email")} className={field} placeholder="tu@email.com" autoComplete="email" />
+        <span className={labelText}>{t("email")}</span>
+        <input name="email" type="email" required value={form.email} onChange={set("email")} className={field} placeholder={t("emailPh")} autoComplete="email" />
       </label>
       <label className={labelCls}>
-        <span className={labelText}>Telemóvel</span>
-        <input name="phone" value={form.phone} onChange={set("phone")} className={field} placeholder="(opcional)" autoComplete="tel" />
+        <span className={labelText}>{t("phone")}</span>
+        <input name="phone" value={form.phone} onChange={set("phone")} className={field} placeholder={t("phonePh")} autoComplete="tel" />
       </label>
       <label className={labelCls}>
-        <span className={labelText}>Mensagem *</span>
+        <span className={labelText}>{t("message")}</span>
         <textarea
           name="message"
           required
@@ -80,14 +80,12 @@ export function ContactForm() {
           onChange={set("message")}
           rows={5}
           className="w-full border border-line-strong bg-card px-3.5 py-3 text-sm text-ink placeholder:text-faint focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
-          placeholder="Em que podemos ajudar?"
+          placeholder={t("messagePh")}
         />
       </label>
 
       {status === "error" && (
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">
-          Verifica o email e a mensagem e tenta novamente.
-        </p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t("error")}</p>
       )}
 
       <button
@@ -95,7 +93,7 @@ export function ContactForm() {
         disabled={pending}
         className="h-12 w-fit bg-ink px-7 font-mono text-[11px] uppercase tracking-[0.16em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50"
       >
-        {pending ? "A enviar…" : "Enviar"}
+        {pending ? t("sending") : t("send")}
       </button>
     </form>
   );

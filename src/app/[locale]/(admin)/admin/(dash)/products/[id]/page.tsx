@@ -99,7 +99,7 @@ export default async function EditProductPage({
               type="submit"
               disabled={imageCount < 3}
               title="Provisional: swap the 2nd and 3rd photos, save, and go to the next product"
-              className="inline-flex h-9 items-center border border-dashed border-[#b4231f] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f] transition-colors hover:bg-[#fef3f2] disabled:cursor-not-allowed disabled:opacity-30"
+              className="inline-flex h-9 items-center border border-dashed border-[color:var(--danger-fg)] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)] transition-colors hover:bg-[color:var(--danger-bg)] disabled:cursor-not-allowed disabled:opacity-30"
             >
               Swap 2↔3 &amp; next →
             </button>
@@ -116,7 +116,7 @@ export default async function EditProductPage({
               type="submit"
               disabled={imageCount < 6}
               title="Provisional: reorder the first 6 photos to 1,4,2,5,3,6 — save and go to the next product"
-              className="inline-flex h-9 items-center border border-dashed border-[#4f46e5] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[#4f46e5] transition-colors hover:bg-[#eef2ff] disabled:cursor-not-allowed disabled:opacity-30"
+              className="inline-flex h-9 items-center border border-dashed border-[color:var(--accent)] px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--accent)] transition-colors hover:bg-[color:var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-30"
             >
               Fix order 1·4·2·5·3·6 &amp; next →
             </button>
@@ -150,7 +150,7 @@ export default async function EditProductPage({
       <form action={remove} className="mt-10 border-t border-line pt-6">
         <button
           type="submit"
-          className="border border-[#b4231f] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#b4231f] transition-colors hover:bg-[#b4231f] hover:text-on-ink"
+          className="border border-[color:var(--danger-fg)] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--danger-fg)] transition-colors hover:bg-[color:var(--danger-fg)] hover:text-on-ink"
         >
           Delete product
         </button>

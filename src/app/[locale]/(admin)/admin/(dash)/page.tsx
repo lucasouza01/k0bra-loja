@@ -4,6 +4,7 @@ import { countLowStock, countOutOfStock, countProducts } from "@/lib/products";
 import { getOverviewStats, getOrdersTimeseries } from "@/lib/analytics";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { PageHeader, Panel, StatTile } from "./_components/ui";
+import { ActionHero, ActivityHeatmap, StatusSplit, WeekBars } from "./_components/dashboard";
 import { OrdersChart } from "./_components/OrdersChart";
 import { OrderStatusTag } from "./_components/order-status";
 
@@ -16,16 +17,55 @@ const QUICK = [
   { href: "/admin/inventory", label: "Update stock" },
 ];
 
+/** Mon/Tue/… from a YYYY-MM-DD bucket, for the weekly bar chart's day labels. */
+function weekdayLetter(dateISO: string): string {
+  return new Date(`${dateISO}T00:00:00Z`).toLocaleDateString("en", { weekday: "short", timeZone: "UTC" }).slice(0, 2);
+}
+
+/** Week-over-week change as a StatTile delta chip; handles a zero baseline. */
+function weekDelta(current: number, previous: number): { text: string; dir: "up" | "down" | "flat" } {
+  if (previous === 0) {
+    if (current === 0) return { text: "–", dir: "flat" };
+    return { text: "New", dir: "up" };
+  }
+  const pct = Math.round(((current - previous) / previous) * 100);
+  if (pct === 0) return { text: "±0%", dir: "flat" };
+  return { text: `${pct > 0 ? "+" : ""}${pct}%`, dir: pct > 0 ? "up" : "down" };
+}
+
+const STATUS_BAR_CLS: Record<string, string> = {
+  PENDING: "bg-[color:var(--warning-fg)]",
+  PROCESSING: "bg-[var(--accent)]",
+  SHIPPED: "bg-[var(--accent)]",
+  PAID: "bg-[color:var(--success-fg)]",
+  DELIVERED: "bg-[color:var(--success-fg)]",
+  CANCELLED: "bg-[color:var(--danger-fg)]",
+  REFUNDED: "bg-[color:var(--danger-fg)]",
+};
+
 export default async function OverviewPage() {
   const [stats, series, products, lowStock, outOfStock] = await Promise.all([
     getOverviewStats(),
-    getOrdersTimeseries(14),
+    getOrdersTimeseries(30),
     countProducts(),
     countLowStock(),
     countOutOfStock(),
   ]);
   const mod = moduleBySlug("")!;
   const maxUnits = Math.max(1, ...stats.topItems.map((t) => t.units));
+
+  // Week-over-week comparison, derived from the same 30-day series (no extra query).
+  const last7 = series.slice(-7);
+  const prev7 = series.slice(-14, -7);
+  const last7Orders = last7.reduce((s, d) => s + d.orders, 0);
+  const prev7Orders = prev7.reduce((s, d) => s + d.orders, 0);
+  const last7Value = last7.reduce((s, d) => s + d.valueEur, 0);
+  const prev7Value = prev7.reduce((s, d) => s + d.valueEur, 0);
+
+  const weekBars = last7.map((d) => ({ label: weekdayLetter(d.date), value: d.orders }));
+  const heatmap = series.map((d) => ({ label: d.label, value: d.orders }));
+
+  const statusCounts = stats.statusCounts.sort((a, b) => b.count - a.count);
 
   return (
     <>
@@ -39,8 +79,8 @@ export default async function OverviewPage() {
                 href={q.href}
                 className={
                   q.primary
-                    ? "rounded-lg bg-[var(--accent)] px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--accent-ink)] transition-colors hover:bg-[var(--accent-600)]"
-                    : "rounded-lg border border-line px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud"
+                    ? "rounded-full bg-[var(--accent)] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--accent-ink)] transition-colors hover:bg-[var(--accent-600)]"
+                    : "rounded-full border border-line px-4 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud"
                 }
               >
                 {q.label}
@@ -50,13 +90,30 @@ export default async function OverviewPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* The one thing to look at first: what needs the admin's attention right now. */}
+      <ActionHero
+        eyebrow={stats.pending > 0 ? "Needs attention" : "All caught up"}
+        title={
+          stats.pending > 0
+            ? `${stats.pending} order${stats.pending === 1 ? "" : "s"} waiting to be processed`
+            : "Nothing needs you right now"
+        }
+        meta={[
+          { label: "orders · last 30 days", value: String(series.reduce((s, d) => s + d.orders, 0)) },
+          { label: "order value · last 30 days", value: formatPrice(series.reduce((s, d) => s + d.valueEur, 0)) },
+        ]}
+        cta={{ label: stats.pending > 0 ? "Process orders" : "View orders", href: "/admin/orders" }}
+        secondaryCta={{ label: "Add product", href: "/admin/products/new" }}
+      />
+
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
           label="Order value"
           value={formatPrice(stats.orderValueEur)}
-          sub="Unpaid — sum of placed orders (no payments processed)"
+          sub="Gross value of every order placed (any status)"
+          delta={weekDelta(last7Value, prev7Value)}
         />
-        <StatTile label="Total orders" value={stats.orderCount} href="/admin/orders" />
+        <StatTile label="Total orders" value={stats.orderCount} href="/admin/orders" delta={weekDelta(last7Orders, prev7Orders)} />
         <StatTile label="Avg. order value" value={formatPrice(stats.aovEur)} sub="Order value ÷ orders" />
         <StatTile label="Pending orders" value={stats.pending} sub="Awaiting processing" href="/admin/orders" />
       </div>
@@ -68,10 +125,31 @@ export default async function OverviewPage() {
         <StatTile label="Out of stock" value={outOfStock} sub="Needs restock" href="/admin/inventory" />
       </div>
 
+      {/* Glance row: this week, the last 30 days, and the status mix. */}
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+        <Panel title="This week">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">{last7Orders} orders placed</p>
+          <WeekBars data={weekBars} />
+        </Panel>
+        <Panel title="Last 30 days">
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
+            {series.filter((d) => d.orders > 0).length} active day{series.filter((d) => d.orders > 0).length === 1 ? "" : "s"}
+          </p>
+          <ActivityHeatmap data={heatmap} />
+        </Panel>
+        <Panel title="Orders by status">
+          {stats.orderCount === 0 ? (
+            <p className="py-6 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-faint">No orders yet</p>
+          ) : (
+            <StatusSplit counts={statusCounts.map((s) => ({ status: s.status, count: s.count, cls: STATUS_BAR_CLS[s.status] ?? "bg-cloud-2" }))} />
+          )}
+        </Panel>
+      </div>
+
       {/* Chart */}
-      <div className="mt-6">
+      <div className="mt-4">
         <Panel
-          title="Order value — last 14 days"
+          title="Order value — last 30 days"
           right={
             <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
               {series.reduce((s, d) => s + d.orders, 0)} orders · {formatPrice(series.reduce((s, d) => s + d.valueEur, 0))}
@@ -83,7 +161,7 @@ export default async function OverviewPage() {
       </div>
 
       {/* Recent orders + best sellers */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="mt-4 grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <Panel
             title="Recent orders"
@@ -108,7 +186,7 @@ export default async function OverviewPage() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {stats.recent.map((o) => (
-                      <tr key={o.id} className="transition-colors hover:bg-cloud/60">
+                      <tr key={o.id} className="transition-colors hover:bg-cloud">
                         <td className="px-5 py-3">
                           <Link href={`/admin/orders/${o.id}`} className="font-mono text-[13px] text-ink hover:text-[color:var(--accent)]">
                             {o.orderNumber}
@@ -152,7 +230,7 @@ export default async function OverviewPage() {
                       </span>
                       <span className="shrink-0 font-mono text-[12px] text-mute">{t.units}×</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-cloud">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-cloud-2">
                       <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${(t.units / maxUnits) * 100}%` }} />
                     </div>
                   </li>
@@ -164,8 +242,7 @@ export default async function OverviewPage() {
       </div>
 
       <p className="mt-7 text-[12px] leading-relaxed text-faint">
-        Figures are computed live from real orders in the database. This store processes no payments, so monetary
-        totals are the value of placed (unpaid) orders, not received revenue.
+        Figures are computed live from real orders in the database — nothing here is estimated or simulated.
       </p>
     </>
   );

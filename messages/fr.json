@@ -701,6 +701,25 @@
       "cta": "Voir les nouveautés"
     }
   },
+  "contact": {
+    "eyebrow": "Aide",
+    "title": "Contact",
+    "intro": "Une question sur une commande, les tailles ou les retours ? Écris-nous et nous répondrons dès que possible. Tu peux aussi nous joindre sur WhatsApp :",
+    "name": "Nom",
+    "email": "Email *",
+    "phone": "Téléphone",
+    "message": "Message *",
+    "namePh": "Ton nom",
+    "emailPh": "toi@email.com",
+    "phonePh": "(facultatif)",
+    "messagePh": "Comment pouvons-nous aider ?",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sentTitle": "Message envoyé",
+    "sentBody": "Merci ! Nous avons bien reçu ton message et répondrons dès que possible.",
+    "sendAnother": "Envoyer un autre",
+    "error": "Vérifie l'email et le message, puis réessaie."
+  },
   "partner": {
     "title": "Espace partenaire",
     "private": "Page partenaire privée",

@@ -75,7 +75,7 @@ export default async function PaymentsPage() {
                   <span
                     className={cn(
                       "inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]",
-                      o.status === "PAID" ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fff8eb] text-[#b54708]",
+                      o.status === "PAID" ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
                     )}
                   >
                     {o.status === "PAID" ? "Paid" : "Pending"}

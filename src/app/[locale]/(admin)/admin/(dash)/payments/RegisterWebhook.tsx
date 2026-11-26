@@ -32,7 +32,7 @@ export function RegisterWebhook({ alreadyConfigured }: { alreadyConfigured: bool
       </p>
 
       {alreadyConfigured && (
-        <p className="mt-3 inline-flex items-center rounded-full bg-[#ecfdf3] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#067647]">
+        <p className="mt-3 inline-flex items-center rounded-full bg-[color:var(--success-bg)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--success-fg)]">
           Signing secret is set
         </p>
       )}
@@ -74,7 +74,7 @@ export function RegisterWebhook({ alreadyConfigured }: { alreadyConfigured: bool
       )}
 
       {result && !result.ok && (
-        <p className="mt-4 rounded-md border border-[#fecdca] bg-[#fef3f2] px-3 py-2 font-mono text-[11px] text-[#b42318]">
+        <p className="mt-4 rounded-md border border-[color:var(--danger-border)] bg-[color:var(--danger-bg)] px-3 py-2 font-mono text-[11px] text-[color:var(--danger-fg)]">
           {result.error}
         </p>
       )}

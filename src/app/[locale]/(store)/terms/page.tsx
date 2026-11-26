@@ -1,27 +1,14 @@
 import { setRequestLocale } from "next-intl/server";
-import {
-  PlaceholderBody,
-  placeholderMetadata,
-} from "@/components/PlaceholderPage";
+import { LegalArticle, pickLegalDoc } from "@/components/legal/LegalArticle";
+import { TERMS_DOC } from "@/data/legal/terms";
 
-const KEY = "terms" as const;
-const GROUP = "legal" as const;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return placeholderMetadata(locale, KEY);
+  return { title: pickLegalDoc(TERMS_DOC, locale).title };
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PlaceholderBody pageKey={KEY} group={GROUP} />;
+  return <LegalArticle doc={pickLegalDoc(TERMS_DOC, locale)} groupLabel="Legal" />;
 }

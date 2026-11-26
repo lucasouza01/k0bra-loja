@@ -108,13 +108,13 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                         </span>
                       </td>
                       <td className="px-3 py-3 font-mono text-xs text-ink">{a.code}</td>
-                      <td className="px-3 py-3 text-right tabular-nums">{a.visitsTotal}</td>
-                      <td className="px-3 py-3 text-right tabular-nums">{a.ledger.orders}</td>
-                      <td className="px-3 py-3 text-right tabular-nums text-mute">
+                      <td className="px-3 py-3 text-right tabular-nums text-ink">{a.visitsTotal}</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-ink">{a.ledger.orders}</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-ink">
                         {a.visitsTotal ? `${((a.ledger.orders / a.visitsTotal) * 100).toFixed(1)}%` : "—"}
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">€{a.ledger.earnedEur}</td>
-                      <td className="px-5 py-3 text-right font-medium tabular-nums">€{a.ledger.dueEur}</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-ink">€{a.ledger.earnedEur}</td>
+                      <td className="px-5 py-3 text-right font-medium tabular-nums text-ink">€{a.ledger.dueEur}</td>
                     </tr>
                   ))}
                 </tbody>

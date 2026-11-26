@@ -16,16 +16,16 @@ const TEST_NOTE: Record<string, string> = {
 };
 
 const STATUS_CLS: Record<string, string> = {
-  sent: "bg-[#ecfdf3] text-[#067647]",
-  skipped: "bg-[#fff8eb] text-[#b54708]",
-  failed: "bg-[#fef3f2] text-[#b42318]",
+  sent: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]",
+  skipped: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
+  failed: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]",
   sending: "bg-cloud text-mute",
 };
 
 function Check({ ok, label, hint }: { ok: boolean; label: string; hint: string }) {
   return (
     <li className="flex items-start gap-3 py-2">
-      <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fff8eb] text-[#b54708]"}`}>
+      <span className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${ok ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]"}`}>
         {ok ? "✓" : "!"}
       </span>
       <span>
@@ -151,7 +151,7 @@ export default async function AutomationsPage({
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                      !on ? "bg-cloud text-mute" : ready ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fff8eb] text-[#b54708]"
+                      !on ? "bg-cloud text-mute" : ready ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]"
                     }`}
                   >
                     {!on ? "Off" : ready ? "Live" : "Waiting for email provider"}

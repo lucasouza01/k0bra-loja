@@ -11,9 +11,9 @@ export const metadata = { title: "Admin — Inventory" };
 const LOW = 12;
 
 function level(stock: number): { label: string; cls: string } {
-  if (stock <= 0) return { label: "Out of stock", cls: "bg-[#fef3f2] text-[#b42318]" };
-  if (stock <= LOW) return { label: "Low", cls: "bg-[#fff8eb] text-[#b54708]" };
-  return { label: "In stock", cls: "bg-[#ecfdf3] text-[#067647]" };
+  if (stock <= 0) return { label: "Out of stock", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" };
+  if (stock <= LOW) return { label: "Low", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" };
+  return { label: "In stock", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" };
 }
 
 const input =

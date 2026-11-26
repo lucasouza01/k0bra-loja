@@ -2,6 +2,13 @@ import { Container } from "@/components/ui/Container";
 
 export type LegalBlock = { h?: string; p?: string[]; ul?: string[] };
 export type LegalDoc = { title: string; updated: string; blocks: LegalBlock[] };
+/** A legal document translated per locale (en/pt/es/fr). */
+export type LegalDocByLocale = Record<string, LegalDoc>;
+
+/** Pick the doc for the active locale, falling back to English then any. */
+export function pickLegalDoc(docs: LegalDocByLocale, locale: string): LegalDoc {
+  return docs[locale] ?? docs.en ?? Object.values(docs)[0];
+}
 
 /**
  * Renders a legal/policy document (privacy, terms, returns…) in the storefront
