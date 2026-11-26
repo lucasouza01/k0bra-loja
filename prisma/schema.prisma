@@ -217,3 +217,112 @@ model Category {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+// ------------------------------------------------------------------ affiliates
+// Revshare programme for football-edit pages. Each affiliate owns one 20%
+// Discount code (same `code`) plus a `?ref=` link; commissions are DERIVED from
+// orders carrying that code (see src/lib/affiliates.ts) — never stored per order
+// — so a cancelled/refunded order drops out automatically. Payouts are recorded
+// manually (the owner pays outside the store and marks it paid).
+
+/// One partner page. `token` is the secret key of their private stats page.
+model Affiliate {
+  id              String            @id @default(cuid())
+  code            String            @unique // = Discount.code (uppercase)
+  handle          String // Instagram username, without "@"
+  name            String            @default("")
+  token           String            @unique
+  email           String? // their own email — orders from it earn no commission
+  payoutMethod    String? // "iban" | "revtag" | "paypal" | "other"
+  payoutDetails   String?
+  locale          String            @default("en")
+  termsAcceptedAt DateTime?
+  active          Boolean           @default(true)
+  forfeited       Boolean           @default(false) // ended for fraud: unpaid commission is void
+  endedAt         DateTime?
+  endedReason     String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  payouts         AffiliatePayout[]
+  visits          AffiliateVisit[]
+}
+
+/// A commission payment the owner made outside the store (Revolut, bank…).
+model AffiliatePayout {
+  id          String    @id @default(cuid())
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  affiliateId String
+  amountEur   Int
+  note        String?
+  paidAt      DateTime  @default(now())
+
+  @@index([affiliateId])
+}
+
+/// Anonymous daily visit counter for an affiliate link (no visitor data stored;
+/// the browser de-duplicates to one visit per day).
+model AffiliateVisit {
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  affiliateId String
+  day         String // YYYY-MM-DD (Europe/Lisbon)
+  count       Int       @default(0)
+
+  @@id([affiliateId, day])
+}
+
+// ------------------------------------------------------------------ prospecting CRM
+
+/// An Instagram page in the outreach pipeline. `stage` is one of PROSPECT_STAGES
+/// in src/lib/prospects.ts. DMs are always sent by a person — never automated.
+model Prospect {
+  id             String          @id @default(cuid())
+  handle         String          @unique
+  name           String          @default("")
+  bio            String          @default("")
+  followers      Int?
+  engagementPct  Float? // avg (likes+comments)/followers of recent posts, in %
+  lastPostAt     DateTime?
+  lang           String          @default("en")
+  region         String? // "americas" | "europe" | "other" | null (unknown)
+  score          Int?
+  scoreNote      String          @default("")
+  stage          String          @default("found")
+  tags           String[]
+  dmDraft        String          @default("")
+  followupDraft  String          @default("")
+  source         String          @default("manual") // "manual" | "agent"
+  queuedFor      String? // YYYY-MM-DD of the daily queue it was picked for
+  dmSentAt       DateTime?
+  followupSentAt DateTime?
+  nextActionAt   DateTime?
+  affiliateId    String?         @unique
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  events         ProspectEvent[]
+
+  @@index([stage])
+  @@index([queuedFor])
+}
+
+/// Timeline entry on a prospect: dm_sent, followup_sent, reply_in (their
+/// message), reply_out (what we answered), note, stage.
+model ProspectEvent {
+  id         String   @id @default(cuid())
+  prospect   Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  prospectId String
+  kind       String
+  text       String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([prospectId, createdAt])
+}
+
+/// Saved answer to a question partner pages commonly ask, in each store locale.
+model ReplyTemplate {
+  id        String   @id @default(cuid())
+  question  String
+  answers   Json // { en, pt, es, fr }
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -40,6 +40,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "19", slug: "security", title: "Security", blurb: "Access, sessions & protection", status: "partial" },
   { num: "20", slug: "code", title: "Code", blurb: "Custom scripts, snippets & embeds", status: "integration" },
   { num: "21", slug: "reviews", title: "Reviews", blurb: "Customer reviews gallery", status: "live" },
+  { num: "22", slug: "affiliates", title: "Affiliates", blurb: "Instagram partner CRM, codes & commissions", status: "live" },
 ];
 
 export function moduleHref(slug: string): string {

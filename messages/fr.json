@@ -719,5 +719,99 @@
     "sentBody": "Merci ! Nous avons bien reçu ton message et répondrons dès que possible.",
     "sendAnother": "Envoyer un autre",
     "error": "Vérifie l'email et le message, puis réessaie."
+  },
+  "partner": {
+    "title": "Espace partenaire",
+    "private": "Page partenaire privée",
+    "hello": "Salut, @{handle}",
+    "intro": "Cette page est rien que pour toi — garde le lien privé. Elle montre ton code, ses performances et ton prochain paiement.",
+    "ended": "Ce partenariat est terminé, le code ne fonctionne donc plus. Merci d'avoir fait connaître K0bra.",
+    "terms": {
+      "title": "Règles du programme",
+      "intro": "Tes abonnés ont {pct}% de réduction avec ton code, et tu gagnes {eur} € pour chaque commande payée avec. Avant de commencer, accepte les règles :",
+      "r1": "Ne présente pas les maillots comme officiels, sous licence, originaux ou authentiques — K0bra ne fait pas ces affirmations.",
+      "r2": "Pas de spam : ne publie pas le code dans les commentaires ou DM d'autres personnes, et pas de publicité payante au nom de K0bra.",
+      "r3": "Les commandes passées avec ton propre e-mail ne donnent pas de commission (la réduction reste valable).",
+      "r4": "Une vente est confirmée {days} jours après le paiement ; les commandes annulées ou remboursées ne comptent pas.",
+      "r5": "Les paiements sont faits le {day} de chaque mois, dès que ton solde atteint {min} €.",
+      "r6": "K0bra peut suspendre ou arrêter le partenariat à tout moment ; un abus annule la commission non payée.",
+      "agree": "J'ai lu et j'accepte ces règles.",
+      "accept": "Accepter et voir mon code",
+      "accepting": "Enregistrement…"
+    },
+    "code": {
+      "title": "Ton code",
+      "discount": "{pct}% de réduction pour tes abonnés",
+      "commission": "{eur} € pour toi par vente",
+      "link": "Ton lien",
+      "linkHint": "Toute personne qui ouvre ce lien a ton code appliqué automatiquement pendant {days} jours.",
+      "copy": "Copier",
+      "copied": "Copié"
+    },
+    "metrics": {
+      "title": "Performances",
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "month": "Ce mois-ci",
+      "all": "Depuis le début",
+      "visits": "Visites du lien",
+      "conversion": "Conversion",
+      "orders": "Commandes payées",
+      "vsPrev": "vs période précédente",
+      "perDay": "Par jour",
+      "note": "Les visites comptent les personnes qui ont ouvert ton lien (une fois par jour et par personne). Les commandes payées comptent toutes les commandes payées avec ton code — y compris tapé à la main — donc la conversion peut paraître un peu élevée."
+    },
+    "payout": {
+      "title": "Prochain paiement",
+      "ready": "{amount} € le {date}",
+      "accumulating": "En cours — on paie dès que ton solde confirmé atteint {min} €.",
+      "howItWorks": "Chaque vente est confirmée {days} jours après le paiement, puis payée le {day} du mois.",
+      "totals": "Jusqu'ici",
+      "paidOrders": "{count, plural, =0 {Pas encore de commande payée} one {# commande payée} other {# commandes payées}}",
+      "paidOut": "Déjà versé : {amount} €"
+    },
+    "promote": {
+      "title": "Comment promouvoir — sans montrer ton visage",
+      "bioTitle": "Bio",
+      "bio": "Mets ton lien dans ta bio et « {code} = réduction sur les maillots » dans le texte.",
+      "captionTitle": "Légendes",
+      "caption": "Termine les légendes de tes edits avec le code : « maillot de l'edit → code {code} ».",
+      "storyTitle": "Stories",
+      "story": "De temps en temps, partage une story avec un sticker lien vers ton lien.",
+      "captionReady": "Légende prête",
+      "captionText": "Tu veux ce maillot ? 🔥 Code {code} = {pct}% de réduction sur K0bra.\nLien : {link}"
+    },
+    "details": {
+      "title": "Infos de paiement",
+      "intro": "Remplis-les quand tu veux — elles servent uniquement à te verser ta commission.",
+      "email": "E-mail",
+      "method": "Comment te payer",
+      "details": "Compte",
+      "methods": {
+        "iban": "Virement (IBAN)",
+        "revtag": "Revolut (@revtag)",
+        "paypal": "PayPal",
+        "other": "Autre"
+      },
+      "placeholders": {
+        "iban": "FR76 0000 0000 0000 0000 0000 000",
+        "revtag": "@tonrevtag",
+        "paypal": "e-mail paypal",
+        "other": "comment te payer"
+      },
+      "selfNote": "Les commandes passées avec cet e-mail ne donnent pas de commission.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "invalid": "Vérifie l'e-mail et les infos du compte."
+    }
+  },
+  "outreach": {
+    "complimentDefault": "J'aime beaucoup tes edits.",
+    "dm": "Salut @{handle} ! {compliment}\n\nJe suis de K0bra, une boutique de maillots de foot. J'aimerais te proposer un partenariat : tes abonnés ont {pct}% de réduction avec ton propre code, et tu gagnes {eur} € pour chaque vente faite avec. Pas besoin de montrer ton visage — le code dans ta bio et tes légendes suffit.\n\nÇa t'intéresse ? Je peux t'envoyer les détails 🙌",
+    "followup": "Salut @{handle}, je relance au cas où le message se serait perdu 🙂 La proposition tient toujours : {pct}% de réduction pour tes abonnés avec ton code et {eur} € pour toi à chaque vente. Je t'envoie les détails ?",
+    "welcome": "Bienvenue, @{handle} ! 🎉\n\nTon code : {code} ({pct}% de réduction pour tes abonnés)\nTon lien : {link}\n\nTa page privée avec tes stats et ton prochain paiement (garde-la pour toi) : {partner}\nOuvre-la une fois pour accepter les règles et c'est parti.\n\nTu gagnes {eur} € pour chaque commande payée avec ton code. Astuce : mets le code dans ta bio et à la fin de tes légendes."
   }
 }

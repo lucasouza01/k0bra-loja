@@ -57,7 +57,7 @@ export const AUTOMATIONS: AutomationDef[] = [
   { key: "daily-report", title: "Daily sales report + low-stock alert", trigger: "Daily: last 24 h of orders and products running low", audience: "team", channel: "email", scheduled: true },
 ];
 
-const PAID_LIKE = new Set(["PAID", "PROCESSING", "SHIPPED", "DELIVERED"]);
+export const PAID_LIKE = new Set(["PAID", "PROCESSING", "SHIPPED", "DELIVERED"]);
 const LOW_STOCK = 12; // same threshold as the Inventory module
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;

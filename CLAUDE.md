@@ -199,6 +199,50 @@ Admin → Automations with a live email log, "send test" and "run daily now").
 - **Consent**: marketing email needs the explicit opt-in checkbox at sign-up;
   transactional email never depends on it. DEMO orders never trigger anything.
 
+## Affiliates (Instagram revshare) — admin module 22
+
+Partner programme for football-edit Instagram pages (3k–100k followers). Rules
+in `src/data/affiliate.ts` (`AFFILIATE`): **20% off** for followers with the
+page's code, **€8 per paid order** with it, released **14 days after payment**,
+paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code for
+**30 days**.
+
+- **Commissions are derived, never stored per order** (`src/lib/affiliates.ts`):
+  paid-like orders (`PAID_LIKE` from `automations.ts`) whose `discountCode` is the
+  partner's code; CANCELLED/REFUNDED drop out on their own; orders from the
+  partner's own email and DEMO orders never count. Payouts are manual records
+  (`AffiliatePayout`) — the owner pays outside the store. Ending a partner for
+  fraud (`forfeited`) voids unpaid commission; pausing/ending disables the code.
+- **Ref link**: `RefCapture` (store layout) reads `?ref=`, counts one anonymous
+  visit per browser per day (`AffiliateVisit` daily counter, no visitor data) and
+  applies the code to the bag. One promo at a time (no stacking).
+- **Partner page** `/partner/[token]` (unlisted, `noindex`, robots-disallowed, not
+  in nav/footer): rules must be accepted first; then code + link + ready caption,
+  performance (today · yesterday · 7d · 30d · month · all, vs previous period,
+  per-day bars — `PerformancePanel`), paid-order count and next payment
+  (amount + date), payout details form. **Never per-order values or customer
+  data.** Copy in the `partner` namespace.
+- **Admin** `/admin/affiliates`: **CRM** (Today queue / Board / List; `Prospect`
+  + `ProspectEvent` timeline, `src/lib/prospects.ts`), **Replies** (`ReplyTemplate`,
+  12 seeded answers ×4 locales, `src/lib/replies.ts`), **Partners** (ranking,
+  detail with welcome DM + stats), **Payouts**. DM/follow-up/welcome templates in
+  the `outreach` namespace (`src/lib/outreach-text.ts`). The DM never mentions
+  Revolut or free shirts.
+- **DMs are always sent by a person** — "Copy & open DM" copies the draft and
+  opens `ig.me/m/<handle>`. Do not add automated Instagram messaging (against
+  Instagram's rules; risks the store account). One follow-up after 5 days, then
+  "No reply". Daily queue ramps 20 → target (default 50, `aff.dailyTarget`
+  Setting) +10/week; logging an Instagram warning halves it for 7 days.
+- **Agent** (`src/lib/outreach-ai.ts`, `src/lib/discovery.ts`, `src/lib/claude.ts`,
+  model `claude-opus-5-5`): drafts replies + suggests a stage (owner confirms),
+  memorable code ideas, personal DM openings, and **discovery** via Claude web
+  search (button + daily `/api/cron/discover`, tops up when < 2 days of DMs wait).
+  Optional Meta Business Discovery (`src/lib/instagram.ts`, `META_ACCESS_TOKEN` +
+  `META_IG_USER_ID`) gives real followers/engagement/last post. Without
+  `ANTHROPIC_API_KEY` everything falls back to rules + the saved answers (no
+  "AI" label either way, per the owner). Americas pages are scored lower, not
+  excluded.
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,
@@ -291,7 +335,8 @@ Admin → Automations with a live email log, "send test" and "run daily now").
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
   Claude-powered recommendations), `RESEND_API_KEY` / `EMAIL_FROM` / `SITE_URL` /
-  `CRON_SECRET` (email automations). `.env` is gitignored.
+  `CRON_SECRET` (email automations + affiliate discovery), `META_ACCESS_TOKEN` /
+  `META_IG_USER_ID` (optional Instagram numbers for the affiliate CRM). `.env` is gitignored.
 
 ## Deployment (Vercel + Neon)
 

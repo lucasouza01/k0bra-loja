@@ -719,5 +719,99 @@
     "sentBody": "¡Gracias! Hemos recibido tu mensaje y responderemos lo antes posible.",
     "sendAnother": "Enviar otro",
     "error": "Revisa el email y el mensaje e inténtalo de nuevo."
+  },
+  "partner": {
+    "title": "Área de socio",
+    "private": "Página privada de socio",
+    "hello": "Hola, @{handle}",
+    "intro": "Esta página es solo para ti — guarda el enlace en privado. Muestra tu código, cómo va y tu próximo pago.",
+    "ended": "Esta colaboración ha terminado, así que el código ya no funciona. Gracias por promocionar K0bra.",
+    "terms": {
+      "title": "Reglas del programa",
+      "intro": "Tus seguidores tienen un {pct}% de descuento con tu código, y tú ganas €{eur} por cada pedido pagado con él. Antes de empezar, acepta las reglas:",
+      "r1": "No digas que las camisetas son oficiales, licenciadas, originales o auténticas — K0bra no hace esas afirmaciones.",
+      "r2": "Nada de spam: no publiques el código en comentarios o DMs de otras personas, ni hagas anuncios pagados con el nombre K0bra.",
+      "r3": "Los pedidos hechos con tu propio email no generan comisión (el descuento sigue valiendo).",
+      "r4": "Una venta se confirma {days} días después del pago; los pedidos cancelados o reembolsados no cuentan.",
+      "r5": "Los pagos se hacen el día {day} de cada mes, cuando tu saldo llega a €{min}.",
+      "r6": "K0bra puede pausar o terminar la colaboración en cualquier momento; el mal uso anula la comisión pendiente.",
+      "agree": "He leído y acepto estas reglas.",
+      "accept": "Aceptar y ver mi código",
+      "accepting": "Guardando…"
+    },
+    "code": {
+      "title": "Tu código",
+      "discount": "{pct}% de descuento para tus seguidores",
+      "commission": "€{eur} para ti por venta",
+      "link": "Tu enlace",
+      "linkHint": "Quien abra este enlace tendrá tu código aplicado automáticamente durante {days} días.",
+      "copy": "Copiar",
+      "copied": "Copiado"
+    },
+    "metrics": {
+      "title": "Rendimiento",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "7d": "7 días",
+      "30d": "30 días",
+      "month": "Este mes",
+      "all": "Todo",
+      "visits": "Visitas del enlace",
+      "conversion": "Conversión",
+      "orders": "Pedidos pagados",
+      "vsPrev": "vs periodo anterior",
+      "perDay": "Por día",
+      "note": "Las visitas cuentan a quien abrió tu enlace (una vez al día por persona). Los pedidos pagados cuentan todos los pedidos pagados con tu código — también cuando se escribió a mano — así que la conversión puede verse algo alta."
+    },
+    "payout": {
+      "title": "Próximo pago",
+      "ready": "€{amount} el {date}",
+      "accumulating": "Acumulando — pagamos cuando tu saldo confirmado llegue a €{min}.",
+      "howItWorks": "Cada venta se confirma {days} días después del pago y se paga el día {day} del mes.",
+      "totals": "Hasta ahora",
+      "paidOrders": "{count, plural, =0 {Aún sin pedidos pagados} one {# pedido pagado} other {# pedidos pagados}}",
+      "paidOut": "Ya cobrado: €{amount}"
+    },
+    "promote": {
+      "title": "Cómo promocionar — sin mostrar la cara",
+      "bioTitle": "Bio",
+      "bio": "Pon tu enlace en la bio y \"{code} = descuento en camisetas\" en el texto.",
+      "captionTitle": "Descripciones",
+      "caption": "Termina las descripciones de tus edits con el código: \"camiseta del edit → código {code}\".",
+      "storyTitle": "Stories",
+      "story": "De vez en cuando, comparte una story con sticker de enlace a tu enlace.",
+      "captionReady": "Descripción lista",
+      "captionText": "¿Quieres esta camiseta? 🔥 Usa el código {code} y tienes un {pct}% de descuento en K0bra.\nEnlace: {link}"
+    },
+    "details": {
+      "title": "Datos de pago",
+      "intro": "Rellénalos cuando quieras — solo los usamos para pagarte la comisión.",
+      "email": "Email",
+      "method": "Cómo te pagamos",
+      "details": "Cuenta",
+      "methods": {
+        "iban": "Transferencia (IBAN)",
+        "revtag": "Revolut (@revtag)",
+        "paypal": "PayPal",
+        "other": "Otro"
+      },
+      "placeholders": {
+        "iban": "ES00 0000 0000 0000 0000 0000",
+        "revtag": "@turevtag",
+        "paypal": "email de paypal",
+        "other": "cómo podemos pagarte"
+      },
+      "selfNote": "Los pedidos hechos con este email no generan comisión.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "invalid": "Revisa el email y los datos de la cuenta."
+    }
+  },
+  "outreach": {
+    "complimentDefault": "Me gustan mucho tus edits.",
+    "dm": "¡Hola @{handle}! {compliment}\n\nSoy de K0bra, una tienda de camisetas de fútbol. Me gustaría proponerte una colaboración: tus seguidores tienen un {pct}% de descuento con tu propio código, y tú ganas €{eur} por cada venta hecha con él. No hace falta mostrar la cara — basta con el código en la bio y en las descripciones.\n\n¿Te interesa? Te puedo mandar los detalles 🙌",
+    "followup": "Hola @{handle}, te escribo de nuevo por si se perdió el mensaje 🙂 La propuesta sigue: {pct}% de descuento para tus seguidores con tu código y €{eur} para ti por cada venta. ¿Te mando los detalles?",
+    "welcome": "¡Bienvenido, @{handle}! 🎉\n\nTu código: {code} ({pct}% de descuento para tus seguidores)\nTu enlace: {link}\n\nTu página privada con estadísticas y próximo pago (guárdala solo para ti): {partner}\nÁbrela una vez para aceptar las reglas y listo.\n\nGanas €{eur} por cada pedido pagado con tu código. Consejo: pon el código en tu bio y al final de tus descripciones."
   }
 }
