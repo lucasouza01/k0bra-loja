@@ -98,6 +98,17 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const [walletAvailable, setWalletAvailable] = useState<"applePay" | "googlePay" | null>(null);
   const [rcReady, setRcReady] = useState(0);
   const [cardLoading, setCardLoading] = useState(false);
+  // Storefront theme (<html data-theme>), so Revolut's card-field iframe — which
+  // can't inherit our CSS — is drawn in matching colours (readable on dark).
+  const [uiTheme, setUiTheme] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const el = document.documentElement;
+    const read = () => setUiTheme(el.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(el, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
   const mountRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<RevolutCheckoutCardField | null>(null);
   const rcRef = useRef<RevolutCheckoutInstance | null>(null);
@@ -298,7 +309,22 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     };
     try {
       if (method === "card") {
-        fieldRef.current = rc.createCardField({ target, onSuccess: complete, onError: fail });
+        // Text colour from our own tokens (light text on dark, charcoal on light).
+        const css = getComputedStyle(target);
+        const fg = css.color || (uiTheme === "dark" ? "#f6f5f1" : "#141414");
+        fieldRef.current = rc.createCardField({
+          target,
+          theme: uiTheme,
+          styles: {
+            default: { color: fg, caretColor: fg },
+            focused: { color: fg },
+            autofilled: { color: fg },
+            completed: { color: fg },
+            invalid: { color: uiTheme === "dark" ? "#ff8a80" : "#b4231f" },
+          },
+          onSuccess: complete,
+          onError: fail,
+        });
         setCardLoading(false);
       } else if (method === "revolutPay") {
         const payments = paymentsRef.current;
@@ -341,7 +367,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
       fieldRef.current = null;
       try { target.innerHTML = ""; } catch { /* noop */ }
     };
-  }, [step, pay, method, rcReady]);
+  }, [step, pay, method, rcReady, uiTheme]);
 
   /** Submit the inline card field (Revolut validates + charges the order). */
   function onPayCard() {
@@ -552,7 +578,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                   <div
                     ref={mountRef}
                     aria-labelledby={method === "card" ? "card-details-label" : undefined}
-                    className="mt-3 min-h-[48px] rounded-2xl border border-line bg-paper px-3 py-3"
+                    className="mt-3 min-h-[48px] rounded-2xl border border-line bg-paper px-3 py-3 text-ink"
                   />
                   {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
                   {method !== "card" && <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>}
