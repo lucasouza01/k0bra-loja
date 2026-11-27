@@ -399,6 +399,11 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   if (lines.length === 0 && !orderNumber) {
     return (
       <div className={cn(card, "flex flex-col items-center gap-5 py-16 text-center")}>
+        {error && (
+          <p role="alert" className="max-w-sm text-sm text-ink">
+            {error}
+          </p>
+        )}
         <p className="text-mute">{t("empty")}</p>
         <Link href="/jerseys" className="inline-flex h-12 items-center justify-center rounded-xl bg-ink px-8 text-sm font-medium text-on-ink transition-colors hover:bg-ink-2">
           {t("browse")}
