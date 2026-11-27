@@ -816,5 +816,12 @@
     "dm": "Salut @{handle} ! {compliment}\n\nJe suis de K0bra, une boutique de maillots de foot. J'aimerais te proposer un partenariat : tes abonnés ont {pct}% de réduction avec ton propre code, et tu gagnes {eur} € pour chaque vente faite avec. Pas besoin de montrer ton visage — le code dans ta bio et tes légendes suffit.\n\nÇa t'intéresse ? Je peux t'envoyer les détails 🙌",
     "followup": "Salut @{handle}, je relance au cas où le message se serait perdu 🙂 La proposition tient toujours : {pct}% de réduction pour tes abonnés avec ton code et {eur} € pour toi à chaque vente. Je t'envoie les détails ?",
     "welcome": "Bienvenue, @{handle} ! 🎉\n\nTon code : {code} ({pct}% de réduction pour tes abonnés)\nTon lien : {link}\n\nTa page privée avec tes stats et ton prochain paiement (garde-la pour toi) : {partner}\nOuvre-la une fois pour accepter les règles et c'est parti.\n\nTu gagnes {eur} € pour chaque commande payée avec ton code. Astuce : mets le code dans ta bio et à la fin de tes légendes."
+  },
+  "cookieBanner": {
+    "text": "Nous utilisons des cookies essentiels au fonctionnement de la boutique et, avec votre accord, des cookies de mesure et de marketing.",
+    "learnMore": "En savoir plus",
+    "essential": "Essentiels uniquement",
+    "accept": "Accepter",
+    "label": "Cookies"
   }
 }

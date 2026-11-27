@@ -816,5 +816,12 @@
     "dm": "¡Hola @{handle}! {compliment}\n\nSoy de K0bra, una tienda de camisetas de fútbol. Me gustaría proponerte una colaboración: tus seguidores tienen un {pct}% de descuento con tu propio código, y tú ganas €{eur} por cada venta hecha con él. No hace falta mostrar la cara — basta con el código en la bio y en las descripciones.\n\n¿Te interesa? Te puedo mandar los detalles 🙌",
     "followup": "Hola @{handle}, te escribo de nuevo por si se perdió el mensaje 🙂 La propuesta sigue: {pct}% de descuento para tus seguidores con tu código y €{eur} para ti por cada venta. ¿Te mando los detalles?",
     "welcome": "¡Bienvenido, @{handle}! 🎉\n\nTu código: {code} ({pct}% de descuento para tus seguidores)\nTu enlace: {link}\n\nTu página privada con estadísticas y próximo pago (guárdala solo para ti): {partner}\nÁbrela una vez para aceptar las reglas y listo.\n\nGanas €{eur} por cada pedido pagado con tu código. Consejo: pon el código en tu bio y al final de tus descripciones."
+  },
+  "cookieBanner": {
+    "text": "Usamos cookies esenciales para que la tienda funcione y, con tu permiso, cookies de medición y marketing.",
+    "learnMore": "Más información",
+    "essential": "Solo esenciales",
+    "accept": "Aceptar",
+    "label": "Cookies"
   }
 }

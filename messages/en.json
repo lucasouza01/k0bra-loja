@@ -816,5 +816,12 @@
     "dm": "Hey @{handle}! {compliment}\n\nI'm from K0bra, a football shirt store. I'd like to propose a partnership: your followers get {pct}% off with your own code, and you earn €{eur} for every sale made with it. No need to show your face — the code in your bio and captions is enough.\n\nInterested? I can send you the details 🙌",
     "followup": "Hey @{handle}, just bumping this in case it got lost 🙂 The offer stands: {pct}% off for your followers with your own code, and €{eur} for you on every sale. Shall I send the details?",
     "welcome": "Welcome aboard, @{handle}! 🎉\n\nYour code: {code} ({pct}% off for your followers)\nYour link: {link}\n\nYour private page with your stats and next payment (keep it to yourself): {partner}\nOpen it once to accept the rules and you're ready to go.\n\nYou earn €{eur} for every paid order with your code. Tip: put the code in your bio and at the end of your captions."
+  },
+  "cookieBanner": {
+    "text": "We use essential cookies to make the store work and, with your permission, cookies for measurement and marketing.",
+    "learnMore": "Learn more",
+    "essential": "Essential only",
+    "accept": "Accept",
+    "label": "Cookies"
   }
 }
