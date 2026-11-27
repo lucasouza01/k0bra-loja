@@ -10,7 +10,7 @@ import { PromoForm } from "@/components/cart/PromoForm";
 import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { useCart } from "@/cart/useCart";
-import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice } from "@/cart/store";
+import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice, removeLine } from "@/cart/store";
 import { shippingCentsFor, formatCents } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
@@ -147,6 +147,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
       promoCode: promo?.code,
       items: lines.map((l) => ({
         productId: l.productId,
+        slug: l.slug,
         size: l.size,
         patch: l.patch,
         quantity: l.quantity,
@@ -161,9 +162,33 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     const known: Record<string, string> = {
       MISSING_FIELDS: t("errorRequired"),
       EMPTY: t("empty"),
-      UNKNOWN_PRODUCT: t("errorGeneric"),
+      UNKNOWN_PRODUCT: t("errorUnavailable"),
     };
     return known[code] ?? code;
+  }
+
+  /** Handle a failed placeOrder result. Items that no longer exist in the
+   *  catalogue are dropped from the bag so the customer can simply retry. */
+  function handleOrderError(res: { error?: string; unknownItems?: string[] }) {
+    if (res.error === "UNKNOWN_PRODUCT" && res.unknownItems?.length) {
+      const gone = new Set(res.unknownItems);
+      for (const l of lines) if (gone.has(l.slug) || gone.has(l.productId)) removeLine(l.lineId);
+    }
+    setError(mapError(res.error ?? ""));
+  }
+
+  /** A thrown server-action call. After a new deploy, a page opened earlier
+   *  calls an action id the server no longer has — reload to pick up the new
+   *  version (the bag is kept in localStorage). Anything else: generic error. */
+  function handleThrown(e: unknown) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("checkout:", msg);
+    if (/server action|failed to find|older or newer deployment/i.test(msg) && typeof window !== "undefined") {
+      setError(t("errorReloading"));
+      window.location.reload();
+      return;
+    }
+    setError(t("errorGeneric"));
   }
 
   /** Step 1 → 2. With payments on, create the order now so the inline card
@@ -183,7 +208,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     try {
       const res = await placeOrder(orderInput());
       if (res.error) {
-        setError(mapError(res.error));
+        handleOrderError(res);
         return;
       }
       if (res.payToken) {
@@ -197,8 +222,8 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         clearCart();
         setOrderNumber(res.orderNumber);
       }
-    } catch {
-      setError(t("errorGeneric"));
+    } catch (e) {
+      handleThrown(e);
     } finally {
       setSubmitting(false);
     }
@@ -237,7 +262,8 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           } catch { /* payments module optional */ }
         }
         if (!cancelled) setRcReady((n) => n + 1);
-      } catch {
+      } catch (e) {
+        console.error("revolut init:", e);
         if (!cancelled) setError(tRef.current("errorGeneric"));
       }
     })();
@@ -332,13 +358,13 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
     try {
       const res = await placeOrder(orderInput());
       if (res.error) {
-        setError(mapError(res.error));
+        handleOrderError(res);
         return;
       }
       clearCart();
       if (res.orderNumber) setOrderNumber(res.orderNumber);
-    } catch {
-      setError(t("errorGeneric"));
+    } catch (e) {
+      handleThrown(e);
     } finally {
       setSubmitting(false);
     }

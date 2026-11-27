@@ -32,6 +32,8 @@ export type PlaceOrderInput = {
   promoCode?: string;
   items: {
     productId: string;
+    /** Product slug — fallback lookup when a stale bag holds an old product id. */
+    slug?: string;
     size: string;
     patch: string;
     quantity: number;
@@ -51,6 +53,8 @@ export type PlaceOrderResult = {
   paymentUrl?: string;
   /** When anything failed, a reason (error code or provider message). */
   error?: string;
+  /** With error UNKNOWN_PRODUCT: slugs / ids of bag items that no longer exist. */
+  unknownItems?: string[];
 };
 
 /**
@@ -69,13 +73,31 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   if (!input.items?.length) return { error: "EMPTY" };
 
   try {
-    const ids = [...new Set(input.items.map((i) => i.productId))];
-    const products = await prisma.product.findMany({ where: { id: { in: ids } } });
+    // Look products up by id, and by slug as a fallback: the bag lives in the
+    // customer's browser, so after a catalogue re-import / restore it can hold
+    // ids that no longer exist while the same product lives on under its slug.
+    const ids = [...new Set(input.items.map((i) => i.productId).filter(Boolean))];
+    const slugs = [...new Set(input.items.map((i) => i.slug ?? "").filter(Boolean))];
+    const products = await prisma.product.findMany({
+      where: { OR: [{ id: { in: ids } }, { slug: { in: slugs } }] },
+    });
     const byId = new Map(products.map((p) => [p.id, p]));
+    const bySlug = new Map(products.map((p) => [p.slug, p]));
+    const find = (i: PlaceOrderInput["items"][number]) =>
+      byId.get(i.productId) ?? (i.slug ? bySlug.get(i.slug) : undefined);
+
+    // Items that no longer exist at all (deleted / archived) — tell the client
+    // which ones so it can drop them from the bag instead of a vague error.
+    const unknownItems = input.items
+      .filter((i) => {
+        const p = find(i);
+        return !p || p.status === "archived";
+      })
+      .map((i) => i.slug || i.productId);
+    if (unknownItems.length) return { error: "UNKNOWN_PRODUCT", unknownItems };
 
     const items = input.items.map((i) => {
-    const p = byId.get(i.productId);
-    if (!p) throw new Error("UNKNOWN_PRODUCT");
+    const p = find(i)!;
     // Personalization is re-sanitised and re-priced server-side — never trusted
     // from the client. The surcharge is folded into the authoritative unit price.
     const name = sanitizeShirtName(i.name ?? "");

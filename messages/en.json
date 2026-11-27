@@ -349,6 +349,8 @@
     "placing": "Placing…",
     "errorRequired": "Please fill in all shipping fields.",
     "errorGeneric": "Something went wrong. Please try again.",
+    "errorUnavailable": "Some items in your bag are no longer available and were removed. Please check your bag and try again.",
+    "errorReloading": "The store was just updated — reloading the page…",
     "steps": {
       "shipping": "Shipping",
       "review": "Review",

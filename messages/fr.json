@@ -349,6 +349,8 @@
     "placing": "Traitement…",
     "errorRequired": "Veuillez remplir tous les champs de livraison.",
     "errorGeneric": "Une erreur s'est produite. Réessayez.",
+    "errorUnavailable": "Certains articles de votre panier ne sont plus disponibles et ont été retirés. Vérifiez votre panier et réessayez.",
+    "errorReloading": "La boutique vient d’être mise à jour — rechargement de la page…",
     "steps": {
       "shipping": "Livraison",
       "review": "Vérification",

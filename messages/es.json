@@ -349,6 +349,8 @@
     "placing": "Procesando…",
     "errorRequired": "Por favor completa todos los campos de envío.",
     "errorGeneric": "Algo salió mal. Inténtalo de nuevo.",
+    "errorUnavailable": "Algunos artículos de tu bolsa ya no están disponibles y se han eliminado. Revisa tu bolsa e inténtalo de nuevo.",
+    "errorReloading": "La tienda se acaba de actualizar — recargando la página…",
     "steps": {
       "shipping": "Envío",
       "review": "Revisión",

@@ -349,6 +349,8 @@
     "placing": "A processar…",
     "errorRequired": "Por favor preenche todos os campos de envio.",
     "errorGeneric": "Algo correu mal. Tenta novamente.",
+    "errorUnavailable": "Alguns artigos do teu saco já não estão disponíveis e foram removidos. Verifica o saco e tenta novamente.",
+    "errorReloading": "A loja acabou de ser atualizada — a recarregar a página…",
     "steps": {
       "shipping": "Envio",
       "review": "Revisão",
