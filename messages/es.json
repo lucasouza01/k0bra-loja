@@ -518,12 +518,12 @@
   },
   "recommend": {
     "title": "Recomendado para ti",
-    "eyebrowAi": "Selección IA · Claude Opus 4.8",
+    "eyebrowAi": "Selección por IA",
     "eyebrowRelated": "También te puede gustar",
     "eyebrowLoading": "Personalizando",
     "loading": "Cargando recomendaciones de productos",
-    "poweredBy": "Recomendaciones generadas por Claude Opus 4.8",
-    "relatedNote": "Artículos relacionados de la misma categoría"
+    "poweredBy": "Elegidas por IA (Claude) entre camisetas del mismo equipo, época y competición",
+    "relatedNote": "Elegidas por equipo, época y competición"
   },
   "upsell": {
     "title": "Completa tu colección",

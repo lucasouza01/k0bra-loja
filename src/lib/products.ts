@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { isRetro, isOuterwear, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
+import { rankSimilar } from "./similarity";
 
 /**
  * Make the database usable on first read, with no build-time DB dependency and
@@ -156,20 +157,14 @@ export async function getProductsForListing(slug: string): Promise<Jersey[]> {
   }
 }
 
+/**
+ * "Goes well with" for a product (post-purchase upsell etc.), using the smart
+ * similarity engine: same team, same world (nations / league), same era,
+ * matching jacket, iconic kits — never an arbitrary slice of the category.
+ */
 export async function getRelatedProducts(jersey: Jersey, count = 4): Promise<Jersey[]> {
-  await ensureSeeded();
-  const same = await prisma.product.findMany({
-    where: { status: "active", category: jersey.category, id: { not: jersey.id } },
-    take: count,
-    orderBy: ORDER,
-  });
-  if (same.length >= count) return same.slice(0, count).map(mapProduct);
-  const fill = await prisma.product.findMany({
-    where: { status: "active", category: { not: jersey.category }, id: { not: jersey.id } },
-    take: count - same.length,
-    orderBy: ORDER,
-  });
-  return [...same, ...fill].slice(0, count).map(mapProduct);
+  const all = await getActiveProducts();
+  return rankSimilar(jersey, all, { limit: count, perTeam: 2 }).map((s) => s.product);
 }
 
 // ---- Admin mutations ----

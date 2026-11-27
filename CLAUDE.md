@@ -323,15 +323,22 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   the idempotent DDL in `src/lib/schema-sql.ts` on first request — including
   `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so additive schema
   changes reach an existing (live) database, not just a fresh one.
-- **AI recommendations** ("Recommended for You", at the base of every PDP):
-  `RecommendedForYou` (client) fetches on mount — showing a "Loading Product
-  Recommendations" animated state — via the `recommendAction` server action →
-  `src/lib/recommend.ts`. When `ANTHROPIC_API_KEY` is set it calls **Claude Opus
-  4.8** (`@anthropic-ai/sdk`) to pick the 2 most complementary items from the
-  active product's **same-category candidates** (to lift basket size), with a
-  one-line reason; **without a key (or on any error) it falls back to the
-  deterministic category match and labels itself "related" — never claiming AI it
-  didn't use.** Honest by design.
+- **Recommendations** ("Recommended for You", at the base of every PDP, and
+  the post-purchase upsell): `RecommendedForYou` (client) fetches on mount via
+  `recommendAction` → `src/lib/recommend.ts`. The core is a **deterministic
+  similarity engine** (`src/lib/similarity.ts`, `rankSimilar`) that scores the
+  whole catalogue for the viewed shirt: same team (other seasons), same world
+  (nations ↔ nations by continent, clubs ↔ same league), same era (season-year
+  distance; retro vs modern), shirt ↔ matching jacket of the same team, iconic
+  kits (`src/lib/iconic.ts`, shared with the home "Featured now"), team fame and
+  real paid sales; it excludes test/placeholder, out-of-stock and photo-less
+  items and keeps max 2 per team. When `ANTHROPIC_API_KEY` is set, Claude
+  (`claude-opus-5-5` via `askJson` in `src/lib/claude.ts`) **re-ranks only the
+  engine's top 16** (so it can't pick something unrelated), cached 6 h per
+  product; the label says "AI picks" only when Claude chose. `getRelatedProducts`
+  uses the same engine. Season years come from `jerseyYear()`, where the year in
+  the title wins over the `season` field (some imported jackets carry a wrong
+  "25/26" season).
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
   Claude-powered recommendations), `RESEND_API_KEY` / `EMAIL_FROM` / `SITE_URL` /

@@ -518,12 +518,12 @@
   },
   "recommend": {
     "title": "Recommandé pour vous",
-    "eyebrowAi": "Sélection IA · Claude Opus 4.8",
+    "eyebrowAi": "Sélection IA",
     "eyebrowRelated": "Vous aimerez aussi",
     "eyebrowLoading": "Personnalisation",
     "loading": "Chargement des recommandations de produits",
-    "poweredBy": "Recommandations générées par Claude Opus 4.8",
-    "relatedNote": "Articles liés de la même catégorie"
+    "poweredBy": "Choisis par l’IA (Claude) parmi des maillots de la même équipe, époque et compétition",
+    "relatedNote": "Choisis selon l’équipe, l’époque et la compétition"
   },
   "upsell": {
     "title": "Complétez votre collection",

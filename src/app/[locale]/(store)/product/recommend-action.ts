@@ -2,7 +2,7 @@
 
 import { getRecommendations, type RecommendResult } from "@/lib/recommend";
 
-/** Fetch AI (Claude Opus 4.8) product recommendations for a product. */
+/** Product recommendations: smart engine, optionally re-ranked by Claude. */
 export async function recommendAction(productId: string): Promise<RecommendResult> {
   return getRecommendations(productId, 5);
 }

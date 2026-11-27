@@ -11,8 +11,8 @@ import type { RecommendResult } from "@/lib/recommend";
  * "Recommended for You" — AI product recommendations shown at the base of every
  * product detail view. Fetches on mount (so we can show a loading state), then
  * renders the picks (up to 5) — a 5-up row on desktop, a swipeable carousel on
- * mobile. Powered by Claude Opus 4.8 when configured; otherwise it falls back
- * to a category match and labels itself accordingly (no fake AI claim).
+ * mobile. Picks come from the smart engine (src/lib/similarity.ts), re-ranked
+ * by Claude when configured; the label says which one chose (no fake AI claim).
  */
 export function RecommendedForYou({ productId }: { productId: string }) {
   const t = useTranslations("recommend");

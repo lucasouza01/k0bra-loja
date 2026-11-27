@@ -238,11 +238,20 @@ export function seasonStartYear(season: string | null | undefined): number {
   if (raw.length <= 2) n = n <= 40 ? 2000 + n : 1900 + n; // "25"→2025, "98"→1998
   return n;
 }
+/** The season start year written in a product title ("France 2006 Jacket" →
+ *  2006, "Portugal 2010/2011 Jacket" → 2010, "Napoli 87/88" → 1987), else 0. */
+function titleYear(title: string): number {
+  const four = title.match(/\b(19|20)\d{2}\b/);
+  if (four) return Number(four[0]);
+  const pair = title.match(/\b(\d{2})\/(\d{2})\b/);
+  return pair ? seasonStartYear(pair[1]) : 0;
+}
+
+/** A kit's season start year. The year in the TITLE wins — it's what the
+ *  customer sees, and imported `season` fields can be wrong (some jackets were
+ *  imported as "25/26" while titled "2010/2011") — else the season field. */
 export function jerseyYear(j: Pick<Jersey, "season" | "title">): number {
-  const fromSeason = seasonStartYear(j.season);
-  if (fromSeason) return fromSeason;
-  const m = j.title.match(/\b(19|20)\d{2}\b/);
-  return m ? Number(m[0]) : 0;
+  return titleYear(j.title) || seasonStartYear(j.season);
 }
 
 /** The cut-off: kits from BEFORE this year count as retro. */
