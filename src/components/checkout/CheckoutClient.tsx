@@ -540,8 +540,20 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                   {/* Decorative card (cosmetic) for the card method */}
                   {method === "card" && <CardVisual name={form.name} />}
 
+                  {/* Label + hint so it's clear the line below takes number, expiry AND CVV */}
+                  {method === "card" && (
+                    <div className="mt-5">
+                      <p id="card-details-label" className="text-sm font-semibold text-ink">{t("cardDetails")}</p>
+                      <p className="mt-0.5 text-[12px] text-mute">{t("cardDetailsHint")}</p>
+                    </div>
+                  )}
+
                   {/* Revolut secure widget mounts here */}
-                  <div ref={mountRef} className="mt-3 min-h-[48px] rounded-2xl border border-line bg-paper px-3 py-3" />
+                  <div
+                    ref={mountRef}
+                    aria-labelledby={method === "card" ? "card-details-label" : undefined}
+                    className="mt-3 min-h-[48px] rounded-2xl border border-line bg-paper px-3 py-3"
+                  />
                   {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
                   {method !== "card" && <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>}
 

@@ -380,6 +380,7 @@
     "freeReturns": "Free returns within 30 days",
     "learnMore": "Learn more",
     "cardDetails": "Card details",
+    "cardDetailsHint": "Card number, expiry date (MM/YY) and CVV — the 3 digits on the back of your card.",
     "loadingCard": "Loading secure card field…",
     "useMethodButton": "Use the button above to complete the payment.",
     "acceptedCards": "We accept",

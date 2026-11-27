@@ -380,6 +380,7 @@
     "freeReturns": "Devoluções grátis em 30 dias",
     "learnMore": "Saber mais",
     "cardDetails": "Dados do cartão",
+    "cardDetailsHint": "Número do cartão, validade (MM/AA) e CVV — os 3 dígitos no verso do cartão.",
     "loadingCard": "A carregar o campo seguro do cartão…",
     "useMethodButton": "Usa o botão acima para concluir o pagamento.",
     "acceptedCards": "Aceitamos",
