@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "./prisma";
+import { salesByProduct } from "./sales";
 import { getActiveProducts, getProductById } from "./products";
 import { rankSimilar, describeForAi } from "./similarity";
 import { askJson, aiConfigured } from "./claude";
@@ -28,20 +28,6 @@ const SHORTLIST = 16;
 const CACHE_MS = 6 * 60 * 60 * 1000; // 6 h
 const cache = new Map<string, { at: number; ids: string[]; reasons: (string | null)[] }>();
 
-async function salesByProduct(): Promise<Map<string, number>> {
-  try {
-    const rows = await prisma.orderItem.groupBy({
-      by: ["productId"],
-      where: { order: { status: { in: ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"] } } },
-      _sum: { quantity: true },
-    });
-    const map = new Map<string, number>();
-    for (const r of rows) if (r.productId) map.set(r.productId, r._sum.quantity ?? 0);
-    return map;
-  } catch {
-    return new Map();
-  }
-}
 
 type AiPicks = { picks: { i: number; reason: string }[] };
 

@@ -187,7 +187,7 @@
     },
     "retro": {
       "title": "Camisolas Retro",
-      "lead": "Cortes clássicos e cores de herança, reeditados para hoje."
+      "lead": "Camisolas icónicas, as mais famosas primeiro."
     },
     "training": {
       "title": "Vestuário de Treino",
@@ -196,12 +196,23 @@
     "windbreakers": {
       "title": "Corta-ventos",
       "lead": "Casacos, tracksuits e outerwear da coleção."
+    },
+    "nations": {
+      "title": "Seleções",
+      "lead": "Todas as camisolas de seleções — primeiro as lendárias dos Mundiais e Europeus."
+    },
+    "specials": {
+      "title": "Edições Especiais",
+      "lead": "Edições especiais, limitadas e alternativas."
     }
   },
   "listingPage": {
     "eyebrow": "Coleção",
     "empty": "Esta coleção chega em breve.",
-    "note": "Esta é uma fase visual da loja — as páginas de produto, o saco e o checkout chegam mais tarde. O conteúdo mostrado são dados de exemplo."
+    "note": "Esta é uma fase visual da loja — as páginas de produto, o saco e o checkout chegam mais tarde. O conteúdo mostrado são dados de exemplo.",
+    "allTeams": "Todas",
+    "teamsAria": "Filtrar por equipa",
+    "showingTeam": "{team} · {count, plural, one {# camisola} other {# camisolas}}"
   },
   "catalog": {
     "eyebrow": "A coleção",

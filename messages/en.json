@@ -187,7 +187,7 @@
     },
     "retro": {
       "title": "Retro Jerseys",
-      "lead": "Classic cuts and heritage colours, reissued for today."
+      "lead": "Iconic kits, the most famous first."
     },
     "training": {
       "title": "Training Wear",
@@ -196,12 +196,23 @@
     "windbreakers": {
       "title": "Windbreakers",
       "lead": "Jackets, track tops and outerwear from the collection."
+    },
+    "nations": {
+      "title": "National Teams",
+      "lead": "Every national-team shirt — the legendary World Cup and Euro kits first."
+    },
+    "specials": {
+      "title": "Special Editions",
+      "lead": "Special, limited and alternate editions."
     }
   },
   "listingPage": {
     "eyebrow": "Collection",
     "empty": "This collection is landing soon.",
-    "note": "This is a visual storefront phase — product pages, bag and checkout arrive later. Content shown is placeholder data."
+    "note": "This is a visual storefront phase — product pages, bag and checkout arrive later. Content shown is placeholder data.",
+    "allTeams": "All",
+    "teamsAria": "Filter by team",
+    "showingTeam": "{team} · {count, plural, one {# shirt} other {# shirts}}"
   },
   "catalog": {
     "eyebrow": "The collection",

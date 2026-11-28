@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "./prisma";
+import { salesByProduct } from "./sales";
 import { getActiveProducts } from "./products";
 import { getHomeSectionCategories } from "./categories";
 import { collectionOf } from "./collections";
@@ -7,17 +7,6 @@ import { clubRank, nationRank, isCountry } from "./taxonomy";
 import { ICONIC_KITS } from "./iconic";
 import { toSlug, inCategory, isRetro, isOuterwear, jerseyYear, type Jersey } from "@/data/catalog";
 
-/** Units sold per product id, from real order items. */
-async function salesByProduct(): Promise<Map<string, number>> {
-  try {
-    const rows = await prisma.orderItem.groupBy({ by: ["productId"], _sum: { quantity: true } });
-    const map = new Map<string, number>();
-    for (const r of rows) if (r.productId) map.set(r.productId, r._sum.quantity ?? 0);
-    return map;
-  } catch {
-    return new Map();
-  }
-}
 
 export type TeamCard = { name: string; slug: string; count: number; sample: Jersey };
 

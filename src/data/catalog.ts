@@ -318,4 +318,6 @@ export const LISTING_SLUGS = [
   "clubs",
   "national-teams",
   "retro",
+  "nations",
+  "specials",
 ] as const;

@@ -302,7 +302,13 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   modernClassics / retro / specials / windbreakers); when set, that rail shows the
   category's products (via `getHomeSectionCategories()` + `home.ts`) instead of its
   automatic selection — so "Modern Classics" etc. are curated by picking a category
-  and tagging products into it. CSV helpers in `src/lib/csv.ts`. The product
+  and tagging products into it. **Listing pages** (`[listing]`: retro, nations, specials, windbreakers,
+  jerseys — the home "Shop by collection" cards link to /retro, /nations,
+  /specials, /windbreakers) are ordered **most famous first** by
+  `famousFirst()` (`src/lib/ranking.ts`: iconic kits → team fame → paid sales →
+  recency, GK kits last, max 2 per team on the first shelves) and open with a
+  `TeamRail` (round chips with the store's own photo of each team's best kit;
+  `?team=<slug>` filters the listing). Retro/nations exclude outerwear. CSV helpers in `src/lib/csv.ts`. The product
   import also auto-detects a **Shopify product export** (grouped by `Handle`) and
   maps variants→sizes/stock, images, Compare-at→sale price, and status.
 - **Product fields (Stage 2)**: `costEur` (cost price, powers margin reporting),

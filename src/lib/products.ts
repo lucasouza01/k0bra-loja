@@ -2,9 +2,10 @@ import "server-only";
 import { Prisma, type Product } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { isRetro, isOuterwear, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
+import { inCategory, isRetro, isOuterwear, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 import { rankSimilar } from "./similarity";
+import { deriveCollection, isCountry } from "./taxonomy";
 
 /**
  * Make the database usable on first read, with no build-time DB dependency and
@@ -151,7 +152,22 @@ export async function getProductsForListing(slug: string): Promise<Jersey[]> {
       return (await prisma.product.findMany({ where: { ...active, category: "national" }, orderBy: ORDER })).map(mapProduct);
     case "retro":
       // Retro = explicitly tagged retro OR any kit from before 2022 (by season).
-      return (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct).filter(isRetro);
+      // Shirts only — jackets / sweatshirts live on /windbreakers.
+      return (await prisma.product.findMany({ where: active, orderBy: ORDER }))
+        .map(mapProduct)
+        .filter((p) => isRetro(p) && !isOuterwear(p));
+    case "nations":
+      // Every national-team SHIRT (by the team in the title, not only the
+      // "national" category — some imports carry a wrong category).
+      return (await prisma.product.findMany({ where: active, orderBy: ORDER }))
+        .map(mapProduct)
+        .filter((p) => isCountry(p.collection?.trim() || deriveCollection(p.title)) && !isOuterwear(p));
+    case "specials":
+      // Special / limited / alternate editions: a "specials" category or the
+      // word in the title.
+      return (await prisma.product.findMany({ where: active, orderBy: ORDER }))
+        .map(mapProduct)
+        .filter((p) => inCategory(p, "specials") || /\b(special|limited|anniversary|concept)\b/i.test(p.title));
     default:
       return [];
   }

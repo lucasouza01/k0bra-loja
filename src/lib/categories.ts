@@ -166,5 +166,6 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
 export const LISTING_TO_CATEGORY: Record<string, string> = {
   clubs: "club",
   "national-teams": "national",
+  nations: "national",
   retro: "retro",
 };

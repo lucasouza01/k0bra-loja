@@ -4,8 +4,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
 import { Pager } from "@/components/collections/Pager";
-import { LISTING_SLUGS, type Jersey } from "@/data/catalog";
+import { LISTING_SLUGS, toSlug, type Jersey } from "@/data/catalog";
 import { getProductsForListing } from "@/lib/products";
+import { salesByProduct } from "@/lib/sales";
+import { famousFirst, teamName, teamsOf, type TeamChip } from "@/lib/ranking";
+import { TeamRail } from "@/components/collections/TeamRail";
 import { getCategoryBySlug, LISTING_TO_CATEGORY } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +34,8 @@ function ListingView({
   current,
   total,
   basePath,
+  teams,
+  team,
 }: {
   slug: string;
   products: Jersey[];
@@ -38,6 +43,8 @@ function ListingView({
   current: number;
   total: number;
   basePath: string;
+  teams: TeamChip[];
+  team: TeamChip | null;
 }) {
   const t = useTranslations("listings");
   const tc = useTranslations("listingPage");
@@ -56,6 +63,19 @@ function ListingView({
         <h1 className="display text-5xl text-ink sm:text-6xl">{t(`${slug}.title`)}</h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-mute">{t(`${slug}.lead`)}</p>
 
+        <TeamRail
+          basePath={basePath}
+          teams={teams}
+          active={team?.slug ?? null}
+          allLabel={tc("allTeams")}
+          ariaLabel={tc("teamsAria")}
+        />
+        {team && (
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
+            {tc("showingTeam", { team: team.name, count: team.count })}
+          </p>
+        )}
+
         {products.length > 0 ? (
           <>
             <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
@@ -63,7 +83,13 @@ function ListingView({
                 <JerseyCard key={jersey.id} jersey={jersey} />
               ))}
             </div>
-            <Pager basePath={basePath} current={current} total={total} label={tcoll("pageOf", { current, total })} />
+            <Pager
+              basePath={basePath}
+              current={current}
+              total={total}
+              label={tcoll("pageOf", { current, total })}
+              query={team ? `team=${encodeURIComponent(team.slug)}` : undefined}
+            />
           </>
         ) : (
           <p className="mt-12 border border-line bg-cloud p-8 text-center font-mono text-sm uppercase tracking-[0.12em] text-mute">
@@ -80,13 +106,18 @@ export default async function ListingPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; listing: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; team?: string }>;
 }) {
   const { locale, listing } = await params;
-  const { page } = await searchParams;
+  const { page, team: teamParam } = await searchParams;
   setRequestLocale(locale);
   if (!VALID.has(listing)) notFound();
-  const products = await getProductsForListing(listing);
+  const [all, sales] = await Promise.all([getProductsForListing(listing), salesByProduct()]);
+  // Team row (most famous first) from the whole listing; then the optional
+  // ?team= filter; then the most famous kits first.
+  const teams = teamsOf(all);
+  const team = teamParam ? (teams.find((t) => t.slug === teamParam) ?? null) : null;
+  const products = famousFirst(team ? all.filter((p) => toSlug(teamName(p)) === team.slug) : all, sales);
   const catSlug = LISTING_TO_CATEGORY[listing];
   const category = catSlug ? await getCategoryBySlug(catSlug) : null;
 
@@ -102,6 +133,8 @@ export default async function ListingPage({
       current={current}
       total={totalPages}
       basePath={`/${listing}`}
+      teams={teams}
+      team={team}
     />
   );
 }

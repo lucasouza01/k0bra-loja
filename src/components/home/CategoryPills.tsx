@@ -9,13 +9,13 @@ type Col = { href: string; key: string; setting: string; sample: (title: string,
 const COLLECTIONS: Col[] = [
   { href: "/retro", key: "retro", setting: "catImgRetro", sample: (_t, c) => c === "retro" },
   {
-    href: "/national-teams",
+    href: "/nations",
     key: "nations",
     setting: "catImgNational",
     sample: (_t, c) => c === "national",
     fallback: "/browse/nations.webp",
   },
-  { href: "/jerseys", key: "specials", setting: "catImgSpecials", sample: (t) => /special|edition|collab|alternate|third/i.test(t) },
+  { href: "/specials", key: "specials", setting: "catImgSpecials", sample: (t) => /\bspecial\b/i.test(t) },
   {
     href: "/windbreakers",
     key: "windbreakers",

@@ -58,7 +58,7 @@ function facts(p: Jersey): Facts {
     gk: /goal ?keeper|\bgk\b/i.test(p.title),
     special: /\bspecial\b/i.test(p.title),
     fame: nation ? nationRank(collection) : clubRank(collection),
-    iconic: year > 0 && iconicIndex(collection, year) >= 0,
+    iconic: year > 0 && !/goal ?keeper|\bgk\b/i.test(p.title) && iconicIndex(collection, year) >= 0,
   };
 }
 

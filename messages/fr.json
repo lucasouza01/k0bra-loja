@@ -187,7 +187,7 @@
     },
     "retro": {
       "title": "Maillots Rétro",
-      "lead": "Coupes classiques et couleurs patrimoniales, rééditées pour aujourd'hui."
+      "lead": "Maillots iconiques, les plus célèbres d’abord."
     },
     "training": {
       "title": "Vêtements d'Entraînement",
@@ -196,12 +196,23 @@
     "windbreakers": {
       "title": "Coupe-vents",
       "lead": "Vestes, hauts de survêtement et outerwear de la collection."
+    },
+    "nations": {
+      "title": "Sélections",
+      "lead": "Tous les maillots de sélections — d’abord les légendaires de Coupe du monde et d’Euro."
+    },
+    "specials": {
+      "title": "Éditions Spéciales",
+      "lead": "Éditions spéciales, limitées et alternatives."
     }
   },
   "listingPage": {
     "eyebrow": "Collection",
     "empty": "Cette collection arrive très bientôt.",
-    "note": "Ceci est une phase visuelle de la boutique — les pages produit, le panier et le paiement arriveront plus tard. Le contenu affiché est fictif."
+    "note": "Ceci est une phase visuelle de la boutique — les pages produit, le panier et le paiement arriveront plus tard. Le contenu affiché est fictif.",
+    "allTeams": "Tous",
+    "teamsAria": "Filtrer par équipe",
+    "showingTeam": "{team} · {count, plural, one {# maillot} other {# maillots}}"
   },
   "catalog": {
     "eyebrow": "La collection",

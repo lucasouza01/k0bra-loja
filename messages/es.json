@@ -187,7 +187,7 @@
     },
     "retro": {
       "title": "Camisetas Retro",
-      "lead": "Cortes clásicos y colores de herencia, reeditados para hoy."
+      "lead": "Camisetas icónicas, las más famosas primero."
     },
     "training": {
       "title": "Ropa de Entrenamiento",
@@ -196,12 +196,23 @@
     "windbreakers": {
       "title": "Cortavientos",
       "lead": "Chaquetas, chándals y outerwear de la colección."
+    },
+    "nations": {
+      "title": "Selecciones",
+      "lead": "Todas las camisetas de selecciones — primero las legendarias de Mundiales y Eurocopas."
+    },
+    "specials": {
+      "title": "Ediciones Especiales",
+      "lead": "Ediciones especiales, limitadas y alternativas."
     }
   },
   "listingPage": {
     "eyebrow": "Colección",
     "empty": "Esta colección llega muy pronto.",
-    "note": "Esta es una fase visual de la tienda — las páginas de producto, la bolsa y el pago llegarán más tarde. El contenido mostrado son datos de ejemplo."
+    "note": "Esta es una fase visual de la tienda — las páginas de producto, la bolsa y el pago llegarán más tarde. El contenido mostrado son datos de ejemplo.",
+    "allTeams": "Todas",
+    "teamsAria": "Filtrar por equipo",
+    "showingTeam": "{team} · {count, plural, one {# camiseta} other {# camisetas}}"
   },
   "catalog": {
     "eyebrow": "La colección",
