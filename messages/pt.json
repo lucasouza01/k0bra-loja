@@ -509,7 +509,9 @@
       "emailExists": "Já existe uma conta com este email.",
       "generic": "Algo correu mal. Tenta novamente."
     },
-    "marketingOptIn": "Quero receber emails sobre novidades e ofertas (opcional)."
+    "marketingOptIn": "Quero receber emails sobre novidades e ofertas (opcional).",
+    "showPassword": "Mostrar password",
+    "hidePassword": "Esconder password"
   },
   "recent": {
     "eyebrow": "Da loja",

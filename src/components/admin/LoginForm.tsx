@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { useActionState } from "react";
 import { login, type LoginState } from "@/app/[locale]/(admin)/admin/login/actions";
 
@@ -22,11 +23,12 @@ export function LoginForm() {
       </label>
       <label className="flex flex-col gap-1.5">
         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Password</span>
-        <input
+        <PasswordInput
           name="password"
-          type="password"
           required
           autoComplete="current-password"
+          showLabel="Show password"
+          hideLabel="Hide password"
           className="h-12 border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
         />
       </label>

@@ -509,7 +509,9 @@
       "emailExists": "An account with this email already exists.",
       "generic": "Something went wrong. Please try again."
     },
-    "marketingOptIn": "Email me about new drops and offers (optional)."
+    "marketingOptIn": "Email me about new drops and offers (optional).",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "recent": {
     "eyebrow": "From the shop",

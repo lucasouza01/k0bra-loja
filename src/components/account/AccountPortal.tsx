@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { signInAction, signUpAction, type AuthState } from "@/app/[locale]/(store)/account/actions";
 import { cn } from "@/lib/cn";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 const field =
   "h-12 w-full border border-line-strong bg-card px-3 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink";
@@ -50,7 +51,14 @@ export function AccountPortal() {
           </label>
           <label className={label}>
             {t("password")}
-            <input name="password" type="password" autoComplete="current-password" required className={field} />
+            <PasswordInput
+              name="password"
+              autoComplete="current-password"
+              required
+              className={field}
+              showLabel={t("showPassword")}
+              hideLabel={t("hidePassword")}
+            />
           </label>
           {err(signInState.error) && (
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{err(signInState.error)}</p>
@@ -75,7 +83,15 @@ export function AccountPortal() {
           </label>
           <label className={label}>
             {t("password")}
-            <input name="password" type="password" autoComplete="new-password" minLength={8} required className={field} />
+            <PasswordInput
+              name="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              className={field}
+              showLabel={t("showPassword")}
+              hideLabel={t("hidePassword")}
+            />
             <span className="font-sans text-[11px] normal-case tracking-normal text-faint">{t("passwordHint")}</span>
           </label>
           <label className="flex items-start gap-2.5 font-sans text-[12px] normal-case leading-relaxed tracking-normal text-mute">
