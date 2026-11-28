@@ -396,7 +396,10 @@
     "loadingCard": "Loading secure card field…",
     "useMethodButton": "Use the button above to complete the payment.",
     "acceptedCards": "We accept",
-    "free": "Free"
+    "free": "Free",
+    "walletUnavailableApple": "Apple Pay isn't ready on this device yet. Use Safari and make sure there's a card in Apple Wallet — or pay by card, it only takes a moment.",
+    "walletUnavailableGoogle": "Google Pay isn't set up in this browser yet. Use Chrome and add a card to Google Wallet — or pay by card, it only takes a moment.",
+    "payByCardInstead": "Pay by card instead"
   },
   "track": {
     "eyebrow": "Orders",

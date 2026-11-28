@@ -396,7 +396,10 @@
     "loadingCard": "Chargement du champ de carte sécurisé…",
     "useMethodButton": "Utilisez le bouton ci-dessus pour finaliser le paiement.",
     "acceptedCards": "Nous acceptons",
-    "free": "Gratuit"
+    "free": "Gratuit",
+    "walletUnavailableApple": "Apple Pay n’est pas encore prêt sur cet appareil. Utilisez Safari et vérifiez qu’une carte est dans Apple Wallet — ou payez par carte, cela ne prend qu’un instant.",
+    "walletUnavailableGoogle": "Google Pay n’est pas encore configuré dans ce navigateur. Utilisez Chrome et ajoutez une carte à Google Wallet — ou payez par carte, cela ne prend qu’un instant.",
+    "payByCardInstead": "Payer par carte"
   },
   "track": {
     "eyebrow": "Commandes",
