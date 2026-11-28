@@ -295,7 +295,7 @@
       },
       "shipping": {
         "q": "What are the shipping options?",
-        "a": "Shipping options and costs are shown at checkout based on your destination. Specific rates and delivery times appear once carrier integration is connected."
+        "a": "We ship worldwide. Standard shipping is €4.90 and Express (priority, dispatched the same business day) is €7.90 — free on orders over €90. Delivery usually takes 2 to 4 weeks depending on your location, and every order includes tracking. Outside the EU, your country's customs may charge import duties or taxes on delivery; these aren't included in the price."
       },
       "exchanges": {
         "q": "Can I exchange an item?",

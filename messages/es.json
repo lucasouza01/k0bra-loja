@@ -295,7 +295,7 @@
       },
       "shipping": {
         "q": "¿Cuáles son las opciones de envío?",
-        "a": "Las opciones y los costes de envío se muestran en el pago según tu destino. Las tarifas y los plazos concretos aparecen cuando la integración con el transportista esté conectada."
+        "a": "Enviamos a todo el mundo. El envío Estándar cuesta €4,90 y el Express (prioritario, enviado el mismo día hábil) €7,90 — gratis en pedidos de más de €90. La entrega suele tardar de 2 a 4 semanas según tu ubicación y todos los pedidos incluyen seguimiento. Fuera de la UE, la aduana de tu país puede cobrar aranceles o impuestos de importación en la entrega; no están incluidos en el precio."
       },
       "exchanges": {
         "q": "¿Puedo cambiar un artículo?",

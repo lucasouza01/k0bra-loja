@@ -295,7 +295,7 @@
       },
       "shipping": {
         "q": "Quais são as opções de envio?",
-        "a": "As opções e os custos de envio são apresentados no checkout consoante o destino. As tarifas e os prazos específicos aparecem quando a integração com a transportadora estiver ativa."
+        "a": "Enviamos para todo o mundo. O envio Standard custa €4,90 e o Express (prioritário, expedido no próprio dia útil) €7,90 — grátis em encomendas acima de €90. A entrega demora normalmente 2 a 4 semanas, consoante a localização, e todas as encomendas têm seguimento. Fora da UE, a alfândega do teu país pode cobrar direitos ou impostos de importação na entrega; não estão incluídos no preço."
       },
       "exchanges": {
         "q": "Posso trocar um artigo?",

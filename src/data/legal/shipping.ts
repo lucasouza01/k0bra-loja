@@ -1,7 +1,8 @@
 import type { LegalDoc, LegalDocByLocale } from "@/components/legal/LegalArticle";
 
 /** K0bra shipping information, per locale. Matches the real shipping options
- *  (standard €4,90 / express €7,90, free over €90). ES/FR fall back to EN. */
+ *  (standard €4,90 / express €7,90, free over €90; worldwide, import duties
+ *  outside the EU paid by the recipient). ES/FR fall back to EN. */
 const en: LegalDoc = {
   title: "Shipping Information",
   updated: "Last updated: 25 November 2026",
@@ -21,6 +22,12 @@ const en: LegalDoc = {
     {
       h: "Shipping costs",
       ul: ["Standard — €4.90", "Express (priority) — €7.90", "Free shipping on orders over €90"],
+    },
+    {
+      h: "Customs, duties and taxes",
+      p: [
+        "We ship worldwide. Orders delivered outside the European Union may be subject to import duties, taxes and customs fees charged by the destination country. These are not included in the price or shipping cost, are set by your local customs authority, and are payable by the recipient on delivery.",
+      ],
     },
     {
       h: "Order tracking",
@@ -55,6 +62,12 @@ const pt: LegalDoc = {
     {
       h: "Custos de envio",
       ul: ["Standard — €4,90", "Express (prioritário) — €7,90", "Envio grátis em encomendas acima de €90"],
+    },
+    {
+      h: "Alfândega, impostos e taxas",
+      p: [
+        "Enviamos para todo o mundo. Encomendas entregues fora da União Europeia podem estar sujeitas a direitos de importação, impostos e taxas alfandegárias cobrados pelo país de destino. Não estão incluídos no preço nem nos portes, são definidos pela alfândega local e são pagos pelo destinatário na entrega.",
+      ],
     },
     {
       h: "Seguimento da encomenda",

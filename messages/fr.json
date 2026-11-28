@@ -295,7 +295,7 @@
       },
       "shipping": {
         "q": "Quelles sont les options de livraison ?",
-        "a": "Les options et les frais de livraison s'affichent au paiement selon votre destination. Les tarifs et délais précis apparaissent une fois l'intégration du transporteur connectée."
+        "a": "Nous livrons dans le monde entier. La livraison Standard coûte 4,90 € et l’Express (prioritaire, expédiée le jour ouvré même) 7,90 € — offerte dès 90 € d’achat. La livraison prend généralement 2 à 4 semaines selon votre pays et chaque commande est suivie. Hors UE, la douane de votre pays peut facturer des droits ou taxes d’importation à la livraison ; ils ne sont pas inclus dans le prix."
       },
       "exchanges": {
         "q": "Puis-je échanger un article ?",
