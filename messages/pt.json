@@ -510,8 +510,8 @@
       "generic": "Algo correu mal. Tenta novamente."
     },
     "marketingOptIn": "Quero receber emails sobre novidades e ofertas (opcional).",
-    "showPassword": "Mostrar password",
-    "hidePassword": "Esconder password"
+    "showPassword": "Mostrar palavra-passe",
+    "hidePassword": "Esconder palavra-passe"
   },
   "recent": {
     "eyebrow": "Da loja",
