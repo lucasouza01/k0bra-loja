@@ -546,7 +546,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "applyNote": "Apply at checkout",
-    "shopNow": "Shop now"
+    "shopNow": "Shop now",
+    "linkApplied": "Code {code} applied — your discount is already in the bag."
   },
   "reviews": {
     "eyebrow": "What customers say",

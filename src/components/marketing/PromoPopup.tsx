@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useCart } from "@/cart/useCart";
 
 /**
  * Welcome-offer popup (OFFCULTURE-style). Entirely admin-driven: it only
@@ -26,6 +27,9 @@ export function PromoPopup({
   const t = useTranslations("promo");
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // A code is already in the bag (e.g. from a partner link) → don't offer a
+  // competing one that would replace it.
+  const { promo } = useCart();
 
   // A signature so a changed offer re-shows after a previous dismissal.
   const sig = `${title ?? ""}|${code ?? ""}`;
@@ -44,7 +48,7 @@ export function PromoPopup({
     return () => clearTimeout(id);
   }, [title, sig]);
 
-  if (!title || !open) return null;
+  if (!title || !open || promo) return null;
 
   const close = () => {
     setOpen(false);

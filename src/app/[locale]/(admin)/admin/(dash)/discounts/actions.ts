@@ -27,6 +27,7 @@ export async function createDiscountAction(formData: FormData) {
   const endsAt = endsRaw ? new Date(`${endsRaw}T23:59:59Z`) : null;
   const minSubtotalEur = num("minSubtotalEur");
   const maxUses = num("maxUses");
+  const commissionEur = num("commissionEur");
   try {
     await createDiscount({
       code,
@@ -37,6 +38,7 @@ export async function createDiscountAction(formData: FormData) {
       endsAt: endsAt && !Number.isNaN(endsAt.getTime()) ? endsAt : null,
       minSubtotalEur,
       maxUses,
+      commissionEur,
     });
   } catch (e) {
     // Duplicate code (unique constraint) → report it rather than crashing.

@@ -126,6 +126,15 @@ Built on static mock data (`src/data/catalog.ts`, **17 jerseys**):
   product shows a **SALE** badge + struck-through original on cards and the PDP.
   Helpers `isOnSale` / `effectivePrice` / `salePercent` in `catalog.ts`; the
   effective price feeds the cart and is re-validated server-side at checkout.
+- **Partner links (affiliates)**: any promo code works as a link —
+  `k0bra.store/?ref=CODE` (also `?code=` / `?promo=`). `RefCapture` (mounted in
+  the `(store)` layout) validates it via `applyPromoAction`, applies it to the
+  bag, shows a short toast and strips the param from the URL; an invalid code
+  does nothing. The welcome `PromoPopup` stays hidden while a code is in the bag.
+  `Discount.commissionEur` (optional, set at creation in Admin → Discounts) is the
+  payout per order; `getPartnerSales()` in `discounts.ts` reports paid orders,
+  sales and commission owed per code (this month + all time) — only paid-like
+  statuses count, never pending/cancelled/refunded/DEMO orders.
 - **Cart/bag**: client-only store in `src/cart/` (`store.ts` +
   `useCart()` via `useSyncExternalStore`, localStorage-backed — **not** a secure
   or server-validated cart). Mini-cart drawer in `src/components/cart`.

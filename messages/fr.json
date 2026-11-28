@@ -546,7 +546,8 @@
     "copy": "Copier",
     "copied": "Copié",
     "applyNote": "À appliquer au paiement",
-    "shopNow": "Acheter"
+    "shopNow": "Acheter",
+    "linkApplied": "Code {code} appliqué — la réduction est déjà dans votre panier."
   },
   "reviews": {
     "eyebrow": "Ce que disent les clients",

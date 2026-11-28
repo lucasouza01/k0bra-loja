@@ -71,6 +71,7 @@ model Discount {
   minSubtotalEur Int? // optional minimum cart subtotal (€) for the code to apply
   maxUses        Int? // optional total-use cap across all orders
   usedCount      Int       @default(0) // times redeemed on a placed order
+  commissionEur  Int? // partner/affiliate payout (€) per paid order using this code
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }

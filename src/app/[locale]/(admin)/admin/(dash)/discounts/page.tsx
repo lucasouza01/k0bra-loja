@@ -1,8 +1,11 @@
 import { moduleBySlug } from "@/lib/admin-nav";
-import { listDiscounts } from "@/lib/discounts";
+import { getPartnerSales, listDiscounts } from "@/lib/discounts";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel, StatTile } from "../_components/ui";
 import { createDiscountAction, deleteDiscountAction, toggleDiscountAction } from "./actions";
+import { CopyLink } from "./CopyLink";
+
+const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://k0bra.store").replace(/\/$/, "");
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Discounts" };
@@ -50,23 +53,27 @@ export default async function DiscountsPage({
   const { error } = await searchParams;
   const mod = moduleBySlug("discounts")!;
   const discounts = await listDiscounts();
+  const sales = await getPartnerSales(discounts);
+  const owedThisMonth = [...sales.values()].reduce((n, r) => n + r.commissionThisMonthEur, 0);
   const active = discounts.filter((d) => statusOf(d).ok).length;
 
   return (
     <>
       <PageHeader module={mod} />
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile label="Promo codes" value={discounts.length} />
         <StatTile label="Active" value={active} />
         <StatTile label="Disabled" value={discounts.length - active} />
+        <StatTile label="Partner commission · this month" value={`€${owedThisMonth}`} />
       </div>
 
       <p className="mb-5 max-w-2xl text-[12px] leading-relaxed text-faint">
         Codes are validated server-side in the cart and again when an order is placed, so the
-        recorded total always reflects a genuinely valid code. There is no payment provider
-        connected, so no charge is made — the discounted total is the amount a real payment step
-        would charge once one is added.
+        recorded total always reflects a genuinely valid code. Every code also has a{" "}
+        <strong className="font-semibold text-mute">partner link</strong> ({SITE_URL}/?ref=CODE) that
+        applies it to the bag automatically. For partner codes, set a commission per order: only
+        paid orders (Paid → Delivered) count — pending, cancelled, refunded and DEMO orders never do.
       </p>
 
       <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
@@ -101,6 +108,12 @@ export default async function DiscountsPage({
               </label>
             </div>
             <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                Partner commission € per order (optional)
+              </span>
+              <input name="commissionEur" type="number" min="1" placeholder="e.g. 8" className={input} />
+            </label>
+            <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Expiry date (optional)</span>
               <input name="endsAt" type="date" className={input} />
             </label>
@@ -131,6 +144,7 @@ export default async function DiscountsPage({
               {discounts.map((d) => {
                 const status = statusOf(d);
                 const conditions = conditionsOf(d);
+                const s = sales.get(d.code);
                 return (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
@@ -141,6 +155,18 @@ export default async function DiscountsPage({
                     {conditions.length > 0 && (
                       <p className="mt-0.5 font-mono text-[11px] text-faint">{conditions.join(" · ")}</p>
                     )}
+                    {(d.commissionEur || s) && (
+                      <p className="mt-0.5 font-mono text-[11px] text-ink">
+                        {s?.orders ?? 0} paid {(s?.orders ?? 0) === 1 ? "order" : "orders"} · €{s?.revenueEur ?? 0} sales
+                        {d.commissionEur ? (
+                          <>
+                            {" "}· €{d.commissionEur}/order → owed €{s?.commissionThisMonthEur ?? 0} this month
+                            (€{s?.commissionEur ?? 0} all time)
+                          </>
+                        ) : null}
+                      </p>
+                    )}
+                    <CopyLink url={`${SITE_URL}/?ref=${encodeURIComponent(d.code)}`} />
                   </div>
                   <div className="flex items-center gap-3">
                     <span

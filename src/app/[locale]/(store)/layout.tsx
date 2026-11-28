@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Tracker } from "@/components/analytics/Tracker";
 import { Pixels } from "@/components/analytics/Pixels";
 import { CookieBanner } from "@/components/layout/CookieBanner";
+import { RefCapture } from "@/components/marketing/RefCapture";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 
@@ -33,6 +34,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <Tracker />
       <Pixels />
       <CookieBanner />
+      <RefCapture />
     </>
   );
 }
