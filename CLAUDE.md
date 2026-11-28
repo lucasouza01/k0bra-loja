@@ -373,6 +373,14 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   uses the same engine. Season years come from `jerseyYear()`, where the year in
   the title wins over the `season` field (some imported jackets carry a wrong
   "25/26" season).
+- **Approximate local currency**: the store charges in **EUR only**. Outside
+  the euro area an indicative "≈ R$ 279" is shown next to euro prices (cards,
+  PDP, bag total, checkout total + a "charged in EUR" note). Country from the
+  `x-vercel-ip-country` header → currency (`src/lib/currency.ts`); EUR rates
+  from open.er-api.com cached 12 h (`src/lib/currency-rates.ts`, failure → euro
+  only, never a made-up value); footer `CurrencySelect` overrides via the
+  `k0bra.currency` cookie ("EUR" = euro only). Provided by `CurrencyProvider`
+  in the store layout; `ApproxPrice` renders it.
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
   Claude-powered recommendations), `RESEND_API_KEY` / `EMAIL_FROM` / `SITE_URL` /

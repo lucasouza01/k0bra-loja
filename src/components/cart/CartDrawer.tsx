@@ -9,6 +9,7 @@ import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
 import { formatPrice } from "@/data/catalog";
+import { ApproxPrice } from "@/components/currency/CurrencyProvider";
 import { cn } from "@/lib/cn";
 
 /** Slide-in mini-cart (bag) drawer. Global; opens when items are added. */
@@ -161,7 +162,10 @@ export function CartDrawer() {
               )}
               <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("total")}</span>
-                <span className="font-mono text-lg text-ink">{formatPrice(total)}</span>
+                <span className="flex flex-col items-end">
+                  <span className="font-mono text-lg text-ink">{formatPrice(total)}</span>
+                  <ApproxPrice eur={total} />
+                </span>
               </div>
               <p className="mt-2 text-xs text-faint">{t("note")}</p>
               <Link

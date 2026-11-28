@@ -12,17 +12,19 @@ import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { after } from "next/server";
 import { runPaymentRemindersIfDue } from "@/lib/automations";
+import { getDisplayCurrency } from "@/lib/currency-rates";
+import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("a11y");
   // Show the Admin link in the nav only when an admin is signed in.
-  const [isAdmin, settings] = await Promise.all([getSession().then(Boolean), getSettings()]);
+  const [isAdmin, settings, fx] = await Promise.all([getSession().then(Boolean), getSettings(), getDisplayCurrency()]);
   // After the page is sent: send any due payment reminders for unpaid orders
   // (throttled to once per ~10 min across instances; never delays the page).
   after(runPaymentRemindersIfDue);
   return (
-    <>
+    <CurrencyProvider value={{ currency: fx.currency, rate: fx.rate, country: fx.country }}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.12em] focus:text-on-ink"
@@ -34,12 +36,15 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer logoGifUrl={settings.footerLogoGifUrl ?? null} />
+      <Footer
+        logoGifUrl={settings.footerLogoGifUrl ?? null}
+        currency={{ options: fx.options, current: fx.currency, chosen: fx.chosen }}
+      />
       <CartDrawer />
       <Tracker />
       <RefCapture />
       <Pixels />
       <CookieBanner />
-    </>
+    </CurrencyProvider>
   );
 }

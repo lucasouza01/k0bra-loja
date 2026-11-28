@@ -843,5 +843,12 @@
     "essential": "Essentiels uniquement",
     "accept": "Accepter",
     "label": "Cookies"
+  },
+  "currency": {
+    "label": "Devise",
+    "auto": "Automatique",
+    "euroOnly": "EUR uniquement",
+    "approxTitle": "Valeur approximative — vous êtes débité en euros",
+    "chargedInEur": "Vous êtes débité en euros (EUR). Le montant en {currency} est une estimation — votre banque fixe le taux de change final et peut ajouter des frais."
   }
 }

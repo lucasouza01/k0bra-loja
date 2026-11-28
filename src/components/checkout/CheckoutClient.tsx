@@ -14,6 +14,7 @@ import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice, remove
 import { shippingCentsFor, formatCents } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
+import { ApproxPrice, ChargedInEurNote } from "@/components/currency/CurrencyProvider";
 
 // Minimum viable details to ship an order.
 const FIELDS = ["name", "email", "address", "city", "postal", "country"] as const;
@@ -662,8 +663,12 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <TruckIcon width={14} height={14} /> {t("freeReturns")}
             </p>
           </div>
-          <Money value={total} className="text-2xl" />
+          <span className="flex flex-col items-end">
+            <Money value={total} className="text-2xl" />
+            <ApproxPrice eur={total} />
+          </span>
         </div>
+        <ChargedInEurNote className="mt-2 text-right" />
 
         {error && (
           <p className="mt-5 break-words rounded-xl border border-[#f3c6c3] bg-[#fdeceb] px-3 py-2 text-[12px] leading-relaxed text-[#b4231f]">

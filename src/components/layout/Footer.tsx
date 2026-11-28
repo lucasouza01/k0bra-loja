@@ -3,12 +3,19 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { CurrencySelect } from "@/components/currency/CurrencySelect";
 import { FOOTER_LEGAL, FOOTER_SUPPORT, NAV_LINKS } from "@/lib/nav";
 
 /** Minimal footer: wordmark + brand line, compact link rows, legal bar. The
  *  big brand band shows an admin-uploaded spinning-logo GIF when set, else the
  *  text wordmark. */
-export function Footer({ logoGifUrl }: { logoGifUrl?: string | null }) {
+export function Footer({
+  logoGifUrl,
+  currency,
+}: {
+  logoGifUrl?: string | null;
+  currency?: { options: string[]; current: string | null; chosen: boolean };
+}) {
   const t = useTranslations("footer");
   const tnav = useTranslations("nav.links");
   const year = new Date().getFullYear();
@@ -74,7 +81,10 @@ export function Footer({ logoGifUrl }: { logoGifUrl?: string | null }) {
             <p className="font-mono text-xs text-on-ink-mute">© {year} K0bra. {t("rights")}</p>
             <p className="font-mono text-[11px] text-on-ink-mute">K0bra · NIF 506686582 · Lisboa, 1170-300, Portugal · WhatsApp +351 923 539 458</p>
           </div>
-          <LocaleSwitcher tone="light" />
+          <div className="flex flex-wrap items-center gap-3">
+            {currency && <CurrencySelect options={currency.options} current={currency.current} chosen={currency.chosen} />}
+            <LocaleSwitcher tone="light" />
+          </div>
         </div>
       </Container>
 

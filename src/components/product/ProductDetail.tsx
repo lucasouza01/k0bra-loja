@@ -1,5 +1,6 @@
 "use client";
 
+import { ApproxPrice } from "@/components/currency/CurrencyProvider";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -183,6 +184,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
           {onSale && <span className="text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
           <span className={cn(onSale && "font-bold", "text-ink")}>{formatPrice(unitPrice)}</span>
+          <ApproxPrice eur={unitPrice} className="text-sm" />
           {onSale && (
             <span className="rounded bg-ink px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-on-ink">
               −{salePercent(jersey)}%

@@ -843,5 +843,12 @@
     "essential": "Só essenciais",
     "accept": "Aceitar",
     "label": "Cookies"
+  },
+  "currency": {
+    "label": "Moeda",
+    "auto": "Automática",
+    "euroOnly": "Só EUR",
+    "approxTitle": "Valor aproximado — a cobrança é em euros",
+    "chargedInEur": "A cobrança é feita em euros (EUR). O valor em {currency} é uma estimativa — o teu banco define a taxa de câmbio final e pode cobrar comissões."
   }
 }
