@@ -48,7 +48,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         tabs={[
           { key: "classic", href: "/clubs", items: d.featured.classic },
           { key: "retro", href: "/retro", items: d.featured.retro },
-          { key: "national", href: "/national-teams", items: d.featured.national },
+          { key: "national", href: "/nations", items: d.featured.national },
           { key: "windbreakers", href: "/windbreakers", items: d.featured.windbreakers },
         ]}
       />
@@ -71,7 +71,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         title={t("nations.title")}
         nations={d.nations}
         unit={t("nations.unit")}
-        viewAllHref="/national-teams"
+        viewAllHref="/nations"
         viewAllLabel={t("nations.viewAll")}
       />
 
@@ -79,7 +79,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         eyebrow={t("specials.eyebrow")}
         title={t("specials.title")}
         items={d.specials}
-        viewAllHref="/jerseys"
+        viewAllHref="/specials"
         viewAllLabel={t("specials.viewAll")}
       />
 

@@ -1,6 +1,8 @@
 import "server-only";
 import { getActiveProducts } from "./products";
-import { toSlug, type Jersey } from "@/data/catalog";
+import { isOuterwear, toSlug, type Jersey } from "@/data/catalog";
+import { famousFirst, teamsOf, type TeamChip } from "./ranking";
+import { salesByProduct } from "./sales";
 import { deriveCollection, deriveLeague, leagueRank, isCountry, regionOf, regionRank, clubRank } from "./taxonomy";
 
 /** A product's collection: its explicit field, else derived from the title. */
@@ -84,10 +86,29 @@ export async function listNationsByRegion(): Promise<{ region: string; nations: 
     .sort((a, b) => regionRank(a.region) - regionRank(b.region));
 }
 
-export async function productsInCollection(slug: string): Promise<{ name: string; items: Jersey[] }> {
-  const products = await getActiveProducts();
-  const items = products.filter((p) => toSlug(collectionOf(p)) === slug);
-  return { name: items[0] ? collectionOf(items[0]) : slug, items };
+/**
+ * One team's page: its kits with the legendary ones first (famousFirst), plus
+ * a row of related teams — other nations for a national team, clubs of the same
+ * league for a club (falls back to the most famous clubs) — most famous first.
+ */
+export async function productsInCollection(
+  slug: string,
+): Promise<{ name: string; items: Jersey[]; related: TeamChip[] }> {
+  const [products, sales] = await Promise.all([getActiveProducts(), salesByProduct()]);
+  const mine = products.filter((p) => toSlug(collectionOf(p)) === slug);
+  const name = mine[0] ? collectionOf(mine[0]) : slug;
+  const items = famousFirst(mine, sales);
+
+  const shirts = products.filter((p) => !isOuterwear(p) && toSlug(collectionOf(p)) !== slug);
+  let pool: Jersey[];
+  if (isCountry(name)) {
+    pool = shirts.filter((p) => isCountry(collectionOf(p)));
+  } else {
+    const league = mine[0] ? leagueOf(mine[0]) : "";
+    const sameLeague = league ? shirts.filter((p) => !isCountry(collectionOf(p)) && leagueOf(p) === league) : [];
+    pool = sameLeague.length >= 4 ? sameLeague : shirts.filter((p) => !isCountry(collectionOf(p)));
+  }
+  return { name, items, related: teamsOf(pool).slice(0, 16) };
 }
 
 export async function productsInLeague(slug: string): Promise<{ name: string; items: Jersey[] }> {

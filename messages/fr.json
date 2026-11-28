@@ -212,7 +212,8 @@
     "note": "Ceci est une phase visuelle de la boutique — les pages produit, le panier et le paiement arriveront plus tard. Le contenu affiché est fictif.",
     "allTeams": "Tous",
     "teamsAria": "Filtrer par équipe",
-    "showingTeam": "{team} · {count, plural, one {# maillot} other {# maillots}}"
+    "showingTeam": "{team} · {count, plural, one {# maillot} other {# maillots}}",
+    "relatedTeams": "D’autres équipes qui pourraient vous plaire"
   },
   "catalog": {
     "eyebrow": "La collection",

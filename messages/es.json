@@ -212,7 +212,8 @@
     "note": "Esta es una fase visual de la tienda — las páginas de producto, la bolsa y el pago llegarán más tarde. El contenido mostrado son datos de ejemplo.",
     "allTeams": "Todas",
     "teamsAria": "Filtrar por equipo",
-    "showingTeam": "{team} · {count, plural, one {# camiseta} other {# camisetas}}"
+    "showingTeam": "{team} · {count, plural, one {# camiseta} other {# camisetas}}",
+    "relatedTeams": "Otros equipos que te pueden gustar"
   },
   "catalog": {
     "eyebrow": "La colección",

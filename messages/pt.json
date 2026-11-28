@@ -212,7 +212,8 @@
     "note": "Esta é uma fase visual da loja — as páginas de produto, o saco e o checkout chegam mais tarde. O conteúdo mostrado são dados de exemplo.",
     "allTeams": "Todas",
     "teamsAria": "Filtrar por equipa",
-    "showingTeam": "{team} · {count, plural, one {# camisola} other {# camisolas}}"
+    "showingTeam": "{team} · {count, plural, one {# camisola} other {# camisolas}}",
+    "relatedTeams": "Outras equipas de que podes gostar"
   },
   "catalog": {
     "eyebrow": "A coleção",

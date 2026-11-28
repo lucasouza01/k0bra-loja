@@ -5,7 +5,8 @@ import { getHomeSectionCategories } from "./categories";
 import { collectionOf } from "./collections";
 import { clubRank, nationRank, isCountry } from "./taxonomy";
 import { ICONIC_KITS } from "./iconic";
-import { toSlug, inCategory, isRetro, isOuterwear, jerseyYear, type Jersey } from "@/data/catalog";
+import { teamsOf } from "./ranking";
+import { inCategory, isRetro, isOuterwear, jerseyYear, type Jersey } from "@/data/catalog";
 
 
 export type TeamCard = { name: string; slug: string; count: number; sample: Jersey };
@@ -141,29 +142,11 @@ export async function getHomeData(): Promise<HomeData> {
     ? pinned("windbreakers").slice(0, 12)
     : all.filter(isOuterwear).slice(0, 8);
 
-  // Group every active product by its collection, splitting clubs vs nations by
-  // whether the collection name is a country. Keeps a count and a cover sample.
-  const clubs = new Map<string, TeamCard>();
-  const nationsMap = new Map<string, TeamCard>();
-  for (const p of all) {
-    const name = collectionOf(p);
-    if (!name) continue;
-    const slug = toSlug(name);
-    const map = isCountry(name) ? nationsMap : clubs;
-    const cur = map.get(slug);
-    if (cur) cur.count++;
-    else map.set(slug, { name, slug, count: 1, sample: p });
-  }
-
-  // Featured clubs: most iconic worldwide (fame order) that exist, with a photo.
-  const featuredClubs = [...clubs.values()]
-    .sort((a, b) => clubRank(a.name) - clubRank(b.name) || b.count - a.count)
-    .slice(0, 8);
-
-  // Nations: the six with the most jerseys.
-  const nations = [...nationsMap.values()]
-    .sort((a, b) => b.count - a.count || nationRank(a.name) - nationRank(b.name))
-    .slice(0, 6);
+  // Clubs and nations, most famous first (teamsOf), each with the photo of its
+  // most iconic SHIRT (famousFirst order; jackets don't make good covers).
+  const shirtsAll = all.filter((p) => !isOuterwear(p));
+  const featuredClubs = teamsOf(shirtsAll.filter((p) => !isCountry(collectionOf(p)))).slice(0, 8);
+  const nations = teamsOf(shirtsAll.filter((p) => isCountry(collectionOf(p)))).slice(0, 6);
 
   return { bestSellers, featured, modernClassics, featuredClubs, nations, retro, specials, windbreakers };
 }

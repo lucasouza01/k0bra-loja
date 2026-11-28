@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
 import { Pager } from "@/components/collections/Pager";
 import { productsInCollection } from "@/lib/collections";
+import { TeamRail } from "@/components/collections/TeamRail";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,8 @@ export default async function CollectionPage({
   const { page } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "collections" });
-  const { name, items } = await productsInCollection(slug);
+  const { name, items, related } = await productsInCollection(slug);
+  const tl = await getTranslations({ locale, namespace: "listingPage" });
   if (items.length === 0) notFound();
 
   const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -36,6 +38,13 @@ export default async function CollectionPage({
         </Link>
         <h1 className="display mt-4 text-5xl text-ink sm:text-6xl">{name}</h1>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">{t("count", { count: items.length })}</p>
+
+        {related.length >= 2 && (
+          <>
+            <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{tl("relatedTeams")}</p>
+            <TeamRail basePath={`/collection/${slug}`} teams={related} active={null} ariaLabel={tl("relatedTeams")} linkTo="page" />
+          </>
+        )}
 
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
           {pageItems.map((jersey) => (

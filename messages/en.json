@@ -212,7 +212,8 @@
     "note": "This is a visual storefront phase — product pages, bag and checkout arrive later. Content shown is placeholder data.",
     "allTeams": "All",
     "teamsAria": "Filter by team",
-    "showingTeam": "{team} · {count, plural, one {# shirt} other {# shirts}}"
+    "showingTeam": "{team} · {count, plural, one {# shirt} other {# shirts}}",
+    "relatedTeams": "Other teams you might like"
   },
   "catalog": {
     "eyebrow": "The collection",

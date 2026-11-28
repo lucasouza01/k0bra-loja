@@ -15,14 +15,20 @@ export function TeamRail({
   active,
   allLabel,
   ariaLabel,
+  linkTo = "filter",
 }: {
   basePath: string;
   teams: TeamChip[];
   active: string | null;
-  allLabel: string;
+  /** Label of the leading "All" chip; omit to hide it. */
+  allLabel?: string;
   ariaLabel: string;
+  /** "filter": chips add ?team= to basePath; "page": chips open /collection/<slug>. */
+  linkTo?: "filter" | "page";
 }) {
   if (teams.length < 2) return null;
+  const hrefFor = (slug: string) =>
+    linkTo === "page" ? `/collection/${slug}` : `${basePath}?team=${encodeURIComponent(slug)}`;
   const circle =
     "flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border bg-card transition-colors sm:h-[72px] sm:w-[72px]";
   const label = "mt-2 line-clamp-2 w-[76px] text-center text-[11px] leading-tight sm:w-[84px] sm:text-[12px]";
@@ -30,6 +36,7 @@ export function TeamRail({
   return (
     <nav aria-label={ariaLabel} className="-mx-4 mt-8 sm:-mx-6">
       <ul className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-2 sm:gap-4 sm:px-6">
+        {allLabel && (
         <li className="shrink-0">
           <Link
             href={basePath}
@@ -48,12 +55,13 @@ export function TeamRail({
             <span className={cn(label, active === null ? "font-semibold text-ink" : "text-mute")}>{allLabel}</span>
           </Link>
         </li>
+        )}
         {teams.map((t) => {
           const on = active === t.slug;
           return (
             <li key={t.slug} className="shrink-0">
               <Link
-                href={`${basePath}?team=${encodeURIComponent(t.slug)}`}
+                href={hrefFor(t.slug)}
                 aria-current={on ? "page" : undefined}
                 className="group flex flex-col items-center"
               >

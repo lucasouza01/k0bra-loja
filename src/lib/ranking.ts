@@ -7,7 +7,7 @@
  * shelves show at most two kits per team before any team's third kit — so a
  * page opens with Real Madrid, Barcelona, Man United… not eight Real Madrids.
  */
-import { jerseyYear, toSlug, type Jersey } from "@/data/catalog";
+import { isOuterwear, jerseyYear, toSlug, type Jersey } from "@/data/catalog";
 import { clubRank, deriveCollection, isCountry, nationRank } from "./taxonomy";
 import { iconicIndex } from "./iconic";
 
@@ -33,6 +33,7 @@ export function famousFirst(products: Jersey[], sales?: Map<string, number>): Je
     (a, b) =>
       iconic(a) - iconic(b) ||
       Number(isGk(a)) - Number(isGk(b)) ||
+      Number(isOuterwear(a)) - Number(isOuterwear(b)) || // shirts before jackets
       fameOf(teamName(a)) - fameOf(teamName(b)) ||
       sold(b) - sold(a) ||
       Number(!!b.imageUrl) - Number(!!a.imageUrl) ||

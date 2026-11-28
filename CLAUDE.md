@@ -308,7 +308,11 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   `famousFirst()` (`src/lib/ranking.ts`: iconic kits → team fame → paid sales →
   recency, GK kits last, max 2 per team on the first shelves) and open with a
   `TeamRail` (round chips with the store's own photo of each team's best kit;
-  `?team=<slug>` filters the listing). Retro/nations exclude outerwear. CSV helpers in `src/lib/csv.ts`. The product
+  `?team=<slug>` filters the listing). Retro/nations exclude outerwear. Team
+  pages (`/collection/[slug]`) use the same order (shirts before jackets) and a
+  "related teams" `TeamRail` (other nations, or clubs of the same league). The
+  home "Browse teams" / "Nations" rails use `teamsOf()` (most famous teams, each
+  cover = its most iconic shirt). CSV helpers in `src/lib/csv.ts`. The product
   import also auto-detects a **Shopify product export** (grouped by `Handle`) and
   maps variants→sizes/stock, images, Compare-at→sale price, and status.
 - **Product fields (Stage 2)**: `costEur` (cost price, powers margin reporting),
