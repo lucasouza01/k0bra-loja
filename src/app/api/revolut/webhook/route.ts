@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { markPaidByRevolutId } from "@/lib/automations";
+import { markPaidByOrderNumber, markPaidByRevolutId } from "@/lib/automations";
 import { getRevolutOrder, verifyRevolutWebhook } from "@/lib/revolut";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,10 @@ export async function POST(req: Request) {
       await ensureSchema();
       // Marks PAID atomically, then runs the paid automations once (stock
       // deduction, confirmation email, team notification).
-      await markPaidByRevolutId(event.order_id);
+      const n = await markPaidByRevolutId(event.order_id);
+      // A payment-reminder link may have issued a newer Revolut order for the
+      // same checkout; match the older one by our order number instead.
+      if (n === 0 && remote.ref) await markPaidByOrderNumber(remote.ref);
     }
   }
 

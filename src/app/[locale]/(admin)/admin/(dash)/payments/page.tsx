@@ -29,7 +29,7 @@ export default async function PaymentsPage() {
     );
   }
 
-  const orders = await listOrders();
+  const orders = await listOrders("all");
   const viaRevolut = orders.filter((o) => o.revolutOrderId);
   const paid = viaRevolut.filter((o) => o.status === "PAID");
   const pending = viaRevolut.filter((o) => o.status === "PENDING");

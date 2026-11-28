@@ -1,4 +1,5 @@
 import "server-only";
+import { REAL_ORDER_WHERE, UNPAID_WHERE } from "./order-state";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
@@ -102,9 +103,20 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
   throw new Error("Could not generate a unique order number");
 }
 
-export async function listOrders() {
+/**
+ * Orders for the admin. "orders" (default) = real orders only (paid at some
+ * point); "unpaid" = unpaid checkouts (never counted as orders); "all" = both.
+ */
+export async function listOrders(view: "orders" | "unpaid" | "all" = "orders") {
   await ensureSchema();
-  return prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
+  const where = view === "orders" ? REAL_ORDER_WHERE : view === "unpaid" ? UNPAID_WHERE : {};
+  return prisma.order.findMany({ where, orderBy: { createdAt: "desc" }, include: { items: true } });
+}
+
+/** How many unpaid checkouts there are (open = still PENDING). */
+export async function countUnpaid(): Promise<number> {
+  await ensureSchema();
+  return prisma.order.count({ where: { status: "PENDING" } });
 }
 
 export async function getOrder(id: string) {

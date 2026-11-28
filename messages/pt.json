@@ -700,11 +700,14 @@
       "body": "Segundo os nossos registos, a tua encomenda foi entregue. Esperamos que gostes. Se algo não estiver bem, responde a este email."
     },
     "abandoned": {
-      "subject": "Não terminaste a tua encomenda",
-      "heading": "Ainda a pensar?",
-      "body": "A tua encomenda {order} não foi concluída e nada foi cobrado. Os artigos abaixo podem ainda estar no teu saco — podes terminar a compra quando quiseres.",
-      "cta": "Voltar ao checkout",
-      "offer": "Aqui vai um empurrãozinho para terminares — o código acima é teu."
+      "subject": "A tua encomenda {order} ainda não está paga",
+      "subject2": "Ainda queres? A tua encomenda {order} está à tua espera",
+      "subject3": "Os portes são por nossa conta — termina a encomenda {order}",
+      "heading": "Quase tua",
+      "body": "A tua encomenda {order} ficou guardada, mas o pagamento não foi concluído — por isso nada foi cobrado. Carrega no botão abaixo para pagar em segurança e nós tratamos do resto.",
+      "bodyFreeShipping": "Retirámos os portes da tua encomenda {order} — o novo total é {total}. Ainda nada foi cobrado; carrega no botão abaixo para pagar em segurança.",
+      "alreadyPaid": "Já pagaste? Então podes ignorar este email.",
+      "cta": "Concluir pagamento"
     },
     "review": {
       "subject": "O que achaste da encomenda {order}?",

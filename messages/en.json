@@ -700,11 +700,14 @@
       "body": "Our records show your order has been delivered. We hope you love it. If anything is not right, just reply to this email."
     },
     "abandoned": {
-      "subject": "You did not finish your order",
-      "heading": "Still thinking it over?",
-      "body": "Your order {order} was not completed and nothing was charged. The items below may still be in your bag — you can finish checking out any time.",
-      "cta": "Return to checkout",
-      "offer": "Here's a little something to finish your order — the code above is yours."
+      "subject": "Your order {order} isn't paid yet",
+      "subject2": "Still want it? Your order {order} is waiting",
+      "subject3": "Shipping's on us — finish your order {order}",
+      "heading": "Almost yours",
+      "body": "Your order {order} was saved, but the payment wasn't completed — so nothing was charged. Tap the button below to pay securely and we'll get it ready.",
+      "bodyFreeShipping": "We've taken shipping off your order {order} — your new total is {total}. Nothing has been charged yet; tap the button below to pay securely.",
+      "alreadyPaid": "Already paid? Then you can ignore this email.",
+      "cta": "Complete payment"
     },
     "review": {
       "subject": "How is your order {order}?",

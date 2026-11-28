@@ -14,7 +14,7 @@ function when(d: Date) {
 
 export default async function LogsPage() {
   const mod = moduleBySlug("logs")!;
-  const orders = (await listOrders()).slice(0, 50);
+  const orders = (await listOrders("all")).slice(0, 50);
 
   return (
     <>

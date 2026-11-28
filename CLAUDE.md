@@ -196,6 +196,20 @@ Admin → Automations with a live email log, "send test" and "run daily now").
   request (5 days after DELIVERED), win-back (60 days, **only**
   `User.marketingOptIn`, signed unsubscribe link → `/api/unsubscribe`), daily
   sales + low-stock report to the team.
+- **Paid vs unpaid** (`src/lib/order-state.ts`): an order only counts as an
+  ORDER once paid (`REAL_ORDER_WHERE`); PENDING (and CANCELLED-never-paid) are
+  **unpaid checkouts** (`UNPAID_WHERE`) — never in order counts, the Overview,
+  Customers, Analytics or the customer's account history; they live in Admin →
+  Orders → **Unpaid** with the reminders sent. `listOrders(view)` takes
+  "orders" (default) | "unpaid" | "all". The bell counts PAID/PROCESSING.
+- **Payment reminders** (`abandoned-checkout` key): steps ~1 h / 24 h / 72 h
+  (within 7 days, newest unpaid per customer, refKey `<order>#<step>`); step 3
+  sets the order's shipping to 0 ("FREE-SHIPPING" in `recoveryCode`). The CTA
+  is a signed pay link (`src/lib/pay-link.ts` → `/api/pay/[order]`) that reuses
+  the open Revolut payment or creates one for the current total. Runs from the
+  daily cron AND `after(runPaymentRemindersIfDue)` in the store layout
+  (throttled to 10 min via the `job.paymentReminders.lastRun` Setting). The
+  webhook also matches by our order number (`merchant_order_ext_ref`).
 - **Consent**: marketing email needs the explicit opt-in checkbox at sign-up;
   transactional email never depends on it. DEMO orders never trigger anything.
 

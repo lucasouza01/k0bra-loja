@@ -700,11 +700,14 @@
       "body": "D’après nos informations, votre commande a été livrée. Nous espérons qu’elle vous plaît. En cas de souci, répondez à cet e-mail."
     },
     "abandoned": {
-      "subject": "Vous n’avez pas terminé votre commande",
-      "heading": "Encore en réflexion ?",
-      "body": "Votre commande {order} n’a pas été finalisée et rien n’a été débité. Les articles ci-dessous sont peut-être encore dans votre panier — vous pouvez finaliser à tout moment.",
-      "cta": "Retour au paiement",
-      "offer": "Un petit coup de pouce pour finir — le code ci-dessus est pour toi."
+      "subject": "Votre commande {order} n’est pas encore payée",
+      "subject2": "Toujours partant ? Votre commande {order} vous attend",
+      "subject3": "La livraison est offerte — finalisez votre commande {order}",
+      "heading": "Presque à vous",
+      "body": "Votre commande {order} a été enregistrée, mais le paiement n’a pas abouti — rien n’a donc été débité. Appuyez sur le bouton ci-dessous pour payer en toute sécurité, on s’occupe du reste.",
+      "bodyFreeShipping": "Nous avons retiré les frais de livraison de votre commande {order} — le nouveau total est de {total}. Rien n’a encore été débité ; appuyez sur le bouton ci-dessous pour payer en toute sécurité.",
+      "alreadyPaid": "Déjà payé ? Vous pouvez ignorer cet e-mail.",
+      "cta": "Finaliser le paiement"
     },
     "review": {
       "subject": "Que pensez-vous de votre commande {order} ?",

@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <div className="ml-auto flex items-center gap-2">
             <Link
               href="/admin/orders"
-              aria-label={`Orders${pending ? ` — ${pending} pending` : ""}`}
+              aria-label={`Orders${pending ? ` — ${pending} paid to fulfil` : ""}`}
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line text-mute transition-colors hover:bg-cloud hover:text-ink"
             >
               <BellIcon className="h-[18px] w-[18px]" />

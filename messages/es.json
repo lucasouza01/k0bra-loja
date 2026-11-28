@@ -700,11 +700,14 @@
       "body": "Según nuestros registros, tu pedido ha sido entregado. Esperamos que te encante. Si algo no está bien, responde a este correo."
     },
     "abandoned": {
-      "subject": "No terminaste tu pedido",
-      "heading": "¿Aún lo estás pensando?",
-      "body": "Tu pedido {order} no se completó y no se cobró nada. Los artículos de abajo pueden seguir en tu bolsa — puedes terminar la compra cuando quieras.",
-      "cta": "Volver al pago",
-      "offer": "Un pequeño empujón para terminar — el código de arriba es para ti."
+      "subject": "Tu pedido {order} aún no está pagado",
+      "subject2": "¿Aún lo quieres? Tu pedido {order} te espera",
+      "subject3": "El envío corre de nuestra cuenta — termina tu pedido {order}",
+      "heading": "Casi tuyo",
+      "body": "Tu pedido {order} quedó guardado, pero el pago no se completó, así que no se ha cobrado nada. Pulsa el botón de abajo para pagar de forma segura y nosotros nos encargamos del resto.",
+      "bodyFreeShipping": "Hemos quitado el envío de tu pedido {order} — el nuevo total es {total}. Aún no se ha cobrado nada; pulsa el botón de abajo para pagar de forma segura.",
+      "alreadyPaid": "¿Ya has pagado? Entonces puedes ignorar este email.",
+      "cta": "Completar pago"
     },
     "review": {
       "subject": "¿Qué tal tu pedido {order}?",
