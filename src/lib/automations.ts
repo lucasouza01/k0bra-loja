@@ -457,6 +457,11 @@ const UNPAID_STEPS = [
 ] as const;
 const UNPAID_WINDOW_MS = 7 * DAY;
 
+/** Reserved test domains (RFC 2606) — never deliverable, so never emailed. */
+function isReservedEmail(email: string): boolean {
+  return /@(?:[^@]+\.)?(?:example\.(?:com|org|net)|[^@]+\.(?:test|example|invalid|localhost))$/i.test(email);
+}
+
 async function jobAbandonedCheckout(now: number): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   const candidates = await prisma.order.findMany({
@@ -470,7 +475,7 @@ async function jobAbandonedCheckout(now: number): Promise<Record<string, number>
   const seen = new Set<string>();
   for (const o of candidates) {
     const email = o.email.toLowerCase();
-    if (isDemoOrder(o) || seen.has(email)) continue;
+    if (isDemoOrder(o) || seen.has(email) || isReservedEmail(email)) continue;
     seen.add(email); // newest unpaid checkout per customer only
     // They came back and paid on a later attempt → nothing to chase.
     const paidLater = await prisma.order.count({
