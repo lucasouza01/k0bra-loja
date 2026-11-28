@@ -1,4 +1,5 @@
 import "server-only";
+import { bust, TAGS } from "./cache";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Prisma, type Order, type OrderItem } from "@prisma/client";
 import { prisma } from "./prisma";
@@ -305,6 +306,11 @@ export async function onOrderPlaced(orderNumber: string) {
 type StockMap = Record<string, number>;
 
 async function adjustStock(o: FullOrder, direction: -1 | 1) {
+  await adjustStockTx(o, direction);
+  bust(TAGS.products, TAGS.sales); // stock badges + "most sold" ordering
+}
+
+async function adjustStockTx(o: FullOrder, direction: -1 | 1) {
   await prisma.$transaction(async (tx) => {
     // Claim the flag first so two concurrent transitions can't both apply.
     const claimed = await tx.order.updateMany({

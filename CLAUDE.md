@@ -332,7 +332,17 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - **Runtime schema bootstrap**: `src/lib/db-bootstrap.ts` (`ensureSchema`) runs
   the idempotent DDL in `src/lib/schema-sql.ts` on first request — including
   `ADD COLUMN IF NOT EXISTS` / `CREATE TABLE IF NOT EXISTS`, so additive schema
-  changes reach an existing (live) database, not just a fresh one.
+  changes reach an existing (live) database, not just a fresh one. A SHA-1 of
+  SCHEMA_SQL is stored in `Setting["schema.version"]` after a clean run, so a
+  cold start costs ONE query unless the schema text changed.
+- **Performance**: functions run in **lhr1** (London, `vercel.json` `regions`),
+  next to the Neon DB (eu-west-2) — keep them together. Storefront reads are
+  cached across requests with `unstable_cache` + tags (`src/lib/cache.ts`:
+  products / settings / categories / sales) and de-duplicated per request with
+  React `cache()`; `getProductBySlug` and every listing filter the cached active
+  catalogue. **Every write must call `bust(TAGS.x)`** (product CRUD, inventory
+  edits, stock changes in `automations.ts`, `setSettings`, category CRUD) so
+  edits show at once.
 - **Recommendations** ("Recommended for You", at the base of every PDP, and
   the post-purchase upsell): `RecommendedForYou` (client) fetches on mount via
   `recommendAction` → `src/lib/recommend.ts`. The core is a **deterministic

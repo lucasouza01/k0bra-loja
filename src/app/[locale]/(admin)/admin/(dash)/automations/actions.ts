@@ -1,5 +1,6 @@
 "use server";
 
+import { bust, TAGS } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
@@ -15,6 +16,7 @@ export async function toggleAutomationAction(key: string, enable: boolean) {
   const settingKey = `auto.${key}`;
   if (enable) await prisma.setting.deleteMany({ where: { key: settingKey } });
   else await prisma.setting.upsert({ where: { key: settingKey }, update: { value: "off" }, create: { key: settingKey, value: "off" } });
+  bust(TAGS.settings);
   revalidatePath("/admin/automations");
 }
 

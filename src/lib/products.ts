@@ -5,6 +5,9 @@ import { ensureSchema } from "./db-bootstrap";
 import { inCategory, isRetro, isOuterwear, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 import { rankSimilar } from "./similarity";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { bust, TAGS } from "./cache";
 import { deriveCollection, isCountry } from "./taxonomy";
 
 /**
@@ -88,11 +91,21 @@ export async function getAllProducts(): Promise<Jersey[]> {
   return rows.map(mapProduct);
 }
 
-export async function getActiveProducts(): Promise<Jersey[]> {
-  await ensureSeeded();
-  const rows = await prisma.product.findMany({ where: { status: "active" }, orderBy: ORDER });
-  return rows.map(mapProduct);
-}
+/**
+ * The active catalogue, cached across requests (tag "products", 5 min safety
+ * window) and de-duplicated within a request. Admin writes and stock changes
+ * bust the tag, so edits show up immediately.
+ */
+const loadActiveProducts = unstable_cache(
+  async (): Promise<Jersey[]> => {
+    await ensureSeeded();
+    const rows = await prisma.product.findMany({ where: { status: "active" }, orderBy: ORDER });
+    return rows.map(mapProduct);
+  },
+  ["active-products-v1"],
+  { tags: [TAGS.products], revalidate: 300 },
+);
+export const getActiveProducts = cache(loadActiveProducts);
 
 /**
  * Storefront search over active products. Matches each whitespace-separated
@@ -122,10 +135,9 @@ export async function searchProducts(query: string, limit = 60): Promise<Jersey[
 }
 
 export async function getProductBySlug(slug: string): Promise<Jersey | null> {
-  await ensureSeeded();
-  // Storefront: only an active product is publicly visible.
-  const p = await prisma.product.findFirst({ where: { slug, status: "active" } });
-  return p ? mapProduct(p) : null;
+  // Storefront: only an active product is publicly visible — served from the
+  // cached active catalogue (no extra DB round-trip).
+  return (await getActiveProducts()).find((p) => p.slug === slug) ?? null;
 }
 
 export async function getProductById(id: string): Promise<Jersey | null> {
@@ -135,38 +147,32 @@ export async function getProductById(id: string): Promise<Jersey | null> {
 }
 
 export async function getProductsForListing(slug: string): Promise<Jersey[]> {
-  await ensureSeeded();
-  const active = { status: "active" as const };
+  // All listings filter the cached active catalogue (no extra DB round-trip).
   switch (slug) {
-    case "windbreakers": {
+    case "windbreakers":
       // Mirror the homepage windbreakers rail: products pinned to a
       // "windbreakers" category, else matched by title keyword.
-      const rows = (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct);
-      return rows.filter(isOuterwear);
-    }
+      return (await getActiveProducts()).filter(isOuterwear);
     case "jerseys":
-      return (await prisma.product.findMany({ where: active, orderBy: ORDER })).map(mapProduct);
+      return getActiveProducts();
     case "clubs":
-      return (await prisma.product.findMany({ where: { ...active, category: "club" }, orderBy: ORDER })).map(mapProduct);
+      return (await getActiveProducts()).filter((p) => p.category === "club");
     case "national-teams":
-      return (await prisma.product.findMany({ where: { ...active, category: "national" }, orderBy: ORDER })).map(mapProduct);
+      return (await getActiveProducts()).filter((p) => p.category === "national");
     case "retro":
       // Retro = explicitly tagged retro OR any kit from before 2022 (by season).
       // Shirts only — jackets / sweatshirts live on /windbreakers.
-      return (await prisma.product.findMany({ where: active, orderBy: ORDER }))
-        .map(mapProduct)
+      return (await getActiveProducts())
         .filter((p) => isRetro(p) && !isOuterwear(p));
     case "nations":
       // Every national-team SHIRT (by the team in the title, not only the
       // "national" category — some imports carry a wrong category).
-      return (await prisma.product.findMany({ where: active, orderBy: ORDER }))
-        .map(mapProduct)
+      return (await getActiveProducts())
         .filter((p) => isCountry(p.collection?.trim() || deriveCollection(p.title)) && !isOuterwear(p));
     case "specials":
       // Special / limited / alternate editions: a "specials" category or the
       // word in the title.
-      return (await prisma.product.findMany({ where: active, orderBy: ORDER }))
-        .map(mapProduct)
+      return (await getActiveProducts())
         .filter((p) => inCategory(p, "specials") || /\b(special|limited|anniversary|concept)\b/i.test(p.title));
     default:
       return [];
@@ -232,11 +238,15 @@ function toData(input: ProductInput) {
 }
 
 export async function createProduct(input: ProductInput) {
-  return prisma.product.create({ data: toData(input) });
+  const res = await prisma.product.create({ data: toData(input) });
+  bust(TAGS.products);
+  return res;
 }
 
 export async function updateProduct(id: string, input: ProductInput) {
-  return prisma.product.update({ where: { id }, data: toData(input) });
+  const res = await prisma.product.update({ where: { id }, data: toData(input) });
+  bust(TAGS.products);
+  return res;
 }
 
 /**
@@ -250,7 +260,9 @@ export async function swapProductImages(id: string, i: number, j: number) {
   const imgs = [...(p.images ?? [])];
   if (i < 0 || j < 0 || i >= imgs.length || j >= imgs.length || i === j) return;
   [imgs[i], imgs[j]] = [imgs[j], imgs[i]];
-  return prisma.product.update({ where: { id }, data: { images: imgs, imageUrl: imgs[0] ?? null } });
+  const res = await prisma.product.update({ where: { id }, data: { images: imgs, imageUrl: imgs[0] ?? null } });
+  bust(TAGS.products);
+  return res;
 }
 
 /**
@@ -267,28 +279,38 @@ export async function reorderProductImages(id: string, perm: number[]) {
   const lead = perm.map((i) => imgs[i]);
   const rest = imgs.filter((_, i) => !perm.includes(i)); // trailing images, order kept
   const next = [...lead, ...rest];
-  return prisma.product.update({ where: { id }, data: { images: next, imageUrl: next[0] ?? null } });
+  const res = await prisma.product.update({ where: { id }, data: { images: next, imageUrl: next[0] ?? null } });
+  bust(TAGS.products);
+  return res;
 }
 
 export async function deleteProduct(id: string) {
-  return prisma.product.delete({ where: { id } });
+  const res = await prisma.product.delete({ where: { id } });
+  bust(TAGS.products);
+  return res;
 }
 
 /** Remove every product (used by the "replace catalog" import option). Orders
  * are unaffected — OrderItem keeps its own snapshot and a nullable productId. */
 export async function deleteAllProducts() {
-  return prisma.product.deleteMany({});
+  const res = await prisma.product.deleteMany({});
+  bust(TAGS.products);
+  return res;
 }
 
 /** Bulk-set the status of every product (e.g. publish/unpublish all at once). */
 export async function setAllProductsStatus(status: ProductStatus) {
-  return prisma.product.updateMany({ data: { status } });
+  const res = await prisma.product.updateMany({ data: { status } });
+  bust(TAGS.products);
+  return res;
 }
 
 /** Create or update a product keyed by slug — used by the CSV import. */
 export async function upsertProductBySlug(input: ProductInput) {
   const data = toData(input);
-  return prisma.product.upsert({ where: { slug: input.slug }, update: data, create: data });
+  const res = await prisma.product.upsert({ where: { slug: input.slug }, update: data, create: data });
+  bust(TAGS.products);
+  return res;
 }
 
 // ---- CSV import / export ----

@@ -1,4 +1,6 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
+import { bust, TAGS } from "./cache";
 import type { Category } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
@@ -97,6 +99,14 @@ export type CategoryInput = {
  */
 export async function getHomeSectionCategories(): Promise<Record<string, string[]>> {
   try {
+    return await loadHomeSections();
+  } catch {
+    return {}; // column not present yet / DB unavailable → no overrides
+  }
+}
+
+const loadHomeSections = unstable_cache(
+  async (): Promise<Record<string, string[]>> => {
     await ensureCategories();
     const rows = await prisma.category.findMany({
       where: { active: true, homeSection: { not: null } },
@@ -108,24 +118,30 @@ export async function getHomeSectionCategories(): Promise<Record<string, string[
       (map[r.homeSection] ??= []).push(r.slug);
     }
     return map;
-  } catch {
-    return {}; // column not present yet / DB unavailable → no overrides
-  }
-}
+  },
+  ["home-sections-v1"],
+  { tags: [TAGS.categories], revalidate: 300 },
+);
 
 export async function createCategory(input: CategoryInput) {
   await ensureCategories();
-  return prisma.category.create({ data: input });
+  const res = await prisma.category.create({ data: input });
+  bust(TAGS.categories);
+  return res;
 }
 
 export async function updateCategory(id: string, input: CategoryInput) {
   await ensureCategories();
-  return prisma.category.update({ where: { id }, data: input });
+  const res = await prisma.category.update({ where: { id }, data: input });
+  bust(TAGS.categories);
+  return res;
 }
 
 export async function deleteCategory(id: string) {
   await ensureCategories();
-  return prisma.category.delete({ where: { id } });
+  const res = await prisma.category.delete({ where: { id } });
+  bust(TAGS.categories);
+  return res;
 }
 
 export async function countProductsInCategory(slug: string) {
@@ -157,10 +173,15 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   return counts;
 }
 
-export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  await ensureCategories();
-  return prisma.category.findUnique({ where: { slug } });
-}
+/** One category (listing banner), cached across requests; busted on admin edits. */
+export const getCategoryBySlug = unstable_cache(
+  async (slug: string): Promise<Category | null> => {
+    await ensureCategories();
+    return prisma.category.findUnique({ where: { slug } });
+  },
+  ["category-by-slug-v1"],
+  { tags: [TAGS.categories], revalidate: 300 },
+);
 
 /** Map a storefront listing route slug to the category slug it displays. */
 export const LISTING_TO_CATEGORY: Record<string, string> = {
