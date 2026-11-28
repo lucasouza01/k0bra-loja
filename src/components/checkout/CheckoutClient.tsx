@@ -697,7 +697,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                   >
                     {submitting
                       ? t("placing")
-                      : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
+                      : <>{paymentEnabled ? t("payNow", { total: formatCents(Math.round(total * 100)) }) : t("placeOrder")} <span aria-hidden>→</span></>}
                   </button>
                 ) : (
                   <div className="flex h-14 items-center justify-center rounded-xl bg-cloud px-3 text-center text-[11px] leading-snug text-faint">
