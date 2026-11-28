@@ -105,6 +105,34 @@ export async function registerWebhook(url: string): Promise<{ id: string; signin
   throw new Error(`REVOLUT_WEBHOOK_REGISTER_FAILED: ${lastErr}`);
 }
 
+/**
+ * Apple Pay domain validation file, published by Revolut. Apple fetches it from
+ * https://<domain>/.well-known/apple-developer-merchantid-domain-association
+ * while the domain is being registered (served by our route of that path).
+ */
+export const APPLE_PAY_DOMAIN_FILE_URL =
+  process.env.REVOLUT_APPLE_PAY_FILE_URL ||
+  "https://assets.revolut.com/api-docs/merchant-api/files/apple-developer-merchantid-domain-association";
+
+/**
+ * Register a domain for Apple Pay with Revolut (API-only). Revolut then asks
+ * Apple to verify it via the validation file above. Tries the current and the
+ * legacy endpoint path. Safe to repeat.
+ */
+export async function registerApplePayDomain(domain: string): Promise<void> {
+  if (!revolutConfigured()) throw new Error("REVOLUT_NOT_CONFIGURED");
+  const body = JSON.stringify({ domain });
+  const paths = ["/api/apple-pay/domains/register", "/api/1.0/apple-pay/domains/register"];
+  let lastErr = "unknown error";
+  for (const path of paths) {
+    const res = await fetch(`${baseUrl()}${path}`, { method: "POST", headers: headers(), body, cache: "no-store" });
+    if (res.ok) return;
+    lastErr = `${path} → ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`;
+    if (res.status !== 404 && res.status !== 405) break;
+  }
+  throw new Error(lastErr);
+}
+
 /** True when the webhook signing secret is configured. */
 export function revolutWebhookConfigured(): boolean {
   return !!process.env.REVOLUT_WEBHOOK_SECRET;

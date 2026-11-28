@@ -5,6 +5,7 @@ import { formatPrice } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel, StatTile, ModuleScaffold } from "../_components/ui";
 import { RegisterWebhook } from "./RegisterWebhook";
+import { RegisterApplePay } from "./RegisterApplePay";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Payments" };
@@ -49,6 +50,7 @@ export default async function PaymentsPage() {
 
       <div className="mb-6">
         <RegisterWebhook alreadyConfigured={revolutWebhookConfigured()} />
+        <RegisterApplePay />
       </div>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">

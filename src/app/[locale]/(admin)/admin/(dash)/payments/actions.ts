@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { getSession } from "@/lib/auth";
-import { registerWebhook } from "@/lib/revolut";
+import { registerApplePayDomain, registerWebhook } from "@/lib/revolut";
 
 export type RegisterWebhookResult =
   | { ok: true; webhookUrl: string; signingSecret: string | null }
@@ -26,4 +26,45 @@ export async function registerRevolutWebhookAction(): Promise<RegisterWebhookRes
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Failed to register webhook." };
   }
+}
+
+export type ApplePayDomainResult = {
+  file: { ok: boolean; detail: string };
+  domains: { domain: string; ok: boolean; error?: string }[];
+};
+
+/**
+ * Apple Pay setup: check the validation file is served on this site, then
+ * register the apex and www domains with Revolut. Admin-only; safe to repeat.
+ */
+export async function registerApplePayDomainsAction(): Promise<ApplePayDomainResult> {
+  if (!(await getSession())) return { file: { ok: false, detail: "Not authorised." }, domains: [] };
+  const h = await headers();
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(":")[0];
+  const apex = host.replace(/^www\./, "");
+  const domains = apex ? [...new Set([apex, `www.${apex}`])] : [];
+
+  // 1) The file Apple will fetch must be reachable on this site.
+  let file: ApplePayDomainResult["file"];
+  try {
+    const r = await fetch(`https://${host}/.well-known/apple-developer-merchantid-domain-association`, { cache: "no-store" });
+    const text = await r.text();
+    file = r.ok && text.length > 100
+      ? { ok: true, detail: `Served (${text.length} bytes).` }
+      : { ok: false, detail: `HTTP ${r.status} — the validation file is not being served.` };
+  } catch (e) {
+    file = { ok: false, detail: e instanceof Error ? e.message : "Could not reach the validation file." };
+  }
+
+  // 2) Register each domain with Revolut.
+  const results: ApplePayDomainResult["domains"] = [];
+  for (const domain of domains) {
+    try {
+      await registerApplePayDomain(domain);
+      results.push({ domain, ok: true });
+    } catch (e) {
+      results.push({ domain, ok: false, error: e instanceof Error ? e.message : "Failed." });
+    }
+  }
+  return { file, domains: results };
 }
