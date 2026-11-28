@@ -35,14 +35,15 @@ export type ApplePayDomainResult = {
 
 /**
  * Apple Pay setup: check the validation file is served on this site, then
- * register the apex and www domains with Revolut. Admin-only; safe to repeat.
+ * register the domain the store is served from with Revolut. Admin-only; safe to repeat.
  */
 export async function registerApplePayDomainsAction(): Promise<ApplePayDomainResult> {
   if (!(await getSession())) return { file: { ok: false, detail: "Not authorised." }, domains: [] };
   const h = await headers();
   const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(":")[0];
-  const apex = host.replace(/^www\./, "");
-  const domains = apex ? [...new Set([apex, `www.${apex}`])] : [];
+  // Register the host the store is actually served from (k0bra.store redirects
+  // to www, and Apple's verification does not follow redirects).
+  const domains = host ? [host] : [];
 
   // 1) The file Apple will fetch must be reachable on this site.
   let file: ApplePayDomainResult["file"];

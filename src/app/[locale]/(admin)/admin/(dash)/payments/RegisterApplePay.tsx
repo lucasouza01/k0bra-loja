@@ -29,7 +29,7 @@ export function RegisterApplePay() {
       <h2 className="text-sm font-semibold text-ink">Apple Pay</h2>
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-mute">
         Apple Pay only shows at checkout after this domain is registered with Revolut (Revolut then verifies it
-        with Apple). Click once — it registers both the main domain and www. It is safe to click again. After
+        with Apple). Click once — it registers the domain the store runs on (www). It is safe to click again. After
         that, Apple Pay appears in Safari on iPhone / Mac for customers with a card in Apple Wallet.
       </p>
 
