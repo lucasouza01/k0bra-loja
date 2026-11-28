@@ -106,7 +106,7 @@ export function regionRank(name: string): number {
 }
 
 /** The continent/region category for a national team name (else "Other"). */
-export function regionOf(name: string): string {
+function regionOfRaw(name: string): string {
   const n = name.toLowerCase();
   for (const [country, region] of Object.entries(NATION_REGION)) {
     if (new RegExp(`(^|[^a-z])${escRe(country)}([^a-z]|$)`, "i").test(n)) return region;
@@ -118,13 +118,13 @@ function escRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-export function isCountry(name: string): boolean {
+function isCountryRaw(name: string): boolean {
   const n = name.toLowerCase();
   return COUNTRIES.some((c) => new RegExp(`(^|[^a-z])${escRe(c)}([^a-z]|$)`, "i").test(n));
 }
 
 /** The club/nation a product belongs to, cleaned from its title. */
-export function deriveCollection(title: string): string {
+function deriveCollectionRaw(title: string): string {
   const s = (title || "")
     .replace(/\b(special|limited|edition|jacket|sweatshirt|hoodie|track top|tracksuit|retro|vintage|home|away|alternative|third|fourth|goalkeeper|kit|jersey|shirt|camisola)\b/gi, " ")
     .replace(/\b\d{4}\/\d{2,4}\b/g, " ")
@@ -136,8 +136,29 @@ export function deriveCollection(title: string): string {
 }
 
 /** League/competition for a collection name ("" when unknown). */
-export function deriveLeague(name: string): string {
+function deriveLeagueRaw(name: string): string {
   const n = name.toLowerCase().trim();
   if (isCountry(n)) return "National Teams";
   return CLUB_LEAGUE[n] ?? "";
 }
+
+// ---- memoisation -----------------------------------------------------------
+// These run thousands of times per page (sorting / grouping 400+ products) and
+// some build dozens of RegExps per call. Results depend only on the input
+// string, so cache them for the life of the server instance.
+function memo<R>(fn: (s: string) => R): (s: string) => R {
+  const m = new Map<string, R>();
+  return (s: string) => {
+    const hit = m.get(s);
+    if (hit !== undefined || m.has(s)) return hit as R;
+    const v = fn(s);
+    if (m.size > 5000) m.clear(); // bounded
+    m.set(s, v);
+    return v;
+  };
+}
+
+export const regionOf = memo(regionOfRaw);
+export const isCountry = memo(isCountryRaw);
+export const deriveCollection = memo(deriveCollectionRaw);
+export const deriveLeague = memo(deriveLeagueRaw);

@@ -22,32 +22,44 @@ function fameOf(name: string): number {
 const isGk = (p: Jersey) => /goal ?keeper|\bgk\b/i.test(p.title);
 
 export function famousFirst(products: Jersey[], sales?: Map<string, number>): Jersey[] {
-  const sold = (p: Jersey) => sales?.get(p.id) ?? 0;
-  const iconic = (p: Jersey) => {
-    if (isGk(p)) return 999; // the outfield kit is the legend, not the GK one
+  // Compute every sort key ONCE per product (not inside the comparator).
+  const keyed = products.map((p, idx) => {
+    const team = teamName(p);
     const y = jerseyYear(p);
-    const i = y ? iconicIndex(teamName(p), y) : -1;
-    return i < 0 ? 999 : i;
-  };
-  const sorted = [...products].sort(
+    const gk = isGk(p);
+    const ic = gk || !y ? -1 : iconicIndex(team, y); // the outfield kit is the legend
+    return {
+      p,
+      idx,
+      team: team.toLowerCase(),
+      iconic: ic < 0 ? 999 : ic,
+      gk: Number(gk),
+      outer: Number(isOuterwear(p)), // shirts before jackets
+      fame: fameOf(team),
+      sold: sales?.get(p.id) ?? 0,
+      photo: Number(!!p.imageUrl),
+      year: y,
+    };
+  });
+  keyed.sort(
     (a, b) =>
-      iconic(a) - iconic(b) ||
-      Number(isGk(a)) - Number(isGk(b)) ||
-      Number(isOuterwear(a)) - Number(isOuterwear(b)) || // shirts before jackets
-      fameOf(teamName(a)) - fameOf(teamName(b)) ||
-      sold(b) - sold(a) ||
-      Number(!!b.imageUrl) - Number(!!a.imageUrl) ||
-      jerseyYear(b) - jerseyYear(a),
+      a.iconic - b.iconic ||
+      a.gk - b.gk ||
+      a.outer - b.outer ||
+      a.fame - b.fame ||
+      b.sold - a.sold ||
+      b.photo - a.photo ||
+      b.year - a.year ||
+      a.idx - b.idx,
   );
   // Spread: bucket = how many kits of this team came before, in pairs.
   const seen = new Map<string, number>();
-  const withBucket = sorted.map((p, idx) => {
-    const t = teamName(p).toLowerCase();
-    const n = seen.get(t) ?? 0;
-    seen.set(t, n + 1);
-    return { p, idx, bucket: Math.floor(n / 2) };
+  const withBucket = keyed.map((k, order) => {
+    const n = seen.get(k.team) ?? 0;
+    seen.set(k.team, n + 1);
+    return { p: k.p, order, bucket: Math.floor(n / 2) };
   });
-  return withBucket.sort((a, b) => a.bucket - b.bucket || a.idx - b.idx).map((x) => x.p);
+  return withBucket.sort((a, b) => a.bucket - b.bucket || a.order - b.order).map((x) => x.p);
 }
 
 export type TeamChip = { name: string; slug: string; count: number; sample: Jersey };
