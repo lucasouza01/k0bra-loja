@@ -120,6 +120,61 @@ export async function createDiscount(input: {
   });
 }
 
+export async function getDiscount(id: string): Promise<Discount | null> {
+  await ensureDiscounts();
+  return prisma.discount.findUnique({ where: { id } });
+}
+
+/** True when an affiliate partner owns this code (its commission is tracked by the code text). */
+export async function isPartnerCode(code: string): Promise<boolean> {
+  try {
+    return (await prisma.affiliate.count({ where: { code: normCode(code) } })) > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Edit a code. Same rules as createDiscount. Renaming is refused for a partner
+ * (affiliate) code — its commission and ?ref= link are tied to the code text.
+ * Throws "PARTNER_RENAME" in that case; a duplicate name surfaces as P2002.
+ */
+export async function updateDiscount(
+  id: string,
+  input: {
+    code: string;
+    type: string;
+    value: number;
+    active: boolean;
+    freeShipping?: boolean;
+    endsAt?: Date | null;
+    minSubtotalEur?: number | null;
+    maxUses?: number | null;
+  },
+) {
+  await ensureDiscounts();
+  const before = await prisma.discount.findUnique({ where: { id } });
+  if (!before) throw new Error("NOT_FOUND");
+  const code = normCode(input.code);
+  if (code !== before.code && (await isPartnerCode(before.code))) throw new Error("PARTNER_RENAME");
+  const type = (TYPES as string[]).includes(input.type) ? input.type : "percentage";
+  const freeShipping = !!input.freeShipping;
+  const value = freeShipping ? Math.max(0, Math.round(input.value)) : Math.max(1, Math.round(input.value));
+  return prisma.discount.update({
+    where: { id },
+    data: {
+      code,
+      type,
+      value,
+      active: input.active,
+      freeShipping,
+      endsAt: input.endsAt ?? null,
+      minSubtotalEur: input.minSubtotalEur != null && input.minSubtotalEur > 0 ? Math.round(input.minSubtotalEur) : null,
+      maxUses: input.maxUses != null && input.maxUses > 0 ? Math.round(input.maxUses) : null,
+    },
+  });
+}
+
 export async function setDiscountActive(id: string, active: boolean) {
   await ensureDiscounts();
   return prisma.discount.update({ where: { id }, data: { active } });
