@@ -41,6 +41,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "20", slug: "code", title: "Code", blurb: "Custom scripts, snippets & embeds", status: "integration" },
   { num: "21", slug: "reviews", title: "Reviews", blurb: "Customer reviews gallery", status: "live" },
   { num: "22", slug: "affiliates", title: "Affiliates", blurb: "Instagram partner CRM, codes & commissions", status: "live" },
+  { num: "23", slug: "tiktok", title: "TikTok Saver", blurb: "Save every photo of a TikTok carousel from its link", status: "live" },
 ];
 
 export function moduleHref(slug: string): string {
