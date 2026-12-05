@@ -292,7 +292,7 @@ external 5-min scheduler (cron-job.org). Env `TIKTOK_CLIENT_KEY` /
 `TIKTOK_CLIENT_SECRET` (Sandbox keys until approved — unaudited apps can only
 post SELF_ONLY). Redirect URI `https://www.k0bra.store/api/tiktok/callback`;
 URL-prefix verification file at `public/tiktokagyU2gf4d6BQz3q2QCgPY0lnwHPt3aHf.txt`
-(keep it).
+(keep it; the Sandbox has its own: `public/tiktokxjwtnzSAQe72bUz3YilvrkD0eX2qRS4L.txt`).
 
 ## Backend, admin & database
 
