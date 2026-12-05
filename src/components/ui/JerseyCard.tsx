@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ProductImage } from "./ProductImage";
 import { effectivePrice, formatPrice, isOnSale, type Jersey } from "@/data/catalog";
+import { ApproxPrice } from "@/components/currency/CurrencyProvider";
 
 /**
  * Product card, "THE GRID" style: a full-bleed portrait product photo inside a
@@ -46,6 +47,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
           <span className="mt-1 flex items-baseline justify-center gap-2 font-mono text-[12px] text-white/90">
             {onSale && <span className="text-white/55 line-through">{formatPrice(jersey.priceEur)}</span>}
             <span>{formatPrice(effectivePrice(jersey))}</span>
+            <ApproxPrice eur={effectivePrice(jersey)} className="text-white/60" />
           </span>
         </div>
       </Link>

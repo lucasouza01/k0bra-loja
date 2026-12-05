@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { orderTotalEur } from "@/data/catalog";
+import { isUnpaid } from "./order-state";
 
 /**
  * Derived reporting, computed live from the orders in the database. Nothing here
@@ -60,9 +61,15 @@ export type OverviewStats = {
   revenueEur: number;
   /** Number of paid (revenue) orders. */
   paidCount: number;
+  /** Real orders (paid at some point), any later status; never unpaid checkouts. */
   orderCount: number;
   aovEur: number;
+  /** Paid orders still to fulfil (PAID / PROCESSING). */
   pending: number;
+  /** Unpaid checkouts (PENDING) — not orders; they get payment reminders. */
+  unpaidCount: number;
+  /** What those unpaid checkouts would be worth if paid. */
+  unpaidValueEur: number;
   unitsSold: number;
   statusCounts: { status: string; count: number }[];
   recent: OrderWithItems[];
@@ -73,12 +80,15 @@ export async function getOverviewStats(): Promise<OverviewStats> {
   const orders = await listAll();
   const paid = orders.filter(isPaidRevenue);
   const revenueEur = cents(paid.reduce((s, o) => s + paidOf(o), 0));
-  const orderCount = orders.filter((o) => !isDemo(o)).length;
+  // Unpaid checkouts are NOT orders: kept apart (Orders → Unpaid).
+  const real = orders.filter((o) => !isUnpaid(o));
+  const unpaid = orders.filter((o) => o.status === "PENDING" && !isDemo(o));
+  const orderCount = real.filter((o) => !isDemo(o)).length;
   const unitsSold = paid.reduce((s, o) => s + unitsOf(o), 0);
-  const pending = orders.filter((o) => o.status === "PENDING").length;
+  const pending = real.filter((o) => (o.status === "PAID" || o.status === "PROCESSING") && !isDemo(o)).length;
 
   const byStatus = new Map<string, number>();
-  for (const o of orders) byStatus.set(o.status, (byStatus.get(o.status) ?? 0) + 1);
+  for (const o of real) byStatus.set(o.status, (byStatus.get(o.status) ?? 0) + 1);
 
   return {
     revenueEur,
@@ -86,17 +96,21 @@ export async function getOverviewStats(): Promise<OverviewStats> {
     orderCount,
     aovEur: paid.length ? cents(revenueEur / paid.length) : 0,
     pending,
+    unpaidCount: unpaid.length,
+    unpaidValueEur: cents(unpaid.reduce((s, o) => s + paidOf(o), 0)),
     unitsSold,
     statusCounts: [...byStatus.entries()].map(([status, count]) => ({ status, count })),
-    recent: orders.slice(0, 6),
+    recent: real.slice(0, 6),
     topItems: topItems(paid, 5),
   };
 }
 
-/** Cheap count of orders still awaiting processing (for the topbar bell). */
+/** Cheap count of PAID orders still to fulfil (for the topbar bell). */
 export async function countPendingOrders(): Promise<number> {
   try {
-    return await prisma.order.count({ where: { status: "PENDING" } });
+    return await prisma.order.count({
+      where: { status: { in: ["PAID", "PROCESSING"] }, NOT: [{ notes: "DEMO" }, { orderNumber: { startsWith: "DEMO-" } }] },
+    });
   } catch {
     return 0;
   }
@@ -136,7 +150,8 @@ export async function getOrdersTimeseries(days = 14): Promise<DayPoint[]> {
   };
   for (const o of orders) {
     if (isDemo(o)) continue;
-    bump(o.createdAt.toISOString().slice(0, 10), "orders", 1);
+    if (isUnpaid(o)) continue; // unpaid checkouts aren't orders
+    bump((o.paidAt ?? o.createdAt).toISOString().slice(0, 10), "orders", 1);
     // Revenue lands on the day the money came in (paidAt), falling back to order date.
     if (isPaidRevenue(o)) bump((o.paidAt ?? o.createdAt).toISOString().slice(0, 10), "valueEur", paidOf(o));
   }
@@ -186,7 +201,8 @@ export type CustomerRow = {
 
 /** Customers with at least one real order; `orders` / `totalValueEur` count paid orders only. */
 export async function getCustomers(): Promise<CustomerRow[]> {
-  const orders = (await listAll()).filter((o) => !isDemo(o));
+  // Only real orders: someone with just an unpaid checkout isn't a customer.
+  const orders = (await listAll()).filter((o) => !isDemo(o) && !isUnpaid(o));
   const map = new Map<string, CustomerRow>();
   for (const o of orders) {
     const key = o.email.toLowerCase();
@@ -233,7 +249,8 @@ export type Analytics = {
 };
 
 export async function getAnalytics(): Promise<Analytics> {
-  const all = (await listAll()).filter((o) => !isDemo(o));
+  // Unpaid checkouts are not orders — excluded from counts and the status split.
+  const all = (await listAll()).filter((o) => !isDemo(o) && !isUnpaid(o));
   const paid = all.filter(isPaidRevenue);
   const revenueEur = cents(paid.reduce((s, o) => s + paidOf(o), 0));
   const unitsSold = paid.reduce((s, o) => s + unitsOf(o), 0);

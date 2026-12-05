@@ -1,4 +1,5 @@
 import "server-only";
+import { payLink } from "./pay-link";
 import { bust, TAGS } from "./cache";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Prisma, type Order, type OrderItem } from "@prisma/client";
@@ -51,7 +52,7 @@ export const AUTOMATIONS: AutomationDef[] = [
   { key: "delivered", title: "Delivered email", trigger: "Order status changes to DELIVERED", audience: "customer", channel: "email" },
   { key: "stock-sync", title: "Automatic stock update", trigger: "Paid order → stock deducted per size; cancelled / refunded → restored", audience: "system", channel: "internal" },
   { key: "admin-new-order", title: "New order notification", trigger: "A real order comes in (paid, or placed without a gateway)", audience: "team", channel: "email" },
-  { key: "abandoned-checkout", title: "Abandoned checkout reminder", trigger: "Daily: payment started but not completed (1–72 h old), one reminder per customer per week", audience: "customer", channel: "email", scheduled: true },
+  { key: "abandoned-checkout", title: "Unpaid order — payment reminders", trigger: "Unpaid checkout: reminders ~1 h, 24 h and 72 h after (the last one takes shipping off), each with a direct payment link; checked every ~10 min", audience: "customer", channel: "email", scheduled: true },
   { key: "review-request", title: "Review request", trigger: "Daily: 5 days after an order is marked DELIVERED", audience: "customer", channel: "email", scheduled: true },
   { key: "winback", title: "Win-back campaign", trigger: "Daily: opted-in customers with no order in 60 days", audience: "customer", channel: "email", scheduled: true, marketing: true },
   { key: "ltv-reward", title: "Next-order reward coupon", trigger: "On PAID: a one-time next-order discount code is issued and emailed with the confirmation", audience: "customer", channel: "email" },
@@ -82,7 +83,6 @@ async function enabled(key: AutomationKey): Promise<boolean> {
 // --- Reward / recovery coupons (LTV + downsell) ---
 // percent = money % off; freeShipping also waives the shipping fee.
 const REWARD = { percent: 15, days: 30, freeShipping: true }; // next-order reward issued on PAID
-const RECOVERY = { percent: 0, days: 7, freeShipping: true }; // recovery offer for an abandoned checkout
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 function randomCode(prefix: string): string {
@@ -123,15 +123,6 @@ async function issueReward(o: FullOrder): Promise<{ code: string; note: string }
   return { code, note };
 }
 
-/** Issue a recovery offer for an abandoned order (once; idempotent via recoveryCode). */
-async function issueRecovery(o: FullOrder): Promise<{ code: string; note: string } | null> {
-  const note = couponNote(o.locale, "recoveryNote", RECOVERY.percent);
-  if (o.recoveryCode) return { code: o.recoveryCode, note };
-  const code = await createCoupon("COMEBACK", RECOVERY.percent, RECOVERY.days, RECOVERY.freeShipping);
-  if (!code) return null;
-  await prisma.order.update({ where: { id: o.id }, data: { recoveryCode: code } });
-  return { code, note };
-}
 
 export type DispatchResult = "sent" | "skipped" | "failed" | "duplicate" | "disabled";
 
@@ -400,6 +391,20 @@ export async function ensureOrderReward(orderNumber: string): Promise<{ code: st
   }
 }
 
+/** Mark an unpaid order PAID by OUR order number (webhook fallback). */
+export async function markPaidByOrderNumber(orderNumber: string): Promise<number> {
+  await ensureSchema();
+  const res = await prisma.order.updateMany({
+    where: { orderNumber, status: "PENDING" },
+    data: { status: "PAID", paidAt: new Date() },
+  });
+  if (res.count > 0) {
+    const o = await prisma.order.findFirst({ where: { orderNumber }, include: { items: true } });
+    if (o) await afterStatusChange("PENDING", o);
+  }
+  return res.count;
+}
+
 export async function markPaidByRevolutId(revolutOrderId: string): Promise<number> {
   await ensureSchema();
   const res = await prisma.order.updateMany({
@@ -437,13 +442,32 @@ function tally(counts: Record<string, number>, r: DispatchResult) {
   counts[r] = (counts[r] ?? 0) + 1;
 }
 
+/**
+ * Payment reminders for unpaid checkouts (status PENDING): a 3-step sequence per
+ * order — ~1 h, 24 h and 72 h after it was placed (within 7 days). Each email
+ * has a signed "Complete payment" link straight to paying THAT order (works on
+ * any device, even with an empty bag). Step 3 takes shipping off the order (the
+ * downsell). Only the newest unpaid checkout per customer, never after they paid
+ * on a later attempt, never for DEMO orders. Exactly-once per step via EmailLog.
+ */
+const UNPAID_STEPS = [
+  { step: 1, afterMs: HOUR },
+  { step: 2, afterMs: 24 * HOUR },
+  { step: 3, afterMs: 72 * HOUR },
+] as const;
+const UNPAID_WINDOW_MS = 7 * DAY;
+
+/** Reserved test domains (RFC 2606) — never deliverable, so never emailed. */
+function isReservedEmail(email: string): boolean {
+  return /@(?:[^@]+\.)?(?:example\.(?:com|org|net)|[^@]+\.(?:test|example|invalid|localhost))$/i.test(email);
+}
+
 async function jobAbandonedCheckout(now: number): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   const candidates = await prisma.order.findMany({
     where: {
       status: "PENDING",
-      revolutOrderId: { not: null },
-      createdAt: { gte: new Date(now - 72 * HOUR), lte: new Date(now - HOUR) },
+      createdAt: { gte: new Date(now - UNPAID_WINDOW_MS), lte: new Date(now - HOUR) },
     },
     orderBy: { createdAt: "desc" },
     include: { items: true },
@@ -451,41 +475,88 @@ async function jobAbandonedCheckout(now: number): Promise<Record<string, number>
   const seen = new Set<string>();
   for (const o of candidates) {
     const email = o.email.toLowerCase();
-    if (isDemoOrder(o) || seen.has(email)) continue;
-    seen.add(email); // newest abandoned attempt per customer only
-    // They came back and paid on a later attempt → nothing to recover.
+    if (isDemoOrder(o) || seen.has(email) || isReservedEmail(email)) continue;
+    seen.add(email); // newest unpaid checkout per customer only
+    // They came back and paid on a later attempt → nothing to chase.
     const paidLater = await prisma.order.count({
       where: { email: { equals: o.email, mode: "insensitive" }, status: { in: [...PAID_LIKE] }, createdAt: { gte: o.createdAt } },
     });
     if (paidLater > 0) continue;
-    const recent = await prisma.emailLog.count({
-      where: { kind: "abandoned-checkout", to: { equals: o.email, mode: "insensitive" }, createdAt: { gte: new Date(now - 7 * DAY) } },
+
+    // Highest step that is due; skip if it (or a later one) was already sent.
+    const age = now - o.createdAt.getTime();
+    const due = [...UNPAID_STEPS].reverse().find((s) => age >= s.afterMs);
+    if (!due) continue;
+    const sent = await prisma.emailLog.findMany({
+      where: { kind: "abandoned-checkout", refKey: { startsWith: o.orderNumber } },
+      select: { refKey: true, status: true },
     });
-    if (recent > 0) continue;
-    const locale = emailLocale(o.locale);
-    const t = emailT(locale);
-    // Downsell: attach a one-time recovery offer to nudge them to finish.
-    let recovery: { code: string; note: string } | undefined;
-    try {
-      recovery = (await issueRecovery(o)) ?? undefined;
-    } catch (e) {
-      console.error("[automation:recovery]", e);
+    const sentSteps = sent
+      .filter((l) => l.status === "sent" || l.status === "skipped")
+      .map((l) => (l.refKey.includes("#") ? Number(l.refKey.split("#")[1]) : 1));
+    if (sentSteps.some((n) => n >= due.step)) continue;
+
+    // Step 3: shipping on us — lower the order's own total (once).
+    let order = o;
+    let freeShipping = false;
+    if (due.step === 3 && (o.shippingEur ?? 0) > 0) {
+      order = await prisma.order.update({
+        where: { id: o.id },
+        data: { shippingEur: 0, recoveryCode: "FREE-SHIPPING" },
+        include: { items: true },
+      });
+      freeShipping = true;
     }
-    const paragraphs = [t("abandoned.body", { order: o.orderNumber })];
-    if (recovery) paragraphs.push(t("abandoned.offer"));
+
+    const locale = emailLocale(order.locale);
+    const t = emailT(locale);
+    const total = formatPrice(Math.max(0, order.subtotalEur - order.discountEur) + (order.shippingEur ?? 0) / 100);
+    const paragraphs = [
+      freeShipping ? t("abandoned.bodyFreeShipping", { order: order.orderNumber, total }) : t("abandoned.body", { order: order.orderNumber }),
+      t("abandoned.alreadyPaid"),
+    ];
+    const subjectKey = due.step === 1 ? "abandoned.subject" : due.step === 2 ? "abandoned.subject2" : freeShipping ? "abandoned.subject3" : "abandoned.subject2";
     const body = renderEmail({
       locale,
-      greetingName: o.firstName,
+      greetingName: order.firstName,
       heading: t("abandoned.heading"),
       paragraphs,
-      coupon: recovery,
-      order: await toEmailOrder(o),
-      hideTotals: true,
-      cta: { label: t("abandoned.cta"), href: storeLink(locale, "/checkout") },
+      order: await toEmailOrder(order),
+      cta: { label: t("abandoned.cta"), href: payLink(order.orderNumber) },
     });
-    tally(counts, await dispatch("abandoned-checkout", o.orderNumber, o.email, t("abandoned.subject"), body));
+    tally(counts, await dispatch("abandoned-checkout", `${order.orderNumber}#${due.step}`, order.email, t(subjectKey, { order: order.orderNumber }), body));
   }
   return counts;
+}
+
+/**
+ * Run the payment reminders between daily cron runs: called after storefront
+ * requests (via `after()`), at most once every 10 minutes across all server
+ * instances (an atomic Setting row acts as the lock). Never throws.
+ */
+let lastReminderCheck = 0;
+export async function runPaymentRemindersIfDue(): Promise<void> {
+  const now = Date.now();
+  if (now - lastReminderCheck < 60_000) return; // per-instance fast path
+  lastReminderCheck = now;
+  try {
+    if (!emailConfigured()) return;
+    await ensureSchema();
+    if (!(await enabled("abandoned-checkout"))) return;
+    const claimed = await prisma.$queryRawUnsafe<{ key: string }[]>(
+      `INSERT INTO "Setting" ("key", "value") VALUES ($1, $2)
+       ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value"
+       WHERE CAST("Setting"."value" AS BIGINT) < $3
+       RETURNING "key"`,
+      "job.paymentReminders.lastRun",
+      String(now),
+      now - 10 * 60_000,
+    );
+    if (claimed.length === 0) return; // another instance ran it recently
+    await jobAbandonedCheckout(now);
+  } catch (e) {
+    console.error("[payment-reminders]", e instanceof Error ? e.message : e);
+  }
 }
 
 async function jobReviewRequest(now: number): Promise<Record<string, number>> {
@@ -543,16 +614,15 @@ async function jobDailyReport(now: number): Promise<Record<string, number>> {
     locale: "en",
     heading: `Daily report — ${day}`,
     paragraphs: [
-      "Orders recorded in the last 24 hours (demo orders excluded). Revenue counts orders marked paid or later.",
+      "Last 24 hours (demo excluded). Only paid orders count as orders; unpaid checkouts are listed apart and get payment reminders automatically.",
       lowStock.length
         ? `Low stock (≤ ${LOW_STOCK} units): ${lowStock.map((p) => `${p.team} (${p.stock})`).join(", ")}.`
         : `No active product is at or below ${LOW_STOCK} units.`,
     ],
     facts: [
-      { label: "New orders", value: String(real.length) },
       { label: "Paid orders", value: String(paid.length) },
       { label: "Revenue (paid)", value: formatPrice(revenue) },
-      { label: "Awaiting payment", value: String(real.filter((o) => o.status === "PENDING").length) },
+      { label: "Unpaid checkouts (not orders)", value: String(real.filter((o) => o.status === "PENDING").length) },
       { label: "Low-stock products", value: String(lowStock.length) },
     ],
     cta: siteUrl() ? { label: "Open the dashboard", href: `${siteUrl()}/admin` } : undefined,

@@ -32,14 +32,14 @@ live in `src/app/globals.css` under Tailwind's `@theme` (utilities + CSS vars):
 | `--color-line`        | `#e2e0d8` | 1px dividers on light                |
 | `--color-line-strong` | `#141414` | outlined buttons / emphasis dividers |
 
-**Light/dark theme** (storefront): the customer switches via `ThemeToggle` in the
-navbar + mobile menu; choice is stored in `localStorage` (`k0bra.theme`) and set
-on `<html data-theme>` before paint by a no-flash script in the root layout
-(defaults to the OS preference). Dark mode flips the core tokens in `globals.css`
-(`ink` → light so text/solid buttons read on dark; surfaces go dark). Intentionally
-dark sections (announcement bar, hero, editorial bands, footer) carry the `.band`
-class, which pins the tokens to the light-mode (dark-surface) palette so they stay
-dark in **both** themes. Admin keeps its own look via the `.admin` scope.
+**Dark only** (storefront, per the owner): `<html data-theme="dark">` is set
+in the root layout — there is no theme toggle, no stored choice and no
+OS-preference switch. `globals.css` keeps the light tokens as the base and
+flips them under `:root[data-theme="dark"]` (`ink` → light so text/solid
+buttons read on dark; surfaces go dark). Sections that carry `.band`
+(announcement bar, hero, editorial bands, footer) pin the light-mode tokens for
+their subtree. Admin keeps its own look via the `.admin` scope. (The light/brand
+table above documents the base tokens.)
 
 Helpers: `.display` (heavy grotesque uppercase headline), `.eyebrow` (mono
 label), `.no-scrollbar`, `.band` (always-dark section), `.marquee` (announcement). Typefaces via `next/font` (`src/lib/fonts.ts`):
@@ -196,6 +196,20 @@ Admin → Automations with a live email log, "send test" and "run daily now").
   request (5 days after DELIVERED), win-back (60 days, **only**
   `User.marketingOptIn`, signed unsubscribe link → `/api/unsubscribe`), daily
   sales + low-stock report to the team.
+- **Paid vs unpaid** (`src/lib/order-state.ts`): an order only counts as an
+  ORDER once paid (`REAL_ORDER_WHERE`); PENDING (and CANCELLED-never-paid) are
+  **unpaid checkouts** (`UNPAID_WHERE`) — never in order counts, the Overview,
+  Customers, Analytics or the customer's account history; they live in Admin →
+  Orders → **Unpaid** with the reminders sent. `listOrders(view)` takes
+  "orders" (default) | "unpaid" | "all". The bell counts PAID/PROCESSING.
+- **Payment reminders** (`abandoned-checkout` key): steps ~1 h / 24 h / 72 h
+  (within 7 days, newest unpaid per customer, refKey `<order>#<step>`); step 3
+  sets the order's shipping to 0 ("FREE-SHIPPING" in `recoveryCode`). The CTA
+  is a signed pay link (`src/lib/pay-link.ts` → `/api/pay/[order]`) that reuses
+  the open Revolut payment or creates one for the current total. Runs from the
+  daily cron AND `after(runPaymentRemindersIfDue)` in the store layout
+  (throttled to 10 min via the `job.paymentReminders.lastRun` Setting). The
+  webhook also matches by our order number (`merchant_order_ext_ref`).
 - **Consent**: marketing email needs the explicit opt-in checkbox at sign-up;
   transactional email never depends on it. DEMO orders never trigger anything.
 
@@ -374,6 +388,14 @@ has the creator's permission for.
   uses the same engine. Season years come from `jerseyYear()`, where the year in
   the title wins over the `season` field (some imported jackets carry a wrong
   "25/26" season).
+- **Approximate local currency**: the store charges in **EUR only**. Outside
+  the euro area an indicative "≈ R$ 279" is shown next to euro prices (cards,
+  PDP, bag total, checkout total + a "charged in EUR" note). Country from the
+  `x-vercel-ip-country` header → currency (`src/lib/currency.ts`); EUR rates
+  from open.er-api.com cached 12 h (`src/lib/currency-rates.ts`, failure → euro
+  only, never a made-up value); footer `CurrencySelect` overrides via the
+  `k0bra.currency` cookie ("EUR" = euro only). Provided by `CurrencyProvider`
+  in the store layout; `ApproxPrice` renders it.
 - **Env vars** (see `.env.example`): `DATABASE_URL`, `AUTH_SECRET`,
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
   Claude-powered recommendations), `RESEND_API_KEY` / `EMAIL_FROM` / `SITE_URL` /

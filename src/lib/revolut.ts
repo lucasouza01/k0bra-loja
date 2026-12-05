@@ -139,15 +139,27 @@ export function revolutWebhookConfigured(): boolean {
 }
 
 /** Fetch an order's current state from Revolut (defensive re-check). */
-export async function getRevolutOrder(id: string): Promise<{ state: string } | null> {
+export async function getRevolutOrder(
+  id: string,
+): Promise<{ state: string; amountMinor: number | null; checkoutUrl: string | null; ref: string | null } | null> {
   if (!revolutConfigured()) return null;
   const res = await fetch(`${baseUrl()}/api/orders/${encodeURIComponent(id)}`, {
     headers: headers(),
     cache: "no-store",
   });
   if (!res.ok) return null;
-  const data = (await res.json()) as { state: string };
-  return { state: data.state };
+  const data = (await res.json()) as {
+    state: string;
+    amount?: number;
+    checkout_url?: string;
+    merchant_order_ext_ref?: string;
+  };
+  return {
+    state: String(data.state ?? "").toUpperCase(),
+    amountMinor: typeof data.amount === "number" ? data.amount : null,
+    checkoutUrl: data.checkout_url ?? null,
+    ref: data.merchant_order_ext_ref ?? null, // our order number
+  };
 }
 
 /**

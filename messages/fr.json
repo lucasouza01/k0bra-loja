@@ -26,7 +26,6 @@
       "collections": "Maillots",
       "windbreakers": "Coupe-vents"
     },
-    "theme": "Thème",
     "admin": "Admin"
   },
   "selector": {
@@ -295,7 +294,7 @@
       },
       "shipping": {
         "q": "Quelles sont les options de livraison ?",
-        "a": "Les options et les frais de livraison s'affichent au paiement selon votre destination. Les tarifs et délais précis apparaissent une fois l'intégration du transporteur connectée."
+        "a": "Nous livrons dans le monde entier. La livraison Standard coûte 4,90 € et l’Express (prioritaire, expédiée le jour ouvré même) 7,90 € — offerte dès 90 € d’achat. La livraison prend généralement 2 à 4 semaines selon votre pays et chaque commande est suivie. Hors UE, la douane de votre pays peut facturer des droits ou taxes d’importation à la livraison ; ils ne sont pas inclus dans le prix."
       },
       "exchanges": {
         "q": "Puis-je échanger un article ?",
@@ -396,7 +395,10 @@
     "loadingCard": "Chargement du champ de carte sécurisé…",
     "useMethodButton": "Utilisez le bouton ci-dessus pour finaliser le paiement.",
     "acceptedCards": "Nous acceptons",
-    "free": "Gratuit"
+    "free": "Gratuit",
+    "walletUnavailableApple": "Apple Pay n’est pas encore prêt sur cet appareil. Utilisez Safari et vérifiez qu’une carte est dans Apple Wallet — ou payez par carte, cela ne prend qu’un instant.",
+    "walletUnavailableGoogle": "Google Pay n’est pas encore configuré dans ce navigateur. Utilisez Chrome et ajoutez une carte à Google Wallet — ou payez par carte, cela ne prend qu’un instant.",
+    "payByCardInstead": "Payer par carte"
   },
   "track": {
     "eyebrow": "Commandes",
@@ -509,7 +511,9 @@
       "emailExists": "Un compte existe déjà avec cet e-mail.",
       "generic": "Une erreur s'est produite. Réessayez."
     },
-    "marketingOptIn": "Je souhaite recevoir des e-mails sur les nouveautés et offres (facultatif)."
+    "marketingOptIn": "Je souhaite recevoir des e-mails sur les nouveautés et offres (facultatif).",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
   },
   "recent": {
     "eyebrow": "De la boutique",
@@ -698,11 +702,14 @@
       "body": "D’après nos informations, votre commande a été livrée. Nous espérons qu’elle vous plaît. En cas de souci, répondez à cet e-mail."
     },
     "abandoned": {
-      "subject": "Vous n’avez pas terminé votre commande",
-      "heading": "Encore en réflexion ?",
-      "body": "Votre commande {order} n’a pas été finalisée et rien n’a été débité. Les articles ci-dessous sont peut-être encore dans votre panier — vous pouvez finaliser à tout moment.",
-      "cta": "Retour au paiement",
-      "offer": "Un petit coup de pouce pour finir — le code ci-dessus est pour toi."
+      "subject": "Votre commande {order} n’est pas encore payée",
+      "subject2": "Toujours partant ? Votre commande {order} vous attend",
+      "subject3": "La livraison est offerte — finalisez votre commande {order}",
+      "heading": "Presque à vous",
+      "body": "Votre commande {order} a été enregistrée, mais le paiement n’a pas abouti — rien n’a donc été débité. Appuyez sur le bouton ci-dessous pour payer en toute sécurité, on s’occupe du reste.",
+      "bodyFreeShipping": "Nous avons retiré les frais de livraison de votre commande {order} — le nouveau total est de {total}. Rien n’a encore été débité ; appuyez sur le bouton ci-dessous pour payer en toute sécurité.",
+      "alreadyPaid": "Déjà payé ? Vous pouvez ignorer cet e-mail.",
+      "cta": "Finaliser le paiement"
     },
     "review": {
       "subject": "Que pensez-vous de votre commande {order} ?",
@@ -835,5 +842,12 @@
     "essential": "Essentiels uniquement",
     "accept": "Accepter",
     "label": "Cookies"
+  },
+  "currency": {
+    "label": "Devise",
+    "auto": "Automatique",
+    "euroOnly": "EUR uniquement",
+    "approxTitle": "Valeur approximative — vous êtes débité en euros",
+    "chargedInEur": "Vous êtes débité en euros (EUR). Le montant en {currency} est une estimation — votre banque fixe le taux de change final et peut ajouter des frais."
   }
 }

@@ -14,6 +14,7 @@ import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice, remove
 import { shippingCentsFor, formatCents } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
+import { ApproxPrice, ChargedInEurNote } from "@/components/currency/CurrencyProvider";
 
 // Minimum viable details to ship an order.
 const FIELDS = ["name", "email", "address", "city", "postal", "country"] as const;
@@ -96,6 +97,20 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const [pay, setPay] = useState<{ token: string; mode: "prod" | "sandbox"; orderNo: string } | null>(null);
   const [method, setMethod] = useState<PayMethod>("card");
   const [walletAvailable, setWalletAvailable] = useState<"applePay" | "googlePay" | null>(null);
+  // The wallet this DEVICE uses (iOS / Mac Safari → Apple Pay, Android → Google
+  // Pay), so its button is always offered there — even before the payment
+  // module confirms a card is set up. Read after mount (no SSR mismatch).
+  const [deviceWallet, setDeviceWallet] = useState<"applePay" | "googlePay" | null>(null);
+  // Set when the chosen wallet can't be used on this device right now.
+  const [walletIssue, setWalletIssue] = useState<"applePay" | "googlePay" | null>(null);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const iOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const macSafari = /Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
+    const android = /Android/i.test(ua);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDeviceWallet(iOS || macSafari ? "applePay" : android ? "googlePay" : null);
+  }, []);
   const [rcReady, setRcReady] = useState(0);
   const [cardLoading, setCardLoading] = useState(false);
   // Storefront theme (<html data-theme>), so Revolut's card-field iframe — which
@@ -344,9 +359,15 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           });
         }
       } else {
-        // Apple Pay / Google Pay via the payments module.
+        // Apple Pay / Google Pay via the payments module. If this device can't
+        // pay with it right now (no card in the wallet, unsupported browser…),
+        // say so and point to card payment instead of showing an empty box.
+        const wallet = method;
+        setWalletIssue(null);
         const payments = paymentsRef.current;
-        if (payments) {
+        if (!payments) {
+          setWalletIssue(wallet);
+        } else {
           const pr = payments.paymentRequest(target, {
             amount: Math.round(totalRef.current * 100),
             currency: "EUR",
@@ -354,7 +375,12 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
             onSuccess: complete,
             onError: fail,
           });
-          pr.canMakePayment().then((m) => { if (m) pr.render(); }).catch(() => {});
+          pr.canMakePayment()
+            .then((m) => {
+              if (m) pr.render();
+              else setWalletIssue(wallet);
+            })
+            .catch(() => setWalletIssue(wallet));
         }
       }
     } catch {
@@ -415,8 +441,8 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const visibleMethods = METHODS.filter((m) => {
     if (m.id === "card") return true;
     if (!publicToken) return false;
-    if (m.id === "applePay") return walletAvailable === "applePay";
-    if (m.id === "googlePay") return walletAvailable === "googlePay";
+    if (m.id === "applePay") return deviceWallet === "applePay" || walletAvailable === "applePay";
+    if (m.id === "googlePay") return deviceWallet === "googlePay" || walletAvailable === "googlePay";
     return true; // revolutPay
   });
 
@@ -581,7 +607,21 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                     className="mt-3 min-h-[48px] rounded-2xl border border-line bg-paper px-3 py-3 text-ink"
                   />
                   {cardLoading && <p className="mt-2 text-[11px] text-faint">{t("loadingCard")}</p>}
-                  {method !== "card" && <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>}
+                  {method !== "card" && walletIssue !== method && (
+                    <p className="mt-2 text-[11px] text-faint">{t("useMethodButton")}</p>
+                  )}
+                  {(method === "applePay" || method === "googlePay") && walletIssue === method && (
+                    <div role="status" className="mt-2 rounded-xl border border-line bg-cloud p-4 text-[13px] leading-relaxed text-ink">
+                      <p>{method === "applePay" ? t("walletUnavailableApple") : t("walletUnavailableGoogle")}</p>
+                      <button
+                        type="button"
+                        onClick={() => { setError(null); setMethod("card"); }}
+                        className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4"
+                      >
+                        {t("payByCardInstead")}
+                      </button>
+                    </div>
+                  )}
 
                   <div className="mt-3 flex items-center gap-2">
                     <CheckIcon width={14} height={14} className="shrink-0 text-ink" />
@@ -623,8 +663,12 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <TruckIcon width={14} height={14} /> {t("freeReturns")}
             </p>
           </div>
-          <Money value={total} className="text-2xl" />
+          <span className="flex flex-col items-end">
+            <Money value={total} className="text-2xl" />
+            <ApproxPrice eur={total} />
+          </span>
         </div>
+        <ChargedInEurNote className="mt-2 text-right" />
 
         {error && (
           <p className="mt-5 break-words rounded-xl border border-[#f3c6c3] bg-[#fdeceb] px-3 py-2 text-[12px] leading-relaxed text-[#b4231f]">
@@ -658,7 +702,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                   >
                     {submitting
                       ? t("placing")
-                      : <>{paymentEnabled ? t("payNow", { total: `€${total}` }) : t("placeOrder")} <span aria-hidden>→</span></>}
+                      : <>{paymentEnabled ? t("payNow", { total: formatCents(Math.round(total * 100)) }) : t("placeOrder")} <span aria-hidden>→</span></>}
                   </button>
                 ) : (
                   <div className="flex h-14 items-center justify-center rounded-xl bg-cloud px-3 text-center text-[11px] leading-snug text-faint">

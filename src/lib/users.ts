@@ -1,4 +1,5 @@
 import "server-only";
+import { REAL_ORDER_WHERE } from "./order-state";
 import { scryptSync, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
@@ -67,7 +68,8 @@ export async function getUserById(id: string): Promise<(PublicUser & { createdAt
 export async function getUserOrders(userId: string) {
   await ensureSchema();
   return prisma.order.findMany({
-    where: { userId },
+    // Only real orders: an unpaid checkout isn't an order in the history.
+    where: { userId, ...REAL_ORDER_WHERE },
     include: { items: true },
     orderBy: { createdAt: "desc" },
   });

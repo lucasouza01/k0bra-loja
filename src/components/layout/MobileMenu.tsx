@@ -6,7 +6,6 @@ import { Link } from "@/i18n/navigation";
 import { NAV_LINKS } from "@/lib/nav";
 import { Wordmark } from "./Wordmark";
 import { LocaleSwitcher } from "./LocaleSwitcher";
-import { ThemeToggle } from "./ThemeToggle";
 import { SearchBox } from "./SearchBox";
 import { CloseIcon, UserIcon } from "@/components/ui/Icons";
 
@@ -75,7 +74,6 @@ export function MobileMenu({ onClose, isAdmin = false }: { onClose: () => void; 
           >
             <UserIcon /> {t("account")}
           </Link>
-          <ThemeToggle label className="inline-flex items-center gap-3 font-mono text-sm uppercase tracking-[0.14em] text-ink" />
           {isAdmin && (
             <Link
               href="/admin"

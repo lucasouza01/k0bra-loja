@@ -95,11 +95,11 @@ export default async function OverviewPage() {
         eyebrow={stats.pending > 0 ? "Needs attention" : "All caught up"}
         title={
           stats.pending > 0
-            ? `${stats.pending} order${stats.pending === 1 ? "" : "s"} waiting to be processed`
+            ? `${stats.pending} paid order${stats.pending === 1 ? "" : "s"} to fulfil`
             : "Nothing needs you right now"
         }
         meta={[
-          { label: "orders · last 30 days", value: String(series.reduce((s, d) => s + d.orders, 0)) },
+          { label: "paid orders · last 30 days", value: String(series.reduce((s, d) => s + d.orders, 0)) },
           { label: "revenue received · last 30 days", value: formatPrice(Math.round(series.reduce((s, d) => s + d.valueEur, 0) * 100) / 100) },
         ]}
         cta={{ label: stats.pending > 0 ? "Process orders" : "View orders", href: "/admin/orders" }}
@@ -113,12 +113,18 @@ export default async function OverviewPage() {
           sub={`Money received · ${stats.paidCount} paid order${stats.paidCount === 1 ? "" : "s"} · after coupons, incl. shipping`}
           delta={weekDelta(last7Value, prev7Value)}
         />
-        <StatTile label="Total orders" value={stats.orderCount} sub="Placed, any status" href="/admin/orders" delta={weekDelta(last7Orders, prev7Orders)} />
+        <StatTile label="Total orders" value={stats.orderCount} sub="Paid orders only" href="/admin/orders" delta={weekDelta(last7Orders, prev7Orders)} />
         <StatTile label="Avg. order value" value={formatPrice(stats.aovEur)} sub="Revenue ÷ paid orders" />
-        <StatTile label="Pending orders" value={stats.pending} sub="Awaiting processing" href="/admin/orders" />
+        <StatTile label="To fulfil" value={stats.pending} sub="Paid, not shipped yet" href="/admin/orders" />
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatTile
+          label="Unpaid checkouts"
+          value={stats.unpaidCount}
+          sub={stats.unpaidCount ? `${formatPrice(stats.unpaidValueEur)} not paid · reminders sent automatically` : "Not counted as orders"}
+          href="/admin/orders?view=unpaid"
+        />
         <StatTile label="Products" value={products} href="/admin/products" />
         <StatTile label="Units sold" value={stats.unitsSold} sub="From paid orders" />
         <StatTile label="Low stock (≤12)" value={lowStock} sub="Running low" href="/admin/inventory" />
@@ -128,7 +134,7 @@ export default async function OverviewPage() {
       {/* Glance row: this week, the last 30 days, and the status mix. */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Panel title="This week">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">{last7Orders} orders placed</p>
+          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">{last7Orders} paid orders</p>
           <WeekBars data={weekBars} />
         </Panel>
         <Panel title="Last 30 days">

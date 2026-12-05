@@ -26,7 +26,6 @@
       "collections": "Camisetas",
       "windbreakers": "Cortavientos"
     },
-    "theme": "Tema",
     "admin": "Admin"
   },
   "selector": {
@@ -295,7 +294,7 @@
       },
       "shipping": {
         "q": "¿Cuáles son las opciones de envío?",
-        "a": "Las opciones y los costes de envío se muestran en el pago según tu destino. Las tarifas y los plazos concretos aparecen cuando la integración con el transportista esté conectada."
+        "a": "Enviamos a todo el mundo. El envío Estándar cuesta €4,90 y el Express (prioritario, enviado el mismo día hábil) €7,90 — gratis en pedidos de más de €90. La entrega suele tardar de 2 a 4 semanas según tu ubicación y todos los pedidos incluyen seguimiento. Fuera de la UE, la aduana de tu país puede cobrar aranceles o impuestos de importación en la entrega; no están incluidos en el precio."
       },
       "exchanges": {
         "q": "¿Puedo cambiar un artículo?",
@@ -396,7 +395,10 @@
     "loadingCard": "Cargando el campo seguro de la tarjeta…",
     "useMethodButton": "Usa el botón de arriba para completar el pago.",
     "acceptedCards": "Aceptamos",
-    "free": "Gratis"
+    "free": "Gratis",
+    "walletUnavailableApple": "Apple Pay aún no está listo en este dispositivo. Usa Safari y comprueba que tienes una tarjeta en Apple Wallet — o paga con tarjeta, solo lleva un momento.",
+    "walletUnavailableGoogle": "Google Pay aún no está configurado en este navegador. Usa Chrome y añade una tarjeta a Google Wallet — o paga con tarjeta, solo lleva un momento.",
+    "payByCardInstead": "Pagar con tarjeta"
   },
   "track": {
     "eyebrow": "Pedidos",
@@ -509,7 +511,9 @@
       "emailExists": "Ya existe una cuenta con este correo.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
-    "marketingOptIn": "Quiero recibir correos sobre novedades y ofertas (opcional)."
+    "marketingOptIn": "Quiero recibir correos sobre novedades y ofertas (opcional).",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
   },
   "recent": {
     "eyebrow": "De la tienda",
@@ -698,11 +702,14 @@
       "body": "Según nuestros registros, tu pedido ha sido entregado. Esperamos que te encante. Si algo no está bien, responde a este correo."
     },
     "abandoned": {
-      "subject": "No terminaste tu pedido",
-      "heading": "¿Aún lo estás pensando?",
-      "body": "Tu pedido {order} no se completó y no se cobró nada. Los artículos de abajo pueden seguir en tu bolsa — puedes terminar la compra cuando quieras.",
-      "cta": "Volver al pago",
-      "offer": "Un pequeño empujón para terminar — el código de arriba es para ti."
+      "subject": "Tu pedido {order} aún no está pagado",
+      "subject2": "¿Aún lo quieres? Tu pedido {order} te espera",
+      "subject3": "El envío corre de nuestra cuenta — termina tu pedido {order}",
+      "heading": "Casi tuyo",
+      "body": "Tu pedido {order} quedó guardado, pero el pago no se completó, así que no se ha cobrado nada. Pulsa el botón de abajo para pagar de forma segura y nosotros nos encargamos del resto.",
+      "bodyFreeShipping": "Hemos quitado el envío de tu pedido {order} — el nuevo total es {total}. Aún no se ha cobrado nada; pulsa el botón de abajo para pagar de forma segura.",
+      "alreadyPaid": "¿Ya has pagado? Entonces puedes ignorar este email.",
+      "cta": "Completar pago"
     },
     "review": {
       "subject": "¿Qué tal tu pedido {order}?",
@@ -835,5 +842,12 @@
     "essential": "Solo esenciales",
     "accept": "Aceptar",
     "label": "Cookies"
+  },
+  "currency": {
+    "label": "Moneda",
+    "auto": "Automática",
+    "euroOnly": "Solo EUR",
+    "approxTitle": "Valor aproximado — se cobra en euros",
+    "chargedInEur": "Se cobra en euros (EUR). El importe en {currency} es una estimación — tu banco fija el tipo de cambio final y puede añadir comisiones."
   }
 }

@@ -26,7 +26,6 @@
       "collections": "Jerseys",
       "windbreakers": "Windbreakers"
     },
-    "theme": "Theme",
     "admin": "Admin"
   },
   "selector": {
@@ -295,7 +294,7 @@
       },
       "shipping": {
         "q": "What are the shipping options?",
-        "a": "Shipping options and costs are shown at checkout based on your destination. Specific rates and delivery times appear once carrier integration is connected."
+        "a": "We ship worldwide. Standard shipping is €4.90 and Express (priority, dispatched the same business day) is €7.90 — free on orders over €90. Delivery usually takes 2 to 4 weeks depending on your location, and every order includes tracking. Outside the EU, your country's customs may charge import duties or taxes on delivery; these aren't included in the price."
       },
       "exchanges": {
         "q": "Can I exchange an item?",
@@ -396,7 +395,10 @@
     "loadingCard": "Loading secure card field…",
     "useMethodButton": "Use the button above to complete the payment.",
     "acceptedCards": "We accept",
-    "free": "Free"
+    "free": "Free",
+    "walletUnavailableApple": "Apple Pay isn't ready on this device yet. Use Safari and make sure there's a card in Apple Wallet — or pay by card, it only takes a moment.",
+    "walletUnavailableGoogle": "Google Pay isn't set up in this browser yet. Use Chrome and add a card to Google Wallet — or pay by card, it only takes a moment.",
+    "payByCardInstead": "Pay by card instead"
   },
   "track": {
     "eyebrow": "Orders",
@@ -509,7 +511,9 @@
       "emailExists": "An account with this email already exists.",
       "generic": "Something went wrong. Please try again."
     },
-    "marketingOptIn": "Email me about new drops and offers (optional)."
+    "marketingOptIn": "Email me about new drops and offers (optional).",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "recent": {
     "eyebrow": "From the shop",
@@ -698,11 +702,14 @@
       "body": "Our records show your order has been delivered. We hope you love it. If anything is not right, just reply to this email."
     },
     "abandoned": {
-      "subject": "You did not finish your order",
-      "heading": "Still thinking it over?",
-      "body": "Your order {order} was not completed and nothing was charged. The items below may still be in your bag — you can finish checking out any time.",
-      "cta": "Return to checkout",
-      "offer": "Here's a little something to finish your order — the code above is yours."
+      "subject": "Your order {order} isn't paid yet",
+      "subject2": "Still want it? Your order {order} is waiting",
+      "subject3": "Shipping's on us — finish your order {order}",
+      "heading": "Almost yours",
+      "body": "Your order {order} was saved, but the payment wasn't completed — so nothing was charged. Tap the button below to pay securely and we'll get it ready.",
+      "bodyFreeShipping": "We've taken shipping off your order {order} — your new total is {total}. Nothing has been charged yet; tap the button below to pay securely.",
+      "alreadyPaid": "Already paid? Then you can ignore this email.",
+      "cta": "Complete payment"
     },
     "review": {
       "subject": "How is your order {order}?",
@@ -835,5 +842,12 @@
     "essential": "Essential only",
     "accept": "Accept",
     "label": "Cookies"
+  },
+  "currency": {
+    "label": "Currency",
+    "auto": "Auto",
+    "euroOnly": "EUR only",
+    "approxTitle": "Approximate value — you're charged in euros",
+    "chargedInEur": "You're charged in euros (EUR). The {currency} amount is an estimate — your bank sets the final exchange rate and may add fees."
   }
 }
