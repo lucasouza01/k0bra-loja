@@ -11,7 +11,7 @@ import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { useCart } from "@/cart/useCart";
 import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice, removeLine } from "@/cart/store";
-import { shippingCentsFor, formatCents } from "@/data/catalog";
+import { shippingCentsFor, formatCents, promoFreeShipping } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
 import { ApproxPrice, ChargedInEurNote } from "@/components/currency/CurrencyProvider";
@@ -141,7 +141,9 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
 
   const subtotal = cartSubtotal(state);
   const discount = cartDiscount(state);
-  const shipping = shippingCentsFor(delivery, subtotal, !!promo?.freeShipping) / 100; // euros
+  const itemsInBag = lines.reduce((n, l) => n + l.quantity, 0);
+  const promoShipFree = promoFreeShipping(promo, subtotal, itemsInBag);
+  const shipping = shippingCentsFor(delivery, subtotal, promoShipFree) / 100; // euros
   const total = cartTotal(state) + shipping; // subtotal − discount + shipping
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const missing = FIELDS.filter((f) => !form[f].trim());
@@ -533,7 +535,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               </div>
             </section>
 
-            <DeliverySection delivery={delivery} setDelivery={setDelivery} t={t} subtotal={subtotal} freeShipping={!!promo?.freeShipping} />
+            <DeliverySection delivery={delivery} setDelivery={setDelivery} t={t} subtotal={subtotal} freeShipping={promoShipFree} />
 
             <div className="border-t border-line pt-6">
               <PromoForm compact />

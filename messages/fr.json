@@ -565,7 +565,9 @@
     "copy": "Copier",
     "copied": "Copié",
     "applyNote": "À appliquer au paiement",
-    "shopNow": "Acheter"
+    "shopNow": "Acheter",
+    "addMoreForShipping": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer la livraison offerte",
+    "addMoreForDiscount": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer ce code"
   },
   "reviews": {
     "eyebrow": "Ce que disent les clients",
@@ -849,5 +851,39 @@
     "euroOnly": "EUR uniquement",
     "approxTitle": "Valeur approximative — vous êtes débité en euros",
     "chargedInEur": "Vous êtes débité en euros (EUR). Le montant en {currency} est une estimation — votre banque fixe le taux de change final et peut ajouter des frais."
+  },
+  "scratch": {
+    "eyebrow": "Offre exclusive",
+    "title": "Grattez & découvrez",
+    "subtitle": "Grattez la carte pour découvrir votre offre.",
+    "scratchHere": "GRATTEZ ICI",
+    "hint": "Grattez avec le doigt ou la souris —",
+    "revealNoScratch": "ou touchez pour révéler",
+    "unlocked": "Vous avez débloqué",
+    "freeShipping": "Livraison offerte",
+    "percentOff": "{value} % de réduction",
+    "flatOff": "{value} € de réduction",
+    "minItems": "dès {count} articles achetés",
+    "minSubtotal": "dès {amount} € d’achat",
+    "plusFreeShipping": "+ livraison offerte",
+    "continue": "Continuer",
+    "congrats": "Bravo !",
+    "emailTitle": "Vous avez débloqué : {offer} !",
+    "emailText": "Entrez votre e-mail pour voir votre code.",
+    "emailPlaceholder": "vous@email.com",
+    "consent": "Je veux recevoir les nouveautés et offres par e-mail. Désinscription possible à tout moment. (facultatif)",
+    "privacy": "Politique de confidentialité",
+    "submit": "Voir mon code",
+    "submitting": "Enregistrement…",
+    "errorEmail": "Saisissez un e-mail valide.",
+    "errorUnavailable": "Cette offre n’est pas disponible pour le moment.",
+    "codeEyebrow": "Votre code",
+    "copy": "Copier",
+    "copied": "Copié",
+    "codeNote": "Utilisez-le au paiement — ou ajoutez-le à votre panier maintenant.",
+    "codeNoteWithCondition": "Valable {condition}. Utilisez-le au paiement — ou ajoutez-le à votre panier maintenant.",
+    "apply": "Ajouter à mon panier",
+    "applied": "Ajouté au panier ✓",
+    "close": "Fermer"
   }
 }

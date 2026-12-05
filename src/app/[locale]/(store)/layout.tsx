@@ -14,12 +14,19 @@ import { after } from "next/server";
 import { runPaymentRemindersIfDue } from "@/lib/automations";
 import { getDisplayCurrency } from "@/lib/currency-rates";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
+import { ScratchPopup } from "@/components/marketing/ScratchPopup";
+import { getScratchOffer } from "@/lib/scratch";
 
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("a11y");
   // Show the Admin link in the nav only when an admin is signed in.
-  const [isAdmin, settings, fx] = await Promise.all([getSession().then(Boolean), getSettings(), getDisplayCurrency()]);
+  const [isAdmin, settings, fx, scratch] = await Promise.all([
+    getSession().then(Boolean),
+    getSettings(),
+    getDisplayCurrency(),
+    getScratchOffer(),
+  ]);
   // After the page is sent: send any due payment reminders for unpaid orders
   // (throttled to once per ~10 min across instances; never delays the page).
   after(runPaymentRemindersIfDue);
@@ -45,6 +52,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <RefCapture />
       <Pixels />
       <CookieBanner />
+      {scratch && <ScratchPopup offer={scratch} />}
     </CurrencyProvider>
   );
 }

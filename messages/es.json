@@ -565,7 +565,9 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "applyNote": "Aplícalo en el pago",
-    "shopNow": "Comprar ahora"
+    "shopNow": "Comprar ahora",
+    "addMoreForShipping": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear el envío gratis",
+    "addMoreForDiscount": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear este código"
   },
   "reviews": {
     "eyebrow": "Lo que dicen los clientes",
@@ -849,5 +851,39 @@
     "euroOnly": "Solo EUR",
     "approxTitle": "Valor aproximado — se cobra en euros",
     "chargedInEur": "Se cobra en euros (EUR). El importe en {currency} es una estimación — tu banco fija el tipo de cambio final y puede añadir comisiones."
+  },
+  "scratch": {
+    "eyebrow": "Oferta exclusiva",
+    "title": "Rasca y descubre",
+    "subtitle": "Rasca la tarjeta para descubrir tu oferta.",
+    "scratchHere": "RASCA AQUÍ",
+    "hint": "Rasca con el dedo o el ratón —",
+    "revealNoScratch": "o toca para revelar",
+    "unlocked": "Has desbloqueado",
+    "freeShipping": "Envío gratis",
+    "percentOff": "{value}% de descuento",
+    "flatOff": "€{value} de descuento",
+    "minItems": "al comprar {count} o más prendas",
+    "minSubtotal": "en pedidos desde €{amount}",
+    "plusFreeShipping": "+ envío gratis",
+    "continue": "Continuar",
+    "congrats": "¡Genial!",
+    "emailTitle": "¡Has desbloqueado {offer}!",
+    "emailText": "Déjanos tu email para ver tu código.",
+    "emailPlaceholder": "tu@email.com",
+    "consent": "Quiero recibir novedades y ofertas por email. Puedo darme de baja cuando quiera. (opcional)",
+    "privacy": "Política de privacidad",
+    "submit": "Ver mi código",
+    "submitting": "Guardando…",
+    "errorEmail": "Escribe un email válido.",
+    "errorUnavailable": "Esta oferta no está disponible ahora mismo.",
+    "codeEyebrow": "Tu código",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "codeNote": "Úsalo en el checkout — o añádelo ya a tu bolsa.",
+    "codeNoteWithCondition": "Válido {condition}. Úsalo en el checkout — o añádelo ya a tu bolsa.",
+    "apply": "Añadir a mi bolsa",
+    "applied": "Añadido a tu bolsa ✓",
+    "close": "Cerrar"
   }
 }

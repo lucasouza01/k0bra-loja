@@ -71,6 +71,7 @@ model Discount {
   minSubtotalEur Int? // optional minimum cart subtotal (€) for the code to apply
   maxUses        Int? // optional total-use cap across all orders
   usedCount      Int       @default(0) // times redeemed on a placed order
+  minItems       Int? // optional minimum number of items in the bag (e.g. 2 for "buy 2 → free shipping")
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }
@@ -325,4 +326,21 @@ model ReplyTemplate {
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// An email captured by the storefront scratch-card popup (or another source).
+/// `marketingOptIn` is the explicit consent checkbox — marketing email only when
+/// true; the code shown on screen never depends on it.
+model Lead {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  source         String   @default("scratch")
+  code           String? // the code it unlocked
+  marketingOptIn Boolean  @default(false)
+  locale         String   @default("en")
+  country        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([createdAt])
 }

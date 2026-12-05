@@ -4,7 +4,8 @@ import { listCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
-import { updateMediaAction, updatePromoAction, updateHomeMediaAction } from "./actions";
+import { updateMediaAction, updatePromoAction, updateHomeMediaAction, updateScratchAction } from "./actions";
+import { DEFAULT_SCRATCH_CODE, listLeads } from "@/lib/scratch";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Storefront" };
@@ -16,13 +17,17 @@ export default async function StorefrontPage({
 }) {
   const mod = moduleBySlug("storefront")!;
   const { ok } = await searchParams;
-  const [categories, settings] = await Promise.all([listCategories(), getSettings()]);
+  const [categories, settings, leads] = await Promise.all([
+    listCategories(),
+    getSettings(),
+    listLeads(200).catch(() => ({ rows: [], total: 0, optedIn: 0 })),
+  ]);
 
   return (
     <>
       <PageHeader module={mod} />
 
-      {(ok === "media" || ok === "promo" || ok === "homemedia") && (
+      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch") && (
         <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>
       )}
 
@@ -152,6 +157,95 @@ export default async function StorefrontPage({
               Save homepage media
             </button>
           </form>
+        </Panel>
+      </div>
+
+      {/* Scratch-card popup */}
+      <div className="mt-6">
+        <Panel
+          title="Scratch-card popup"
+          right={
+            <a href="/api/admin/leads" download className="font-mono text-[11px] uppercase tracking-[0.1em] text-mute hover:text-ink">
+              Download emails (CSV) →
+            </a>
+          }
+        >
+          <p className="mb-4 max-w-2xl text-[12px] leading-relaxed text-faint">
+            New visitors see a card to scratch → the offer → they leave their email (marketing consent is a separate,
+            unticked box) → they get the code, with &ldquo;Add to my bag&rdquo;. Everyone gets the same offer — it&rsquo;s
+            never presented as luck. Shown once after ~5 s; never on checkout/account. The default code{" "}
+            <span className="font-mono text-ink">{DEFAULT_SCRATCH_CODE}</span> (free shipping with 2+ items) is created
+            automatically; to offer something else, create the code in Discounts and type it here. While this is on,
+            the older &ldquo;Welcome offer popup&rdquo; below stays hidden.
+          </p>
+          <form action={updateScratchAction} className="max-w-md">
+            <label className="flex items-center gap-2.5">
+              <input
+                name="scratchEnabled"
+                type="checkbox"
+                defaultChecked={settings.scratchEnabled !== "off"}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+              <span className="text-[13px] text-ink">Show the scratch-card popup</span>
+            </label>
+            <label className="mt-4 block">
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+                Code it reveals <span className="text-faint">(empty = {DEFAULT_SCRATCH_CODE})</span>
+              </span>
+              <input
+                name="scratchCode"
+                defaultValue={settings.scratchCode ?? ""}
+                maxLength={40}
+                placeholder={DEFAULT_SCRATCH_CODE}
+                className="mt-2 h-11 w-full border border-line-strong bg-card px-3 font-mono text-sm uppercase tracking-[0.1em] text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
+              />
+            </label>
+            <span className="mt-4 block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+              Banner image <span className="text-faint">(optional, top of the popup)</span>
+            </span>
+            <div className="mt-2">
+              <ImageField name="scratchImageUrl" defaultValue={settings.scratchImageUrl ?? ""} />
+            </div>
+            <button
+              type="submit"
+              className="mt-4 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
+            >
+              Save scratch card
+            </button>
+          </form>
+
+          <div className="mt-8 border-t border-line pt-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
+              Emails collected: {leads.total} · agreed to marketing: {leads.optedIn}
+            </p>
+            {leads.rows.length > 0 && (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[520px] text-[13px]">
+                  <thead>
+                    <tr className="border-b border-line text-left font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                      <th className="py-2 pr-3 font-normal">Email</th>
+                      <th className="py-2 pr-3 font-normal">Marketing</th>
+                      <th className="py-2 pr-3 font-normal">Code</th>
+                      <th className="py-2 pr-3 font-normal">Country</th>
+                      <th className="py-2 font-normal">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {leads.rows.slice(0, 25).map((l) => (
+                      <tr key={l.id}>
+                        <td className="py-2 pr-3 text-ink">{l.email}</td>
+                        <td className="py-2 pr-3 text-mute">{l.marketingOptIn ? "Yes" : "No"}</td>
+                        <td className="py-2 pr-3 font-mono text-mute">{l.code ?? "—"}</td>
+                        <td className="py-2 pr-3 text-mute">{l.country ?? "—"}</td>
+                        <td className="py-2 font-mono text-[11px] text-faint">{new Date(l.createdAt).toISOString().slice(0, 10)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {leads.total > 25 && <p className="mt-2 text-[12px] text-faint">Showing the latest 25 — download the CSV for all.</p>}
+              </div>
+            )}
+          </div>
         </Panel>
       </div>
 

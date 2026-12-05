@@ -37,6 +37,7 @@ export async function createDiscountAction(formData: FormData) {
       endsAt: endsAt && !Number.isNaN(endsAt.getTime()) ? endsAt : null,
       minSubtotalEur,
       maxUses,
+      minItems: num("minItems"),
     });
   } catch (e) {
     // Duplicate code (unique constraint) → report it rather than crashing.
@@ -77,6 +78,7 @@ export async function updateDiscountAction(id: string, formData: FormData) {
       endsAt: endsAt && !Number.isNaN(endsAt.getTime()) ? endsAt : null,
       minSubtotalEur: num("minSubtotalEur"),
       maxUses: num("maxUses"),
+      minItems: num("minItems"),
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") redirect(`${back}&error=duplicate`);

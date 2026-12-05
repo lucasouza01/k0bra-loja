@@ -36,7 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Hero imageUrl={heroImageUrl} mobileImageUrl={heroImageMobileUrl} badge={heroBadge} />
 
       <PromoPopup
-        title={settings.promoPopupTitle ?? null}
+        title={settings.scratchEnabled === "off" ? (settings.promoPopupTitle ?? null) : null}
         text={settings.promoPopupText ?? null}
         code={settings.promoPopupCode ?? null}
         imageUrl={settings.promoPopupImageUrl ?? null}

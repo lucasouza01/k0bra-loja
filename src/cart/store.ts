@@ -220,7 +220,12 @@ export function cartSubtotal(state: CartState): number {
 
 /** Euro amount the applied promo takes off the current subtotal (0 when none). */
 export function cartDiscount(state: CartState): number {
-  return discountAmountEur(state.promo, cartSubtotal(state));
+  return discountAmountEur(state.promo, cartSubtotal(state), cartItemCount(state));
+}
+
+/** Items in the bag (total quantity) — for "min. items" promo conditions. */
+export function cartItemCount(state: CartState): number {
+  return state.lines.reduce((n, l) => n + l.quantity, 0);
 }
 
 /** Payable total: subtotal minus any promo discount (never below 0). */

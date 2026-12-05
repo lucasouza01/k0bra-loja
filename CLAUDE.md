@@ -388,6 +388,19 @@ has the creator's permission for.
   uses the same engine. Season years come from `jerseyYear()`, where the year in
   the title wins over the `season` field (some imported jackets carry a wrong
   "25/26" season).
+- **Scratch-card popup** (`ScratchPopup`, store layout; `src/lib/scratch.ts`):
+  scratch a canvas (or "tap to reveal" for a11y) → the offer → email + an
+  optional, unticked marketing-consent box → the code with Copy / "Add to my
+  bag". Same offer for everyone — never framed as luck. The code is only sent
+  after the email (`claimScratchAction`), saved as a `Lead` (email unique,
+  consent only ever upgrades). Settings (Admin → Storefront): `scratchEnabled`
+  ("off" hides it; when on, the old `PromoPopup` is hidden), `scratchCode`
+  (default `FREESHIP2`, auto-created: free shipping with **2+ items** via the
+  new `Discount.minItems`), `scratchImageUrl`. Leads list + CSV at
+  `/api/admin/leads`. Shown once after ~5 s, not on checkout/account/partner,
+  not when the bag has a code; closing hides it 7 days. `minItems` is enforced
+  by `promoConditionsMet` / `promoFreeShipping` (catalog.ts) in the bag, the
+  checkout UI and server-side in `placeOrder`.
 - **Approximate local currency**: the store charges in **EUR only**. Outside
   the euro area an indicative "≈ R$ 279" is shown next to euro prices (cards,
   PDP, bag total, checkout total + a "charged in EUR" note). Country from the

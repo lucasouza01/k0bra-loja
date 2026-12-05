@@ -2,6 +2,7 @@ import "server-only";
 import type { Discount } from "@prisma/client";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
+import { bust, TAGS } from "./cache";
 import type { PromoRule, PromoType } from "@/data/catalog";
 
 const TYPES: PromoType[] = ["percentage", "flat"];
@@ -36,6 +37,7 @@ function toRule(d: Discount): PromoRule {
     value: d.value,
     minSubtotalEur: d.minSubtotalEur,
     freeShipping: d.freeShipping,
+    minItems: d.minItems,
   };
 }
 
@@ -97,6 +99,7 @@ export async function createDiscount(input: {
   endsAt?: Date | null;
   minSubtotalEur?: number | null;
   maxUses?: number | null;
+  minItems?: number | null;
 }) {
   await ensureDiscounts();
   const type = (TYPES as string[]).includes(input.type) ? input.type : "percentage";
@@ -106,7 +109,7 @@ export async function createDiscount(input: {
   const minSubtotalEur =
     input.minSubtotalEur != null && input.minSubtotalEur > 0 ? Math.round(input.minSubtotalEur) : null;
   const maxUses = input.maxUses != null && input.maxUses > 0 ? Math.round(input.maxUses) : null;
-  return prisma.discount.create({
+  const res = await prisma.discount.create({
     data: {
       code: normCode(input.code),
       type,
@@ -116,8 +119,11 @@ export async function createDiscount(input: {
       endsAt: input.endsAt ?? null,
       minSubtotalEur,
       maxUses,
+      minItems: input.minItems != null && input.minItems > 1 ? Math.round(input.minItems) : null,
     },
   });
+  bust(TAGS.discounts);
+  return res;
 }
 
 export async function getDiscount(id: string): Promise<Discount | null> {
@@ -150,6 +156,7 @@ export async function updateDiscount(
     endsAt?: Date | null;
     minSubtotalEur?: number | null;
     maxUses?: number | null;
+    minItems?: number | null;
   },
 ) {
   await ensureDiscounts();
@@ -160,7 +167,7 @@ export async function updateDiscount(
   const type = (TYPES as string[]).includes(input.type) ? input.type : "percentage";
   const freeShipping = !!input.freeShipping;
   const value = freeShipping ? Math.max(0, Math.round(input.value)) : Math.max(1, Math.round(input.value));
-  return prisma.discount.update({
+  const res = await prisma.discount.update({
     where: { id },
     data: {
       code,
@@ -171,16 +178,23 @@ export async function updateDiscount(
       endsAt: input.endsAt ?? null,
       minSubtotalEur: input.minSubtotalEur != null && input.minSubtotalEur > 0 ? Math.round(input.minSubtotalEur) : null,
       maxUses: input.maxUses != null && input.maxUses > 0 ? Math.round(input.maxUses) : null,
+      minItems: input.minItems != null && input.minItems > 1 ? Math.round(input.minItems) : null,
     },
   });
+  bust(TAGS.discounts);
+  return res;
 }
 
 export async function setDiscountActive(id: string, active: boolean) {
   await ensureDiscounts();
-  return prisma.discount.update({ where: { id }, data: { active } });
+  const res = await prisma.discount.update({ where: { id }, data: { active } });
+  bust(TAGS.discounts);
+  return res;
 }
 
 export async function deleteDiscount(id: string) {
   await ensureDiscounts();
-  return prisma.discount.delete({ where: { id } });
+  const res = await prisma.discount.delete({ where: { id } });
+  bust(TAGS.discounts);
+  return res;
 }

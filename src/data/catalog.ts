@@ -129,7 +129,22 @@ export type PromoRule = {
   value: number;
   minSubtotalEur?: number | null;
   freeShipping?: boolean | null;
+  /** Minimum items (total quantity) in the bag for the code's benefits to apply. */
+  minItems?: number | null;
 };
+
+/** Does the code's condition hold for this bag (min subtotal + min items)? */
+export function promoConditionsMet(rule: PromoRule | null | undefined, subtotalEur: number, itemCount: number): boolean {
+  if (!rule) return false;
+  if (rule.minSubtotalEur && subtotalEur < rule.minSubtotalEur) return false;
+  if (rule.minItems && itemCount < rule.minItems) return false;
+  return true;
+}
+
+/** Free shipping from a code — only when its conditions are met. */
+export function promoFreeShipping(rule: PromoRule | null | undefined, subtotalEur: number, itemCount: number): boolean {
+  return !!rule?.freeShipping && promoConditionsMet(rule, subtotalEur, itemCount);
+}
 
 /** Shipping fees in CENTS (products are whole euros; shipping can carry cents).
  *  Free automatically over FREE_SHIPPING_OVER euros. The stored Order.shippingEur
@@ -163,10 +178,11 @@ export function formatCents(cents: number): string {
  * can never go negative. Used on both the client (live display) and the server
  * (authoritative re-validation at checkout).
  */
-export function discountAmountEur(rule: PromoRule | null | undefined, subtotalEur: number): number {
+export function discountAmountEur(rule: PromoRule | null | undefined, subtotalEur: number, itemCount?: number): number {
   if (!rule || subtotalEur <= 0) return 0;
   // Minimum-purchase gate: below the threshold the code yields no discount.
   if (rule.minSubtotalEur && subtotalEur < rule.minSubtotalEur) return 0;
+  if (rule.minItems && itemCount != null && itemCount < rule.minItems) return 0;
   const raw = rule.type === "percentage" ? Math.round((subtotalEur * rule.value) / 100) : rule.value;
   return Math.max(0, Math.min(raw, subtotalEur));
 }

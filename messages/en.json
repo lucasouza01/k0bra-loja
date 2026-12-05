@@ -565,7 +565,9 @@
     "copy": "Copy",
     "copied": "Copied",
     "applyNote": "Apply at checkout",
-    "shopNow": "Shop now"
+    "shopNow": "Shop now",
+    "addMoreForShipping": "Add {count, plural, one {# more item} other {# more items}} to unlock free shipping",
+    "addMoreForDiscount": "Add {count, plural, one {# more item} other {# more items}} to unlock this code"
   },
   "reviews": {
     "eyebrow": "What customers say",
@@ -849,5 +851,39 @@
     "euroOnly": "EUR only",
     "approxTitle": "Approximate value — you're charged in euros",
     "chargedInEur": "You're charged in euros (EUR). The {currency} amount is an estimate — your bank sets the final exchange rate and may add fees."
+  },
+  "scratch": {
+    "eyebrow": "Exclusive offer",
+    "title": "Scratch & reveal",
+    "subtitle": "Scratch the card to reveal your offer.",
+    "scratchHere": "SCRATCH HERE",
+    "hint": "Scratch with your finger or mouse —",
+    "revealNoScratch": "or tap to reveal",
+    "unlocked": "You unlocked",
+    "freeShipping": "Free shipping",
+    "percentOff": "{value}% off",
+    "flatOff": "€{value} off",
+    "minItems": "when you buy {count} or more items",
+    "minSubtotal": "on orders from €{amount}",
+    "plusFreeShipping": "+ free shipping",
+    "continue": "Continue",
+    "congrats": "Nice one!",
+    "emailTitle": "You unlocked {offer}!",
+    "emailText": "Enter your email to see your code.",
+    "emailPlaceholder": "you@email.com",
+    "consent": "Email me new drops and offers. I can unsubscribe any time. (optional)",
+    "privacy": "Privacy policy",
+    "submit": "Get my code",
+    "submitting": "Saving…",
+    "errorEmail": "Please enter a valid email.",
+    "errorUnavailable": "This offer isn't available right now.",
+    "codeEyebrow": "Your code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codeNote": "Use it at checkout — or add it to your bag now.",
+    "codeNoteWithCondition": "Valid {condition}. Use it at checkout — or add it to your bag now.",
+    "apply": "Add to my bag",
+    "applied": "Added to your bag ✓",
+    "close": "Close"
   }
 }

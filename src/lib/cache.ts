@@ -14,6 +14,7 @@ export const TAGS = {
   settings: "settings",
   categories: "categories",
   sales: "sales",
+  discounts: "discounts",
 } as const;
 
 export function bust(...tags: string[]): void {

@@ -2,6 +2,7 @@
 
 import {
   discountAmountEur,
+  promoFreeShipping,
   effectivePrice,
   personalizationEur,
   sanitizeShirtName,
@@ -129,10 +130,11 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   // client. An invalid/inactive code is silently ignored (no discount applied).
   const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
   const rule = input.promoCode ? await findActiveDiscount(input.promoCode, subtotal) : null;
-  const discountEur = discountAmountEur(rule, subtotal);
+  const itemCount = items.reduce((n, i) => n + i.quantity, 0);
+  const discountEur = discountAmountEur(rule, subtotal, itemCount);
   // Shipping is authoritative here (in cents) — free over the threshold or with a
   // free-shipping coupon, never trusted from the client.
-  const shippingCents = shippingCentsFor(input.deliveryMethod, subtotal, !!rule?.freeShipping);
+  const shippingCents = shippingCentsFor(input.deliveryMethod, subtotal, promoFreeShipping(rule, subtotal, itemCount));
   const payableCents = Math.max(0, subtotal - discountEur) * 100 + shippingCents;
 
   // Link the order to the signed-in customer (if any) — read from the session
@@ -226,7 +228,7 @@ export async function applyPromoAction(
   code: string,
   subtotalEur?: number,
 ): Promise<
-  | { ok: true; rule: { code: string; type: string; value: number; minSubtotalEur?: number | null; freeShipping?: boolean | null } }
+  | { ok: true; rule: { code: string; type: string; value: number; minSubtotalEur?: number | null; freeShipping?: boolean | null; minItems?: number | null } }
   | { ok: false; reason: PromoReason }
 > {
   const res = await validatePromo(code ?? "", subtotalEur);

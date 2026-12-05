@@ -56,3 +56,15 @@ export async function updatePromoAction(formData: FormData) {
   revalidatePath("/", "layout");
   redirect("/admin/storefront?ok=promo");
 }
+
+export async function updateScratchAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  // Scratch-card popup: on/off, the code it reveals, optional banner image.
+  const scratchEnabled = formData.get("scratchEnabled") === "on" ? "on" : "off";
+  const scratchCode = String(formData.get("scratchCode") ?? "").trim().slice(0, 40).toUpperCase();
+  const scratchImageUrl = String(formData.get("scratchImageUrl") ?? "").trim();
+  await setSettings({ scratchEnabled, scratchCode, scratchImageUrl });
+  revalidatePath("/admin/storefront");
+  revalidatePath("/", "layout");
+  redirect("/admin/storefront?ok=scratch");
+}

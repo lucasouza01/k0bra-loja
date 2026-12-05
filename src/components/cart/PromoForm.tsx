@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useCart } from "@/cart/useCart";
-import { applyPromo, removePromo, cartSubtotal } from "@/cart/store";
+import {
+  applyPromo,
+  removePromo,
+  cartSubtotal,
+  cartItemCount,
+} from "@/cart/store";
 import { applyPromoAction } from "@/app/[locale]/(store)/checkout/actions";
 import type { PromoType } from "@/data/catalog";
 import { cn } from "@/lib/cn";
@@ -20,7 +25,9 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
   const { promo } = state;
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<null | "invalid" | "expired" | "usedUp" | "minSubtotal">(null);
+  const [error, setError] = useState<
+    null | "invalid" | "expired" | "usedUp" | "minSubtotal"
+  >(null);
 
   async function onApply() {
     const value = code.trim();
@@ -36,6 +43,7 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
           value: res.rule.value,
           minSubtotalEur: res.rule.minSubtotalEur ?? null,
           freeShipping: res.rule.freeShipping ?? null,
+          minItems: res.rule.minItems ?? null,
         });
         setCode("");
       } else {
@@ -48,21 +56,42 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  // A code is applied → show it with a Remove action.
+  // A code is applied → show it with a Remove action (+ what's still needed).
   if (promo) {
+    const missingItems = promo.minItems
+      ? Math.max(0, promo.minItems - cartItemCount(state))
+      : 0;
     return (
-      <div className={cn("flex items-center justify-between gap-3 border border-ink bg-cloud px-3 py-2.5", compact && "text-sm")}>
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">{t("applied")}</span>
-          <span className="truncate font-mono text-xs font-semibold text-ink">{promo.code}</span>
-        </span>
-        <button
-          type="button"
-          onClick={removePromo}
-          className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 transition-colors hover:text-ink"
+      <div>
+        <div
+          className={cn(
+            "flex items-center justify-between gap-3 border border-ink bg-cloud px-3 py-2.5",
+            compact && "text-sm",
+          )}
         >
-          {t("remove")}
-        </button>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink">
+              {t("applied")}
+            </span>
+            <span className="truncate font-mono text-xs font-semibold text-ink">
+              {promo.code}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={removePromo}
+            className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 transition-colors hover:text-ink"
+          >
+            {t("remove")}
+          </button>
+        </div>
+        {missingItems > 0 && (
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
+            {promo.freeShipping
+              ? t("addMoreForShipping", { count: missingItems })
+              : t("addMoreForDiscount", { count: missingItems })}
+          </p>
+        )}
       </div>
     );
   }
@@ -97,7 +126,9 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
         </button>
       </div>
       {error && (
-        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t(error)}</p>
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">
+          {t(error)}
+        </p>
       )}
     </div>
   );

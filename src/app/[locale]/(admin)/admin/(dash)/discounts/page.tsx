@@ -29,6 +29,7 @@ function valueLabel(d: DiscountRow): string {
 function conditionsOf(d: DiscountRow): string[] {
   const parts: string[] = [];
   if (d.minSubtotalEur) parts.push(`min €${d.minSubtotalEur}`);
+  if (d.minItems) parts.push(`min ${d.minItems} items`);
   if (d.maxUses != null) parts.push(`${d.usedCount}/${d.maxUses} used`);
   else if (d.usedCount > 0) parts.push(`${d.usedCount} used`);
   if (d.endsAt) parts.push(`ends ${new Date(d.endsAt).toISOString().slice(0, 10)}`);
@@ -134,6 +135,10 @@ export default async function DiscountsPage({
                 </label>
               </div>
               <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Min. items in bag (e.g. 2)</span>
+                <input name="minItems" type="number" min="2" placeholder="none" defaultValue={editing.minItems ?? ""} className={input} />
+              </label>
+              <label className="flex flex-col gap-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Expiry date (empty = never)</span>
                 <input
                   name="endsAt"
@@ -195,6 +200,10 @@ export default async function DiscountsPage({
                 <input name="maxUses" type="number" min="1" placeholder="unlimited" className={input} />
               </label>
             </div>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Min. items in bag (optional, e.g. 2)</span>
+              <input name="minItems" type="number" min="2" placeholder="none" className={input} />
+            </label>
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Expiry date (optional)</span>
               <input name="endsAt" type="date" className={input} />
