@@ -17,7 +17,7 @@ const PINNED = ["", "products", "orders", "customers", "affiliates", "analytics"
 const MORE_GROUPS: { label: string; slugs: string[] }[] = [
   { label: "Catalog", slugs: ["categories", "inventory", "discounts", "storefront", "reviews"] },
   { label: "Operations", slugs: ["shipping", "payments", "support", "logs", "security"] },
-  { label: "Growth", slugs: ["marketing", "automations", "agents"] },
+  { label: "Growth", slugs: ["marketing", "tiktok", "automations", "agents"] },
   { label: "System", slugs: ["api", "code", "settings"] },
 ];
 

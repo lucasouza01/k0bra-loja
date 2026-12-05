@@ -243,6 +243,21 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   "AI" label either way, per the owner). Americas pages are scored lower, not
   excluded.
 
+## TikTok Saver — admin module 23
+
+`/admin/tiktok`: paste a TikTok photo-carousel link (full or `vm.`/`vt.` short
+link, or `?url=`) → every photo in order → **Save all** (phone: share sheet →
+"Save images"; desktop: `.zip` via the dependency-free `src/lib/zip.ts`).
+`src/lib/tiktok.ts` fetches the post page server-side (browsers can't — CORS),
+checks every redirect hop stays on a TikTok host, and deep-searches the page's
+JSON for `imagePost` (so small layout changes don't break it); it prefers JPEG
+renditions. Photos stream through the admin-only proxy
+`/api/admin/tiktok/image`, which accepts TikTok CDN hosts only (no open proxy).
+Video posts are refused with a clear message. TikTok can change its page or
+block server requests at any time — if lookups start failing, the parser
+(`parsePostHtml`) is the place to look. Only repost photos the store owns or
+has the creator's permission for.
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,
