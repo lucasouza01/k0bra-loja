@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baixar carrossel do TikTok</title>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+<style>
+  :root { --bg:#0f0f10; --card:#1a1a1c; --line:#2a2a2e; --fg:#f2f2f2; --mute:#9a9aa0; --accent:#fe2c55; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:28px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.sub { color:var(--mute); margin:0 0 20px; font-size:14px; }
+  .row { display:flex; gap:8px; }
+  input { flex:1; min-width:0; padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); font-size:16px; }
+  button { padding:14px 16px; border-radius:12px; border:0; font-size:15px; font-weight:600; cursor:pointer; background:#2a2a2e; color:var(--fg); white-space:nowrap; }
+  button.primary { background:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  #status { margin:16px 0; color:var(--mute); font-size:14px; min-height:20px; }
+  #status.err { color:#ff6b81; }
+  #result { display:none; }
+  .meta { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+  .meta .t { font-size:14px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .actions button { flex:1; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .item { position:relative; background:var(--card); border-radius:12px; overflow:hidden; aspect-ratio:3/4; }
+  .item img, .item video { width:100%; height:100%; object-fit:cover; display:block; }
+  .item .n { position:absolute; top:6px; left:6px; background:#000a; padding:2px 8px; border-radius:20px; font-size:12px; }
+  .item button { position:absolute; bottom:6px; right:6px; padding:6px 10px; font-size:12px; border-radius:8px; background:#000c; }
+  .note { margin-top:24px; font-size:12px; color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Baixar carrossel do TikTok</h1>
+  <p class="sub">Cole o link de uma postagem (fotos/carrossel ou vídeo) e salve tudo de uma vez.</p>
+
+  <form id="form" class="row">
+    <input id="url" type="url" inputmode="url" placeholder="https://www.tiktok.com/@.../photo/..." autocomplete="off" required>
+    <button type="button" id="paste">Colar</button>
+    <button type="submit" class="primary" id="go">Buscar</button>
+  </form>
+
+  <div id="status"></div>
+
+  <section id="result">
+    <div class="meta"><div class="t" id="title"></div></div>
+    <div class="actions">
+      <button class="primary" id="saveAll">Salvar todas</button>
+      <button id="zipAll">Baixar ZIP</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <p class="note">Use apenas para conteúdo seu ou com permissão do criador. Funciona com links curtos (vm.tiktok.com) e completos.<br>
+  Dica no iPhone: Compartilhar → "Adicionar à Tela de Início" para usar como app.</p>
+</main>
+
+<script>
+const API = "/api/tools/tiktok?url=";
+const FILE = "/api/tools/tiktok/file?u=";
+const $ = (id) => document.getElementById(id);
+let media = [];      // [{url, kind:'image'|'video'}]
+let baseName = "tiktok";
+let blobCache = new Map();
+
+function setStatus(msg, err = false) { $("status").textContent = msg; $("status").className = err ? "err" : ""; }
+
+$("paste").onclick = async () => {
+  try { $("url").value = (await navigator.clipboard.readText()).trim(); $("form").requestSubmit(); }
+  catch { setStatus("Não consegui ler a área de transferência — cole manualmente.", true); }
+};
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const link = $("url").value.trim();
+  if (!/tiktok\.com/i.test(link)) return setStatus("Isso não parece um link do TikTok.", true);
+  $("go").disabled = true; $("result").style.display = "none"; blobCache.clear();
+  setStatus("Buscando postagem…");
+  try {
+    let d;
+    try { d = await (await fetch(API + encodeURIComponent(link))).json(); }
+    catch { throw new Error("sem conexão com o servidor"); }
+    if (d.error === "upstream_unavailable") throw new Error("o serviço de download está fora do ar agora, tente daqui a pouco");
+    if (d.error) throw new Error("postagem não encontrada — confira se o link é de uma postagem pública");
+    baseName = `tiktok_${d.author || "post"}_${d.id || Date.now()}`;
+    if (d.images.length) {
+      media = d.images.map((url) => ({ url, kind: "image" }));
+    } else if (d.video) {
+      media = [{ url: d.video, kind: "video", poster: d.cover }];
+    } else throw new Error("nenhuma mídia encontrada nesse link");
+    render(d);
+    const n = media.length;
+    setStatus(media[0].kind === "image" ? `${n} imagem${n > 1 ? "ns" : ""} encontrada${n > 1 ? "s" : ""}.` : "Vídeo encontrado.");
+  } catch (err) {
+    setStatus("Erro: " + err.message + ".", true);
+  } finally { $("go").disabled = false; }
+};
+
+function render(d) {
+  $("title").textContent = (d.author ? "@" + d.author + " — " : "") + (d.title || "");
+  $("saveAll").textContent = media.length > 1 ? `Salvar todas (${media.length})` : "Salvar";
+  $("zipAll").style.display = media.length > 1 ? "" : "none";
+  const grid = $("grid"); grid.innerHTML = "";
+  media.forEach((m, i) => {
+    const el = document.createElement("div"); el.className = "item";
+    el.innerHTML = m.kind === "image"
+      ? `<img src="${m.url}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=FILE+encodeURIComponent(this.src)" alt="Imagem ${i + 1}">`
+      : `<video src="${m.url}" poster="${m.poster || ""}" controls playsinline referrerpolicy="no-referrer"></video>`;
+    el.insertAdjacentHTML("beforeend", `<span class="n">${i + 1}</span><button>Baixar</button>`);
+    el.querySelector("button").onclick = () => downloadOne(i);
+    grid.appendChild(el);
+  });
+  $("result").style.display = "block";
+}
+
+async function getBlob(i) {
+  if (blobCache.has(i)) return blobCache.get(i);
+  const r = await fetch(FILE + encodeURIComponent(media[i].url));
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const b = await r.blob(); blobCache.set(i, b); return b;
+}
+function extOf(blob, kind) {
+  const t = blob.type || "";
+  if (t.includes("png")) return "png"; if (t.includes("webp")) return "webp";
+  if (t.includes("heic")) return "heic"; if (t.includes("mp4") || kind === "video") return "mp4";
+  return "jpg";
+}
+function fileName(i, blob) { return `${baseName}_${String(i + 1).padStart(2, "0")}.${extOf(blob, media[i].kind)}`; }
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+async function downloadOne(i) {
+  try { const b = await getBlob(i); saveBlob(b, fileName(i, b)); }
+  catch { window.open(media[i].url, "_blank"); } // fallback: abre a imagem para salvar manualmente
+}
+
+async function fetchAll() {
+  const files = [];
+  for (let i = 0; i < media.length; i++) {
+    setStatus(`Preparando ${i + 1}/${media.length}…`);
+    const b = await getBlob(i);
+    files.push(new File([b], fileName(i, b), { type: b.type || (media[i].kind === "video" ? "video/mp4" : "image/jpeg") }));
+  }
+  return files;
+}
+
+// "Salvar todas": no celular abre o menu de compartilhar (→ "Salvar imagens" na galeria);
+// no computador baixa os arquivos um por um.
+$("saveAll").onclick = async () => {
+  $("saveAll").disabled = true;
+  try {
+    const files = await fetchAll();
+    if (navigator.canShare && navigator.canShare({ files })) {
+      setStatus("Escolha \"Salvar imagens\" / \"Salvar na galeria\".");
+      await navigator.share({ files });
+    } else {
+      for (const f of files) { saveBlob(f, f.name); await new Promise((r) => setTimeout(r, 350)); }
+      setStatus(`${files.length} arquivo(s) baixado(s).`);
+    }
+  } catch (err) {
+    if (err.name === "AbortError") setStatus("Cancelado.");
+    else setStatus("Não deu para baixar direto (" + err.message + "). Use \"Baixar\" em cada imagem ou segure a imagem e salve.", true);
+  } finally { $("saveAll").disabled = false; }
+};
+
+$("zipAll").onclick = async () => {
+  if (!window.JSZip) return setStatus("ZIP indisponível (sem internet para carregar o JSZip).", true);
+  $("zipAll").disabled = true;
+  try {
+    const files = await fetchAll();
+    const zip = new JSZip(); files.forEach((f) => zip.file(f.name, f));
+    setStatus("Compactando…");
+    saveBlob(await zip.generateAsync({ type: "blob" }), baseName + ".zip");
+    setStatus("ZIP baixado.");
+  } catch (err) { setStatus("Erro ao gerar ZIP: " + err.message, true); }
+  finally { $("zipAll").disabled = false; }
+};
+
+// Permite abrir já com o link: tiktok-carrossel.html?url=https://vm.tiktok.com/...
+const pre = new URLSearchParams(location.search).get("url");
+if (pre) { $("url").value = pre; $("form").requestSubmit(); }
+</script>
+</body>
+</html>

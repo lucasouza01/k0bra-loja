@@ -257,6 +257,14 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   "AI" label either way, per the owner). Americas pages are scored lower, not
   excluded.
 
+## Owner tools (not storefront)
+
+- **TikTok carousel saver** at `/tools/tiktok.html` (static file in `public/tools`,
+  unlisted, `noindex`, robots-disallowed): paste a TikTok link → all photos of a
+  carousel (or the video) → "Salvar todas" (share sheet on phones) / ZIP. Lookup
+  runs server-side via `/api/tools/tiktok` (tikwm.com), media streams through
+  `/api/tools/tiktok/file` (TikTok CDN hosts only — never an open proxy).
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,
