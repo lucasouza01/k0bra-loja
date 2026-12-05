@@ -58,10 +58,10 @@ body {
 }
 
 /*
- * Store light/dark theme. The core tokens flip for dark mode — `ink` (primary
- * text + solid buttons) becomes light, surfaces go dark. A no-flash head script
- * sets data-theme to "light"/"dark" (defaulting to the OS preference) before
- * paint. Admin keeps its own palette via the `.admin` scope, unaffected.
+ * The storefront is DARK ONLY: <html data-theme="dark"> is set in the root
+ * layout (no toggle, no script, no OS-preference switch). These tokens flip the
+ * light defaults above — `ink` (primary text + solid buttons) becomes light,
+ * surfaces go dark. Admin keeps its own palette via the `.admin` scope.
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -80,30 +80,10 @@ body {
   --color-line-strong: #4b4b45;
   --color-line-dark: #c9c9c3;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --color-paper: #000000;
-    --color-card: #0a0a0a;
-    --color-cloud: #121212;
-    --color-cloud-2: #1a1a1a;
-    --color-ink: #f2f1ec;
-    --color-ink-2: #dddcd6;
-    --color-fg: #f2f1ec;
-    --color-mute: #a9a89f;
-    --color-faint: #86857c;
-    --color-on-ink: #141414;
-    --color-on-ink-mute: #4c4c47;
-    --color-line: #2e2e2a;
-    --color-line-strong: #4b4b45;
-    --color-line-dark: #c9c9c3;
-  }
-}
-
 /*
- * Intentionally-dark sections (footer, announcement bar, editorial bands, the
- * hero) stay dark in BOTH themes: pin the tokens to the light-mode palette for
- * the whole subtree, so a band always renders as a dark surface with light text.
+ * Bands (footer, announcement bar, editorial bands, the hero) pin the tokens to
+ * the light-mode palette for their subtree, so a band renders as a charcoal
+ * surface with light text (as designed).
  */
 .band {
   color-scheme: light;
@@ -121,17 +101,6 @@ body {
   --color-line: #e2e0d8;
   --color-line-strong: #141414;
   --color-line-dark: #343431;
-}
-
-/* Theme-toggle icon: show the sun in light mode, the moon in dark mode. */
-.theme-icon-dark {
-  display: none;
-}
-:root[data-theme="dark"] .theme-icon-light {
-  display: none;
-}
-:root[data-theme="dark"] .theme-icon-dark {
-  display: inline-flex;
 }
 
 /* Heavy grotesque, uppercase display headlines. */

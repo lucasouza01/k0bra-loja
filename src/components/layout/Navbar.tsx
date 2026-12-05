@@ -8,7 +8,6 @@ import { NAV_LINKS } from "@/lib/nav";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "./Wordmark";
 import { MobileMenu } from "./MobileMenu";
-import { ThemeToggle } from "./ThemeToggle";
 import { SearchBox } from "./SearchBox";
 import { SearchIcon, UserIcon, CartIcon, MenuIcon, CloseIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
@@ -89,7 +88,6 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
                 {t("admin")}
               </Link>
             )}
-            <ThemeToggle className={iconBtn} />
             <button
               type="button"
               aria-label={t("search")}

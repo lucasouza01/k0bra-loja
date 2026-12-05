@@ -53,19 +53,10 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      data-theme="dark"
       suppressHydrationWarning
       className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${handwriting.variable} ${propaganda.variable} ${engravier.variable} ${universalSerif.variable}`}
     >
-      <head>
-        {/* Set the theme before paint (no flash): stored choice, else the brand
-            default (dark / cinematic). Customers can still switch to light. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var t=localStorage.getItem('k0bra.theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();",
-          }}
-        />
-      </head>
       <body className="flex min-h-dvh flex-col bg-paper text-fg">
         <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
