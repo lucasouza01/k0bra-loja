@@ -272,6 +272,28 @@ block server requests at any time — if lookups start failing, the parser
 (`parsePostHtml`) is the place to look. Only repost photos the store owns or
 has the creator's permission for.
 
+## TikTok Scheduler — admin module 24
+
+`/admin/tiktok-schedule` (`src/lib/tiktok-post.ts`): connect the store's TikTok
+account once (Login Kit → `/api/tiktok/connect` → `/api/tiktok/callback`,
+state cookie; tokens AES-GCM encrypted at rest with a key from AUTH_SECRET,
+auto-refreshed), upload a video **browser → Vercel Blob** (client upload via
+`/api/admin/tiktok/video-upload`, admin-only token, ≤500 MB; needs a Blob
+store), caption, privacy, interactions, commercial disclosure, date/time →
+`TikTokPost` (SCHEDULED → UPLOADING → PROCESSING → PUBLISHED | FAILED;
+CANCELLED). Publishing = Content Posting API **Direct Post with FILE_UPLOAD**
+(server streams the Blob to TikTok in chunks: ≤64 MB one chunk, else 10 MB),
+then polls `status/fetch`. `creator_info` is re-read before every post. The
+form follows TikTok's UX rules (account shown, no default privacy,
+interactions off by default/locked, disclosure, music-usage consent). The
+queue runs via `after(runTikTokIfDue)` in the admin + store layouts (≤1/min,
+`job.tiktok.lastRun` lock) and `/api/cron/tiktok?key=<CRON_SECRET>` for an
+external 5-min scheduler (cron-job.org). Env `TIKTOK_CLIENT_KEY` /
+`TIKTOK_CLIENT_SECRET` (Sandbox keys until approved — unaudited apps can only
+post SELF_ONLY). Redirect URI `https://www.k0bra.store/api/tiktok/callback`;
+URL-prefix verification file at `public/tiktokagyU2gf4d6BQz3q2QCgPY0lnwHPt3aHf.txt`
+(keep it).
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,

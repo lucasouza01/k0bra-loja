@@ -1,0 +1,402 @@
+import "server-only";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+import { prisma } from "./prisma";
+import { ensureSchema } from "./db-bootstrap";
+import { siteUrl } from "./email/provider";
+
+/**
+ * TikTok Scheduler — the store owner connects the store's TikTok account
+ * (Login Kit) and schedules videos that the server publishes at the chosen
+ * time with the Content Posting API (Direct Post, FILE_UPLOAD).
+ *
+ * Env: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET (from developers.tiktok.com —
+ * Sandbox keys until the app is approved; unaudited apps can only post with
+ * privacy SELF_ONLY). Tokens are AES-GCM encrypted at rest (key from
+ * AUTH_SECRET). Nothing is ever posted without the owner scheduling it.
+ */
+
+const API = "https://open.tiktokapis.com";
+export const TIKTOK_SCOPES = ["user.info.basic", "video.upload", "video.publish"];
+
+export function tiktokConfigured(): boolean {
+  return !!process.env.TIKTOK_CLIENT_KEY && !!process.env.TIKTOK_CLIENT_SECRET;
+}
+
+export function tiktokRedirectUri(): string {
+  return `${siteUrl() || "https://www.k0bra.store"}/api/tiktok/callback`;
+}
+
+// ------------------------------------------------------------ token crypto
+
+function key(): Buffer {
+  return createHash("sha256").update(`${process.env.AUTH_SECRET || "dev-secret"}:tiktok-tokens`).digest();
+}
+function seal(plain: string): string {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", key(), iv);
+  const enc = Buffer.concat([c.update(plain, "utf8"), c.final()]);
+  return [iv, c.getAuthTag(), enc].map((b) => b.toString("base64url")).join(".");
+}
+function unseal(sealed: string): string {
+  const [iv, tag, enc] = sealed.split(".").map((p) => Buffer.from(p, "base64url"));
+  const d = createDecipheriv("aes-256-gcm", key(), iv);
+  d.setAuthTag(tag);
+  return Buffer.concat([d.update(enc), d.final()]).toString("utf8");
+}
+
+// ------------------------------------------------------------ HTTP helpers
+
+type TikTokError = { code?: string; message?: string; log_id?: string };
+
+async function apiJson<T>(path: string, token: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body === undefined ? {} : { "Content-Type": "application/json; charset=UTF-8" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => ({}))) as { data?: T; error?: TikTokError };
+  if (!res.ok || (json.error?.code && json.error.code !== "ok")) {
+    throw new Error(`TikTok ${json.error?.code ?? res.status}: ${json.error?.message ?? res.statusText}`);
+  }
+  return json.data as T;
+}
+
+async function tokenRequest(params: Record<string, string>) {
+  const res = await fetch(`${API}/v2/oauth/token/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-cache" },
+    body: new URLSearchParams({
+      client_key: process.env.TIKTOK_CLIENT_KEY ?? "",
+      client_secret: process.env.TIKTOK_CLIENT_SECRET ?? "",
+      ...params,
+    }),
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => ({}))) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    refresh_expires_in?: number;
+    open_id?: string;
+    scope?: string;
+    error?: string;
+    error_description?: string;
+  };
+  if (!res.ok || !json.access_token) {
+    throw new Error(`TikTok token: ${json.error ?? res.status} ${json.error_description ?? ""}`.trim());
+  }
+  return json as Required<Pick<typeof json, "access_token" | "refresh_token" | "expires_in" | "refresh_expires_in" | "open_id">> & {
+    scope?: string;
+  };
+}
+
+// ------------------------------------------------------------ OAuth
+
+export function authorizeUrl(state: string): string {
+  const q = new URLSearchParams({
+    client_key: process.env.TIKTOK_CLIENT_KEY ?? "",
+    scope: TIKTOK_SCOPES.join(","),
+    response_type: "code",
+    redirect_uri: tiktokRedirectUri(),
+    state,
+  });
+  return `https://www.tiktok.com/v2/auth/authorize/?${q.toString()}`;
+}
+
+/** Exchange the OAuth code, read the profile and store (replace) the account. */
+export async function connectAccount(code: string) {
+  await ensureSchema();
+  const t = await tokenRequest({ code, grant_type: "authorization_code", redirect_uri: tiktokRedirectUri() });
+  let displayName = "";
+  let avatarUrl: string | null = null;
+  try {
+    const info = await apiJson<{ user?: { display_name?: string; avatar_url?: string } }>(
+      "/v2/user/info/?fields=open_id,avatar_url,display_name",
+      t.access_token,
+    );
+    displayName = info.user?.display_name ?? "";
+    avatarUrl = info.user?.avatar_url ?? null;
+  } catch {
+    /* profile is cosmetic */
+  }
+  const now = Date.now();
+  const data = {
+    displayName,
+    avatarUrl,
+    accessToken: seal(t.access_token),
+    refreshToken: seal(t.refresh_token),
+    accessExpiresAt: new Date(now + t.expires_in * 1000),
+    refreshExpiresAt: new Date(now + t.refresh_expires_in * 1000),
+    scope: t.scope ?? "",
+  };
+  // One store account: replace any other.
+  await prisma.tikTokAccount.deleteMany({ where: { openId: { not: t.open_id } } });
+  await prisma.tikTokAccount.upsert({ where: { openId: t.open_id }, create: { openId: t.open_id, ...data }, update: data });
+}
+
+export async function getAccount() {
+  await ensureSchema();
+  return prisma.tikTokAccount.findFirst();
+}
+
+export async function disconnectAccount() {
+  const acc = await getAccount();
+  if (!acc) return;
+  try {
+    await fetch(`${API}/v2/oauth/revoke/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_key: process.env.TIKTOK_CLIENT_KEY ?? "",
+        client_secret: process.env.TIKTOK_CLIENT_SECRET ?? "",
+        token: unseal(acc.accessToken),
+      }),
+    });
+  } catch {
+    /* best effort */
+  }
+  await prisma.tikTokAccount.delete({ where: { id: acc.id } });
+}
+
+/** A valid access token, refreshed when it expires within 5 minutes. */
+async function accessToken(): Promise<string> {
+  const acc = await getAccount();
+  if (!acc) throw new Error("No TikTok account connected.");
+  if (acc.accessExpiresAt.getTime() - Date.now() > 5 * 60_000) return unseal(acc.accessToken);
+  if (acc.refreshExpiresAt.getTime() <= Date.now()) throw new Error("TikTok login expired — reconnect the account.");
+  const t = await tokenRequest({ grant_type: "refresh_token", refresh_token: unseal(acc.refreshToken) });
+  const now = Date.now();
+  await prisma.tikTokAccount.update({
+    where: { id: acc.id },
+    data: {
+      accessToken: seal(t.access_token),
+      refreshToken: seal(t.refresh_token),
+      accessExpiresAt: new Date(now + t.expires_in * 1000),
+      refreshExpiresAt: new Date(now + t.refresh_expires_in * 1000),
+    },
+  });
+  return t.access_token;
+}
+
+// ------------------------------------------------------------ creator info
+
+export type CreatorInfo = {
+  nickname: string;
+  username: string;
+  avatarUrl: string | null;
+  privacyOptions: string[];
+  commentDisabled: boolean;
+  duetDisabled: boolean;
+  stitchDisabled: boolean;
+  maxDurationSec: number;
+};
+
+/** Must be read before every post (TikTok's rule) — what this account allows. */
+export async function getCreatorInfo(): Promise<CreatorInfo> {
+  const token = await accessToken();
+  const d = await apiJson<{
+    creator_nickname?: string;
+    creator_username?: string;
+    creator_avatar_url?: string;
+    privacy_level_options?: string[];
+    comment_disabled?: boolean;
+    duet_disabled?: boolean;
+    stitch_disabled?: boolean;
+    max_video_post_duration_sec?: number;
+  }>("/v2/post/publish/creator_info/query/", token, {});
+  return {
+    nickname: d.creator_nickname ?? "",
+    username: d.creator_username ?? "",
+    avatarUrl: d.creator_avatar_url ?? null,
+    privacyOptions: d.privacy_level_options ?? [],
+    commentDisabled: !!d.comment_disabled,
+    duetDisabled: !!d.duet_disabled,
+    stitchDisabled: !!d.stitch_disabled,
+    maxDurationSec: d.max_video_post_duration_sec ?? 600,
+  };
+}
+
+// ------------------------------------------------------------ publishing
+
+const MB = 1024 * 1024;
+
+/** TikTok chunk rules: one chunk up to 64 MB; otherwise 10 MB chunks, the last absorbing the rest. */
+function chunkPlan(size: number): { chunkSize: number; count: number } {
+  if (size <= 64 * MB) return { chunkSize: size, count: 1 };
+  const chunkSize = 10 * MB;
+  return { chunkSize, count: Math.floor(size / chunkSize) };
+}
+
+async function publish(post: {
+  id: string;
+  caption: string;
+  videoUrl: string;
+  videoSize: number;
+  videoType: string;
+  privacyLevel: string;
+  allowComment: boolean;
+  allowDuet: boolean;
+  allowStitch: boolean;
+  brandOrganic: boolean;
+  brandContent: boolean;
+}): Promise<string> {
+  const token = await accessToken();
+  const creator = await getCreatorInfo();
+  if (!creator.privacyOptions.includes(post.privacyLevel)) {
+    throw new Error(`Privacy "${post.privacyLevel}" isn't allowed for this account right now (${creator.privacyOptions.join(", ")}).`);
+  }
+  let size = post.videoSize;
+  if (!size) {
+    const head = await fetch(post.videoUrl, { method: "HEAD", cache: "no-store" });
+    size = Number(head.headers.get("content-length") || 0);
+  }
+  if (!size) throw new Error("Couldn't read the video file.");
+  const { chunkSize, count } = chunkPlan(size);
+
+  const init = await apiJson<{ publish_id: string; upload_url: string }>("/v2/post/publish/video/init/", token, {
+    post_info: {
+      title: post.caption.slice(0, 2200),
+      privacy_level: post.privacyLevel,
+      disable_comment: !post.allowComment || creator.commentDisabled,
+      disable_duet: !post.allowDuet || creator.duetDisabled,
+      disable_stitch: !post.allowStitch || creator.stitchDisabled,
+      video_cover_timestamp_ms: 1000,
+      brand_organic_toggle: post.brandOrganic,
+      brand_content_toggle: post.brandContent,
+    },
+    source_info: { source: "FILE_UPLOAD", video_size: size, chunk_size: chunkSize, total_chunk_count: count },
+  });
+
+  await prisma.tikTokPost.update({ where: { id: post.id }, data: { publishId: init.publish_id } });
+
+  for (let i = 0; i < count; i++) {
+    const start = i * chunkSize;
+    const end = i === count - 1 ? size - 1 : start + chunkSize - 1;
+    const part = await fetch(post.videoUrl, { headers: { Range: `bytes=${start}-${end}` }, cache: "no-store" });
+    if (!part.ok) throw new Error(`Couldn't read the video (part ${i + 1}).`);
+    const bytes = Buffer.from(await part.arrayBuffer());
+    const put = await fetch(init.upload_url, {
+      method: "PUT",
+      headers: {
+        "Content-Type": post.videoType || "video/mp4",
+        "Content-Length": String(bytes.length),
+        "Content-Range": `bytes ${start}-${end}/${size}`,
+      },
+      body: bytes,
+    });
+    if (!put.ok) throw new Error(`Upload to TikTok failed (part ${i + 1}: HTTP ${put.status}).`);
+  }
+  return init.publish_id;
+}
+
+async function fetchStatus(publishId: string) {
+  const token = await accessToken();
+  return apiJson<{ status?: string; fail_reason?: string; publicaly_available_post_id?: (string | number)[] }>(
+    "/v2/post/publish/status/fetch/",
+    token,
+    { publish_id: publishId },
+  );
+}
+
+/**
+ * Publish what's due and follow up on what's processing. Called by the cron
+ * endpoint and after admin/storefront requests (throttled). Never throws.
+ */
+export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: number; failed: number; started: number }> {
+  const out = { published: 0, failed: 0, started: 0 };
+  if (!tiktokConfigured()) return out;
+  await ensureSchema();
+  if (!(await prisma.tikTokAccount.count())) return out;
+
+  // A run that died mid-upload: give it back to the queue.
+  await prisma.tikTokPost.updateMany({
+    where: { status: "UPLOADING", updatedAt: { lt: new Date(now - 15 * 60_000) } },
+    data: { status: "SCHEDULED", error: "Upload interrupted — retrying." },
+  });
+
+  const due = await prisma.tikTokPost.findMany({
+    where: { status: "SCHEDULED", scheduledAt: { lte: new Date(now) } },
+    orderBy: { scheduledAt: "asc" },
+    take: 2,
+  });
+  for (const p of due) {
+    const claimed = await prisma.tikTokPost.updateMany({ where: { id: p.id, status: "SCHEDULED" }, data: { status: "UPLOADING" } });
+    if (!claimed.count) continue;
+    try {
+      const publishId = await publish(p);
+      await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "PROCESSING", publishId, error: null } });
+      out.started++;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      const attempts = p.attempts + 1;
+      await prisma.tikTokPost.update({
+        where: { id: p.id },
+        data: attempts >= 3 ? { status: "FAILED", error: msg, attempts } : { status: "SCHEDULED", error: msg, attempts },
+      });
+      if (attempts >= 3) out.failed++;
+    }
+  }
+
+  const processing = await prisma.tikTokPost.findMany({ where: { status: "PROCESSING", publishId: { not: null } }, take: 10 });
+  for (const p of processing) {
+    try {
+      const s = await fetchStatus(p.publishId!);
+      if (s.status === "PUBLISH_COMPLETE") {
+        await prisma.tikTokPost.update({
+          where: { id: p.id },
+          data: { status: "PUBLISHED", postedAt: new Date(), postId: s.publicaly_available_post_id?.[0]?.toString() ?? null, error: null },
+        });
+        out.published++;
+      } else if (s.status === "FAILED") {
+        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: s.fail_reason ?? "TikTok rejected the video." } });
+        out.failed++;
+      } else if (now - p.updatedAt.getTime() > 3 * 60 * 60_000) {
+        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: `Still ${s.status ?? "processing"} after 3 h.` } });
+        out.failed++;
+      }
+    } catch (e) {
+      await prisma.tikTokPost.update({ where: { id: p.id }, data: { error: e instanceof Error ? e.message : String(e) } });
+    }
+  }
+  return out;
+}
+
+/** Throttled trigger for `after()` hooks: at most once a minute across instances. */
+let lastLocal = 0;
+export async function runTikTokIfDue(): Promise<void> {
+  const now = Date.now();
+  if (now - lastLocal < 30_000) return;
+  lastLocal = now;
+  try {
+    if (!tiktokConfigured()) return;
+    await ensureSchema();
+    const pending = await prisma.tikTokPost.count({
+      where: { OR: [{ status: "SCHEDULED", scheduledAt: { lte: new Date(now) } }, { status: { in: ["PROCESSING", "UPLOADING"] } }] },
+    });
+    if (!pending) return;
+    const claimed = await prisma.$queryRawUnsafe<{ key: string }[]>(
+      `INSERT INTO "Setting" ("key", "value") VALUES ($1, $2)
+       ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value"
+       WHERE CAST("Setting"."value" AS BIGINT) < $3
+       RETURNING "key"`,
+      "job.tiktok.lastRun",
+      String(now),
+      now - 60_000,
+    );
+    if (!claimed.length) return;
+    await runDueTikTokPosts(now);
+  } catch (e) {
+    console.error("[tiktok-scheduler]", e instanceof Error ? e.message : e);
+  }
+}
+
+export const PRIVACY_LABELS: Record<string, string> = {
+  PUBLIC_TO_EVERYONE: "Everyone",
+  MUTUAL_FOLLOW_FRIENDS: "Friends",
+  FOLLOWER_OF_CREATOR: "Followers",
+  SELF_ONLY: "Only me",
+};

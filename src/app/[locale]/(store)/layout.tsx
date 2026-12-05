@@ -12,6 +12,7 @@ import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { after } from "next/server";
 import { runPaymentRemindersIfDue } from "@/lib/automations";
+import { runTikTokIfDue } from "@/lib/tiktok-post";
 import { getDisplayCurrency } from "@/lib/currency-rates";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 import { ScratchPopup } from "@/components/marketing/ScratchPopup";
@@ -30,6 +31,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   // After the page is sent: send any due payment reminders for unpaid orders
   // (throttled to once per ~10 min across instances; never delays the page).
   after(runPaymentRemindersIfDue);
+  after(runTikTokIfDue); // scheduled TikTok posts (throttled to ~1/min)
   return (
     <CurrencyProvider value={{ currency: fx.currency, rate: fx.rate, country: fx.country }}>
       <a

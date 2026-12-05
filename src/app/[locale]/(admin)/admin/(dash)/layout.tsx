@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { countPendingOrders } from "@/lib/analytics";
+import { after } from "next/server";
+import { runTikTokIfDue } from "@/lib/tiktok-post";
 import { logout } from "../login/actions";
 import { AdminSidebar } from "./_components/AdminSidebar";
 import { BellIcon, SearchIcon } from "./_components/icons";
@@ -13,6 +15,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const session = await getSession();
   if (!session) redirect("/admin/login");
   const pending = await countPendingOrders();
+  // After the page is sent: publish any due TikTok posts (throttled, never blocks).
+  after(runTikTokIfDue);
 
   return (
     <div className="admin min-h-dvh bg-paper lg:pl-[260px]">

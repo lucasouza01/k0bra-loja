@@ -344,3 +344,46 @@ model Lead {
 
   @@index([createdAt])
 }
+
+/// The store's connected TikTok account (one). Tokens are AES-GCM encrypted at
+/// rest with a key derived from AUTH_SECRET (src/lib/tiktok-post.ts).
+model TikTokAccount {
+  id               String   @id @default(cuid())
+  openId           String   @unique
+  displayName      String   @default("")
+  avatarUrl        String?
+  accessToken      String
+  refreshToken     String
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime
+  scope            String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+/// A video scheduled to the store's TikTok account. status: SCHEDULED →
+/// UPLOADING → PROCESSING → PUBLISHED | FAILED; CANCELLED by the admin.
+model TikTokPost {
+  id           String    @id @default(cuid())
+  caption      String    @default("")
+  videoUrl     String // Vercel Blob URL of the uploaded file
+  videoSize    Int       @default(0)
+  videoType    String    @default("video/mp4")
+  privacyLevel String
+  allowComment Boolean   @default(false)
+  allowDuet    Boolean   @default(false)
+  allowStitch  Boolean   @default(false)
+  brandOrganic Boolean   @default(false) // "Your brand" (promotional)
+  brandContent Boolean   @default(false) // "Branded content" (paid partnership)
+  scheduledAt  DateTime
+  status       String    @default("SCHEDULED")
+  publishId    String?
+  postId       String?
+  error        String?
+  attempts     Int       @default(0)
+  postedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, scheduledAt])
+}

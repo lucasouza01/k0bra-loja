@@ -293,4 +293,43 @@ CREATE TABLE IF NOT EXISTS "Lead" (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "Lead_email_key" ON "Lead"("email");
 CREATE INDEX IF NOT EXISTS "Lead_createdAt_idx" ON "Lead"("createdAt");
+CREATE TABLE IF NOT EXISTS "TikTokAccount" (
+    "id" TEXT NOT NULL,
+    "openId" TEXT NOT NULL,
+    "displayName" TEXT NOT NULL DEFAULT '',
+    "avatarUrl" TEXT,
+    "accessToken" TEXT NOT NULL,
+    "refreshToken" TEXT NOT NULL,
+    "accessExpiresAt" TIMESTAMP(3) NOT NULL,
+    "refreshExpiresAt" TIMESTAMP(3) NOT NULL,
+    "scope" TEXT NOT NULL DEFAULT '',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "TikTokAccount_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "TikTokAccount_openId_key" ON "TikTokAccount"("openId");
+CREATE TABLE IF NOT EXISTS "TikTokPost" (
+    "id" TEXT NOT NULL,
+    "caption" TEXT NOT NULL DEFAULT '',
+    "videoUrl" TEXT NOT NULL,
+    "videoSize" INTEGER NOT NULL DEFAULT 0,
+    "videoType" TEXT NOT NULL DEFAULT 'video/mp4',
+    "privacyLevel" TEXT NOT NULL,
+    "allowComment" BOOLEAN NOT NULL DEFAULT false,
+    "allowDuet" BOOLEAN NOT NULL DEFAULT false,
+    "allowStitch" BOOLEAN NOT NULL DEFAULT false,
+    "brandOrganic" BOOLEAN NOT NULL DEFAULT false,
+    "brandContent" BOOLEAN NOT NULL DEFAULT false,
+    "scheduledAt" TIMESTAMP(3) NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'SCHEDULED',
+    "publishId" TEXT,
+    "postId" TEXT,
+    "error" TEXT,
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "postedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "TikTokPost_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "TikTokPost_status_scheduledAt_idx" ON "TikTokPost"("status", "scheduledAt");
 `;
