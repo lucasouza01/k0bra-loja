@@ -1,7 +1,7 @@
 import { moduleBySlug } from "@/lib/admin-nav";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { getAccount, getCreatorInfo, PRIVACY_LABELS, tiktokConfigured, tiktokRedirectUri, type CreatorInfo } from "@/lib/tiktok-post";
+import { clientKeyHint, getAccount, getCreatorInfo, PRIVACY_LABELS, tiktokConfigured, tiktokRedirectUri, type CreatorInfo } from "@/lib/tiktok-post";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
@@ -29,6 +29,7 @@ const ERRORS: Record<string, string> = {
   config: "Add TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET in Vercel → Settings → Environment Variables, then redeploy.",
   state: "The TikTok login couldn't be verified (expired or opened in another browser). Try again.",
   token: "TikTok didn't accept the login. Check the Client key/secret and the Redirect URI, then try again.",
+  client_key: "TikTok rejected the Client key. Use the SANDBOX Client key (not Production), with no spaces — see the check below.",
   access_denied: "The TikTok login was cancelled.",
 };
 
@@ -105,6 +106,27 @@ export default async function TikTokSchedulePage({
                 >
                   Connect TikTok account
                 </a>
+                {(() => {
+                  const k = clientKeyHint();
+                  return (
+                    <div className="mt-5 rounded-lg border border-line bg-paper p-3 text-[12px] leading-relaxed">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Check before connecting</p>
+                      <p className="mt-1 text-ink">
+                        Client key in use: <span className="font-mono">{k.masked}</span> ({k.length} characters) —{" "}
+                        {k.sandbox ? "looks like a Sandbox key ✓" : "does NOT look like a Sandbox key (Sandbox keys usually start with “sb”)"}
+                      </p>
+                      {k.hadWhitespace && (
+                        <p className="mt-1 text-[color:var(--warning-fg)]">
+                          The value in Vercel has spaces or a line break — they&rsquo;re ignored now, but re-paste it cleanly.
+                        </p>
+                      )}
+                      <p className="mt-1 text-mute">
+                        Compare with the Sandbox&rsquo;s Client key on developers.tiktok.com (first and last 4 characters).
+                        Redirect URI registered there must be <span className="font-mono text-ink">{tiktokRedirectUri()}</span>.
+                      </p>
+                    </div>
+                  );
+                })()}
               </div>
             ) : creator ? (
               <ScheduleForm creator={creator} />

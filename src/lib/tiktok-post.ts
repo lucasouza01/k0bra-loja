@@ -18,8 +18,28 @@ import { siteUrl } from "./email/provider";
 const API = "https://open.tiktokapis.com";
 export const TIKTOK_SCOPES = ["user.info.basic", "video.upload", "video.publish"];
 
+/** Env values, trimmed (a stray space/newline from copy-paste breaks TikTok login). */
+function clientKey(): string {
+  return (process.env.TIKTOK_CLIENT_KEY ?? "").trim();
+}
+function clientSecret(): string {
+  return (process.env.TIKTOK_CLIENT_SECRET ?? "").trim();
+}
+
 export function tiktokConfigured(): boolean {
-  return !!process.env.TIKTOK_CLIENT_KEY && !!process.env.TIKTOK_CLIENT_SECRET;
+  return !!clientKey() && !!clientSecret();
+}
+
+/** Safe-to-show summary of the client key in use (the key isn't secret; the secret is never shown). */
+export function clientKeyHint(): { masked: string; length: number; hadWhitespace: boolean; sandbox: boolean } {
+  const raw = process.env.TIKTOK_CLIENT_KEY ?? "";
+  const k = raw.trim();
+  return {
+    masked: k.length > 8 ? `${k.slice(0, 4)}…${k.slice(-4)}` : k ? `${k.slice(0, 2)}…` : "(empty)",
+    length: k.length,
+    hadWhitespace: raw !== k || /\s/.test(k),
+    sandbox: k.toLowerCase().startsWith("sb"),
+  };
 }
 
 export function tiktokRedirectUri(): string {
@@ -70,8 +90,8 @@ async function tokenRequest(params: Record<string, string>) {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-cache" },
     body: new URLSearchParams({
-      client_key: process.env.TIKTOK_CLIENT_KEY ?? "",
-      client_secret: process.env.TIKTOK_CLIENT_SECRET ?? "",
+      client_key: clientKey(),
+      client_secret: clientSecret(),
       ...params,
     }),
     cache: "no-store",
@@ -98,7 +118,7 @@ async function tokenRequest(params: Record<string, string>) {
 
 export function authorizeUrl(state: string): string {
   const q = new URLSearchParams({
-    client_key: process.env.TIKTOK_CLIENT_KEY ?? "",
+    client_key: clientKey(),
     scope: TIKTOK_SCOPES.join(","),
     response_type: "code",
     redirect_uri: tiktokRedirectUri(),
@@ -151,8 +171,8 @@ export async function disconnectAccount() {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
-        client_key: process.env.TIKTOK_CLIENT_KEY ?? "",
-        client_secret: process.env.TIKTOK_CLIENT_SECRET ?? "",
+        client_key: clientKey(),
+        client_secret: clientSecret(),
         token: unseal(acc.accessToken),
       }),
     });
