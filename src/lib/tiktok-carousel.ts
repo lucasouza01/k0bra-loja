@@ -179,7 +179,7 @@ async function pickCover(): Promise<{ id: string; mime: string } | null> {
     where: { kind: "photo", NOT: { photoIds: { isEmpty: true } } },
     orderBy: { createdAt: "desc" },
     select: { photoIds: true },
-    take: 100,
+    take: Math.max(100, covers.length * 2), // enough history for a full round
   });
   // Every cover is used once before any is used again (random order each
   // round): pick among the least-used covers, never the one used last.
