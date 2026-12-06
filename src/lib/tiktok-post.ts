@@ -2,7 +2,6 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { siteUrl } from "./email/provider";
 
 /**
  * TikTok Scheduler — the store owner connects the store's TikTok account
@@ -42,8 +41,13 @@ export function clientKeyHint(): { masked: string; length: number; hadWhitespace
   };
 }
 
+/**
+ * The Redirect URI registered in the TikTok app (Login Kit). It must match
+ * EXACTLY (scheme, www, path), so it's fixed here rather than derived from
+ * SITE_URL (which may lack "www"). Override with TIKTOK_REDIRECT_URI if needed.
+ */
 export function tiktokRedirectUri(): string {
-  return `${siteUrl() || "https://www.k0bra.store"}/api/tiktok/callback`;
+  return (process.env.TIKTOK_REDIRECT_URI || "https://www.k0bra.store/api/tiktok/callback").trim();
 }
 
 // ------------------------------------------------------------ token crypto
