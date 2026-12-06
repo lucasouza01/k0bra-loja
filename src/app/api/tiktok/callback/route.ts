@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 /** TikTok Login redirect (Redirect URI registered in the TikTok developer app). */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const back = new URL("/admin/tiktok-schedule", req.url);
+  const back = new URL("/admin/tiktok", req.url);
   if (!(await getSession())) return NextResponse.redirect(new URL("/admin/login", req.url));
   const jar = await cookies();
   const expected = jar.get("k0bra_tt_state")?.value;

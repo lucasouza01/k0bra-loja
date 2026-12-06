@@ -10,11 +10,12 @@ import { disconnectAccount, runDueTikTokPosts } from "@/lib/tiktok-post";
 import {
   deleteCover,
   deleteSlides,
+  nextSlot,
   saveCarouselSettings,
   scheduleCarouselFromLink,
 } from "@/lib/tiktok-carousel";
 
-const PATH = "/admin/tiktok-schedule";
+const PATH = "/admin/tiktok";
 const PRIVACY = ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"];
 
 export type NewTikTokPost = {
@@ -110,6 +111,16 @@ export async function disconnectTikTokAction() {
   redirect(PATH);
 }
 
+/** Move a scheduled post to another time ("" = the next free slot). */
+export async function reschedulePostAction(id: string, iso: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await getSession())) return { ok: false, error: "Sem sessão." };
+  const when = iso ? new Date(iso) : await nextSlot(Date.now(), id);
+  if (Number.isNaN(when.getTime())) return { ok: false, error: "Escolhe uma data e hora válidas." };
+  await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "FAILED"] } }, data: { scheduledAt: when, status: "SCHEDULED", attempts: 0 } });
+  revalidatePath(PATH);
+  return { ok: true };
+}
+
 // ------------------------------------------------------------ carousel autopilot
 
 export async function saveCarouselSettingsAction(formData: FormData) {
@@ -117,34 +128,50 @@ export async function saveCarouselSettingsAction(formData: FormData) {
   const privacy = String(formData.get("privacy") ?? "");
   await saveCarouselSettings({
     caption: String(formData.get("caption") ?? "").replace(/\r\n/g, "\n").trim(),
-    intervalMin: Number(formData.get("hours") ?? 0) * 60 + Number(formData.get("minutes") ?? 0),
     privacy: PRIVACY.includes(privacy) ? privacy : "",
     allowComment: formData.get("allowComment") === "on",
     autoMusic: formData.get("autoMusic") === "on",
   });
   revalidatePath(PATH);
-  redirect(`${PATH}?saved=autopilot`);
+  redirect(`${PATH}?saved=1`);
 }
 
 export type CarouselResult =
-  | { ok: true; scheduledAt: string; photos: number; withCover: boolean }
+  | { ok: true; postId: string; scheduledAt: string; photos: number; duplicateOf: string | null }
   | { ok: false; error: string };
 
 /** Paste a TikTok carousel link → stored, shuffled, cover first, scheduled. */
 export async function addCarouselAction(link: string): Promise<CarouselResult> {
-  if (!(await getSession())) return { ok: false, error: "Not authorised." };
+  if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
     const r = await scheduleCarouselFromLink(String(link ?? "").trim());
     revalidatePath(PATH);
-    return { ok: true, scheduledAt: r.scheduledAt.toISOString(), photos: r.photos, withCover: r.withCover };
+    return {
+      ok: true,
+      postId: r.postId,
+      scheduledAt: r.scheduledAt.toISOString(),
+      photos: r.photos,
+      duplicateOf: r.duplicateOf?.toISOString() ?? null,
+    };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+/** "Anular": take back a carousel that was just scheduled (and its photos). */
+export async function undoCarouselAction(id: string): Promise<{ ok: boolean }> {
+  if (!(await getSession())) return { ok: false };
+  const p = await prisma.tikTokPost.findUnique({ where: { id } });
+  if (!p || p.status !== "SCHEDULED") return { ok: false };
+  await deleteSlides(p.photoIds ?? []);
+  await prisma.tikTokPost.delete({ where: { id } });
+  revalidatePath(PATH);
+  return { ok: true };
 }
 
 export async function deleteCoverAction(id: string) {
   if (!(await getSession())) redirect("/admin/login");
   await deleteCover(id);
   revalidatePath(PATH);
-  redirect(`${PATH}#covers`);
+  redirect(`${PATH}?settings=1#covers`);
 }

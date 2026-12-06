@@ -68,7 +68,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
       const data = await res.json().catch(() => ({}));
       if (id !== run.current) return;
       if (!res.ok) {
-        setError(data.error ?? "Something went wrong. Try again.");
+        setError(data.error ?? "Algo correu mal. Tenta outra vez.");
         return;
       }
       const p = data as Post;
@@ -89,7 +89,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
       );
       if (id === run.current) setReady(files);
     } catch (e) {
-      if (id === run.current) setError(e instanceof Error && e.message ? e.message : "Couldn't download the photos.");
+      if (id === run.current) setError(e instanceof Error && e.message ? e.message : "Não deu para descarregar as fotos.");
     } finally {
       if (id === run.current) setBusy(false);
     }
@@ -110,7 +110,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
         void lookup(text);
       }
     } catch {
-      setNote("Your browser blocked reading the clipboard. Long-press the field and choose Paste.");
+      setNote("O browser bloqueou a leitura do link copiado. Mantém o dedo na caixa e escolhe Colar.");
     }
   }
 
@@ -124,7 +124,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return; // closed the sheet
         if (e instanceof DOMException && e.name === "NotAllowedError") {
-          setNote("Tap Save all again to open the save menu.");
+          setNote("Carrega outra vez em Guardar tudo para abrir o menu.");
           return;
         }
       }
@@ -155,16 +155,16 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
           className={input}
           inputMode="url"
           autoComplete="off"
-          placeholder="https://vm.tiktok.com/… or https://www.tiktok.com/@user/photo/…"
+          placeholder="Link do carrossel (vm.tiktok.com/… ou tiktok.com/@…/photo/…)"
           value={link}
           onChange={(e) => setLink(e.target.value)}
         />
         <div className="flex gap-2">
           <button type="button" className={ghost} onClick={paste} disabled={busy}>
-            Paste
+            Colar
           </button>
           <button type="submit" className={`${solid} flex-1 sm:flex-none`} disabled={busy || !link.trim()}>
-            {busy && !post ? "Looking…" : "Find photos"}
+            {busy && !post ? "A procurar…" : "Ver fotos"}
           </button>
         </div>
       </form>
@@ -181,7 +181,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
-                {post.author ? `@${post.author}` : "TikTok"} · {total} photo{total === 1 ? "" : "s"}
+                {post.author ? `@${post.author}` : "TikTok"} · {total} foto{total === 1 ? "" : "s"}
               </p>
               {post.caption && <p className="mt-1.5 line-clamp-2 max-w-2xl text-sm text-mute">{post.caption}</p>}
             </div>
@@ -192,7 +192,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
                 disabled={!ready}
                 onClick={() => ready && shareOrZip(ready)}
               >
-                {ready ? `Save all (${total})` : `Preparing ${loaded}/${total}…`}
+                {ready ? `Guardar tudo (${total})` : `A preparar ${loaded}/${total}…`}
               </button>
               <button type="button" className={ghost} disabled={!ready} onClick={() => ready && shareOrZip(ready, true)}>
                 .zip

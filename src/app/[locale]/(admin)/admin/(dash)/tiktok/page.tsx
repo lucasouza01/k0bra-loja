@@ -1,32 +1,482 @@
+import type { ReactNode } from "react";
 import { moduleBySlug } from "@/lib/admin-nav";
+import { prisma } from "@/lib/prisma";
+import { ensureSchema } from "@/lib/db-bootstrap";
+import {
+  CRON_SEEN_KEY,
+  FORCED_PRIVATE_KEY,
+  getAccount,
+  getCreatorInfo,
+  PRIVACY_LABELS,
+  tiktokConfigured,
+  tiktokRedirectUri,
+  type CreatorInfo,
+} from "@/lib/tiktok-post";
+import { getCarouselSettings, INTERVAL_MIN, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
+import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
+import { ScheduleForm } from "./ScheduleForm";
 import { TikTokSaver } from "./TikTokSaver";
+import { ChangeTime, CopyButton, CoverPool, PasteBox } from "./CarouselTools";
+import {
+  cancelTikTokPostAction,
+  deleteTikTokPostAction,
+  disconnectTikTokAction,
+  postNowAction,
+  refreshQueueAction,
+  saveCarouselSettingsAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin — TikTok Saver" };
+export const metadata = { title: "Admin — TikTok" };
+
+const STATUS: Record<string, { label: string; cls: string }> = {
+  SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
+  UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
+  FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
+  CANCELLED: { label: "Cancelado", cls: "bg-cloud text-mute" },
+};
+
+const ERRORS: Record<string, string> = {
+  config: "Faltam as chaves do TikTok na Vercel (TIKTOK_CLIENT_KEY e TIKTOK_CLIENT_SECRET). Vê o passo 1 abaixo.",
+  state: "Não deu para confirmar o login do TikTok (expirou ou foi aberto noutro browser). Tenta outra vez.",
+  token: "O TikTok não aceitou o login. Confirma as chaves e o Redirect URI e tenta outra vez.",
+  client_key: "O TikTok recusou o Client key. Usa o Client key da Sandbox, sem espaços.",
+  access_denied: "O login no TikTok foi cancelado.",
+};
+
+const btn =
+  "inline-flex h-8 items-center rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud";
+const solid =
+  "inline-flex h-10 items-center rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2";
+
+function lisbon(d: Date): string {
+  return d.toLocaleString("pt-PT", {
+    timeZone: "Europe/Lisbon",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** Request time (server component; read once per request). */
+function requestTime(): number {
+  return Date.now();
+}
+
+function ago(ms: number): string {
+  const min = Math.round(ms / 60_000);
+  if (min < 1) return "agora mesmo";
+  if (min < 60) return `há ${min} min`;
+  const h = Math.round(min / 60);
+  return h < 48 ? `há ${h} h` : `há ${Math.round(h / 24)} dias`;
+}
+
+function Step({ done, n, title, children }: { done: boolean; n: number; title: string; children?: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        className={cn(
+          "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px]",
+          done ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-ink text-on-ink",
+        )}
+      >
+        {done ? "✓" : n}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={cn("text-[14px] font-medium", done ? "text-mute line-through decoration-1" : "text-ink")}>{title}</p>
+        {!done && children && <div className="mt-1.5 text-[13px] leading-relaxed text-mute">{children}</div>}
+      </div>
+    </li>
+  );
+}
+
+function Fold({ title, open, children, id }: { title: string; open?: boolean; children: ReactNode; id?: string }) {
+  return (
+    <details id={id} open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
+        {title}
+        <span className="font-mono text-[11px] text-faint transition-transform group-open:rotate-90">›</span>
+      </summary>
+      <div className="border-t border-line px-5 py-5">{children}</div>
+    </details>
+  );
+}
 
 export default async function TikTokPage({
   searchParams,
 }: {
-  searchParams: Promise<{ url?: string }>;
+  searchParams: Promise<{ error?: string; connected?: string; saved?: string; settings?: string; url?: string }>;
 }) {
-  const { url } = await searchParams;
+  const { error, connected, saved, settings: openSettings, url: saverUrl } = await searchParams;
   const mod = moduleBySlug("tiktok")!;
+  const configured = tiktokConfigured();
+  await ensureSchema();
+  const account = configured ? await getAccount() : null;
+  let creator: CreatorInfo | null = null;
+  let creatorError: string | null = null;
+  if (account) {
+    try {
+      creator = await getCreatorInfo();
+    } catch (e) {
+      creatorError = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  const now = requestTime();
+  const [auto, coverRows, slot, end, flags, upcoming, failed, history] = await Promise.all([
+    getCarouselSettings(),
+    listCovers(),
+    nextSlot(now),
+    queueEnd(),
+    prisma.setting.findMany({ where: { key: { in: [CRON_SEEN_KEY, FORCED_PRIVATE_KEY] } } }),
+    prisma.tikTokPost.findMany({
+      where: { status: { in: ["SCHEDULED", "UPLOADING", "PROCESSING"] } },
+      orderBy: { scheduledAt: "asc" },
+      take: 200,
+    }),
+    prisma.tikTokPost.findMany({ where: { status: "FAILED" }, orderBy: { scheduledAt: "desc" }, take: 20 }),
+    prisma.tikTokPost.findMany({
+      where: { status: { in: ["PUBLISHED", "CANCELLED"] } },
+      orderBy: { scheduledAt: "desc" },
+      take: 15,
+    }),
+  ]);
+  const covers = coverRows.map((c) => ({ id: c.id, url: mediaUrl(c.id, c.mime) }));
+  const flag = (k: string) => Number(flags.find((f) => f.key === k)?.value || 0);
+  const cronSeen = flag(CRON_SEEN_KEY);
+  const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
+  const forcedPrivate = flag(FORCED_PRIVATE_KEY) > 0 || (creator ? !creator.privacyOptions.includes("PUBLIC_TO_EVERYONE") : false);
+
+  const allIds = [...upcoming, ...failed, ...history].flatMap((p) => p.photoIds);
+  const media = new Map(
+    (await prisma.tikTokMedia.findMany({ where: { id: { in: allIds } }, select: { id: true, mime: true } })).map((m) => [
+      m.id,
+      mediaUrl(m.id, m.mime),
+    ]),
+  );
+
+  const cronSecret = process.env.CRON_SECRET ?? "";
+  const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
+  const ready = configured && !!account && !!creator && covers.length > 0;
+  const perDay = Math.round((24 * 60) / INTERVAL_MIN);
+
+  const clockGuide = (
+    <ol className="list-decimal space-y-1.5 pl-5">
+      {!cronSecret && (
+        <li>
+          Na Vercel → Settings → Environment Variables, cria <span className="font-mono text-ink">CRON_SECRET</span> com uma
+          palavra-passe comprida qualquer e faz Redeploy. Depois volta aqui.
+        </li>
+      )}
+      {cronSecret && (
+        <>
+          <li>
+            Carrega em <CopyButton value={cronUrl} label="Copiar link do relógio" /> (o link tem uma chave secreta — não o
+            partilhes).
+          </li>
+          <li>
+            Abre <span className="text-ink">cron-job.org</span> → cria conta grátis → <span className="text-ink">Create cronjob</span>.
+          </li>
+          <li>
+            Em <span className="text-ink">URL</span> cola o link. Em <span className="text-ink">Execution schedule</span> escolhe{" "}
+            <span className="text-ink">Every 5 minutes</span>. Carrega em <span className="text-ink">Create</span>.
+          </li>
+          <li>Em 5 minutos esta aba passa a mostrar &ldquo;Relógio ligado ✓&rdquo;.</li>
+        </>
+      )}
+    </ol>
+  );
+
+  const postRow = (p: (typeof upcoming)[number]) => {
+    const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
+    const thumb = p.kind === "photo" ? media.get(p.photoIds[0]) : undefined;
+    const late = p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
+    return (
+      <li key={p.id} className="flex gap-3 py-3">
+        {thumb ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={thumb} alt="" loading="lazy" className="h-20 w-15 shrink-0 rounded border border-line object-cover" />
+        ) : (
+          <div className="flex h-20 w-15 shrink-0 items-center justify-center rounded border border-line bg-cloud font-mono text-[10px] text-faint">
+            {p.kind === "photo" ? "—" : "vídeo"}
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[13px] font-semibold text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</span>
+            <span className={cn("rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
+            {late && <span className="text-[12px] text-[color:var(--warning-fg)]">atrasado — liga o relógio</span>}
+          </div>
+          <p className="mt-0.5 text-[12px] text-faint">
+            {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"} · {PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}
+          </p>
+          {p.error && p.status !== "PUBLISHED" && (
+            <p className="mt-1 break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {(p.status === "SCHEDULED" || p.status === "FAILED") && (
+              <form action={postNowAction.bind(null, p.id)}>
+                <button type="submit" className={btn}>
+                  {p.status === "FAILED" ? "Tentar de novo" : "Publicar já"}
+                </button>
+              </form>
+            )}
+            {p.status === "SCHEDULED" && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
+            {p.status === "SCHEDULED" && (
+              <form action={cancelTikTokPostAction.bind(null, p.id)}>
+                <button type="submit" className={btn}>
+                  Cancelar
+                </button>
+              </form>
+            )}
+            {["PUBLISHED", "FAILED", "CANCELLED"].includes(p.status) && (
+              <form action={deleteTikTokPostAction.bind(null, p.id)}>
+                <button type="submit" className={cn(btn, "text-[color:var(--danger-fg)]")}>
+                  Remover
+                </button>
+              </form>
+            )}
+            {p.status === "PUBLISHED" && p.postId && account && (
+              <a href={`https://www.tiktok.com/@${creator?.username || "i"}/photo/${p.postId}`} target="_blank" rel="noreferrer" className={btn}>
+                Ver no TikTok
+              </a>
+            )}
+          </div>
+          {p.kind === "photo" && p.photoIds.length > 0 && (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-[12px] text-mute underline">Ver fotos</summary>
+              <div className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-8">
+                {p.photoIds.map((id, i) =>
+                  media.get(id) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={id}
+                      src={media.get(id)}
+                      alt={i === 0 ? "Capa" : `Foto ${i}`}
+                      loading="lazy"
+                      className={cn("aspect-[3/4] w-full rounded border object-cover", i === 0 ? "border-ink" : "border-line")}
+                    />
+                  ) : null,
+                )}
+              </div>
+            </details>
+          )}
+        </div>
+      </li>
+    );
+  };
 
   return (
     <>
       <PageHeader module={mod} />
 
-      <p className="mb-5 max-w-2xl text-[12px] leading-relaxed text-faint">
-        In TikTok, open a photo carousel, tap <span className="text-ink">Share → Copy link</span>, then paste it
-        here. On a phone, <span className="text-ink">Save all</span> opens the share menu, where{" "}
-        <span className="text-ink">Save images</span> puts every photo in your gallery; on a computer it downloads a
-        .zip. Only repost photos you own or have the creator&rsquo;s permission to use.
-      </p>
+      {error && (
+        <p className="mb-5 rounded-lg border border-[color:var(--danger-border)] bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]">
+          {ERRORS[error] ?? `Erro do TikTok: ${error}`}
+        </p>
+      )}
+      {(connected || saved) && (
+        <p className="mb-5 inline-flex rounded-full bg-[color:var(--success-bg)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--success-fg)]">
+          {connected ? "Conta do TikTok ligada ✓" : "Definições guardadas ✓"}
+        </p>
+      )}
 
-      <Panel title="Save a carousel">
-        <TikTokSaver initialUrl={url} />
-      </Panel>
+      <div className="flex max-w-4xl flex-col gap-5">
+        {/* 1 — Setup guide, only until everything is ready */}
+        {(!ready || !clockOn) && (
+          <Panel title={ready ? "Falta só um passo" : "Configurar (só uma vez)"}>
+            <ol className="flex flex-col gap-4">
+              <Step done={configured} n={1} title="Chaves do TikTok na Vercel">
+                Na Vercel → Settings → Environment Variables cria <span className="font-mono text-ink">TIKTOK_CLIENT_KEY</span> e{" "}
+                <span className="font-mono text-ink">TIKTOK_CLIENT_SECRET</span> (developers.tiktok.com → a tua app → Sandbox) e faz
+                Redeploy. O Redirect URI da app tem de ser <span className="font-mono text-ink">{tiktokRedirectUri()}</span>.
+              </Step>
+              <Step done={!!account && !!creator} n={2} title="Ligar a conta do TikTok da loja">
+                {creatorError && <p className="mb-2 text-[color:var(--danger-fg)]">O TikTok não respondeu: {creatorError}. Liga outra vez.</p>}
+                {configured && (
+                  // eslint-disable-next-line @next/next/no-html-link-for-pages
+                  <a href="/api/tiktok/connect" className={solid}>
+                    Ligar conta do TikTok
+                  </a>
+                )}
+              </Step>
+              <Step done={covers.length > 0} n={3} title="Enviar as capas">
+                Abre <a href="?settings=1#covers" className="text-ink underline">Definições → Capas</a> e adiciona as imagens (ex.: as tuas 10
+                capas). Cada carrossel começa com uma delas.
+              </Step>
+              <Step done={clockOn} n={4} title="Ligar o relógio automático (para publicar à hora certa, mesmo de noite)">
+                <p className="mb-2">
+                  Sem isto, os posts só saem quando alguém abre a loja ou o admin — de madrugada podem atrasar.
+                  {cronSeen > 0 && ` Última vez que o relógio chamou: ${ago(now - cronSeen)}.`}
+                </p>
+                {clockGuide}
+              </Step>
+            </ol>
+          </Panel>
+        )}
+
+        {/* 2 — The main action */}
+        <Panel title="Novo carrossel">
+          <p className="mb-4 text-[13px] leading-relaxed text-mute">
+            No TikTok abre o carrossel → <span className="text-ink">Partilhar → Copiar link</span> → carrega em{" "}
+            <span className="text-ink">Colar link</span>. Fica logo agendado: fotos baralhadas, uma das tuas capas primeiro, a
+            legenda de sempre. Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>.
+          </p>
+          <PasteBox ready={ready} />
+          {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
+          {forcedPrivate && account && (
+            <p className="mt-4 rounded-md bg-[color:var(--warning-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warning-fg)]">
+              Os posts estão a sair como <strong>&ldquo;Só eu&rdquo;</strong> porque o TikTok ainda não aprovou a app. Assim que
+              aprovar, passam a sair para <strong>Todos</strong> sozinhos — não precisas de mudar nada.
+            </p>
+          )}
+          <p className="mt-4 text-[11px] text-faint">Só repostes fotos tuas ou com autorização de quem as criou.</p>
+        </Panel>
+
+        {/* 3 — Queue */}
+        <Panel
+          title="Próximos posts"
+          right={
+            <form action={refreshQueueAction}>
+              <button type="submit" className={btn}>
+                Verificar agora
+              </button>
+            </form>
+          }
+        >
+          <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-mute">
+            <span>
+              {perDay} por dia · um a cada {INTERVAL_MIN / 60} h
+            </span>
+            <span>
+              {end ? (
+                <>
+                  Fila cheia até: <strong className="text-ink">{lisbon(end)}</strong>
+                </>
+              ) : (
+                "Fila vazia"
+              )}
+            </span>
+            <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
+              {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
+            </span>
+          </div>
+
+          {failed.length > 0 && (
+            <ul className="mb-2 divide-y divide-line rounded-lg border border-[color:var(--danger-border)] px-3">{failed.map(postRow)}</ul>
+          )}
+          {upcoming.length === 0 ? (
+            <p className="py-8 text-center text-sm text-faint">Nada agendado. Cola um link acima.</p>
+          ) : (
+            <ul className="divide-y divide-line">{upcoming.map(postRow)}</ul>
+          )}
+
+          {history.length > 0 && (
+            <details className="mt-4 border-t border-line pt-3">
+              <summary className="cursor-pointer text-[12px] text-mute underline">Publicados recentemente ({history.length})</summary>
+              <ul className="divide-y divide-line">{history.map(postRow)}</ul>
+            </details>
+          )}
+        </Panel>
+
+        {/* 4 — Settings (collapsed) */}
+        <Fold title="Definições" open={!!openSettings || !!saved} id="settings">
+          <div className="flex flex-col gap-8">
+            <form action={saveCarouselSettingsAction} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                  Legenda (igual em todos) — a 1.ª linha é o título (máx. 90)
+                </span>
+                <textarea
+                  name="caption"
+                  rows={3}
+                  defaultValue={auto.caption}
+                  className="rounded-md border border-line bg-paper px-3 py-2 text-sm leading-relaxed text-ink focus:border-[var(--accent)] focus:outline-none"
+                />
+              </label>
+              <div className="flex flex-wrap items-end gap-5">
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Quem pode ver</span>
+                  <select name="privacy" defaultValue={auto.privacy} className="h-10 rounded-md border border-line bg-paper px-3 text-sm text-ink">
+                    {["PUBLIC_TO_EVERYONE", "FOLLOWER_OF_CREATOR", "MUTUAL_FOLLOW_FRIENDS", "SELF_ONLY"].map((o) => (
+                      <option key={o} value={o}>
+                        {PRIVACY_LABELS[o]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={cn("flex h-10 items-center gap-2.5 text-[13px]", creator?.commentDisabled ? "text-faint" : "text-ink")}>
+                  <input name="allowComment" type="checkbox" defaultChecked={auto.allowComment} disabled={creator?.commentDisabled} className="h-4 w-4 accent-[var(--accent)]" />
+                  Permitir comentários
+                </label>
+                <label className="flex h-10 items-center gap-2.5 text-[13px] text-ink">
+                  <input name="autoMusic" type="checkbox" defaultChecked={auto.autoMusic} className="h-4 w-4 accent-[var(--accent)]" />
+                  Música automática do TikTok
+                </label>
+              </div>
+              <p className="text-[12px] leading-relaxed text-faint">
+                Ao publicar, aceitas a{" "}
+                <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="underline">
+                  Music Usage Confirmation
+                </a>{" "}
+                do TikTok. Intervalo fixo: um post a cada {INTERVAL_MIN / 60} h ({perDay} por dia); se cancelares um, o próximo link tapa
+                esse buraco.
+              </p>
+              <button type="submit" className={cn(solid, "w-fit")}>
+                Guardar definições
+              </button>
+            </form>
+
+            <div>
+              <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Capas</p>
+              <CoverPool covers={covers} />
+            </div>
+
+            <div>
+              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Relógio automático</p>
+              <p className="mb-2 text-[13px] text-mute">
+                {clockOn
+                  ? `Ligado ✓ — última chamada ${ago(now - cronSeen)}.`
+                  : cronSeen
+                    ? `Parado — última chamada ${ago(now - cronSeen)}. Confirma o cron-job.org.`
+                    : "Ainda não configurado."}
+              </p>
+              {!clockOn && <div className="text-[13px] text-mute">{clockGuide}</div>}
+            </div>
+
+            {account && (
+              <form action={disconnectTikTokAction} className="flex flex-wrap items-center gap-3">
+                <p className="text-[13px] text-mute">
+                  Conta ligada: <span className="text-ink">{creator?.nickname || account.displayName || account.openId}</span>
+                  {creator?.username && <span className="text-faint"> @{creator.username}</span>}
+                </p>
+                <button type="submit" className={btn}>
+                  Desligar
+                </button>
+              </form>
+            )}
+          </div>
+        </Fold>
+
+        {/* 5 — Extra tools (collapsed) */}
+        {creator && (
+          <Fold title="Agendar vídeo manualmente">
+            <ScheduleForm creator={creator} />
+          </Fold>
+        )}
+        <Fold title="Descarregar fotos de um carrossel" open={!!saverUrl}>
+          <p className="mb-4 text-[12px] leading-relaxed text-faint">
+            Só para guardar as fotos no telemóvel/computador (não agenda nada). No telemóvel, &ldquo;Guardar tudo&rdquo; abre o menu
+            de partilha → &ldquo;Guardar imagens&rdquo;; no computador descarrega um .zip.
+          </p>
+          <TikTokSaver initialUrl={saverUrl} />
+        </Fold>
+      </div>
     </>
   );
 }

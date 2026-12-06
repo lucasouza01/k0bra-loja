@@ -17,10 +17,10 @@ type Creator = {
 };
 
 const LABELS: Record<string, string> = {
-  PUBLIC_TO_EVERYONE: "Everyone",
-  MUTUAL_FOLLOW_FRIENDS: "Friends",
-  FOLLOWER_OF_CREATOR: "Followers",
-  SELF_ONLY: "Only me",
+  PUBLIC_TO_EVERYONE: "Todos",
+  MUTUAL_FOLLOW_FRIENDS: "Amigos",
+  FOLLOWER_OF_CREATOR: "Seguidores",
+  SELF_ONLY: "Só eu",
 };
 
 const input =
@@ -115,7 +115,7 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
       const msg = err instanceof Error ? err.message : String(err);
       setError(
         /token|BLOB|store/i.test(msg)
-          ? "Video upload isn't set up: create a Vercel Blob store (Vercel → Storage → Create → Blob → connect to this project) and redeploy."
+          ? "O envio de vídeos não está configurado: cria um Blob store na Vercel (Storage → Create → Blob → ligar a este projeto) e faz redeploy."
           : `Upload failed: ${msg}`,
       );
     } finally {
@@ -127,8 +127,8 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
   if (done) {
     return (
       <div className="rounded-xl border border-line bg-cloud p-5 text-sm text-ink">
-        <p className="font-semibold">Scheduled ✓</p>
-        <p className="mt-1 text-mute">It&rsquo;s in the queue below and will be posted at the chosen time.</p>
+        <p className="font-semibold">Agendado ✓</p>
+        <p className="mt-1 text-mute">Está na lista &ldquo;Próximos posts&rdquo; e sai à hora escolhida.</p>
         <button
           type="button"
           onClick={() => {
@@ -163,9 +163,9 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
           <span className="h-9 w-9 rounded-full bg-cloud" />
         )}
         <div className="min-w-0 text-[13px]">
-          <p className="text-faint">Posting to</p>
+          <p className="text-faint">Vai publicar em</p>
           <p className="truncate font-semibold text-ink">
-            {creator.nickname || "TikTok account"} {creator.username && <span className="font-normal text-mute">@{creator.username}</span>}
+            {creator.nickname || "Conta TikTok"} {creator.username && <span className="font-normal text-mute">@{creator.username}</span>}
           </p>
         </div>
       </div>
@@ -205,14 +205,14 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
           value={caption}
           onChange={(e) => setCaption(e.target.value.slice(0, 2200))}
           rows={4}
-          placeholder="Write a caption… #football #retro"
+          placeholder="Escreve a legenda… #football #retro"
           className={`${input} py-2 leading-relaxed`}
         />
       </label>
 
       {/* Privacy — no default (TikTok rule) */}
       <label className="flex flex-col gap-2">
-        <span className={label}>Who can view this video</span>
+        <span className={label}>Quem pode ver este vídeo</span>
         <select value={privacy} onChange={(e) => setPrivacy(e.target.value)} required className={`${input} h-10`}>
           <option value="" disabled>
             Choose…
@@ -225,17 +225,17 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
         </select>
         {creator.privacyOptions.length === 1 && creator.privacyOptions[0] === "SELF_ONLY" && (
           <span className="text-[12px] text-faint">
-            Until TikTok approves this app, posts can only be private (&ldquo;Only me&rdquo;).
+            Até o TikTok aprovar a app, os posts só podem ser privados (&ldquo;Só eu&rdquo;).
           </span>
         )}
       </label>
 
       {/* Interactions — off by default; locked when the account disabled them */}
       <fieldset className="flex flex-col gap-2">
-        <legend className={`${label} mb-1`}>Allow users to</legend>
+        <legend className={`${label} mb-1`}>Permitir</legend>
         {(
           [
-            ["Comment", allowComment, setAllowComment, creator.commentDisabled],
+            ["Comentários", allowComment, setAllowComment, creator.commentDisabled],
             ["Duet", allowDuet, setAllowDuet, creator.duetDisabled],
             ["Stitch", allowStitch, setAllowStitch, creator.stitchDisabled],
           ] as const
@@ -252,8 +252,8 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
       <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-3">
         <label className="flex items-center justify-between gap-3 text-[13px] text-ink">
           <span>
-            <span className="font-semibold">Disclose video content</span>
-            <span className="block text-[12px] text-mute">Turn on if this video promotes a brand, product or service.</span>
+            <span className="font-semibold">Divulgar conteúdo comercial</span>
+            <span className="block text-[12px] text-mute">Liga se o vídeo promove uma marca, produto ou serviço.</span>
           </span>
           <input
             type="checkbox"
@@ -283,7 +283,7 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
               </span>
             </label>
             {discloseIncomplete && (
-              <span className="text-[12px] text-[color:var(--danger-fg)]">Choose at least one option, or turn disclosure off.</span>
+              <span className="text-[12px] text-[color:var(--danger-fg)]">Escolhe pelo menos uma opção, ou desliga a divulgação.</span>
             )}
           </div>
         )}
@@ -291,7 +291,7 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
 
       {/* When */}
       <label className="flex flex-col gap-2">
-        <span className={label}>Post on (your local time)</span>
+        <span className={label}>Publicar em (a tua hora local)</span>
         <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required className={`${input} h-10`} />
       </label>
 
@@ -319,7 +319,7 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
         disabled={!canSubmit}
         className="h-11 rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50"
       >
-        {busy ? (progress != null && progress < 100 ? `Uploading ${progress}%…` : "Scheduling…") : "Schedule post"}
+        {busy ? (progress != null && progress < 100 ? `A enviar ${progress}%…` : "A agendar…") : "Agendar vídeo"}
       </button>
     </form>
   );

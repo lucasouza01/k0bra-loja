@@ -28,6 +28,7 @@ export type AutomationKey =
   | "abandoned-checkout"
   | "review-request"
   | "winback"
+  | "tiktok-failed"
   | "ltv-reward"
   | "daily-report";
 
@@ -56,6 +57,7 @@ export const AUTOMATIONS: AutomationDef[] = [
   { key: "review-request", title: "Review request", trigger: "Daily: 5 days after an order is marked DELIVERED", audience: "customer", channel: "email", scheduled: true },
   { key: "winback", title: "Win-back campaign", trigger: "Daily: opted-in customers with no order in 60 days", audience: "customer", channel: "email", scheduled: true, marketing: true },
   { key: "ltv-reward", title: "Next-order reward coupon", trigger: "On PAID: a one-time next-order discount code is issued and emailed with the confirmation", audience: "customer", channel: "email" },
+  { key: "tiktok-failed", title: "TikTok post failed", trigger: "A scheduled TikTok post fails (after 3 tries) or the account login expires", audience: "team", channel: "email" },
   { key: "daily-report", title: "Daily sales report + low-stock alert", trigger: "Daily: last 24 h of orders and products running low", audience: "team", channel: "email", scheduled: true },
 ];
 
@@ -673,4 +675,24 @@ export async function sendTestEmail(): Promise<DispatchResult | "no-recipient"> 
 export async function recentEmailLog(limit = 50) {
   await ensureSchema();
   return prisma.emailLog.findMany({ orderBy: { createdAt: "desc" }, take: limit });
+}
+
+/** Team alert: a scheduled TikTok post failed (once per post). */
+export async function notifyTikTokFailure(post: { id: string; scheduledAt: Date }, reason: string): Promise<void> {
+  await safely("tiktok-failed", async () => {
+    const to = adminNotifyEmail();
+    if (!to) return;
+    const when = post.scheduledAt.toLocaleString("pt-PT", { timeZone: "Europe/Lisbon", dateStyle: "medium", timeStyle: "short" });
+    const body = renderEmail({
+      locale: "pt",
+      heading: "Um post do TikTok falhou",
+      paragraphs: [
+        `O post agendado para ${when} (hora de Lisboa) não foi publicado depois de 3 tentativas.`,
+        `Motivo: ${reason}`,
+        "Abre a aba TikTok no admin e carrega em “Tentar de novo”, ou cancela-o.",
+      ],
+      cta: siteUrl() ? { label: "Abrir a aba TikTok", href: `${siteUrl()}/admin/tiktok` } : undefined,
+    });
+    await dispatch("tiktok-failed", post.id, to, `K0bra — post do TikTok falhou (${when})`, body);
+  });
 }

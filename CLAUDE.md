@@ -257,58 +257,70 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   "AI" label either way, per the owner). Americas pages are scored lower, not
   excluded.
 
-## TikTok Saver — admin module 23
+## TikTok — admin module 23 (one tab, in Portuguese)
 
-`/admin/tiktok`: paste a TikTok photo-carousel link (full or `vm.`/`vt.` short
-link, or `?url=`) → every photo in order → **Save all** (phone: share sheet →
-"Save images"; desktop: `.zip` via the dependency-free `src/lib/zip.ts`).
-`src/lib/tiktok.ts` fetches the post page server-side (browsers can't — CORS),
-checks every redirect hop stays on a TikTok host, and deep-searches the page's
-JSON for `imagePost` (so small layout changes don't break it); it prefers JPEG
-renditions. Photos stream through the admin-only proxy
-`/api/admin/tiktok/image`, which accepts TikTok CDN hosts only (no open proxy).
-Video posts are refused with a clear message. TikTok can change its page or
-block server requests at any time — if lookups start failing, the parser
-(`parsePostHtml`) is the place to look. Only repost photos the store owns or
-has the creator's permission for.
+`/admin/tiktok` is the single TikTok tab (pinned in the sidebar; the old
+`/admin/tiktok-schedule` redirects here). Top to bottom: a **setup guide**
+(keys → connect account → covers → clock) shown until everything is ready,
+**Novo carrossel** (paste box), **Próximos posts** (queue), and collapsed
+**Definições**, **Agendar vídeo manualmente** and **Descarregar fotos**.
+Admin copy here is Portuguese, per the owner.
 
-## TikTok Scheduler — admin module 24
+**Carousel autopilot** (`src/lib/tiktok-carousel.ts`): pasting a link (or
+"Colar link", which reads the clipboard) starts at once, with **Anular** to take
+it back. `lookupTikTok` → every photo downloaded from the TikTok CDN,
+**shuffled**, a **cover** first (≤35 photos), fixed caption (`tt.caption`;
+first line = title ≤90, whole = description) → `TikTokPost` kind `photo`.
+Rules:
+- **No cover, no post.** `pickCover` rotates: every cover is used once per round
+  (random order), never the same one twice in a row.
+- **Fixed 3 h slots** (`INTERVAL_MIN = 180` → 8 a day, any hour). `nextSlot`
+  starts at the last post already out + 3 h (or now + 3 h if that's past) and
+  **fills the first gap** in the queue (e.g. a cancelled post) before appending.
+  No queue limit; the tab shows "Fila cheia até…".
+- **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
+- Privacy defaults to **Todos** (`tt.privacy`), comments on, auto music on.
+  While the app isn't approved by TikTok, the init is refused for public posts;
+  `withPrivacyFallback` (`tiktok-post.ts`) then posts as **SELF_ONLY** and sets
+  the `tt.forcedPrivateAt` Setting, so the tab shows a notice. Once approved,
+  posts go public on their own. The manual video form keeps TikTok's UX rules
+  (no default privacy, etc.) for the app review.
+- Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free
+  slot"), Cancelar, Ver fotos; failed posts on top with Tentar de novo.
+- **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)
+  emails the team once (`notifyTikTokFailure`, automation `tiktok-failed`).
+- **Clock**: `/api/cron/tiktok?key=<CRON_SECRET>` stamps `job.tiktok.cronSeenAt`;
+  the tab shows "Relógio ligado ✓" when it was called in the last 20 min, else
+  the cron-job.org guide with a copy button (the link holds the secret; it's
+  never displayed). Without it, posts only go out on store/admin visits
+  (`after(runTikTokIfDue)`, ≤1/min, `job.tiktok.lastRun` lock).
 
-`/admin/tiktok-schedule` (`src/lib/tiktok-post.ts`): connect the store's TikTok
-account once (Login Kit → `/api/tiktok/connect` → `/api/tiktok/callback`,
-state cookie; tokens AES-GCM encrypted at rest with a key from AUTH_SECRET,
-auto-refreshed), upload a video **browser → Vercel Blob** (client upload via
-`/api/admin/tiktok/video-upload`, admin-only token, ≤500 MB; needs a Blob
-store), caption, privacy, interactions, commercial disclosure, date/time →
-`TikTokPost` (SCHEDULED → UPLOADING → PROCESSING → PUBLISHED | FAILED;
-CANCELLED). Publishing = Content Posting API **Direct Post with FILE_UPLOAD**
-(server streams the Blob to TikTok in chunks: ≤64 MB one chunk, else 10 MB),
-then polls `status/fetch`. `creator_info` is re-read before every post. The
-form follows TikTok's UX rules (account shown, no default privacy,
-interactions off by default/locked, disclosure, music-usage consent). The
-queue runs via `after(runTikTokIfDue)` in the admin + store layouts (≤1/min,
-`job.tiktok.lastRun` lock) and `/api/cron/tiktok?key=<CRON_SECRET>` for an
-external 5-min scheduler (cron-job.org). Env `TIKTOK_CLIENT_KEY` /
-`TIKTOK_CLIENT_SECRET` (Sandbox keys until approved — unaudited apps can only
-post SELF_ONLY). Redirect URI `https://www.k0bra.store/api/tiktok/callback`;
-URL-prefix verification file at `public/tiktokagyU2gf4d6BQz3q2QCgPY0lnwHPt3aHf.txt`
-(keep it; the Sandbox has its own: `public/tiktokxjwtnzSAQe72bUz3YilvrkD0eX2qRS4L.txt`).
+Photos live in the DB (`TikTokMedia`, kind cover|slide) and are served from the
+verified domain at `/api/tiktok/media/<id>.jpg` (photo posts only accept
+**PULL_FROM_URL** from a verified URL prefix); covers upload via
+`/api/admin/tiktok/cover` (browser converts to JPEG ≤1920px). Publishing =
+`post/publish/content/init` (`media_type: PHOTO`, `post_mode: DIRECT_POST`). A
+published carousel's slides are deleted after 3 days (covers are kept).
 
-**Carousel autopilot** (`src/lib/tiktok-carousel.ts`, top panel of the page):
-paste a TikTok photo-carousel link → `lookupTikTok` (Saver lib) → every photo
-downloaded from the TikTok CDN, **shuffled**, a **random cover** from the
-owner's pool put first (≤35 photos) → `TikTokPost` kind `photo`, fixed caption
-(Setting `tt.caption`, default "Top 10 Retro Kits" + hashtags; first line =
-title ≤90, whole = description), scheduled at **last scheduled post + gap**
-(`tt.intervalMin`, default 210 = 3 h 30; if that's past → now + gap). Privacy /
-comments / auto-music are chosen once in the panel (`tt.privacy`,
-`tt.allowComment`, `tt.autoMusic`). Photos live in the DB (`TikTokMedia`,
-kind cover|slide) and are served publicly from the verified domain at
-`/api/tiktok/media/<id>.jpg` because photo posts only accept **PULL_FROM_URL**
-from a verified URL prefix; covers upload via `/api/admin/tiktok/cover` (the
-browser converts to JPEG ≤1920px). Publishing = `post/publish/content/init`
-(`media_type: PHOTO`, `post_mode: DIRECT_POST`). A published carousel's slides
-are deleted after 3 days (covers are kept).
+**Account & video** (`src/lib/tiktok-post.ts`): connect once (Login Kit →
+`/api/tiktok/connect` → `/api/tiktok/callback`, state cookie; tokens AES-GCM
+encrypted with a key from AUTH_SECRET, auto-refreshed). Manual video: browser →
+Vercel Blob (`/api/admin/tiktok/video-upload`, ≤500 MB) → Direct Post
+FILE_UPLOAD in chunks (≤64 MB one chunk, else 10 MB), then `status/fetch`.
+`creator_info` is re-read before every post. Statuses: SCHEDULED → UPLOADING →
+PROCESSING → PUBLISHED | FAILED; CANCELLED. Env `TIKTOK_CLIENT_KEY` /
+`TIKTOK_CLIENT_SECRET` (Sandbox keys until approved). Redirect URI
+`https://www.k0bra.store/api/tiktok/callback`; URL-prefix verification files
+`public/tiktokagyU2gf4d6BQz3q2QCgPY0lnwHPt3aHf.txt` (Production) and
+`public/tiktokxjwtnzSAQe72bUz3YilvrkD0eX2qRS4L.txt` (Sandbox) — keep both.
+
+**Saver** (collapsed tool): `src/lib/tiktok.ts` fetches the post page
+server-side (browsers can't — CORS), checks every redirect hop stays on a TikTok
+host, deep-searches the page JSON for `imagePost`; photos stream through the
+admin-only proxy `/api/admin/tiktok/image` (TikTok CDN hosts only). Phone: share
+sheet → "Save images"; desktop: `.zip` (`src/lib/zip.ts`). If lookups start
+failing, `parsePostHtml` is the place to look. Only repost photos the store owns
+or has permission for.
 
 ## Backend, admin & database
 

@@ -3,6 +3,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypt
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { deleteSlides, photoUrls } from "./tiktok-carousel";
+import { notifyTikTokFailure } from "./automations";
 
 /**
  * TikTok Scheduler — the store owner connects the store's TikTok account
@@ -247,6 +248,41 @@ export async function getCreatorInfo(): Promise<CreatorInfo> {
 
 // ------------------------------------------------------------ publishing
 
+/** TikTok's answer while the app isn't approved yet: only private posts. */
+const PRIVATE_ONLY = /unaudited_client_can_only_post_to_private_accounts|privacy_level_option_mismatch/i;
+export const FORCED_PRIVATE_KEY = "tt.forcedPrivateAt";
+
+/** The owner's choice when the account allows it, else "Only me". */
+function allowedPrivacy(wanted: string, options: string[]): string {
+  if (options.includes(wanted)) return wanted;
+  if (options.includes("SELF_ONLY")) return "SELF_ONLY";
+  throw new Error(`Privacy "${wanted}" isn't allowed for this account right now (${options.join(", ")}).`);
+}
+
+/** Remember (for the admin notice) whether TikTok is still forcing posts private. */
+async function markForcedPrivate(forced: boolean) {
+  const value = forced ? String(Date.now()) : "";
+  await prisma.setting.upsert({ where: { key: FORCED_PRIVATE_KEY }, create: { key: FORCED_PRIVATE_KEY, value }, update: { value } });
+}
+
+/**
+ * Run a post init with the wanted privacy; if TikTok refuses it because the
+ * app isn't approved yet, post it as "Only me" instead (never fails for that).
+ */
+async function withPrivacyFallback<T>(wanted: string, options: string[], canFallBack: boolean, init: (privacy: string) => Promise<T>) {
+  const first = allowedPrivacy(wanted, options);
+  try {
+    const out = await init(first);
+    if (wanted !== "SELF_ONLY") await markForcedPrivate(first !== wanted);
+    return { out, privacy: first };
+  } catch (e) {
+    if (!canFallBack || first === "SELF_ONLY" || !PRIVATE_ONLY.test(e instanceof Error ? e.message : "")) throw e;
+    const out = await init("SELF_ONLY");
+    await markForcedPrivate(true);
+    return { out, privacy: "SELF_ONLY" };
+  }
+}
+
 const MB = 1024 * 1024;
 
 /** TikTok chunk rules: one chunk up to 64 MB; otherwise 10 MB chunks, the last absorbing the rest. */
@@ -268,12 +304,9 @@ async function publish(post: {
   allowStitch: boolean;
   brandOrganic: boolean;
   brandContent: boolean;
-}): Promise<string> {
+}): Promise<{ publishId: string; privacy: string }> {
   const token = await accessToken();
   const creator = await getCreatorInfo();
-  if (!creator.privacyOptions.includes(post.privacyLevel)) {
-    throw new Error(`Privacy "${post.privacyLevel}" isn't allowed for this account right now (${creator.privacyOptions.join(", ")}).`);
-  }
   let size = post.videoSize;
   if (!size) {
     const head = await fetch(post.videoUrl, { method: "HEAD", cache: "no-store" });
@@ -282,10 +315,11 @@ async function publish(post: {
   if (!size) throw new Error("Couldn't read the video file.");
   const { chunkSize, count } = chunkPlan(size);
 
-  const init = await apiJson<{ publish_id: string; upload_url: string }>("/v2/post/publish/video/init/", token, {
+  const { out: init, privacy } = await withPrivacyFallback(post.privacyLevel, creator.privacyOptions, !post.brandContent, (privacy_level) =>
+    apiJson<{ publish_id: string; upload_url: string }>("/v2/post/publish/video/init/", token, {
     post_info: {
       title: post.caption.slice(0, 2200),
-      privacy_level: post.privacyLevel,
+      privacy_level,
       disable_comment: !post.allowComment || creator.commentDisabled,
       disable_duet: !post.allowDuet || creator.duetDisabled,
       disable_stitch: !post.allowStitch || creator.stitchDisabled,
@@ -294,7 +328,8 @@ async function publish(post: {
       brand_content_toggle: post.brandContent,
     },
     source_info: { source: "FILE_UPLOAD", video_size: size, chunk_size: chunkSize, total_chunk_count: count },
-  });
+  }),
+  );
 
   await prisma.tikTokPost.update({ where: { id: post.id }, data: { publishId: init.publish_id } });
 
@@ -315,7 +350,7 @@ async function publish(post: {
     });
     if (!put.ok) throw new Error(`Upload to TikTok failed (part ${i + 1}: HTTP ${put.status}).`);
   }
-  return init.publish_id;
+  return { publishId: init.publish_id, privacy };
 }
 
 /**
@@ -332,19 +367,17 @@ async function publishPhoto(post: {
   autoMusic: boolean;
   brandOrganic: boolean;
   brandContent: boolean;
-}): Promise<string> {
+}): Promise<{ publishId: string; privacy: string }> {
   const token = await accessToken();
   const creator = await getCreatorInfo();
-  if (!creator.privacyOptions.includes(post.privacyLevel)) {
-    throw new Error(`Privacy "${post.privacyLevel}" isn't allowed for this account right now (${creator.privacyOptions.join(", ")}).`);
-  }
   const urls = await photoUrls(post.photoIds);
   if (!urls.length) throw new Error("This carousel has no photos left.");
-  const init = await apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
+  const { out: init, privacy } = await withPrivacyFallback(post.privacyLevel, creator.privacyOptions, !post.brandContent, (privacy_level) =>
+    apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
     post_info: {
       title: (post.title || post.caption.split("\n")[0] || "").slice(0, 90),
       description: post.caption.slice(0, 4000),
-      privacy_level: post.privacyLevel,
+      privacy_level,
       disable_comment: !post.allowComment || creator.commentDisabled,
       auto_add_music: post.autoMusic,
       brand_organic_toggle: post.brandOrganic,
@@ -353,8 +386,9 @@ async function publishPhoto(post: {
     source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls.slice(0, 35) },
     post_mode: "DIRECT_POST",
     media_type: "PHOTO",
-  });
-  return init.publish_id;
+  }),
+  );
+  return { publishId: init.publish_id, privacy };
 }
 
 async function fetchStatus(publishId: string) {
@@ -391,8 +425,8 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
     const claimed = await prisma.tikTokPost.updateMany({ where: { id: p.id, status: "SCHEDULED" }, data: { status: "UPLOADING" } });
     if (!claimed.count) continue;
     try {
-      const publishId = p.kind === "photo" ? await publishPhoto(p) : await publish(p);
-      await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "PROCESSING", publishId, error: null } });
+      const { publishId, privacy } = p.kind === "photo" ? await publishPhoto(p) : await publish(p);
+      await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "PROCESSING", publishId, privacyLevel: privacy, error: null } });
       out.started++;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -401,7 +435,10 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
         where: { id: p.id },
         data: attempts >= 3 ? { status: "FAILED", error: msg, attempts } : { status: "SCHEDULED", error: msg, attempts },
       });
-      if (attempts >= 3) out.failed++;
+      if (attempts >= 3) {
+        out.failed++;
+        await notifyTikTokFailure(p, msg);
+      }
     }
   }
 
@@ -416,10 +453,14 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
         });
         out.published++;
       } else if (s.status === "FAILED") {
-        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: s.fail_reason ?? "TikTok rejected the video." } });
+        const reason = s.fail_reason ?? "TikTok rejected the post.";
+        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: reason } });
+        await notifyTikTokFailure(p, reason);
         out.failed++;
       } else if (now - p.updatedAt.getTime() > 3 * 60 * 60_000) {
-        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: `Still ${s.status ?? "processing"} after 3 h.` } });
+        const reason = `Still ${s.status ?? "processing"} after 3 h.`;
+        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: reason } });
+        await notifyTikTokFailure(p, reason);
         out.failed++;
       }
     } catch (e) {
@@ -469,8 +510,10 @@ export async function runTikTokIfDue(): Promise<void> {
 }
 
 export const PRIVACY_LABELS: Record<string, string> = {
-  PUBLIC_TO_EVERYONE: "Everyone",
-  MUTUAL_FOLLOW_FRIENDS: "Friends",
-  FOLLOWER_OF_CREATOR: "Followers",
-  SELF_ONLY: "Only me",
+  PUBLIC_TO_EVERYONE: "Todos",
+  MUTUAL_FOLLOW_FRIENDS: "Amigos",
+  FOLLOWER_OF_CREATOR: "Seguidores",
+  SELF_ONLY: "Só eu",
 };
+
+export const CRON_SEEN_KEY = "job.tiktok.cronSeenAt";

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { runDueTikTokPosts } from "@/lib/tiktok-post";
+import { prisma } from "@/lib/prisma";
+import { CRON_SEEN_KEY, runDueTikTokPosts } from "@/lib/tiktok-post";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -17,6 +18,11 @@ export async function GET(req: Request) {
   if (!secret || (url.searchParams.get("key") !== secret && auth !== `Bearer ${secret}`)) {
     return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   }
+  // So the admin can show "clock on" (the scheduler is really being called).
+  const now = String(Date.now());
+  await prisma.setting
+    .upsert({ where: { key: CRON_SEEN_KEY }, create: { key: CRON_SEEN_KEY, value: now }, update: { value: now } })
+    .catch(() => {});
   const result = await runDueTikTokPosts();
   return NextResponse.json({ ok: true, ...result });
 }

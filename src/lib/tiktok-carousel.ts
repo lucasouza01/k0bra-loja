@@ -9,7 +9,7 @@ import { lookupTikTok, isTikTokCdnUrl } from "./tiktok";
  * Carousel autopilot for the TikTok Scheduler: paste a TikTok photo-carousel
  * link → its photos are stored and shuffled, a random image from the owner's
  * cover pool goes first, the fixed caption is used, and the post is scheduled
- * `interval` after the last scheduled post (default 3 h 30).
+ * in the next free 3-hour slot (8 a day; a cancelled post's gap is filled first).
  *
  * Images are kept in the DB (TikTokMedia) and served from the verified domain
  * at /api/tiktok/media/<id>.<ext>, because TikTok photo posts only accept
@@ -17,27 +17,26 @@ import { lookupTikTok, isTikTokCdnUrl } from "./tiktok";
  */
 
 export const DEFAULT_CAPTION = "Top 10 Retro Kits\n#footballjerseys #football #soccer #worldcup #soccershirt";
-export const DEFAULT_INTERVAL_MIN = 210;
+/** Fixed gap between posts: 3 h → 8 posts a day, at any hour. */
+export const INTERVAL_MIN = 180;
+export const DEFAULT_PRIVACY = "PUBLIC_TO_EVERYONE";
 const MEDIA_BASE = "https://www.k0bra.store/api/tiktok/media";
 const MAX_PHOTOS = 35; // TikTok's limit per photo post
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 export type CarouselSettings = {
   caption: string;
-  intervalMin: number;
-  privacy: string; // "" until the owner chooses (TikTok: no default privacy)
+  privacy: string; // the owner's choice; defaults to everyone (falls back to "Only me" while TikTok hasn't approved the app)
   allowComment: boolean;
   autoMusic: boolean;
 };
 
 export async function getCarouselSettings(): Promise<CarouselSettings> {
   const s = await getSettings();
-  const interval = Number(s["tt.intervalMin"]);
   return {
     caption: s["tt.caption"] ?? DEFAULT_CAPTION,
-    intervalMin: Number.isFinite(interval) && interval >= 15 ? Math.round(interval) : DEFAULT_INTERVAL_MIN,
-    privacy: s["tt.privacy"] ?? "",
-    allowComment: s["tt.allowComment"] === "on",
+    privacy: s["tt.privacy"] || DEFAULT_PRIVACY,
+    allowComment: s["tt.allowComment"] !== "off",
     autoMusic: s["tt.autoMusic"] !== "off",
   };
 }
@@ -45,8 +44,7 @@ export async function getCarouselSettings(): Promise<CarouselSettings> {
 export async function saveCarouselSettings(v: CarouselSettings) {
   await setSettings({
     "tt.caption": v.caption.slice(0, 4000) || DEFAULT_CAPTION,
-    "tt.intervalMin": String(Math.max(15, Math.round(v.intervalMin || DEFAULT_INTERVAL_MIN))),
-    "tt.privacy": v.privacy,
+    "tt.privacy": v.privacy || DEFAULT_PRIVACY,
     "tt.allowComment": v.allowComment ? "on" : "off",
     "tt.autoMusic": v.autoMusic ? "on" : "off",
   });
@@ -127,49 +125,110 @@ function shuffle<T>(arr: T[]): T[] {
 
 // ------------------------------------------------------------ scheduling
 
-/** The next slot: last scheduled post + interval; if that's past, now + interval. */
-export async function nextSlot(intervalMin: number, now = Date.now()): Promise<Date> {
+const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "PUBLISHED"];
+
+/**
+ * The next free slot, 3 h apart from its neighbours: right after the last post
+ * that already went out (or now + 3 h if that's past), filling the first gap
+ * in the queue that has room (e.g. a cancelled post), else after the last one.
+ */
+export async function nextSlot(now = Date.now(), skipId?: string): Promise<Date> {
   await ensureSchema();
+  const step = INTERVAL_MIN * 60_000;
+  const slack = 60_000; // a minute of tolerance for hand-moved times
+  const [prev, future] = await Promise.all([
+    prisma.tikTokPost.findFirst({
+      where: { status: { in: LIVE }, scheduledAt: { lte: new Date(now) }, ...(skipId ? { NOT: { id: skipId } } : {}) },
+      orderBy: { scheduledAt: "desc" },
+      select: { scheduledAt: true },
+    }),
+    prisma.tikTokPost.findMany({
+      where: { status: { in: LIVE }, scheduledAt: { gt: new Date(now) }, ...(skipId ? { NOT: { id: skipId } } : {}) },
+      orderBy: { scheduledAt: "asc" },
+      select: { scheduledAt: true },
+    }),
+  ]);
+  let c = prev ? prev.scheduledAt.getTime() + step : now + step;
+  if (c <= now) c = now + step;
+  for (const f of future) {
+    const t = f.scheduledAt.getTime();
+    if (t - c >= step - slack) return new Date(c); // fits before this one
+    c = Math.max(c, t + step);
+  }
+  return new Date(c);
+}
+
+/** When the last scheduled post goes out (the queue "ends"), or null. */
+export async function queueEnd(): Promise<Date | null> {
   const last = await prisma.tikTokPost.findFirst({
-    where: { status: { in: ["SCHEDULED", "UPLOADING", "PROCESSING", "PUBLISHED"] } },
+    where: { status: "SCHEDULED" },
     orderBy: { scheduledAt: "desc" },
     select: { scheduledAt: true },
   });
-  const step = intervalMin * 60_000;
-  const fromLast = last ? last.scheduledAt.getTime() + step : 0;
-  return new Date(fromLast > now ? fromLast : now + step);
+  return last?.scheduledAt ?? null;
 }
 
 /**
- * Link → stored, shuffled photos + random cover → scheduled photo post.
- * Returns what was scheduled, for the admin to confirm.
+ * A random cover that wasn't used recently: covers rotate through the whole
+ * pool before any repeats.
  */
-export async function scheduleCarouselFromLink(link: string): Promise<{
+async function pickCover(): Promise<{ id: string; mime: string } | null> {
+  const covers = await prisma.tikTokMedia.findMany({ where: { kind: "cover" }, select: { id: true, mime: true } });
+  if (!covers.length) return null;
+  const recent = await prisma.tikTokPost.findMany({
+    where: { kind: "photo", NOT: { photoIds: { isEmpty: true } } },
+    orderBy: { createdAt: "desc" },
+    select: { photoIds: true },
+    take: 100,
+  });
+  // Every cover is used once before any is used again (random order each
+  // round): pick among the least-used covers, never the one used last.
+  const uses = new Map(covers.map((c) => [c.id, 0]));
+  for (const r of recent) if (uses.has(r.photoIds[0])) uses.set(r.photoIds[0], uses.get(r.photoIds[0])! + 1);
+  const last = recent.find((r) => uses.has(r.photoIds[0]))?.photoIds[0];
+  const min = Math.min(...uses.values());
+  let pool = covers.filter((c) => uses.get(c.id) === min && c.id !== last);
+  if (!pool.length) pool = covers.filter((c) => c.id !== last);
+  if (!pool.length) pool = covers;
+  return pool[randomInt(pool.length)];
+}
+
+export type ScheduledCarousel = {
   postId: string;
   scheduledAt: Date;
   photos: number;
-  withCover: boolean;
-}> {
+  /** Set when the same carousel was already used (scheduled anyway). */
+  duplicateOf: Date | null;
+};
+
+/**
+ * Link → stored, shuffled photos + a cover first → scheduled photo post.
+ * Nothing is scheduled without a cover.
+ */
+export async function scheduleCarouselFromLink(link: string): Promise<ScheduledCarousel> {
   const settings = await getCarouselSettings();
-  if (!settings.privacy) throw new Error("Choose “Who can view” in the autopilot settings first.");
+  const cover = await pickCover();
+  if (!cover) throw new Error("Primeiro adiciona as capas (em Definições → Capas). Nenhum post sai sem capa.");
 
   const post = await lookupTikTok(link);
   if (post.kind !== "photo" || post.images.length === 0) {
-    throw new Error("That link isn't a photo carousel (video posts can't be reused here).");
+    throw new Error("Esse link não é um carrossel de fotos (vídeos não dá).");
   }
-
-  const covers = await prisma.tikTokMedia.findMany({ where: { kind: "cover" }, select: { id: true, mime: true } });
-  const cover = covers.length ? covers[randomInt(covers.length)] : null;
-  const room = MAX_PHOTOS - (cover ? 1 : 0);
+  const source = `https://www.tiktok.com/@${post.author || "i"}/photo/${post.id}`;
+  const dup = await prisma.tikTokPost.findFirst({
+    where: { kind: "photo", status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/photo/${post.id}` } },
+    orderBy: { scheduledAt: "desc" },
+    select: { scheduledAt: true },
+  });
 
   // Download every photo first (so a half-failed link schedules nothing).
   const downloaded: { data: Buffer; mime: string }[] = [];
-  for (const img of post.images.slice(0, room)) downloaded.push(await downloadTikTokImage(img.url));
+  for (const img of post.images.slice(0, MAX_PHOTOS - 1)) downloaded.push(await downloadTikTokImage(img.url));
 
   const slideIds: string[] = [];
   for (const d of shuffle(downloaded)) slideIds.push(await saveMedia("slide", d.data, d.mime));
 
-  const scheduledAt = await nextSlot(settings.intervalMin);
+  const scheduledAt = await nextSlot();
   const title = (settings.caption.split("\n")[0] || "").trim().slice(0, 90);
   const row = await prisma.tikTokPost.create({
     data: {
@@ -177,15 +236,15 @@ export async function scheduleCarouselFromLink(link: string): Promise<{
       title,
       caption: settings.caption.slice(0, 4000),
       videoUrl: "",
-      photoIds: cover ? [cover.id, ...slideIds] : slideIds,
+      photoIds: [cover.id, ...slideIds],
       privacyLevel: settings.privacy,
       allowComment: settings.allowComment,
       autoMusic: settings.autoMusic,
-      sourceUrl: link.slice(0, 500),
+      sourceUrl: source,
       scheduledAt,
     },
   });
-  return { postId: row.id, scheduledAt, photos: slideIds.length + (cover ? 1 : 0), withCover: !!cover };
+  return { postId: row.id, scheduledAt, photos: slideIds.length + 1, duplicateOf: dup?.scheduledAt ?? null };
 }
 
 /** Public URLs (in order) of a photo post's images, for TikTok to pull. */

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Admin → "Connect TikTok account": start TikTok Login (state in a short-lived cookie). */
 export async function GET(req: Request) {
-  const back = new URL("/admin/tiktok-schedule", req.url);
+  const back = new URL("/admin/tiktok", req.url);
   if (!(await getSession())) return NextResponse.redirect(new URL("/admin/login", req.url));
   if (!tiktokConfigured()) return NextResponse.redirect(`${back}?error=config`);
   const state = randomBytes(16).toString("hex");
