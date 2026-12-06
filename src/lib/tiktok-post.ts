@@ -2,6 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
+import { deleteSlides, photoUrls } from "./tiktok-carousel";
 
 /**
  * TikTok Scheduler — the store owner connects the store's TikTok account
@@ -317,6 +318,45 @@ async function publish(post: {
   return init.publish_id;
 }
 
+/**
+ * Photo (carousel) post: Direct Post with PULL_FROM_URL — TikTok fetches the
+ * images from our verified domain (/api/tiktok/media/…). Title = first caption
+ * line (≤90), description = the whole caption (hashtags included).
+ */
+async function publishPhoto(post: {
+  title: string;
+  caption: string;
+  photoIds: string[];
+  privacyLevel: string;
+  allowComment: boolean;
+  autoMusic: boolean;
+  brandOrganic: boolean;
+  brandContent: boolean;
+}): Promise<string> {
+  const token = await accessToken();
+  const creator = await getCreatorInfo();
+  if (!creator.privacyOptions.includes(post.privacyLevel)) {
+    throw new Error(`Privacy "${post.privacyLevel}" isn't allowed for this account right now (${creator.privacyOptions.join(", ")}).`);
+  }
+  const urls = await photoUrls(post.photoIds);
+  if (!urls.length) throw new Error("This carousel has no photos left.");
+  const init = await apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
+    post_info: {
+      title: (post.title || post.caption.split("\n")[0] || "").slice(0, 90),
+      description: post.caption.slice(0, 4000),
+      privacy_level: post.privacyLevel,
+      disable_comment: !post.allowComment || creator.commentDisabled,
+      auto_add_music: post.autoMusic,
+      brand_organic_toggle: post.brandOrganic,
+      brand_content_toggle: post.brandContent,
+    },
+    source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls.slice(0, 35) },
+    post_mode: "DIRECT_POST",
+    media_type: "PHOTO",
+  });
+  return init.publish_id;
+}
+
 async function fetchStatus(publishId: string) {
   const token = await accessToken();
   return apiJson<{ status?: string; fail_reason?: string; publicaly_available_post_id?: (string | number)[] }>(
@@ -351,7 +391,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
     const claimed = await prisma.tikTokPost.updateMany({ where: { id: p.id, status: "SCHEDULED" }, data: { status: "UPLOADING" } });
     if (!claimed.count) continue;
     try {
-      const publishId = await publish(p);
+      const publishId = p.kind === "photo" ? await publishPhoto(p) : await publish(p);
       await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "PROCESSING", publishId, error: null } });
       out.started++;
     } catch (e) {
@@ -385,6 +425,16 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
     } catch (e) {
       await prisma.tikTokPost.update({ where: { id: p.id }, data: { error: e instanceof Error ? e.message : String(e) } });
     }
+  }
+  // Housekeeping: a published carousel's own photos aren't needed after 3 days.
+  const old = await prisma.tikTokPost.findMany({
+    where: { kind: "photo", status: "PUBLISHED", postedAt: { lt: new Date(now - 3 * 86_400_000) }, NOT: { photoIds: { isEmpty: true } } },
+    select: { id: true, photoIds: true },
+    take: 20,
+  });
+  for (const o of old) {
+    await deleteSlides(o.photoIds);
+    await prisma.tikTokPost.update({ where: { id: o.id }, data: { photoIds: [] } });
   }
   return out;
 }

@@ -332,4 +332,19 @@ CREATE TABLE IF NOT EXISTS "TikTokPost" (
     CONSTRAINT "TikTokPost_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "TikTokPost_status_scheduledAt_idx" ON "TikTokPost"("status", "scheduledAt");
+ALTER TABLE "TikTokPost" ADD COLUMN IF NOT EXISTS "kind" TEXT NOT NULL DEFAULT 'video';
+ALTER TABLE "TikTokPost" ADD COLUMN IF NOT EXISTS "title" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "TikTokPost" ADD COLUMN IF NOT EXISTS "photoIds" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "TikTokPost" ADD COLUMN IF NOT EXISTS "autoMusic" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "TikTokPost" ADD COLUMN IF NOT EXISTS "sourceUrl" TEXT;
+CREATE TABLE IF NOT EXISTS "TikTokMedia" (
+    "id" TEXT NOT NULL,
+    "kind" TEXT NOT NULL DEFAULT 'slide',
+    "mime" TEXT NOT NULL DEFAULT 'image/jpeg',
+    "data" BYTEA NOT NULL,
+    "size" INTEGER NOT NULL DEFAULT 0,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "TikTokMedia_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "TikTokMedia_kind_idx" ON "TikTokMedia"("kind");
 `;

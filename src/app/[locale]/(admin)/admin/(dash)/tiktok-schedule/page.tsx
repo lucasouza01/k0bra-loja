@@ -5,12 +5,15 @@ import { clientKeyHint, getAccount, getCreatorInfo, PRIVACY_LABELS, tiktokConfig
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
+import { AddCarousel, CoverPool } from "./CarouselTools";
+import { getCarouselSettings, listCovers, mediaUrl, nextSlot } from "@/lib/tiktok-carousel";
 import {
   cancelTikTokPostAction,
   deleteTikTokPostAction,
   disconnectTikTokAction,
   postNowAction,
   refreshQueueAction,
+  saveCarouselSettingsAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -43,9 +46,9 @@ function lisbon(d: Date): string {
 export default async function TikTokSchedulePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; connected?: string }>;
+  searchParams: Promise<{ error?: string; connected?: string; saved?: string }>;
 }) {
-  const { error, connected } = await searchParams;
+  const { error, connected, saved } = await searchParams;
   const mod = moduleBySlug("tiktok-schedule")!;
   const configured = tiktokConfigured();
   await ensureSchema();
@@ -60,6 +63,16 @@ export default async function TikTokSchedulePage({
     }
   }
   const posts = await prisma.tikTokPost.findMany({ orderBy: [{ scheduledAt: "desc" }], take: 50 });
+  const auto = await getCarouselSettings();
+  const covers = (await listCovers()).map((c) => ({ id: c.id, url: mediaUrl(c.id, c.mime) }));
+  const slot = await nextSlot(auto.intervalMin);
+  const thumbIds = posts.filter((p) => p.kind === "photo" && p.photoIds.length).map((p) => p.photoIds[0]);
+  const thumbs = new Map(
+    (await prisma.tikTokMedia.findMany({ where: { id: { in: thumbIds } }, select: { id: true, mime: true } })).map((m) => [
+      m.id,
+      mediaUrl(m.id, m.mime),
+    ]),
+  );
 
   return (
     <>
@@ -74,6 +87,99 @@ export default async function TikTokSchedulePage({
         <p className="mb-5 inline-flex rounded-full bg-[color:var(--success-bg)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--success-fg)]">
           TikTok account connected
         </p>
+      )}
+
+      {saved === "autopilot" && (
+        <p className="mb-5 inline-flex rounded-full bg-[color:var(--success-bg)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--success-fg)]">
+          Autopilot settings saved
+        </p>
+      )}
+
+      {configured && account && creator && (
+        <div className="mb-5">
+          <Panel title="Carousel autopilot">
+            <p className="mb-4 max-w-3xl text-[12px] leading-relaxed text-faint">
+              Paste a TikTok <strong className="text-mute">photo carousel</strong> link: its photos are saved and shuffled,
+              one of your covers (at random) goes first, your fixed caption is used, and it&rsquo;s scheduled{" "}
+              <strong className="text-mute">
+                {Math.floor(auto.intervalMin / 60)} h {String(auto.intervalMin % 60).padStart(2, "0")}
+              </strong>{" "}
+              after the last scheduled post. Next free slot:{" "}
+              <strong className="text-mute">{lisbon(slot)}</strong> (Lisbon). Only repost photos you own or have permission for.
+            </p>
+            <AddCarousel ready={!!auto.privacy && creator.privacyOptions.includes(auto.privacy)} />
+
+            <div className="mt-8 grid gap-8 lg:grid-cols-2">
+              <form action={saveCarouselSettingsAction} className="flex flex-col gap-4">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Settings (used for every carousel)</p>
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                    Caption — first line is the title (max 90), the rest the description
+                  </span>
+                  <textarea
+                    name="caption"
+                    rows={4}
+                    defaultValue={auto.caption}
+                    className="rounded-md border border-line bg-paper px-3 py-2 text-sm leading-relaxed text-ink focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+                <div className="flex items-end gap-3">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Gap · hours</span>
+                    <input name="hours" type="number" min={0} max={72} defaultValue={Math.floor(auto.intervalMin / 60)} className="h-10 w-24 rounded-md border border-line bg-paper px-3 text-sm text-ink" />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">minutes</span>
+                    <input name="minutes" type="number" min={0} max={59} defaultValue={auto.intervalMin % 60} className="h-10 w-24 rounded-md border border-line bg-paper px-3 text-sm text-ink" />
+                  </label>
+                </div>
+                <label className="flex flex-col gap-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Who can view</span>
+                  <select
+                    name="privacy"
+                    defaultValue={creator.privacyOptions.includes(auto.privacy) ? auto.privacy : ""}
+                    className="h-10 rounded-md border border-line bg-paper px-3 text-sm text-ink"
+                  >
+                    <option value="" disabled>
+                      Choose…
+                    </option>
+                    {creator.privacyOptions.map((o) => (
+                      <option key={o} value={o}>
+                        {PRIVACY_LABELS[o] ?? o}
+                      </option>
+                    ))}
+                  </select>
+                  {creator.privacyOptions.length === 1 && creator.privacyOptions[0] === "SELF_ONLY" && (
+                    <span className="text-[12px] text-faint">Until TikTok approves the app, posts can only be &ldquo;Only me&rdquo;.</span>
+                  )}
+                </label>
+                <label className={cn("flex items-center gap-2.5 text-[13px]", creator.commentDisabled ? "text-faint" : "text-ink")}>
+                  <input name="allowComment" type="checkbox" defaultChecked={auto.allowComment && !creator.commentDisabled} disabled={creator.commentDisabled} className="h-4 w-4 accent-[var(--accent)]" />
+                  Allow comments
+                </label>
+                <label className="flex items-center gap-2.5 text-[13px] text-ink">
+                  <input name="autoMusic" type="checkbox" defaultChecked={auto.autoMusic} className="h-4 w-4 accent-[var(--accent)]" />
+                  Let TikTok add music
+                </label>
+                <p className="text-[12px] leading-relaxed text-mute">
+                  By posting, you agree to TikTok&rsquo;s{" "}
+                  <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="underline">
+                    Music Usage Confirmation
+                  </a>
+                  .
+                </p>
+                <button type="submit" className="h-10 w-fit rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2">
+                  Save settings
+                </button>
+              </form>
+
+              <div>
+                <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Cover pool</p>
+                <CoverPool covers={covers} />
+              </div>
+            </div>
+          </Panel>
+        </div>
       )}
 
       {!configured ? (
@@ -169,6 +275,10 @@ export default async function TikTokSchedulePage({
                   const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
                   return (
                     <li key={p.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                      {p.kind === "photo" && thumbs.get(p.photoIds[0]) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={thumbs.get(p.photoIds[0])} alt="" className="h-16 w-12 shrink-0 rounded border border-line object-cover" />
+                      )}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={cn("rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>
@@ -176,6 +286,9 @@ export default async function TikTokSchedulePage({
                           </span>
                           <span className="font-mono text-[12px] text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</span>
                           <span className="text-[12px] text-faint">· {PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}</span>
+                          {p.kind === "photo" && (
+                            <span className="text-[12px] text-faint">· Carousel{p.photoIds.length ? ` · ${p.photoIds.length} photos` : ""}</span>
+                          )}
                         </div>
                         <p className="mt-1 line-clamp-2 text-[13px] text-mute">{p.caption || <em>No caption</em>}</p>
                         {p.error && p.status !== "PUBLISHED" && (

@@ -294,6 +294,22 @@ post SELF_ONLY). Redirect URI `https://www.k0bra.store/api/tiktok/callback`;
 URL-prefix verification file at `public/tiktokagyU2gf4d6BQz3q2QCgPY0lnwHPt3aHf.txt`
 (keep it; the Sandbox has its own: `public/tiktokxjwtnzSAQe72bUz3YilvrkD0eX2qRS4L.txt`).
 
+**Carousel autopilot** (`src/lib/tiktok-carousel.ts`, top panel of the page):
+paste a TikTok photo-carousel link → `lookupTikTok` (Saver lib) → every photo
+downloaded from the TikTok CDN, **shuffled**, a **random cover** from the
+owner's pool put first (≤35 photos) → `TikTokPost` kind `photo`, fixed caption
+(Setting `tt.caption`, default "Top 10 Retro Kits" + hashtags; first line =
+title ≤90, whole = description), scheduled at **last scheduled post + gap**
+(`tt.intervalMin`, default 210 = 3 h 30; if that's past → now + gap). Privacy /
+comments / auto-music are chosen once in the panel (`tt.privacy`,
+`tt.allowComment`, `tt.autoMusic`). Photos live in the DB (`TikTokMedia`,
+kind cover|slide) and are served publicly from the verified domain at
+`/api/tiktok/media/<id>.jpg` because photo posts only accept **PULL_FROM_URL**
+from a verified URL prefix; covers upload via `/api/admin/tiktok/cover` (the
+browser converts to JPEG ≤1920px). Publishing = `post/publish/content/init`
+(`media_type: PHOTO`, `post_mode: DIRECT_POST`). A published carousel's slides
+are deleted after 3 days (covers are kept).
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,

@@ -382,8 +382,27 @@ model TikTokPost {
   error        String?
   attempts     Int       @default(0)
   postedAt     DateTime?
+  kind         String    @default("video") // "video" | "photo" (carousel)
+  title        String    @default("") // photo posts: title (≤90 chars)
+  photoIds     String[]  @default([]) // photo posts: TikTokMedia ids, in order (cover first)
+  autoMusic    Boolean   @default(true) // photo posts: let TikTok add music
+  sourceUrl    String? // the TikTok link the photos came from
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
   @@index([status, scheduledAt])
+}
+
+/// An image stored for TikTok photo posts (served from the verified domain at
+/// /api/tiktok/media/<id>.jpg, as TikTok's PULL_FROM_URL requires).
+/// kind: "cover" (the owner's cover pool, reused) | "slide" (one post's photos).
+model TikTokMedia {
+  id        String   @id @default(cuid())
+  kind      String   @default("slide")
+  mime      String   @default("image/jpeg")
+  data      Bytes
+  size      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([kind])
 }
