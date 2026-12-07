@@ -6,6 +6,7 @@ import {
   CRON_SEEN_KEY,
   FORCED_PRIVATE_KEY,
   getAccount,
+  NEEDS_PRIVATE_ACCOUNT,
   getCreatorInfo,
   PRIVACY_LABELS,
   tiktokConfigured,
@@ -153,6 +154,7 @@ export default async function TikTokPage({
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
   const forcedPrivate = flag(FORCED_PRIVATE_KEY) > 0 || (creator ? !creator.privacyOptions.includes("PUBLIC_TO_EVERYONE") : false);
 
+  const needsPrivateAccount = [...upcoming, ...failed].some((p) => p.error === NEEDS_PRIVATE_ACCOUNT);
   const allIds = [...upcoming, ...failed, ...history].flatMap((p) => p.photoIds);
   const media = new Map(
     (await prisma.tikTokMedia.findMany({ where: { id: { in: allIds } }, select: { id: true, mime: true } })).map((m) => [
@@ -330,7 +332,17 @@ export default async function TikTokPage({
           </p>
           <PasteBox ready={ready} />
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
-          {forcedPrivate && account && (
+          {needsPrivateAccount && (
+            <div className="mt-4 rounded-md border border-[color:var(--danger-border)] bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--danger-fg)]">
+              <p className="font-semibold">Os posts estão parados: a conta do TikTok tem de estar privada.</p>
+              <p className="mt-1">
+                Enquanto o TikTok não aprovar a app, só deixa publicar em contas privadas (e os posts saem como &ldquo;Só eu&rdquo;).
+                No TikTok: <strong>Perfil → ☰ → Definições e privacidade → Privacidade → Conta privada</strong> (ligar). Depois carrega
+                em &ldquo;Publicar já&rdquo; no post. Quando a app for aprovada, voltas a pôr a conta pública.
+              </p>
+            </div>
+          )}
+          {forcedPrivate && account && !needsPrivateAccount && (
             <p className="mt-4 rounded-md bg-[color:var(--warning-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warning-fg)]">
               Os posts estão a sair como <strong>&ldquo;Só eu&rdquo;</strong> porque o TikTok ainda não aprovou a app. Assim que
               aprovar, passam a sair para <strong>Todos</strong> sozinhos — não precisas de mudar nada.

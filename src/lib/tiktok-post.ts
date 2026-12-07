@@ -251,6 +251,8 @@ export async function getCreatorInfo(): Promise<CreatorInfo> {
 /** TikTok's answer while the app isn't approved yet: only private posts. */
 const PRIVATE_ONLY = /unaudited_client_can_only_post_to_private_accounts|privacy_level_option_mismatch/i;
 export const FORCED_PRIVATE_KEY = "tt.forcedPrivateAt";
+export const NEEDS_PRIVATE_ACCOUNT =
+  "O TikTok só deixa publicar em CONTAS PRIVADAS enquanto a app não for aprovada. Põe a conta como privada (TikTok → Perfil → ☰ → Definições e privacidade → Privacidade → Conta privada) e carrega em “Publicar já”.";
 
 /** The owner's choice when the account allows it, else "Only me". */
 function allowedPrivacy(wanted: string, options: string[]): string {
@@ -277,9 +279,16 @@ async function withPrivacyFallback<T>(wanted: string, options: string[], canFall
     return { out, privacy: first };
   } catch (e) {
     if (!canFallBack || first === "SELF_ONLY" || !PRIVATE_ONLY.test(e instanceof Error ? e.message : "")) throw e;
-    const out = await init("SELF_ONLY");
-    await markForcedPrivate(true);
-    return { out, privacy: "SELF_ONLY" };
+    try {
+      const out = await init("SELF_ONLY");
+      await markForcedPrivate(true);
+      return { out, privacy: "SELF_ONLY" };
+    } catch (e2) {
+      // Even "Only me" is refused: the TikTok ACCOUNT itself must be private
+      // while the app isn't approved.
+      if (PRIVATE_ONLY.test(e2 instanceof Error ? e2.message : "")) throw new Error(NEEDS_PRIVATE_ACCOUNT);
+      throw e2;
+    }
   }
 }
 
