@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
 import { lookupTikTok, isTikTokCdnUrl } from "./tiktok";
+import { BUNDLED_COVERS } from "@/data/tiktok-covers";
 
 /**
  * Carousel autopilot for the TikTok Scheduler: paste a TikTok photo-carousel
@@ -67,6 +68,43 @@ export async function saveMedia(kind: "cover" | "slide", data: Buffer, mime: str
     select: { id: true },
   });
   return row.id;
+}
+
+/**
+ * Import covers shipped in public/tiktok-covers/ into the pool, once each
+ * (a Setting row per file is claimed first, so it never runs twice — and a
+ * cover removed in the admin stays removed). Never throws.
+ */
+export async function importBundledCovers(): Promise<number> {
+  let added = 0;
+  try {
+    await ensureSchema();
+    const keys = BUNDLED_COVERS.map((n) => `tt.cover.${n}`);
+    const done = new Set((await prisma.setting.findMany({ where: { key: { in: keys } }, select: { key: true } })).map((r) => r.key));
+    for (const name of BUNDLED_COVERS) {
+      const key = `tt.cover.${name}`;
+      if (done.has(key)) continue;
+      try {
+        await prisma.setting.create({ data: { key, value: "importing" } });
+      } catch {
+        continue; // another request is importing it
+      }
+      try {
+        const res = await fetch(`https://www.k0bra.store/tiktok-covers/${encodeURIComponent(name)}`, { cache: "no-store" });
+        const mime = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+        if (!res.ok || !/^image\/(jpeg|webp)$/.test(mime)) throw new Error(`HTTP ${res.status} ${mime}`);
+        const id = await saveMedia("cover", Buffer.from(await res.arrayBuffer()), mime);
+        await prisma.setting.update({ where: { key }, data: { value: id } });
+        added++;
+      } catch (e) {
+        await prisma.setting.delete({ where: { key } }).catch(() => {}); // retry next time
+        console.error("[tiktok-covers]", name, e instanceof Error ? e.message : e);
+      }
+    }
+  } catch (e) {
+    console.error("[tiktok-covers]", e instanceof Error ? e.message : e);
+  }
+  return added;
 }
 
 export async function listCovers() {
@@ -173,6 +211,7 @@ export async function queueEnd(): Promise<Date | null> {
  * pool before any repeats.
  */
 async function pickCover(): Promise<{ id: string; mime: string } | null> {
+  await importBundledCovers();
   const covers = await prisma.tikTokMedia.findMany({ where: { kind: "cover" }, select: { id: true, mime: true } });
   if (!covers.length) return null;
   const recent = await prisma.tikTokPost.findMany({

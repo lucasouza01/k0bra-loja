@@ -12,7 +12,7 @@ import {
   tiktokRedirectUri,
   type CreatorInfo,
 } from "@/lib/tiktok-post";
-import { getCarouselSettings, INTERVAL_MIN, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
+import { getCarouselSettings, importBundledCovers, INTERVAL_MIN, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
@@ -128,6 +128,7 @@ export default async function TikTokPage({
   }
 
   const now = requestTime();
+  await importBundledCovers(); // covers sent in chat (public/tiktok-covers), once each
   const [auto, coverRows, slot, end, flags, upcoming, failed, history] = await Promise.all([
     getCarouselSettings(),
     listCovers(),

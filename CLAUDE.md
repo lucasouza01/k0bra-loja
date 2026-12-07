@@ -272,6 +272,11 @@ it back. `lookupTikTok` → every photo downloaded from the TikTok CDN,
 **shuffled**, a **cover** first (≤35 photos), fixed caption (`tt.caption`;
 first line = title ≤90, whole = description) → `TikTokPost` kind `photo`.
 Rules:
+- **Covers sent in chat** are shipped in `public/tiktok-covers/` and listed in
+  `src/data/tiktok-covers.ts`; `importBundledCovers()` (tab render + before each
+  pick) imports each file once into the pool (`tt.cover.<file>` Setting claim),
+  so removing one in the admin keeps it removed. Images are re-encoded without
+  EXIF before committing.
 - **No cover, no post.** `pickCover` rotates: every cover is used once per round
   (random order), never the same one twice in a row.
 - **Fixed 3 h slots** (`INTERVAL_MIN = 180` → 8 a day, any hour). `nextSlot`
