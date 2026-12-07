@@ -292,9 +292,12 @@ Rules:
   `inbox/video/init`) to the owner's TikTok inbox → status `INBOX` ("falta
   publicar", one tap in the app, any privacy) and sets `tt.inboxModeAt` so the
   tab explains it. INBOX posts are polled for 3 days and flip to PUBLISHED when
-  the owner posts them. Once approved, Direct Post succeeds and the flag clears.
-  The manual video form keeps TikTok's UX rules (no default privacy, etc.) for
-  the app review.
+  the owner posts them. **Inbox mode is the expected steady state**: TikTok's
+  Content Sharing Guidelines forbid Direct Post for "a utility tool to help
+  upload contents to the account(s) you or your team manages" and require the
+  user's express consent per upload, so the Direct Post audit is not pursued
+  (do not prepare a review that hides the autopilot). The app stays in Sandbox
+  with the owner's account as target user.
 - Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free
   slot"), Cancelar, Ver fotos; failed posts on top with Tentar de novo.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)

@@ -333,11 +333,11 @@ export default async function TikTokPage({
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
           {inboxMode && account && (
             <div className="mt-4 rounded-md bg-[color:var(--warning-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warning-fg)]">
-              <p className="font-semibold">Até o TikTok aprovar a app: falta 1 toque teu em cada post.</p>
+              <p className="font-semibold">Falta 1 toque teu em cada post.</p>
               <p className="mt-1">
-                À hora marcada, o carrossel chega pronto à tua <strong>caixa do TikTok</strong> (notificação no telemóvel). Abre a
-                notificação → confirma que está em <strong>&ldquo;Todos&rdquo;</strong> → <strong>Publicar</strong>. Quando a app for
-                aprovada, passam a sair sozinhos, sem toques.
+                O TikTok não deixa uma ferramenta publicar sozinha na conta da própria loja, por isso à hora marcada o carrossel chega
+                pronto à tua <strong>caixa do TikTok</strong> (notificação no telemóvel). Abre a notificação → confirma que está em{" "}
+                <strong>&ldquo;Todos&rdquo;</strong> → <strong>Publicar</strong>.
               </p>
             </div>
           )}
