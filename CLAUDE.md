@@ -285,11 +285,16 @@ Rules:
   No queue limit; the tab shows "Fila cheia até…".
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - Privacy defaults to **Todos** (`tt.privacy`), comments on, auto music on.
-  While the app isn't approved by TikTok, the init is refused for public posts;
-  `withPrivacyFallback` (`tiktok-post.ts`) then posts as **SELF_ONLY** and sets
-  the `tt.forcedPrivateAt` Setting, so the tab shows a notice. Once approved,
-  posts go public on their own. The manual video form keeps TikTok's UX rules
-  (no default privacy, etc.) for the app review.
+  **Direct Post first** (no clicks). While the app isn't approved, TikTok refuses
+  Direct Post on a public account (`unaudited_client_can_only_post_to_private_accounts`,
+  even with SELF_ONLY); `directOrInbox` (`tiktok-post.ts`) then sends the same
+  post in **Upload mode** (photos: `post_mode: MEDIA_UPLOAD`; video:
+  `inbox/video/init`) to the owner's TikTok inbox → status `INBOX` ("falta
+  publicar", one tap in the app, any privacy) and sets `tt.inboxModeAt` so the
+  tab explains it. INBOX posts are polled for 3 days and flip to PUBLISHED when
+  the owner posts them. Once approved, Direct Post succeeds and the flag clears.
+  The manual video form keeps TikTok's UX rules (no default privacy, etc.) for
+  the app review.
 - Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free
   slot"), Cancelar, Ver fotos; failed posts on top with Tentar de novo.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)

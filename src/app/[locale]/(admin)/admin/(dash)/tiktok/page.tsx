@@ -4,9 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
 import {
   CRON_SEEN_KEY,
-  FORCED_PRIVATE_KEY,
   getAccount,
-  NEEDS_PRIVATE_ACCOUNT,
+  INBOX_MODE_KEY,
   getCreatorInfo,
   PRIVACY_LABELS,
   tiktokConfigured,
@@ -35,6 +34,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  INBOX: { label: "Na tua caixa do TikTok — falta publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
   CANCELLED: { label: "Cancelado", cls: "bg-cloud text-mute" },
@@ -130,12 +130,12 @@ export default async function TikTokPage({
 
   const now = requestTime();
   await importBundledCovers(); // covers sent in chat (public/tiktok-covers), once each
-  const [auto, coverRows, slot, end, flags, upcoming, failed, history] = await Promise.all([
+  const [auto, coverRows, slot, end, flags, upcoming, failed, history, inboxPosts] = await Promise.all([
     getCarouselSettings(),
     listCovers(),
     nextSlot(now),
     queueEnd(),
-    prisma.setting.findMany({ where: { key: { in: [CRON_SEEN_KEY, FORCED_PRIVATE_KEY] } } }),
+    prisma.setting.findMany({ where: { key: { in: [CRON_SEEN_KEY, INBOX_MODE_KEY] } } }),
     prisma.tikTokPost.findMany({
       where: { status: { in: ["SCHEDULED", "UPLOADING", "PROCESSING"] } },
       orderBy: { scheduledAt: "asc" },
@@ -147,15 +147,14 @@ export default async function TikTokPage({
       orderBy: { scheduledAt: "desc" },
       take: 15,
     }),
+    prisma.tikTokPost.findMany({ where: { status: "INBOX" }, orderBy: { scheduledAt: "desc" }, take: 30 }),
   ]);
   const covers = coverRows.map((c) => ({ id: c.id, url: mediaUrl(c.id, c.mime) }));
   const flag = (k: string) => Number(flags.find((f) => f.key === k)?.value || 0);
   const cronSeen = flag(CRON_SEEN_KEY);
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
-  const forcedPrivate = flag(FORCED_PRIVATE_KEY) > 0 || (creator ? !creator.privacyOptions.includes("PUBLIC_TO_EVERYONE") : false);
-
-  const needsPrivateAccount = [...upcoming, ...failed].some((p) => p.error === NEEDS_PRIVATE_ACCOUNT);
-  const allIds = [...upcoming, ...failed, ...history].flatMap((p) => p.photoIds);
+  const inboxMode = flag(INBOX_MODE_KEY) > 0;
+  const allIds = [...inboxPosts, ...upcoming, ...failed, ...history].flatMap((p) => p.photoIds);
   const media = new Map(
     (await prisma.tikTokMedia.findMany({ where: { id: { in: allIds } }, select: { id: true, mime: true } })).map((m) => [
       m.id,
@@ -237,7 +236,7 @@ export default async function TikTokPage({
                 </button>
               </form>
             )}
-            {["PUBLISHED", "FAILED", "CANCELLED"].includes(p.status) && (
+            {["PUBLISHED", "INBOX", "FAILED", "CANCELLED"].includes(p.status) && (
               <form action={deleteTikTokPostAction.bind(null, p.id)}>
                 <button type="submit" className={cn(btn, "text-[color:var(--danger-fg)]")}>
                   Remover
@@ -332,21 +331,15 @@ export default async function TikTokPage({
           </p>
           <PasteBox ready={ready} />
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
-          {needsPrivateAccount && (
-            <div className="mt-4 rounded-md border border-[color:var(--danger-border)] bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--danger-fg)]">
-              <p className="font-semibold">Os posts estão parados: a conta do TikTok tem de estar privada.</p>
+          {inboxMode && account && (
+            <div className="mt-4 rounded-md bg-[color:var(--warning-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warning-fg)]">
+              <p className="font-semibold">Até o TikTok aprovar a app: falta 1 toque teu em cada post.</p>
               <p className="mt-1">
-                Enquanto o TikTok não aprovar a app, só deixa publicar em contas privadas (e os posts saem como &ldquo;Só eu&rdquo;).
-                No TikTok: <strong>Perfil → ☰ → Definições e privacidade → Privacidade → Conta privada</strong> (ligar). Depois carrega
-                em &ldquo;Publicar já&rdquo; no post. Quando a app for aprovada, voltas a pôr a conta pública.
+                À hora marcada, o carrossel chega pronto à tua <strong>caixa do TikTok</strong> (notificação no telemóvel). Abre a
+                notificação → confirma que está em <strong>&ldquo;Todos&rdquo;</strong> → <strong>Publicar</strong>. Quando a app for
+                aprovada, passam a sair sozinhos, sem toques.
               </p>
             </div>
-          )}
-          {forcedPrivate && account && !needsPrivateAccount && (
-            <p className="mt-4 rounded-md bg-[color:var(--warning-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warning-fg)]">
-              Os posts estão a sair como <strong>&ldquo;Só eu&rdquo;</strong> porque o TikTok ainda não aprovou a app. Assim que
-              aprovar, passam a sair para <strong>Todos</strong> sozinhos — não precisas de mudar nada.
-            </p>
           )}
           <p className="mt-4 text-[11px] text-faint">Só repostes fotos tuas ou com autorização de quem as criou.</p>
         </Panel>
@@ -380,6 +373,14 @@ export default async function TikTokPage({
             </span>
           </div>
 
+          {inboxPosts.length > 0 && (
+            <div className="mb-3 rounded-lg border border-[color:var(--warning-fg)]/40 px-3">
+              <p className="pt-3 text-[12px] font-semibold text-[color:var(--warning-fg)]">
+                À tua espera no TikTok ({inboxPosts.length}) — abre a app e carrega em Publicar
+              </p>
+              <ul className="divide-y divide-line">{inboxPosts.map(postRow)}</ul>
+            </div>
+          )}
           {failed.length > 0 && (
             <ul className="mb-2 divide-y divide-line rounded-lg border border-[color:var(--danger-border)] px-3">{failed.map(postRow)}</ul>
           )}

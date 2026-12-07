@@ -163,7 +163,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 // ------------------------------------------------------------ scheduling
 
-const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "PUBLISHED"];
+const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "PUBLISHED"];
 
 /**
  * The next free slot, 3 h apart from its neighbours: right after the last post

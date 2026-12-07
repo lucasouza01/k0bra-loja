@@ -248,11 +248,10 @@ export async function getCreatorInfo(): Promise<CreatorInfo> {
 
 // ------------------------------------------------------------ publishing
 
-/** TikTok's answer while the app isn't approved yet: only private posts. */
+/** TikTok's answer while the app isn't approved yet: no public Direct Post. */
 const PRIVATE_ONLY = /unaudited_client_can_only_post_to_private_accounts|privacy_level_option_mismatch/i;
-export const FORCED_PRIVATE_KEY = "tt.forcedPrivateAt";
-export const NEEDS_PRIVATE_ACCOUNT =
-  "O TikTok só deixa publicar em CONTAS PRIVADAS enquanto a app não for aprovada. Põe a conta como privada (TikTok → Perfil → ☰ → Definições e privacidade → Privacidade → Conta privada) e carrega em “Publicar já”.";
+/** Set while posts go to the TikTok inbox instead (app not approved yet). */
+export const INBOX_MODE_KEY = "tt.inboxModeAt";
 
 /** The owner's choice when the account allows it, else "Only me". */
 function allowedPrivacy(wanted: string, options: string[]): string {
@@ -261,34 +260,27 @@ function allowedPrivacy(wanted: string, options: string[]): string {
   throw new Error(`Privacy "${wanted}" isn't allowed for this account right now (${options.join(", ")}).`);
 }
 
-/** Remember (for the admin notice) whether TikTok is still forcing posts private. */
-async function markForcedPrivate(forced: boolean) {
-  const value = forced ? String(Date.now()) : "";
-  await prisma.setting.upsert({ where: { key: FORCED_PRIVATE_KEY }, create: { key: FORCED_PRIVATE_KEY, value }, update: { value } });
+async function markInboxMode(on: boolean) {
+  const value = on ? String(Date.now()) : "";
+  await prisma.setting.upsert({ where: { key: INBOX_MODE_KEY }, create: { key: INBOX_MODE_KEY, value }, update: { value } });
 }
 
 /**
- * Run a post init with the wanted privacy; if TikTok refuses it because the
- * app isn't approved yet, post it as "Only me" instead (never fails for that).
+ * Direct Post first (published with no clicks). While TikTok hasn't approved
+ * the app it refuses that for public accounts — then the post is sent to the
+ * owner's TikTok inbox instead (Upload mode), where one tap publishes it with
+ * any privacy. Once approved, Direct Post works again on its own.
  */
-async function withPrivacyFallback<T>(wanted: string, options: string[], canFallBack: boolean, init: (privacy: string) => Promise<T>) {
-  const first = allowedPrivacy(wanted, options);
+async function directOrInbox<T>(direct: () => Promise<T>, inbox: () => Promise<T>): Promise<{ out: T; inbox: boolean }> {
   try {
-    const out = await init(first);
-    if (wanted !== "SELF_ONLY") await markForcedPrivate(first !== wanted);
-    return { out, privacy: first };
+    const out = await direct();
+    await markInboxMode(false);
+    return { out, inbox: false };
   } catch (e) {
-    if (!canFallBack || first === "SELF_ONLY" || !PRIVATE_ONLY.test(e instanceof Error ? e.message : "")) throw e;
-    try {
-      const out = await init("SELF_ONLY");
-      await markForcedPrivate(true);
-      return { out, privacy: "SELF_ONLY" };
-    } catch (e2) {
-      // Even "Only me" is refused: the TikTok ACCOUNT itself must be private
-      // while the app isn't approved.
-      if (PRIVATE_ONLY.test(e2 instanceof Error ? e2.message : "")) throw new Error(NEEDS_PRIVATE_ACCOUNT);
-      throw e2;
-    }
+    if (!PRIVATE_ONLY.test(e instanceof Error ? e.message : "")) throw e;
+    const out = await inbox();
+    await markInboxMode(true);
+    return { out, inbox: true };
   }
 }
 
@@ -313,9 +305,10 @@ async function publish(post: {
   allowStitch: boolean;
   brandOrganic: boolean;
   brandContent: boolean;
-}): Promise<{ publishId: string; privacy: string }> {
+}): Promise<{ publishId: string; privacy: string; inbox: boolean }> {
   const token = await accessToken();
   const creator = await getCreatorInfo();
+  const privacy = allowedPrivacy(post.privacyLevel, creator.privacyOptions);
   let size = post.videoSize;
   if (!size) {
     const head = await fetch(post.videoUrl, { method: "HEAD", cache: "no-store" });
@@ -324,20 +317,24 @@ async function publish(post: {
   if (!size) throw new Error("Couldn't read the video file.");
   const { chunkSize, count } = chunkPlan(size);
 
-  const { out: init, privacy } = await withPrivacyFallback(post.privacyLevel, creator.privacyOptions, !post.brandContent, (privacy_level) =>
-    apiJson<{ publish_id: string; upload_url: string }>("/v2/post/publish/video/init/", token, {
-    post_info: {
-      title: post.caption.slice(0, 2200),
-      privacy_level,
-      disable_comment: !post.allowComment || creator.commentDisabled,
-      disable_duet: !post.allowDuet || creator.duetDisabled,
-      disable_stitch: !post.allowStitch || creator.stitchDisabled,
-      video_cover_timestamp_ms: 1000,
-      brand_organic_toggle: post.brandOrganic,
-      brand_content_toggle: post.brandContent,
-    },
-    source_info: { source: "FILE_UPLOAD", video_size: size, chunk_size: chunkSize, total_chunk_count: count },
-  }),
+  const source_info = { source: "FILE_UPLOAD", video_size: size, chunk_size: chunkSize, total_chunk_count: count };
+  type Init = { publish_id: string; upload_url: string };
+  const { out: init, inbox } = await directOrInbox(
+    () =>
+      apiJson<Init>("/v2/post/publish/video/init/", token, {
+        post_info: {
+          title: post.caption.slice(0, 2200),
+          privacy_level: privacy,
+          disable_comment: !post.allowComment || creator.commentDisabled,
+          disable_duet: !post.allowDuet || creator.duetDisabled,
+          disable_stitch: !post.allowStitch || creator.stitchDisabled,
+          video_cover_timestamp_ms: 1000,
+          brand_organic_toggle: post.brandOrganic,
+          brand_content_toggle: post.brandContent,
+        },
+        source_info,
+      }),
+    () => apiJson<Init>("/v2/post/publish/inbox/video/init/", token, { source_info }),
   );
 
   await prisma.tikTokPost.update({ where: { id: post.id }, data: { publishId: init.publish_id } });
@@ -359,7 +356,7 @@ async function publish(post: {
     });
     if (!put.ok) throw new Error(`Upload to TikTok failed (part ${i + 1}: HTTP ${put.status}).`);
   }
-  return { publishId: init.publish_id, privacy };
+  return { publishId: init.publish_id, privacy, inbox };
 }
 
 /**
@@ -376,28 +373,40 @@ async function publishPhoto(post: {
   autoMusic: boolean;
   brandOrganic: boolean;
   brandContent: boolean;
-}): Promise<{ publishId: string; privacy: string }> {
+}): Promise<{ publishId: string; privacy: string; inbox: boolean }> {
   const token = await accessToken();
   const creator = await getCreatorInfo();
+  const privacy = allowedPrivacy(post.privacyLevel, creator.privacyOptions);
   const urls = await photoUrls(post.photoIds);
   if (!urls.length) throw new Error("This carousel has no photos left.");
-  const { out: init, privacy } = await withPrivacyFallback(post.privacyLevel, creator.privacyOptions, !post.brandContent, (privacy_level) =>
-    apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
-    post_info: {
-      title: (post.title || post.caption.split("\n")[0] || "").slice(0, 90),
-      description: post.caption.slice(0, 4000),
-      privacy_level,
-      disable_comment: !post.allowComment || creator.commentDisabled,
-      auto_add_music: post.autoMusic,
-      brand_organic_toggle: post.brandOrganic,
-      brand_content_toggle: post.brandContent,
-    },
-    source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls.slice(0, 35) },
-    post_mode: "DIRECT_POST",
-    media_type: "PHOTO",
-  }),
+  const title = (post.title || post.caption.split("\n")[0] || "").slice(0, 90);
+  const description = post.caption.slice(0, 4000);
+  const source_info = { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls.slice(0, 35) };
+  const { out: init, inbox } = await directOrInbox(
+    () =>
+      apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
+        post_info: {
+          title,
+          description,
+          privacy_level: privacy,
+          disable_comment: !post.allowComment || creator.commentDisabled,
+          auto_add_music: post.autoMusic,
+          brand_organic_toggle: post.brandOrganic,
+          brand_content_toggle: post.brandContent,
+        },
+        source_info,
+        post_mode: "DIRECT_POST",
+        media_type: "PHOTO",
+      }),
+    () =>
+      apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
+        post_info: { title, description },
+        source_info,
+        post_mode: "MEDIA_UPLOAD",
+        media_type: "PHOTO",
+      }),
   );
-  return { publishId: init.publish_id, privacy };
+  return { publishId: init.publish_id, privacy, inbox };
 }
 
 async function fetchStatus(publishId: string) {
@@ -434,8 +443,11 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
     const claimed = await prisma.tikTokPost.updateMany({ where: { id: p.id, status: "SCHEDULED" }, data: { status: "UPLOADING" } });
     if (!claimed.count) continue;
     try {
-      const { publishId, privacy } = p.kind === "photo" ? await publishPhoto(p) : await publish(p);
-      await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "PROCESSING", publishId, privacyLevel: privacy, error: null } });
+      const { publishId, privacy, inbox } = p.kind === "photo" ? await publishPhoto(p) : await publish(p);
+      await prisma.tikTokPost.update({
+        where: { id: p.id },
+        data: { status: "PROCESSING", publishId, privacyLevel: inbox ? p.privacyLevel : privacy, error: null },
+      });
       out.started++;
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -461,6 +473,10 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
           data: { status: "PUBLISHED", postedAt: new Date(), postId: s.publicaly_available_post_id?.[0]?.toString() ?? null, error: null },
         });
         out.published++;
+      } else if (s.status === "SEND_TO_USER_INBOX") {
+        // In the owner's TikTok inbox: one tap in the app publishes it.
+        await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "INBOX", postedAt: new Date(), error: null } });
+        out.published++;
       } else if (s.status === "FAILED") {
         const reason = s.fail_reason ?? "TikTok rejected the post.";
         await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: reason } });
@@ -476,9 +492,29 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
       await prisma.tikTokPost.update({ where: { id: p.id }, data: { error: e instanceof Error ? e.message : String(e) } });
     }
   }
+  // Inbox posts: notice when the owner has published them from the app.
+  const waiting = await prisma.tikTokPost.findMany({
+    where: { status: "INBOX", publishId: { not: null }, postedAt: { gt: new Date(now - 3 * 86_400_000) } },
+    orderBy: { postedAt: "desc" },
+    take: 8,
+  });
+  for (const p of waiting) {
+    try {
+      const s = await fetchStatus(p.publishId!);
+      if (s.status === "PUBLISH_COMPLETE") {
+        await prisma.tikTokPost.update({
+          where: { id: p.id },
+          data: { status: "PUBLISHED", postedAt: new Date(), postId: s.publicaly_available_post_id?.[0]?.toString() ?? null },
+        });
+      }
+    } catch {
+      /* try again next run */
+    }
+  }
+
   // Housekeeping: a published carousel's own photos aren't needed after 3 days.
   const old = await prisma.tikTokPost.findMany({
-    where: { kind: "photo", status: "PUBLISHED", postedAt: { lt: new Date(now - 3 * 86_400_000) } },
+    where: { kind: "photo", status: { in: ["PUBLISHED", "INBOX"] }, postedAt: { lt: new Date(now - 3 * 86_400_000) } },
     select: { id: true, photoIds: true },
     orderBy: { postedAt: "desc" }, // cleaned ones keep 1 id; the newest old ones are the uncleaned
     take: 20,
