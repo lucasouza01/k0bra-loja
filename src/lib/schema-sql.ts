@@ -347,4 +347,35 @@ CREATE TABLE IF NOT EXISTS "TikTokMedia" (
     CONSTRAINT "TikTokMedia_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "TikTokMedia_kind_idx" ON "TikTokMedia"("kind");
+CREATE TABLE IF NOT EXISTS "InstagramAccount" (
+    "id" TEXT NOT NULL,
+    "igUserId" TEXT NOT NULL,
+    "username" TEXT NOT NULL DEFAULT '',
+    "accountType" TEXT NOT NULL DEFAULT '',
+    "accessToken" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "InstagramAccount_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "InstagramAccount_igUserId_key" ON "InstagramAccount"("igUserId");
+CREATE TABLE IF NOT EXISTS "InstagramPost" (
+    "id" TEXT NOT NULL,
+    "caption" TEXT NOT NULL DEFAULT '',
+    "photoIds" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "coverId" TEXT,
+    "sourceUrl" TEXT,
+    "scheduledAt" TIMESTAMP(3) NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'SCHEDULED',
+    "containerId" TEXT,
+    "mediaId" TEXT,
+    "permalink" TEXT,
+    "error" TEXT,
+    "attempts" INTEGER NOT NULL DEFAULT 0,
+    "postedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "InstagramPost_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "InstagramPost_status_scheduledAt_idx" ON "InstagramPost"("status", "scheduledAt");
 `;

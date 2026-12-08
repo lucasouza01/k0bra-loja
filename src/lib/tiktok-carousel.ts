@@ -174,7 +174,7 @@ export async function deleteCover(id: string) {
 }
 
 /** Download one photo from TikTok's CDN (redirects must stay on TikTok). */
-async function downloadTikTokImage(raw: string): Promise<{ data: Buffer; mime: string }> {
+export async function downloadTikTokImage(raw: string): Promise<{ data: Buffer; mime: string }> {
   let url = new URL(raw);
   if (!isTikTokCdnUrl(url)) throw new Error("Not a TikTok image link.");
   for (let hop = 0; hop < 4; hop++) {
@@ -205,7 +205,7 @@ async function downloadTikTokImage(raw: string): Promise<{ data: Buffer; mime: s
   throw new Error("Too many redirects for a photo.");
 }
 
-function shuffle<T>(arr: T[]): T[] {
+export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);

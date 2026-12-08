@@ -352,6 +352,34 @@ sheet → "Save images"; desktop: `.zip` (`src/lib/zip.ts`). If lookups start
 failing, `parsePostHtml` is the place to look. Only repost photos the store owns
 or has permission for.
 
+## Instagram — admin module 24 (one tab, in Portuguese)
+
+`/admin/instagram` (pinned in the sidebar) mirrors the TikTok carousel
+autopilot but **really publishes** (Instagram's Content Publishing API allows
+it for the owner's own professional account — no app tap). `src/lib/instagram-post.ts`:
+- **Login**: Instagram API with Instagram Login (`/api/instagram/connect` →
+  `/api/instagram/callback`, scopes `instagram_business_basic`,
+  `instagram_business_content_publish`; short → long-lived 60-day token,
+  refreshed when < 7 days left; AES-GCM sealed). Env `INSTAGRAM_APP_ID` /
+  `INSTAGRAM_APP_SECRET`; Redirect URI `https://www.k0bra.store/api/instagram/callback`.
+  The Meta app can stay in development mode with the store account as
+  Instagram Tester. `InstagramAccount` / `InstagramPost` models.
+- **Paste a TikTok carousel link** → a cover from the **shared TikTok cover
+  pool** (own rotation history via `InstagramPost.coverId`) + up to **9
+  shuffled photos** (Instagram max 10 per carousel), all cropped to **4:5
+  1080×1350** JPEG (stored as `TikTokMedia` kind `ig`, served from
+  `/api/tiktok/media/<id>.jpg`), caption `ig.caption` (own field, ≤2200).
+- **Slots**: fixed daily hours in Lisbon time, `ig.hours` (default
+  `12,17,21`); `nextIgSlot` fills the first free one ≥ 5 min ahead.
+- **Publishing**: item containers → CAROUSEL container → poll `status_code`
+  → `media_publish` → permalink. Statuses SCHEDULED → PUBLISHING →
+  (PROCESSING) → PUBLISHED | FAILED; CANCELLED. 3 tries, then FAILED + team
+  email (`notifyInstagramFailure`, automation `instagram-failed`). Photos are
+  deleted 2 days after publishing. No music via the API.
+- **Clock**: the same `/api/cron/tiktok` call runs `runDueInstagramPosts`
+  too; also `after(runInstagramIfDue)` in the store/admin layouts
+  (`job.instagram.lastRun` lock).
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,

@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { CRON_SEEN_KEY, runDueTikTokPosts } from "@/lib/tiktok-post";
+import { runDueInstagramPosts } from "@/lib/instagram-post";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
- * Publish due TikTok posts. Call every ~5 min from an external scheduler (e.g.
+ * Publish due TikTok and Instagram posts (one clock for both). Call every ~5 min from an external scheduler (e.g.
  * cron-job.org) with ?key=<CRON_SECRET> or "Authorization: Bearer <CRON_SECRET>".
  * Admin/storefront visits also trigger it (throttled), so this only adds
  * punctuality.
@@ -23,6 +24,6 @@ export async function GET(req: Request) {
   await prisma.setting
     .upsert({ where: { key: CRON_SEEN_KEY }, create: { key: CRON_SEEN_KEY, value: now }, update: { value: now } })
     .catch(() => {});
-  const result = await runDueTikTokPosts();
-  return NextResponse.json({ ok: true, ...result });
+  const [result, instagram] = await Promise.all([runDueTikTokPosts(), runDueInstagramPosts()]);
+  return NextResponse.json({ ok: true, ...result, instagram });
 }

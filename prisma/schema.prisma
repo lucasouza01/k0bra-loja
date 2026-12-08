@@ -406,3 +406,39 @@ model TikTokMedia {
 
   @@index([kind])
 }
+
+/// The store's Instagram professional account (Instagram API with Instagram
+/// Login). accessToken is the long-lived token, AES-GCM sealed.
+model InstagramAccount {
+  id          String   @id @default(cuid())
+  igUserId    String   @unique
+  username    String   @default("")
+  accountType String   @default("")
+  accessToken String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// A carousel scheduled to Instagram. status: SCHEDULED → PUBLISHING →
+/// (PROCESSING) → PUBLISHED | FAILED; CANCELLED. photoIds = TikTokMedia ids
+/// (kind "ig", 4:5 JPEG, cover first); coverId = the pool cover used.
+model InstagramPost {
+  id          String    @id @default(cuid())
+  caption     String    @default("")
+  photoIds    String[]  @default([])
+  coverId     String?
+  sourceUrl   String?
+  scheduledAt DateTime
+  status      String    @default("SCHEDULED")
+  containerId String?
+  mediaId     String?
+  permalink   String?
+  error       String?
+  attempts    Int       @default(0)
+  postedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, scheduledAt])
+}
