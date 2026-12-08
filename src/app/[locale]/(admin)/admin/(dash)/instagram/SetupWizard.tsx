@@ -1,17 +1,13 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- /api/instagram/connect is an OAuth redirect route, not a page */
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { CopyButton } from "../tiktok/CarouselTools";
 import { igSetupBackAction, igSetupDoneAction } from "./actions";
 
 /**
- * "Preparar" for the Instagram tab: ONE step at a time, one action per line,
- * and a "Feito → próximo passo" button. Steps 1–4 happen outside the store
- * (Instagram app, Meta developer site) so the owner ticks them; 5–7 are
- * detected (keys in Vercel, account connected, clock seen).
+ * "Preparar" for the Instagram tab (Meta's "unified login" setup): ONE step at
+ * a time, one action per line, and a "Feito → próximo passo" button. Steps
+ * 1–4 happen outside the store (Instagram app, Meta developer site) so the
+ * owner ticks them; 5–7 are detected (token in Vercel, account found, clock).
  */
-
-export const MANUAL_STEPS = ["pro", "app", "redirect", "tester"] as const;
 
 const solid =
   "inline-flex h-11 items-center rounded-md bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2";
@@ -27,26 +23,27 @@ function Lines({ children }: { children: ReactNode }) {
 
 export function SetupWizard({
   done,
-  configured,
-  connected,
+  tokenSet,
+  account,
+  error,
   clockOn,
-  redirectUri,
 }: {
   done: string[];
-  configured: boolean;
-  connected: boolean;
+  tokenSet: boolean;
+  account: string | null;
+  error: string | null;
   clockOn: boolean;
-  redirectUri: string;
 }) {
+  const connected = account !== null;
   // Detected steps imply the manual ones before them.
-  const manualDone = (k: string) => configured || connected || done.includes(k);
+  const manualDone = (k: string) => tokenSet || connected || done.includes(k);
   const steps: { key: string; title: string; ok: boolean; manual: boolean }[] = [
     { key: "pro", title: "Conta profissional no Instagram", ok: manualDone("pro"), manual: true },
     { key: "app", title: "Criar a app no Meta", ok: manualDone("app"), manual: true },
-    { key: "redirect", title: "Colar o endereço de retorno", ok: manualDone("redirect"), manual: true },
-    { key: "tester", title: "Autorizar a conta da loja", ok: manualDone("tester"), manual: true },
-    { key: "keys", title: "Pôr as 2 chaves na Vercel", ok: configured || connected, manual: false },
-    { key: "connect", title: "Ligar a conta", ok: connected, manual: false },
+    { key: "portfolio", title: "Ligar um portfólio empresarial", ok: manualDone("portfolio"), manual: true },
+    { key: "config", title: "Gerar a chave (token)", ok: manualDone("config"), manual: true },
+    { key: "vercel", title: "Pôr a chave na Vercel", ok: tokenSet || connected, manual: false },
+    { key: "check", title: "Confirmar a conta", ok: connected, manual: false },
     { key: "clock", title: "Relógio", ok: clockOn, manual: false },
   ];
   const current = steps.findIndex((s) => !s.ok);
@@ -77,72 +74,68 @@ export function SetupWizard({
           No <Ink>computador</Ink>, abre <Ink>developers.facebook.com</Ink> e entra com o teu Facebook.
         </li>
         <li>
-          Em cima, carrega em <Ink>My Apps</Ink> → botão <Ink>Create App</Ink>.
+          <Ink>Meus apps</Ink> → <Ink>Criar app</Ink> → nome <Ink>K0bra Loja</Ink> → o teu email → <Ink>Avançar</Ink>.
         </li>
         <li>
-          Nome da app: <Ink>K0bra</Ink> · o teu email → <Ink>Next</Ink>.
+          Caso de uso: <Ink>Gerenciar mensagens e conteúdo no Instagram</Ink> → <Ink>Avançar</Ink> → até ao fim → <Ink>Criar app</Ink>.
         </li>
-        <li>
-          Na lista, escolhe <Ink>Manage messaging &amp; content on Instagram</Ink> → <Ink>Next</Ink>.
-        </li>
-        <li>
-          Se perguntar por “business portfolio”: <Ink>I don’t want to connect a business portfolio yet</Ink> → <Ink>Next</Ink>.
-        </li>
-        <li>
-          Carrega em <Ink>Create app</Ink> (pede a password do Facebook).
-        </li>
-        <li className="list-none text-[13px] text-faint">Se o site estiver em português, os nomes são parecidos.</li>
+        <li className="list-none text-[13px] text-faint">Se já tens a app criada, carrega em Feito.</li>
       </Lines>
     ),
-    redirect: (
+    portfolio: (
       <Lines>
         <li>
-          Dentro da app, no menu da esquerda: <Ink>Use cases</Ink> → no cartão do Instagram, <Ink>Customize</Ink>.
+          Na app: menu da esquerda <Ink>Casos de uso</Ink> → no cartão do Instagram, <Ink>Personalizar</Ink>.
         </li>
         <li>
-          Abre <Ink>API setup with Instagram login</Ink>.
+          Na coluna da esquerda, carrega na <Ink>primeira</Ink> “Configuração da API com…” — a de <Ink>login unificado</Ink> (passa o rato
+          por cima para ver o nome).
         </li>
         <li>
-          Desce até <Ink>Set up Instagram business login</Ink> → <Ink>Business login settings</Ink>.
+          Aparece “Portfólio empresarial”: carrega em <Ink>+ Portfólio empresarial</Ink>.
         </li>
         <li>
-          Em <Ink>OAuth redirect URIs</Ink>, cola este endereço: <CopyButton value={redirectUri} label="Copiar endereço" />
+          Se ainda não tens nenhum: <Ink>Criar portfólio</Ink> → nome <Ink>K0bra</Ink> → o teu nome e email → <Ink>Criar</Ink>. É grátis.
         </li>
         <li>
-          Carrega em <Ink>Save</Ink>.
+          Escolhe o portfólio <Ink>K0bra</Ink> → <Ink>Conectar</Ink> (ou <Ink>Salvar</Ink>). O aviso laranja desaparece.
         </li>
       </Lines>
     ),
-    tester: (
+    config: (
       <Lines>
         <li>
-          Ainda na app, no menu da esquerda: <Ink>App roles</Ink> → <Ink>Roles</Ink>.
+          Na mesma página (“login unificado”), desce até à parte de <Ink>configuração</Ink> (algo como “Configurar seu app” ou
+          “Configurações”) → <Ink>Criar configuração</Ink>.
         </li>
         <li>
-          <Ink>Add People</Ink> → escolhe <Ink>Instagram Tester</Ink> → escreve o @ da loja → <Ink>Add</Ink>.
+          Nome: <Ink>K0bra admin</Ink>.
         </li>
         <li>
-          Agora aceita o convite: abre <Ink>instagram.com</Ink> no computador (com a conta da loja) → <Ink>Definições</Ink> →{" "}
-          <Ink>Apps e sites</Ink> → <Ink>Convites de teste</Ink> → <Ink>Aceitar</Ink>.
+          Tipo de token: <Ink>Usuário do sistema</Ink> · Expiração: <Ink>Nunca</Ink>.
+        </li>
+        <li>
+          Ativos: escolhe a <Ink>conta do Instagram da loja</Ink>.
+        </li>
+        <li>
+          Permissões: marca <Ink>instagram_basic</Ink> e <Ink>instagram_content_publish</Ink>.
+        </li>
+        <li>
+          <Ink>Criar</Ink> → depois <Ink>Gerar token</Ink> → <Ink>Copiar</Ink>. Só aparece uma vez: deixa essa aba aberta e passa logo ao
+          próximo passo. Nunca mandes o token no chat.
+        </li>
+        <li className="list-none text-[13px] text-faint">
+          Se algum nome for diferente no teu ecrã, manda uma captura ao Claude.
         </li>
       </Lines>
     ),
-    keys: (
+    vercel: (
       <Lines>
-        <li>
-          No Meta, volta a <Ink>API setup with Instagram login</Ink>. No topo estão o <Ink>Instagram app ID</Ink> e o{" "}
-          <Ink>Instagram app secret</Ink> (carrega em <Ink>Show</Ink>).
-        </li>
         <li>
           Noutra aba: <Ink>vercel.com</Ink> → o projeto da loja → <Ink>Settings</Ink> → <Ink>Environment Variables</Ink>.
         </li>
         <li>
-          Adiciona: Key <code className="rounded bg-cloud px-1 text-ink">INSTAGRAM_APP_ID</code> · Value = o app ID →{" "}
-          <Ink>Save</Ink>.
-        </li>
-        <li>
-          Adiciona: Key <code className="rounded bg-cloud px-1 text-ink">INSTAGRAM_APP_SECRET</code> · Value = o app secret →{" "}
-          <Ink>Save</Ink>. (O secret nunca o mandes no chat.)
+          Key: <code className="rounded bg-cloud px-1 text-ink">INSTAGRAM_ACCESS_TOKEN</code> · Value: cola o token → <Ink>Save</Ink>.
         </li>
         <li>
           <Ink>Deployments</Ink> → nos <Ink>⋯</Ink> do primeiro da lista → <Ink>Redeploy</Ink>.
@@ -152,14 +145,16 @@ export function SetupWizard({
         </li>
       </Lines>
     ),
-    connect: (
-      <div className="flex flex-col gap-3 text-[14px] text-mute">
-        <p>Carrega no botão, entra com a conta da loja e aceita.</p>
-        <div>
-          <a href="/api/instagram/connect" className={solid}>
-            Ligar conta do Instagram
-          </a>
-        </div>
+    check: (
+      <div className="flex flex-col gap-2 text-[14px] leading-relaxed text-mute">
+        <p>A loja está a procurar a conta do Instagram com essa chave.</p>
+        {error && (
+          <p className="rounded-md bg-[color:var(--danger-bg)] px-3 py-2 text-[13px] text-[color:var(--danger-fg)]">{error}</p>
+        )}
+        <p className="text-[13px] text-faint">
+          Se não ficar ✓: confirma que no passo 4 escolheste a conta da loja como ativo e as 2 permissões. Manda uma captura deste erro ao
+          Claude.
+        </p>
       </div>
     ),
     clock: (

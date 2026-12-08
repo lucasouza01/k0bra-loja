@@ -380,13 +380,20 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   up to **9 shuffled photos** (max 10 items), cropped to **4:5 1080×1350**
   (TikTokMedia kind `ig`), caption `ig.caption`, slots `ig.carouselHours`
   (default `17`).
-- **Login**: Instagram API with Instagram Login (`/api/instagram/connect` →
-  `/api/instagram/callback`, scopes `instagram_business_basic`,
-  `instagram_business_content_publish`; long-lived 60-day token, refreshed
-  when < 7 days left; AES-GCM sealed). Env `INSTAGRAM_APP_ID` /
-  `INSTAGRAM_APP_SECRET`; Redirect URI `https://www.k0bra.store/api/instagram/callback`.
-  The Meta app can stay in development mode with the store account as
-  Instagram Tester.
+- **Login — unified login (what Meta offers new apps)**: the owner links a
+  business portfolio, creates a configuration (system-user token, never
+  expires, the store's Instagram account as asset, `instagram_basic` +
+  `instagram_content_publish`), and puts the token in Vercel as
+  `INSTAGRAM_ACCESS_TOKEN` (optional `INSTAGRAM_USER_ID`). Calls then go to
+  `graph.facebook.com`; the account is discovered via
+  `me/assigned_instagram_accounts` (fallback `me/accounts` →
+  `instagram_business_account`) and cached in `ig.token.account`. No connect
+  button. The setup is a one-step-at-a-time wizard (`SetupWizard.tsx`, manual
+  steps ticked in `ig.setup.done`). **Legacy**: Instagram Login OAuth
+  (`/api/instagram/connect` → `/api/instagram/callback`, graph.instagram.com,
+  `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET`, `InstagramAccount` row) still
+  works when no env token is set — the dashboard no longer offered it to the
+  owner's new app.
 - **Publishing**: containers → poll `status_code` → `media_publish` →
   permalink. SCHEDULED → PUBLISHING → (PROCESSING) → PUBLISHED | FAILED;
   CANCELLED; APP. 3 tries, then FAILED + team email (`notifyInstagramFailure`,

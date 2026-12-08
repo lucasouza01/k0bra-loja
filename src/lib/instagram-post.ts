@@ -25,7 +25,8 @@ import { notifyInstagramFailure } from "./automations";
  * refreshed automatically, AES-GCM encrypted at rest (key from AUTH_SECRET).
  */
 
-const GRAPH = "https://graph.instagram.com";
+const GRAPH = "https://graph.instagram.com"; // Instagram Login tokens
+const FB_GRAPH = "https://graph.facebook.com"; // Unified login (system-user token)
 const VERSION = "v23.0";
 const SCOPES = ["instagram_business_basic", "instagram_business_content_publish"];
 export const IG_MAX_PHOTOS = 10; // Instagram's carousel limit (cover + 9)
@@ -47,7 +48,23 @@ function appId(): string {
 function appSecret(): string {
   return (process.env.INSTAGRAM_APP_SECRET ?? "").trim();
 }
+/**
+ * Unified login (what Meta offers new apps): the owner generates a
+ * never-expiring system-user token in the app dashboard (configuration with
+ * the store's Instagram account as asset + instagram_basic,
+ * instagram_content_publish) and puts it in Vercel as INSTAGRAM_ACCESS_TOKEN
+ * (optional INSTAGRAM_USER_ID). Calls then go to graph.facebook.com; no
+ * "connect" button. Without it, the Instagram Login OAuth flow below is used.
+ */
+function envToken(): string {
+  return (process.env.INSTAGRAM_ACCESS_TOKEN ?? "").trim();
+}
+export function instagramTokenMode(): boolean {
+  return !!envToken();
+}
+
 export function instagramConfigured(): boolean {
+  if (instagramTokenMode()) return true;
   return !!appId() && !!appSecret();
 }
 export function instagramRedirectUri(): string {
@@ -95,7 +112,8 @@ async function igFetch<T>(url: string, init?: RequestInit): Promise<T> {
 
 function api<T>(path: string, token: string, params: Record<string, string> = {}, method: "GET" | "POST" = "POST") {
   const p = new URLSearchParams({ ...params, access_token: token });
-  const url = `${GRAPH}/${VERSION}/${path}`;
+  const host = envToken() && token === envToken() ? FB_GRAPH : GRAPH;
+  const url = `${host}/${VERSION}/${path}`;
   return method === "GET"
     ? igFetch<T>(`${url}?${p}`)
     : igFetch<T>(url, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: p });
@@ -154,8 +172,94 @@ export async function connectInstagram(code: string) {
   await prisma.instagramAccount.upsert({ where: { igUserId }, create: { igUserId, ...data }, update: data });
 }
 
+type TokenAccount = { igUserId: string; username: string };
+const TOKEN_ACCOUNT_KEY = "ig.token.account";
+
+/** The Instagram account the env token can publish to (cached per token). */
+async function tokenAccount(): Promise<TokenAccount> {
+  const token = envToken();
+  const tag = createHash("sha256").update(token).digest("hex").slice(0, 16);
+  const cached = (await getSettings())[TOKEN_ACCOUNT_KEY];
+  if (cached) {
+    try {
+      const c = JSON.parse(cached) as TokenAccount & { tag: string };
+      if (c.tag === tag && c.igUserId) return { igUserId: c.igUserId, username: c.username };
+    } catch {
+      /* re-discover */
+    }
+  }
+  let acc: TokenAccount | null = null;
+  const fixedId = (process.env.INSTAGRAM_USER_ID ?? "").trim();
+  if (fixedId) {
+    const r = await api<{ id: string; username?: string }>(fixedId, token, { fields: "id,username" }, "GET");
+    acc = { igUserId: String(r.id), username: r.username ?? "" };
+  } else {
+    const tries: (() => Promise<TokenAccount | null>)[] = [
+      async () => {
+        const r = await api<{ data?: { id: string; username?: string }[] }>("me/assigned_instagram_accounts", token, { fields: "id,username" }, "GET");
+        const a = r.data?.[0];
+        return a ? { igUserId: String(a.id), username: a.username ?? "" } : null;
+      },
+      async () => {
+        const r = await api<{ data?: { instagram_business_account?: { id: string; username?: string } }[] }>(
+          "me/accounts",
+          token,
+          { fields: "instagram_business_account{id,username}" },
+          "GET",
+        );
+        const a = r.data?.find((p) => p.instagram_business_account)?.instagram_business_account;
+        return a ? { igUserId: String(a.id), username: a.username ?? "" } : null;
+      },
+    ];
+    let lastErr: unknown = null;
+    for (const t of tries) {
+      try {
+        acc = await t();
+        if (acc) break;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!acc) {
+      throw new Error(
+        lastErr instanceof Error
+          ? `Não encontrei a conta do Instagram com esse token. ${lastErr.message}`
+          : "Não encontrei a conta do Instagram com esse token — confirma que escolheste a conta da loja como “ativo” ao gerar o token.",
+      );
+    }
+  }
+  await setSettings({ [TOKEN_ACCOUNT_KEY]: JSON.stringify({ ...acc, tag }) });
+  return acc;
+}
+
+/** For the admin: which mode, the account, and why it isn't working (if it isn't). */
+export async function instagramStatus(): Promise<{
+  tokenMode: boolean;
+  account: { igUserId: string; username: string } | null;
+  error: string | null;
+}> {
+  if (!instagramTokenMode()) {
+    const a = await getInstagramAccount();
+    return { tokenMode: false, account: a ? { igUserId: a.igUserId, username: a.username } : null, error: null };
+  }
+  try {
+    return { tokenMode: true, account: await tokenAccount(), error: null };
+  } catch (e) {
+    return { tokenMode: true, account: null, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 export async function getInstagramAccount() {
   await ensureSchema();
+  if (instagramTokenMode()) {
+    try {
+      const a = await tokenAccount();
+      const far = new Date("2100-01-01T00:00:00Z");
+      return { id: "env", igUserId: a.igUserId, username: a.username, accountType: "BUSINESS", expiresAt: far, updatedAt: far };
+    } catch {
+      return null;
+    }
+  }
   return prisma.instagramAccount.findFirst({
     orderBy: { updatedAt: "desc" },
     select: { id: true, igUserId: true, username: true, accountType: true, expiresAt: true, updatedAt: true },
@@ -168,6 +272,7 @@ export async function disconnectInstagram() {
 
 /** Valid token for the connected account; refreshed when < 7 days are left. */
 async function session(): Promise<{ token: string; igUserId: string }> {
+  if (instagramTokenMode()) return { token: envToken(), igUserId: (await tokenAccount()).igUserId };
   const acc = await prisma.instagramAccount.findFirst({ orderBy: { updatedAt: "desc" } });
   if (!acc) throw new Error("A conta do Instagram não está ligada.");
   if (acc.expiresAt.getTime() < Date.now()) throw new Error("O login do Instagram expirou — liga a conta outra vez.");
@@ -632,7 +737,7 @@ export async function runDueInstagramPosts(now = Date.now()): Promise<{ publishe
   try {
     if (!instagramConfigured()) return out;
     await ensureSchema();
-    if (!(await prisma.instagramAccount.count())) return out;
+    if (!instagramTokenMode() && !(await prisma.instagramAccount.count())) return out;
 
     await prisma.instagramPost.updateMany({
       where: { status: "PUBLISHING", updatedAt: { lt: new Date(now - 15 * 60_000) } },

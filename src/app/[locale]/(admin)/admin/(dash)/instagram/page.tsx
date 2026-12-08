@@ -9,7 +9,7 @@ import {
   getIgSettings,
   getInstagramAccount,
   instagramConfigured,
-  instagramRedirectUri,
+  instagramStatus,
   nextIgSlot,
 } from "@/lib/instagram-post";
 import { cn } from "@/lib/cn";
@@ -97,6 +97,7 @@ export default async function InstagramPage({
   await importBundledCovers();
   const now = requestTime();
 
+  const status = await instagramStatus();
   const [siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
     getSettings(),
     getInstagramAccount(),
@@ -284,10 +285,10 @@ export default async function InstagramPage({
 
       <SetupWizard
         done={(siteSettings["ig.setup.done"] ?? "").split(",")}
-        configured={configured}
-        connected={!!account}
+        tokenSet={status.tokenMode}
+        account={account?.username ?? null}
+        error={status.error}
         clockOn={clockOn}
-        redirectUri={instagramRedirectUri()}
       />
 
       <Panel title="Novo post">
@@ -369,7 +370,13 @@ export default async function InstagramPage({
           As legendas novas valem para os posts que juntares a seguir (os que já estão na fila mudam-se em “Mudar legenda”). Música
           não dá para pôr pela API do Instagram — para isso usa “Preparar para a app”.
         </p>
-        {account && (
+        {account && status.tokenMode && (
+          <p className="mt-6 border-t border-line pt-4 text-[13px] text-mute">
+            Conta ligada: <span className="text-ink">@{account.username}</span> (chave na Vercel, não expira). Para desligar, apaga{" "}
+            <code className="rounded bg-cloud px-1 text-ink">INSTAGRAM_ACCESS_TOKEN</code> na Vercel.
+          </p>
+        )}
+        {account && !status.tokenMode && (
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[13px] text-mute">
             Conta ligada: <span className="text-ink">@{account.username}</span> · login válido até {lisbon(account.expiresAt)} (renova
             sozinho)

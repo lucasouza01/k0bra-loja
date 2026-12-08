@@ -152,7 +152,7 @@ export async function setModeAction(id: string, mode: string) {
 // ------------------------------------------------------------ setup wizard
 
 const SETUP_KEY = "ig.setup.done";
-const SETUP_STEPS = ["pro", "app", "redirect", "tester"];
+const SETUP_STEPS = ["pro", "app", "portfolio", "config"];
 
 async function setupDone(): Promise<string[]> {
   const s = await getSettings();
