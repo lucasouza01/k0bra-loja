@@ -240,7 +240,9 @@ export default async function TikTokPage({
               </form>
             )}
             {p.status === "SCHEDULED" && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
-            {(p.status === "SCHEDULED" || p.status === "EXPORTED") && ready_(p) && <ReadyDownload post={ready_(p)!} markDone={manualMode} />}
+            {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
+              <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
+            )}
             {p.status === "SCHEDULED" && (
               <form action={cancelTikTokPostAction.bind(null, p.id)}>
                 <button type="submit" className={btn}>
