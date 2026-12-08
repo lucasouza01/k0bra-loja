@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
+import { getSettings, setSettings } from "@/lib/settings";
 import {
   addReelFromTikTok,
   addUploadedReel,
@@ -145,5 +146,31 @@ export async function setCaptionAction(id: string, form: FormData) {
 export async function setModeAction(id: string, mode: string) {
   await guard();
   await setReelMode(id, asMode(mode));
+  revalidatePath(PATH);
+}
+
+// ------------------------------------------------------------ setup wizard
+
+const SETUP_KEY = "ig.setup.done";
+const SETUP_STEPS = ["pro", "app", "redirect", "tester"];
+
+async function setupDone(): Promise<string[]> {
+  const s = await getSettings();
+  return (s[SETUP_KEY] ?? "").split(",").filter((k) => SETUP_STEPS.includes(k));
+}
+
+export async function igSetupDoneAction(step: string) {
+  await guard();
+  if (!SETUP_STEPS.includes(step)) return;
+  const done = new Set(await setupDone());
+  done.add(step);
+  await setSettings({ [SETUP_KEY]: [...done].join(",") });
+  revalidatePath(PATH);
+}
+
+export async function igSetupBackAction(step: string) {
+  await guard();
+  const done = (await setupDone()).filter((k) => k !== step);
+  await setSettings({ [SETUP_KEY]: done.join(",") });
   revalidatePath(PATH);
 }

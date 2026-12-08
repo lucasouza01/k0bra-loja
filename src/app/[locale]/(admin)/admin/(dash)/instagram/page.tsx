@@ -14,8 +14,9 @@ import {
 } from "@/lib/instagram-post";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
-import { CopyButton } from "../tiktok/CarouselTools";
 import { IgPasteBox } from "./IgPasteBox";
+import { SetupWizard } from "./SetupWizard";
+import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import {
   setCaptionAction,
@@ -70,25 +71,6 @@ function requestTime(): number {
   return Date.now();
 }
 
-function Step({ done, n, title, children }: { done: boolean; n: number; title: string; children?: ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <span
-        className={cn(
-          "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px]",
-          done ? "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" : "bg-ink text-on-ink",
-        )}
-      >
-        {done ? "✓" : n}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className={cn("text-[14px] font-medium", done ? "text-mute line-through decoration-1" : "text-ink")}>{title}</p>
-        {!done && children && <div className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed text-mute">{children}</div>}
-      </div>
-    </li>
-  );
-}
-
 function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
     <details open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
@@ -115,7 +97,8 @@ export default async function InstagramPage({
   await importBundledCovers();
   const now = requestTime();
 
-  const [account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
+  const [siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
+    getSettings(),
     getInstagramAccount(),
     getIgSettings(),
     prisma.tikTokMedia.count({ where: { kind: "cover" } }),
@@ -151,7 +134,6 @@ export default async function InstagramPage({
   const expiresSoon = account && account.expiresAt.getTime() - now < 3 * 86400_000;
   const ready = configured && !!account;
   const carouselReady = ready && coverCount > 0;
-  const allDone = ready && clockOn;
   const hours = (hs: number[]) => hs.map((h) => `${h}h`).join(" · ");
   const last = upcoming.at(-1);
 
@@ -300,59 +282,13 @@ export default async function InstagramPage({
         </p>
       )}
 
-      {!allDone && (
-        <Panel title="Preparar (só uma vez)">
-          <ol className="flex flex-col gap-4">
-            <Step n={1} done={!!account} title="Conta do Instagram profissional">
-              <p>
-                No telemóvel: Instagram → o teu perfil → ☰ → <span className="text-ink">Definições e privacidade</span> →{" "}
-                <span className="text-ink">Tipo de conta e ferramentas</span> → <span className="text-ink">Mudar para conta profissional</span>{" "}
-                (Empresa ou Criador de conteúdo). É grátis.
-              </p>
-            </Step>
-            <Step n={2} done={configured} title="App no Meta + chaves na Vercel">
-              <p>
-                1. Em <span className="text-ink">developers.facebook.com</span> → My Apps → <span className="text-ink">Create app</span> →
-                caso de uso <span className="text-ink">“Manage messaging &amp; content on Instagram”</span>.
-              </p>
-              <p>
-                2. Na app: <span className="text-ink">Instagram → API setup with Instagram login</span> → em “Set up Instagram business
-                login”, cola este Redirect URI: <code className="break-all rounded bg-cloud px-1 text-ink">{instagramRedirectUri()}</code>{" "}
-                <CopyButton value={instagramRedirectUri()} label="Copiar" />
-              </p>
-              <p>
-                3. Em <span className="text-ink">App roles → Roles → Add people → Instagram Tester</span>, adiciona a conta da loja e aceita
-                o convite no Instagram (Definições → Apps e sites → Convites de teste).
-              </p>
-              <p>
-                4. Copia o <span className="text-ink">Instagram app ID</span> e o <span className="text-ink">Instagram app secret</span>{" "}
-                (dessa mesma página) para a Vercel → Settings → Environment Variables, com os nomes{" "}
-                <code className="rounded bg-cloud px-1 text-ink">INSTAGRAM_APP_ID</code> e{" "}
-                <code className="rounded bg-cloud px-1 text-ink">INSTAGRAM_APP_SECRET</code>. Depois Redeploy. O secret nunca o
-                mandes no chat.
-              </p>
-            </Step>
-            <Step n={3} done={!!account} title="Ligar a conta">
-              {configured ? (
-                <a href="/api/instagram/connect" className={solid}>
-                  Ligar conta do Instagram
-                </a>
-              ) : (
-                <p>Primeiro o passo 2.</p>
-              )}
-            </Step>
-            <Step n={4} done={coverCount > 0} title="Capas (só para carrosséis)">
-              <p>São as mesmas capas do TikTok (aba TikTok → Definições → Capas). Aqui são cortadas para 4:5. Os Reels não precisam.</p>
-            </Step>
-            <Step n={5} done={clockOn} title="Relógio">
-              <p>
-                É o mesmo relógio do TikTok (cron-job.org). Se lá diz “Relógio ligado ✓”, aqui também fica. Sem ele, os posts só saem
-                quando alguém abre a loja ou o admin.
-              </p>
-            </Step>
-          </ol>
-        </Panel>
-      )}
+      <SetupWizard
+        done={(siteSettings["ig.setup.done"] ?? "").split(",")}
+        configured={configured}
+        connected={!!account}
+        clockOn={clockOn}
+        redirectUri={instagramRedirectUri()}
+      />
 
       <Panel title="Novo post">
         <div className="flex flex-col gap-3">
@@ -366,7 +302,9 @@ export default async function InstagramPage({
                 </p>
                 <IgPasteBox ready={carouselReady} />
                 {carouselReady && <p className="text-[12px] text-faint">Próximo horário livre: {lisbon(carouselSlot)}</p>}
-                {ready && !carouselReady && <p className="text-[12px] text-faint">Faltam as capas (passo 4).</p>}
+                {ready && !carouselReady && (
+                  <p className="text-[12px] text-faint">Faltam as capas — adiciona-as na aba TikTok → Definições → Capas.</p>
+                )}
               </div>
             }
           />
