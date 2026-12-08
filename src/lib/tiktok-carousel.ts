@@ -1,5 +1,6 @@
 import "server-only";
 import { randomInt } from "crypto";
+import sharp from "sharp";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
@@ -65,8 +66,56 @@ export function mediaUrl(id: string, mime = "image/jpeg"): string {
   return `${MEDIA_BASE}/${id}.${extFor(mime)}`;
 }
 
-export async function saveMedia(kind: "cover" | "slide", data: Buffer, mime: string): Promise<string> {
+/**
+ * TikTok photo posts only take JPEG/WebP of at most 1080p and at least 360 px a
+ * side (else `picture_size_check_failed`). Fit portrait images inside
+ * 1080×1920 (landscape inside 1920×1080), lift tiny ones to 360 px, apply the
+ * EXIF rotation and drop all metadata. Returns null when it already fits.
+ */
+const MAX_SHORT = 1080;
+const MAX_LONG = 1920;
+const MIN_SIDE = 360;
+
+async function fitForTikTok(data: Buffer, mime: string): Promise<Buffer | null> {
+  try {
+    return await fitImage(data, mime);
+  } catch {
+    // An image sharp can't read (e.g. HEIC): send JPEG/WebP as-is, refuse the rest.
+    if (/jpe?g|webp/i.test(mime)) return null;
+    throw new Error("Uma das fotos está num formato que o TikTok não aceita (só JPEG/WebP).");
+  }
+}
+
+async function fitImage(data: Buffer, mime: string): Promise<Buffer | null> {
+  const meta = await sharp(data).metadata();
+  const rotated = (meta.orientation ?? 1) >= 5;
+  const w = (rotated ? meta.height : meta.width) ?? 0;
+  const h = (rotated ? meta.width : meta.height) ?? 0;
+  const short = Math.min(w, h);
+  const long = Math.max(w, h);
+  const okFormat = /jpe?g/i.test(mime) && meta.format === "jpeg";
+  if (okFormat && short >= MIN_SIDE && short <= MAX_SHORT && long <= MAX_LONG && (meta.orientation ?? 1) === 1) return null;
+
+  const portrait = h >= w;
+  let img = sharp(data).rotate();
+  if (short < MIN_SIDE) {
+    img = img.resize(portrait ? { width: MIN_SIDE } : { height: MIN_SIDE });
+  } else {
+    img = img.resize({
+      width: portrait ? MAX_SHORT : MAX_LONG,
+      height: portrait ? MAX_LONG : MAX_SHORT,
+      fit: "inside",
+      withoutEnlargement: true,
+    });
+  }
+  return img.flatten({ background: "#ffffff" }).jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+}
+
+export async function saveMedia(kind: "cover" | "slide", input: Buffer, inputMime: string): Promise<string> {
   await ensureSchema();
+  const fitted = await fitForTikTok(input, inputMime);
+  const data = fitted ?? input;
+  const mime = fitted ? "image/jpeg" : inputMime;
   const row = await prisma.tikTokMedia.create({
     data: { kind, mime, data: new Uint8Array(data), size: data.length },
     select: { id: true },
@@ -292,9 +341,28 @@ export async function scheduleCarouselFromLink(link: string, opts: { now?: boole
 
 /** Public URLs (in order) of a photo post's images, for TikTok to pull. */
 export async function photoUrls(ids: string[]): Promise<string[]> {
+  await fitStoredMedia(ids);
   const rows = await prisma.tikTokMedia.findMany({ where: { id: { in: ids } }, select: { id: true, mime: true } });
   const byId = new Map(rows.map((r) => [r.id, r]));
   return ids.filter((id) => byId.has(id)).map((id) => mediaUrl(id, byId.get(id)!.mime));
+}
+
+/**
+ * Re-fit photos stored before the size rule existed (e.g. 1920 px covers), in
+ * place, so every post — old or new — goes to TikTok within its limits.
+ */
+async function fitStoredMedia(ids: string[]) {
+  for (const id of ids) {
+    const m = await prisma.tikTokMedia.findUnique({ where: { id }, select: { data: true, mime: true } });
+    if (!m) continue;
+    const fitted = await fitForTikTok(Buffer.from(m.data), m.mime);
+    if (fitted) {
+      await prisma.tikTokMedia.update({
+        where: { id },
+        data: { data: new Uint8Array(fitted), mime: "image/jpeg", size: fitted.length },
+      });
+    }
+  }
 }
 
 /** Delete a post's own photos (never the shared covers). */

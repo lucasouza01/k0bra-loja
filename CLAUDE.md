@@ -284,6 +284,10 @@ Rules:
   **fills the first gap** in the queue (e.g. a cancelled post) before appending.
   No queue limit; the tab shows "Fila cheia até…".
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
+- **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
+  `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,
+  landscape inside 1920×1080, ≥360 px, JPEG, no metadata), and `photoUrls`
+  re-fits older stored photos in place before each publish.
 - **"Enviar já para os rascunhos"** (default choice above the paste box; the other
   is "Agendar (a cada 3 h)"): same carousel build, `scheduleCarouselFromLink(link,
   {now:true})` then `sendToDraftsNow` (`tiktok-post.ts`) uploads at once in inbox
