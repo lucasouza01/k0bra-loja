@@ -6,7 +6,7 @@ import { del } from "@vercel/blob";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { disconnectAccount, runDueTikTokPosts } from "@/lib/tiktok-post";
+import { disconnectAccount, runDueTikTokPosts, sendToDraftsNow } from "@/lib/tiktok-post";
 import {
   deleteCover,
   deleteSlides,
@@ -186,4 +186,20 @@ export async function markExportedAction(ids: string[]): Promise<{ ok: boolean }
   });
   revalidatePath(PATH);
   return { ok: true };
+}
+
+export type DraftResult = { ok: true; postId: string; photos: number; arrived: boolean; duplicateOf: string | null } | { ok: false; error: string };
+
+/** "Rascunhos já": link → final carousel (cover + shuffled photos + caption) → straight to the TikTok inbox. */
+export async function sendDraftAction(link: string): Promise<DraftResult> {
+  if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
+  try {
+    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { now: true });
+    const state = await sendToDraftsNow(r.postId);
+    revalidatePath(PATH);
+    return { ok: true, postId: r.postId, photos: r.photos, arrived: state === "inbox", duplicateOf: r.duplicateOf?.toISOString() ?? null };
+  } catch (e) {
+    revalidatePath(PATH);
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
 }

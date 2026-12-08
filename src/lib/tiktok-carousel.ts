@@ -248,7 +248,7 @@ export type ScheduledCarousel = {
  * Link → stored, shuffled photos + a cover first → scheduled photo post.
  * Nothing is scheduled without a cover.
  */
-export async function scheduleCarouselFromLink(link: string): Promise<ScheduledCarousel> {
+export async function scheduleCarouselFromLink(link: string, opts: { now?: boolean } = {}): Promise<ScheduledCarousel> {
   const settings = await getCarouselSettings();
   const cover = await pickCover();
   if (!cover) throw new Error("Primeiro adiciona as capas (em Definições → Capas). Nenhum post sai sem capa.");
@@ -271,7 +271,7 @@ export async function scheduleCarouselFromLink(link: string): Promise<ScheduledC
   const slideIds: string[] = [];
   for (const d of shuffle(downloaded)) slideIds.push(await saveMedia("slide", d.data, d.mime));
 
-  const scheduledAt = await nextSlot();
+  const scheduledAt = opts.now ? new Date() : await nextSlot();
   const title = (settings.caption.split("\n")[0] || "").trim().slice(0, 90);
   const row = await prisma.tikTokPost.create({
     data: {

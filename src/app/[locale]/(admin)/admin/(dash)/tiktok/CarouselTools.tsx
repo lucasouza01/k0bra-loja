@@ -8,8 +8,10 @@ import {
   deleteCoverAction,
   markExportedAction,
   reschedulePostAction,
+  sendDraftAction,
   undoCarouselAction,
   type CarouselResult,
+  type DraftResult,
 } from "./actions";
 
 const input =
@@ -41,7 +43,10 @@ export function PasteBox({ ready }: { ready: boolean }) {
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<CarouselResult | null>(null);
+  const [draft, setDraft] = useState<DraftResult | null>(null);
   const [undone, setUndone] = useState(false);
+  // What a pasted link does: straight to TikTok drafts (default) or into the 3 h schedule.
+  const [target, setTarget] = useState<"drafts" | "schedule">("drafts");
   const field = useRef<HTMLInputElement>(null);
 
   async function go(value: string) {
@@ -49,7 +54,21 @@ export function PasteBox({ ready }: { ready: boolean }) {
     if (!v || busy) return;
     setBusy(true);
     setRes(null);
+    setDraft(null);
     setUndone(false);
+    if (target === "drafts") {
+      try {
+        const d = await sendDraftAction(v);
+        setDraft(d);
+        if (d.ok) setLink("");
+        router.refresh();
+      } catch {
+        setDraft({ ok: false, error: "Algo correu mal — tenta outra vez." });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const r = await addCarouselAction(v);
       setRes(r);
@@ -87,8 +106,26 @@ export function PasteBox({ ready }: { ready: boolean }) {
     }
   }
 
+  const seg = (t: "drafts" | "schedule", label: string) => (
+    <button
+      type="button"
+      onClick={() => setTarget(t)}
+      aria-pressed={target === t}
+      className={
+        "h-9 rounded-md px-3 text-[13px] transition-colors " +
+        (target === t ? "bg-ink text-on-ink" : "text-mute hover:bg-cloud")
+      }
+    >
+      {label}
+    </button>
+  );
+
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
+        {seg("drafts", "Enviar já para os rascunhos")}
+        {seg("schedule", "Agendar (a cada 3 h)")}
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -120,7 +157,7 @@ export function PasteBox({ ready }: { ready: boolean }) {
           </button>
           {link.trim() && !busy && (
             <button type="submit" disabled={!ready} className={solid}>
-              Agendar
+              {target === "drafts" ? "Enviar" : "Agendar"}
             </button>
           )}
         </div>
@@ -129,7 +166,34 @@ export function PasteBox({ ready }: { ready: boolean }) {
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />
-          A guardar as fotos, a baralhar e a pôr a capa… (uns segundos)
+          {target === "drafts"
+            ? "A montar o carrossel (capa + fotos baralhadas + legenda) e a enviar para o TikTok… (até ~40 s)"
+            : "A guardar as fotos, a baralhar e a pôr a capa… (uns segundos)"}
+        </p>
+      )}
+
+      {draft?.ok && (
+        <div className="rounded-md bg-[color:var(--success-bg)] px-4 py-3 text-[13px] text-[color:var(--success-fg)]" aria-live="polite">
+          <p>
+            {draft.arrived ? (
+              <>
+                ✓ <strong>Está nos teus rascunhos do TikTok</strong> · {draft.photos} fotos (capa + {draft.photos - 1}). Abre o TikTok →
+                notificação / caixa de entrada → confirma &ldquo;Todos&rdquo; → Publicar.
+              </>
+            ) : (
+              <>
+                ✓ Enviado · {draft.photos} fotos. O TikTok ainda está a processar — deve chegar aos rascunhos dentro de 1–2 minutos.
+              </>
+            )}
+          </p>
+          {draft.duplicateOf && (
+            <p className="mt-2 text-[color:var(--warning-fg)]">⚠️ Este carrossel já tinha sido usado ({lisbon(draft.duplicateOf)}). Foi enviado na mesma.</p>
+          )}
+        </div>
+      )}
+      {draft && !draft.ok && (
+        <p className="rounded-md bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]" aria-live="polite">
+          {draft.error}
         </p>
       )}
 

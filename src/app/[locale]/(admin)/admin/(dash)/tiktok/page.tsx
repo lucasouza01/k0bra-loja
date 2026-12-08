@@ -28,6 +28,8 @@ import {
 } from "./actions";
 
 export const dynamic = "force-dynamic";
+// "Enviar já para os rascunhos" downloads the photos and waits for TikTok (≈30 s).
+export const maxDuration = 60;
 export const metadata = { title: "Admin — TikTok" };
 
 const STATUS: Record<string, { label: string; cls: string }> = {

@@ -373,7 +373,7 @@ async function publishPhoto(post: {
   autoMusic: boolean;
   brandOrganic: boolean;
   brandContent: boolean;
-}): Promise<{ publishId: string; privacy: string; inbox: boolean }> {
+}, forceInbox = false): Promise<{ publishId: string; privacy: string; inbox: boolean }> {
   const token = await accessToken();
   const creator = await getCreatorInfo();
   const privacy = allowedPrivacy(post.privacyLevel, creator.privacyOptions);
@@ -382,6 +382,14 @@ async function publishPhoto(post: {
   const title = (post.title || post.caption.split("\n")[0] || "").slice(0, 90);
   const description = post.caption.slice(0, 4000);
   const source_info = { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: urls.slice(0, 35) };
+  const toInbox = () =>
+    apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
+      post_info: { title, description },
+      source_info,
+      post_mode: "MEDIA_UPLOAD",
+      media_type: "PHOTO",
+    });
+  if (forceInbox) return { publishId: (await toInbox()).publish_id, privacy, inbox: true };
   const { out: init, inbox } = await directOrInbox(
     () =>
       apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
@@ -398,13 +406,7 @@ async function publishPhoto(post: {
         post_mode: "DIRECT_POST",
         media_type: "PHOTO",
       }),
-    () =>
-      apiJson<{ publish_id: string }>("/v2/post/publish/content/init/", token, {
-        post_info: { title, description },
-        source_info,
-        post_mode: "MEDIA_UPLOAD",
-        media_type: "PHOTO",
-      }),
+    toInbox,
   );
   return { publishId: init.publish_id, privacy, inbox };
 }
@@ -528,6 +530,35 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
     await prisma.tikTokPost.update({ where: { id: o.id }, data: { photoIds: o.photoIds.slice(0, 1) } });
   }
   return out;
+}
+
+/**
+ * "Rascunhos já": send one carousel straight to the owner's TikTok inbox
+ * (Upload mode — the owner finishes and publishes it in the app). Waits up to
+ * ~25 s for TikTok to confirm it arrived.
+ */
+export async function sendToDraftsNow(id: string): Promise<"inbox" | "processing"> {
+  const claimed = await prisma.tikTokPost.updateMany({ where: { id, status: "SCHEDULED" }, data: { status: "UPLOADING" } });
+  if (!claimed.count) throw new Error("Este post já não está na fila.");
+  const p = await prisma.tikTokPost.findUniqueOrThrow({ where: { id } });
+  try {
+    const { publishId } = await publishPhoto(p, true);
+    await prisma.tikTokPost.update({ where: { id }, data: { status: "PROCESSING", publishId, error: null } });
+    for (let i = 0; i < 8; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const st = await fetchStatus(publishId).catch(() => null);
+      if (st?.status === "SEND_TO_USER_INBOX" || st?.status === "PUBLISH_COMPLETE") {
+        await prisma.tikTokPost.update({ where: { id }, data: { status: "INBOX", postedAt: new Date(), error: null } });
+        return "inbox";
+      }
+      if (st?.status === "FAILED") throw new Error(`O TikTok recusou: ${st.fail_reason ?? "sem motivo"}`);
+    }
+    return "processing"; // the queue run will finish following it
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    await prisma.tikTokPost.update({ where: { id }, data: { status: "FAILED", error: msg } });
+    throw new Error(msg);
+  }
 }
 
 /** Throttled trigger for `after()` hooks: at most once a minute across instances. */

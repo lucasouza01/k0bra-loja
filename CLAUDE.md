@@ -284,6 +284,11 @@ Rules:
   **fills the first gap** in the queue (e.g. a cancelled post) before appending.
   No queue limit; the tab shows "Fila cheia até…".
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
+- **"Enviar já para os rascunhos"** (default choice above the paste box; the other
+  is "Agendar (a cada 3 h)"): same carousel build, `scheduleCarouselFromLink(link,
+  {now:true})` then `sendToDraftsNow` (`tiktok-post.ts`) uploads at once in inbox
+  mode (`publishPhoto(post, true)`, MEDIA_UPLOAD) and polls ~24 s → `INBOX`. The
+  owner finishes it in the TikTok app. Page `maxDuration = 60`.
 - Privacy defaults to **Todos** (`tt.privacy`), comments on, auto music on.
   **Direct Post first** (no clicks). While the app isn't approved, TikTok refuses
   Direct Post on a public account (`unaudited_client_can_only_post_to_private_accounts`,
