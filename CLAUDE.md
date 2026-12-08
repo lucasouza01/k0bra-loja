@@ -375,6 +375,16 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   para a app"): the API can't add Instagram's music library, so the owner
   downloads video + cover (`AppKit`, caption copied) and schedules it in the
   Instagram app at the slot it still holds. Switchable in the queue.
+- **Metricool / app mode (`ig.via`)**: without a Meta connection (the owner's
+  Facebook has an ad restriction, so no business portfolio/token yet) **every
+  new post is `APP`**: the tab still builds it (slot, cover, shuffled 4:5
+  photos, caption) and the owner downloads it — reels via `AppKit`, carousels
+  via the TikTok tab's `ReadyDownload` (`01-capa.jpg`…, caption copied) — and
+  schedules it in Metricool (or another Instagram-approved scheduler, or the
+  Instagram app). The wizard then sits in a collapsed "Ligar à Meta (opcional)".
+  Once connected, Definições → "Como publicar" picks `auto` (store publishes)
+  or `app`. `effectiveMode()` / `canPublishHere()` in `instagram-post.ts`.
+  Old files are freed even with no connection (`freeOldFiles`).
 - **Carousels**: "Novo post → Carrossel": TikTok carousel link → a cover from
   the **shared TikTok cover pool** (own rotation via `InstagramPost.coverId`) +
   up to **9 shuffled photos** (max 10 items), cropped to **4:5 1080×1350**

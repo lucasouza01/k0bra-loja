@@ -45,7 +45,7 @@ function Seg<T extends string>({ value, options, onChange, label }: { value: T; 
 }
 
 /** "Novo post": Vídeo (upload / own TikTok link) | Carrossel (the existing paste box). */
-export function NewPost({ ready, carousel }: { ready: boolean; carousel: ReactNode }) {
+export function NewPost({ ready, canAuto, carousel }: { ready: boolean; canAuto: boolean; carousel: ReactNode }) {
   const [tab, setTab] = useState<"video" | "carousel">("video");
   return (
     <div className="flex flex-col gap-4">
@@ -58,7 +58,7 @@ export function NewPost({ ready, carousel }: { ready: boolean; carousel: ReactNo
           ["carousel", "Carrossel"],
         ]}
       />
-      {tab === "video" ? <VideoAdder ready={ready} /> : carousel}
+      {tab === "video" ? <VideoAdder ready={ready} canAuto={canAuto} /> : carousel}
     </div>
   );
 }
@@ -84,15 +84,16 @@ function videoSize(file: File): Promise<{ width: number; height: number } | null
 
 function resultText(r: Extract<ReelResult, { ok: true }>): string {
   const when = lisbon(r.scheduledAt);
-  let t = r.mode === "app" ? `✓ Para a app — agenda-o no Instagram para ${when}` : `✓ Agendado para ${when}`;
+  let t = r.mode === "app" ? `✓ Pronto — agenda-o no Metricool ou na app do Instagram para ${when}` : `✓ Agendado para ${when}`;
   if (r.vertical === false) t += " · ⚠️ não é vertical (9:16): vai aparecer com barras ou cortado";
   if (r.duplicateOf) t += ` · ⚠️ este vídeo já tinha sido usado (${lisbon(r.duplicateOf)})`;
   return t;
 }
 
-function VideoAdder({ ready }: { ready: boolean }) {
+function VideoAdder({ ready, canAuto }: { ready: boolean; canAuto: boolean }) {
   const router = useRouter();
-  const [mode, setMode] = useState<"auto" | "app">("auto");
+  const [picked, setMode] = useState<"auto" | "app">("auto");
+  const mode = canAuto ? picked : "app";
   const [lines, setLines] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState("");
@@ -156,15 +157,17 @@ function VideoAdder({ ready }: { ready: boolean }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <Seg
-        label="Como publicar"
-        value={mode}
-        onChange={setMode}
-        options={[
-          ["auto", "Publicar sozinho"],
-          ["app", "Preparar para a app (música)"],
-        ]}
-      />
+      {canAuto && (
+        <Seg
+          label="Como publicar"
+          value={mode}
+          onChange={setMode}
+          options={[
+            ["auto", "Publicar sozinho"],
+            ["app", "Preparar para a app (música)"],
+          ]}
+        />
+      )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <label className={solid + (!ready || busy ? " pointer-events-none opacity-50" : "")}>
           Escolher vídeos
@@ -348,7 +351,9 @@ export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; cove
           setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
         }
       }
-      setState("✓ Legenda copiada. Agora no Instagram: + → Reel → escolhe o vídeo → música → cola a legenda → Agendar.");
+      setState(
+        "✓ Legenda copiada. No Metricool: Criar publicação → Instagram → Reel → vídeo + capa → cola a legenda → data → Agendar. (Na app do Instagram: + → Reel → música → cola → Opções avançadas → Agendar.)",
+      );
     } catch {
       window.open(videoUrl, "_blank", "noopener");
       setState("Abri o vídeo noutro separador (guarda-o daí). A legenda foi copiada.");

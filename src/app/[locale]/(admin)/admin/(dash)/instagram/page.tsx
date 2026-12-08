@@ -18,6 +18,7 @@ import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
+import { ReadyDownload } from "../tiktok/CarouselTools";
 import {
   setCaptionAction,
   setModeAction,
@@ -133,10 +134,23 @@ export default async function InstagramPage({
   const cronSeen = Number(cronRow?.value ?? 0);
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
   const expiresSoon = account && account.expiresAt.getTime() - now < 3 * 86400_000;
+  // Connected = the store can publish by itself. Without it (or by choice) every post
+  // is prepared for Metricool / the Instagram app ("APP").
   const ready = configured && !!account;
-  const carouselReady = ready && coverCount > 0;
+  const canAuto = ready && settings.via !== "app";
+  const carouselReady = coverCount > 0;
   const hours = (hs: number[]) => hs.map((h) => `${h}h`).join(" · ");
   const last = upcoming.at(-1);
+
+  const wizard = (
+    <SetupWizard
+      done={(siteSettings["ig.setup.done"] ?? "").split(",")}
+      tokenSet={status.tokenMode}
+      account={account?.username ?? null}
+      error={status.error}
+      clockOn={clockOn}
+    />
+  );
 
   const row = (p: Post) => {
     const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
@@ -169,7 +183,10 @@ export default async function InstagramPage({
             {!reel && `${p.photoIds.length || "—"} fotos`}
           </p>
           {p.status === "APP" && (
-            <p className="mt-1 text-[12px] text-ink">Agenda-o na app do Instagram para {lisbon(p.scheduledAt)} (com a música que quiseres).</p>
+            <p className="mt-1 text-[12px] text-ink">
+              Agenda-o no Metricool (ou na app do Instagram) para {lisbon(p.scheduledAt)}. Descarrega antes de{" "}
+              {lisbon(new Date(p.scheduledAt.getTime() + 2 * 86400_000))} — depois os ficheiros são apagados.
+            </p>
           )}
           {p.error && p.status !== "PUBLISHED" && <p className="mt-1 text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
@@ -183,14 +200,20 @@ export default async function InstagramPage({
             {p.status === "APP" && p.videoUrl && (
               <AppKit videoUrl={p.videoUrl} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} caption={p.caption} />
             )}
-            {reel && (p.status === "SCHEDULED" || p.status === "FAILED") && (
+            {p.status === "APP" && !reel && p.photoIds.length > 0 && (
+              <ReadyDownload
+                post={{ id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos: p.photoIds.map((id) => mediaUrl(id)) }}
+                markDone={false}
+              />
+            )}
+            {ready && (p.status === "SCHEDULED" || p.status === "FAILED") && (
               <form action={setModeAction.bind(null, p.id, "app")}>
                 <button type="submit" className={btn}>
                   Passar para a app
                 </button>
               </form>
             )}
-            {p.status === "APP" && (
+            {ready && p.status === "APP" && (
               <form action={setModeAction.bind(null, p.id, "auto")}>
                 <button type="submit" className={btn}>
                   Publicar sozinho
@@ -283,18 +306,40 @@ export default async function InstagramPage({
         </p>
       )}
 
-      <SetupWizard
-        done={(siteSettings["ig.setup.done"] ?? "").split(",")}
-        tokenSet={status.tokenMode}
-        account={account?.username ?? null}
-        error={status.error}
-        clockOn={clockOn}
-      />
+      {ready ? (
+        wizard
+      ) : (
+        <>
+          <section className="rounded-2xl border border-line bg-card p-5 admin-shadow">
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Como funciona agora</p>
+            <h2 className="mt-2 text-[18px] font-semibold text-ink">Tu preparas aqui, o Metricool publica</h2>
+            <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5 text-[14px] leading-relaxed text-mute marker:text-faint">
+              <li>
+                Junta vídeos ou carrosséis em <strong className="text-ink">Novo post</strong>. Cada um fica com o seu horário, capa, fotos
+                baralhadas e legenda já feitas.
+              </li>
+              <li>
+                Em cada post carrega em <strong className="text-ink">Descarregar</strong> — a legenda fica copiada.
+              </li>
+              <li>
+                No <strong className="text-ink">Metricool</strong> (ou noutra app de agendamento, ou na própria app do Instagram): cria a
+                publicação, põe os ficheiros pela ordem (01 = capa), cola a legenda e agenda para a hora indicada. Ele publica sozinho.
+              </li>
+            </ol>
+            <p className="mt-3 text-[12px] text-faint">
+              Os ficheiros ficam aqui até 2 dias depois do horário de cada post. Se um dia ligares a Meta (abaixo), a loja passa a publicar
+              sozinha.
+            </p>
+          </section>
+          <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
+        </>
+      )}
 
       <Panel title="Novo post">
         <div className="flex flex-col gap-3">
           <NewPost
-            ready={ready}
+            ready
+            canAuto={canAuto}
             carousel={
               <div className="flex flex-col gap-3">
                 <p className="text-[13px] text-mute">
@@ -303,19 +348,16 @@ export default async function InstagramPage({
                 </p>
                 <IgPasteBox ready={carouselReady} />
                 {carouselReady && <p className="text-[12px] text-faint">Próximo horário livre: {lisbon(carouselSlot)}</p>}
-                {ready && !carouselReady && (
+                {!carouselReady && (
                   <p className="text-[12px] text-faint">Faltam as capas — adiciona-as na aba TikTok → Definições → Capas.</p>
                 )}
               </div>
             }
           />
-          {ready ? (
-            <p className="text-[12px] text-faint">
-              Reels: {hours(settings.reelHours)} · próximo horário livre {lisbon(reelSlot)} (hora de Lisboa).
-            </p>
-          ) : (
-            <p className="text-[12px] text-faint">Fica disponível quando a conta estiver ligada (passos acima).</p>
-          )}
+          <p className="text-[12px] text-faint">
+            Reels: {hours(settings.reelHours)} · próximo horário livre {lisbon(reelSlot)} (hora de Lisboa).
+            {!canAuto && " Ficam prontos para agendares no Metricool / app do Instagram."}
+          </p>
         </div>
       </Panel>
 
@@ -338,6 +380,28 @@ export default async function InstagramPage({
 
       <Fold title="Definições">
         <form action={igSaveSettingsAction} className="flex flex-col gap-4">
+          {ready ? (
+            <fieldset className="flex flex-col gap-2 text-[13px] text-mute">
+              <legend className="mb-1">Como publicar</legend>
+              <label className="flex items-start gap-2">
+                <input type="radio" name="via" value="auto" defaultChecked={canAuto} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
+                <span>
+                  <span className="text-ink">A loja publica sozinha</span> (pela ligação à Meta).
+                </span>
+              </label>
+              <label className="flex items-start gap-2">
+                <input type="radio" name="via" value="app" defaultChecked={!canAuto} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
+                <span>
+                  <span className="text-ink">Metricool ou app do Instagram</span> — a loja prepara (capa, fotos, legenda, hora) e tu
+                  descarregas e agendas lá.
+                </span>
+              </label>
+            </fieldset>
+          ) : (
+            <p className="text-[13px] text-mute">
+              Como publicar: <span className="text-ink">Metricool ou app do Instagram</span> (a loja ainda não está ligada à Meta).
+            </p>
+          )}
           <label className="flex flex-col gap-1.5 text-[13px] text-mute">
             Legenda dos Reels (até 2200 caracteres, máx. 30 hashtags)
             <textarea name="reelCaption" defaultValue={settings.reelCaption} rows={5} maxLength={2200} className="rounded-md border border-line bg-paper p-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />

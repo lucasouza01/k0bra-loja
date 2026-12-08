@@ -124,7 +124,11 @@ export function IgPasteBox({ ready }: { ready: boolean }) {
         <div className="rounded-md bg-[color:var(--success-bg)] px-4 py-3 text-[13px] text-[color:var(--success-fg)]" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p>
-              ✓ <strong>Agendado para {lisbon(res.scheduledAt)}</strong> · {res.photos} fotos (capa + {res.photos - 1})
+              ✓{" "}
+              <strong>
+                {res.mode === "app" ? `Pronto — agenda-o no Metricool/Instagram para ${lisbon(res.scheduledAt)}` : `Agendado para ${lisbon(res.scheduledAt)}`}
+              </strong>{" "}
+              · {res.photos} fotos (capa + {res.photos - 1})
               {res.left > 0 && <> · {res.left} ficaram de fora (o Instagram aceita no máximo 10)</>}
             </p>
             <button type="button" onClick={() => undo(res.postId)} disabled={busy} className={small}>

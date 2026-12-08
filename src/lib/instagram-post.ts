@@ -2,6 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } from "crypto";
 import sharp from "sharp";
 import { prisma } from "./prisma";
+import type { Prisma } from "@prisma/client";
 import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
 import { del, put } from "@vercel/blob";
@@ -304,6 +305,8 @@ export type IgSettings = {
   carouselHours: number[];
   reelHours: number[];
   tiktokHandle: string;
+  /** "auto" = published here via the API · "app" = the owner schedules it (Metricool / Instagram app). */
+  via: IgMode;
 };
 
 export function parseHours(v: string | undefined, fallback: number[]): number[] {
@@ -323,11 +326,34 @@ export async function getIgSettings(): Promise<IgSettings> {
     carouselHours: parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS),
     reelHours: parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS),
     tiktokHandle: cleanHandle(s["ig.tiktokHandle"]),
+    via: s["ig.via"] === "app" ? "app" : "auto",
   };
 }
 
-export async function saveIgSettings(v: { caption: string; reelCaption: string; carouselHours: string; reelHours: string; tiktokHandle: string }) {
+/** Can the store itself publish (a Meta connection exists)? */
+export async function canPublishHere(): Promise<boolean> {
+  if (instagramTokenMode()) return true;
+  if (!instagramConfigured()) return false;
+  await ensureSchema();
+  return (await prisma.instagramAccount.count()) > 0;
+}
+
+/** What a new post really gets: without a connection (or by choice) everything is "app". */
+async function effectiveMode(wanted: IgMode, via: IgMode): Promise<IgMode> {
+  if (wanted === "app" || via === "app") return "app";
+  return (await canPublishHere()) ? "auto" : "app";
+}
+
+export async function saveIgSettings(v: {
+  caption: string;
+  reelCaption: string;
+  carouselHours: string;
+  reelHours: string;
+  tiktokHandle: string;
+  via?: string;
+}) {
   await setSettings({
+    ...(v.via !== undefined ? { "ig.via": v.via === "app" ? "app" : "auto" } : {}),
     "ig.caption": v.caption.slice(0, 2200),
     "ig.reelCaption": v.reelCaption.slice(0, 2200),
     "ig.carouselHours": parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS).join(","),
@@ -422,7 +448,7 @@ async function pickIgCover(): Promise<{ id: string } | null> {
   return pool[randomInt(pool.length)];
 }
 
-export type IgScheduled = { postId: string; scheduledAt: Date; photos: number; left: number; duplicateOf: Date | null };
+export type IgScheduled = { postId: string; scheduledAt: Date; mode: IgMode; photos: number; left: number; duplicateOf: Date | null };
 
 /** TikTok carousel link → cover + up to 9 shuffled 4:5 photos → scheduled Instagram post. */
 export async function scheduleInstagramFromLink(link: string): Promise<IgScheduled> {
@@ -451,12 +477,23 @@ export async function scheduleInstagramFromLink(link: string): Promise<IgSchedul
   for (const d of downloaded) ids.push(await saveIgPhoto(d));
 
   const scheduledAt = await nextIgSlot("carousel", Date.now(), settings.carouselHours);
+  const mode = await effectiveMode("auto", settings.via);
   const row = await prisma.instagramPost.create({
-    data: { kind: "carousel", caption: settings.caption, photoIds: ids, coverId: cover.id, sourceUrl: source, scheduledAt },
+    data: {
+      kind: "carousel",
+      mode,
+      status: mode === "app" ? "APP" : "SCHEDULED",
+      caption: settings.caption,
+      photoIds: ids,
+      coverId: cover.id,
+      sourceUrl: source,
+      scheduledAt,
+    },
   });
   return {
     postId: row.id,
     scheduledAt,
+    mode,
     photos: ids.length,
     left: Math.max(0, post.images.length - picked.length),
     duplicateOf: dup?.scheduledAt ?? null,
@@ -527,14 +564,15 @@ async function createReel(data: {
   mode: IgMode;
   sourceUrl?: string | null;
   coverMediaId?: string | null;
-}): Promise<{ id: string; scheduledAt: Date }> {
+}): Promise<{ id: string; scheduledAt: Date; mode: IgMode }> {
   const settings = await getIgSettings();
   const scheduledAt = await nextIgSlot("reel", Date.now(), settings.reelHours);
+  const mode = await effectiveMode(data.mode, settings.via);
   const row = await prisma.instagramPost.create({
     data: {
       kind: "reel",
-      mode: data.mode,
-      status: data.mode === "app" ? "APP" : "SCHEDULED",
+      mode,
+      status: mode === "app" ? "APP" : "SCHEDULED",
       caption: settings.reelCaption,
       videoUrl: data.videoUrl,
       sourceUrl: data.sourceUrl ?? null,
@@ -543,7 +581,7 @@ async function createReel(data: {
     },
     select: { id: true, scheduledAt: true },
   });
-  return row;
+  return { ...row, mode };
 }
 
 /** A video the browser already put in Vercel Blob → reel in the next free reel slot. */
@@ -551,7 +589,7 @@ export async function addUploadedReel(v: { videoUrl: string; mode: IgMode; width
   await ensureSchema();
   if (!isBlobUrl(v.videoUrl)) throw new Error("O vídeo não foi carregado corretamente — tenta outra vez.");
   const r = await createReel({ videoUrl: v.videoUrl, mode: v.mode });
-  return { postId: r.id, scheduledAt: r.scheduledAt, mode: v.mode, vertical: isVertical(v.width, v.height) };
+  return { postId: r.id, scheduledAt: r.scheduledAt, mode: r.mode, vertical: isVertical(v.width, v.height) };
 }
 
 /** A video from the store's OWN TikTok → clean MP4 to Blob (+ TikTok's cover) → reel. */
@@ -591,7 +629,7 @@ export async function addReelFromTikTok(link: string, mode: IgMode): Promise<IgR
     sourceUrl: `https://www.tiktok.com/@${v.author}/video/${v.id}`,
     coverMediaId,
   });
-  return { postId: r.id, scheduledAt: r.scheduledAt, mode, vertical: isVertical(v.width, v.height), duplicateOf: dup?.scheduledAt ?? null };
+  return { postId: r.id, scheduledAt: r.scheduledAt, mode: r.mode, vertical: isVertical(v.width, v.height), duplicateOf: dup?.scheduledAt ?? null };
 }
 
 /** Cover = a moment of the video (ms) — drops an uploaded cover image. */
@@ -621,10 +659,11 @@ export async function setPostCaption(id: string, caption: string) {
   });
 }
 
-/** Switch a reel between "publish here" and "I'll schedule it in the app". */
+/** Switch a post between "publish here" and "I'll schedule it myself" (Metricool / Instagram app). */
 export async function setReelMode(id: string, mode: IgMode) {
+  if (mode === "auto" && !(await canPublishHere())) return;
   await prisma.instagramPost.updateMany({
-    where: { id, kind: "reel", status: { in: mode === "app" ? ["SCHEDULED", "FAILED"] : ["APP"] } },
+    where: { id, status: { in: mode === "app" ? ["SCHEDULED", "FAILED"] : ["APP"] } },
     data: { mode, status: mode === "app" ? "APP" : "SCHEDULED", attempts: 0, error: null },
   });
 }
@@ -732,11 +771,25 @@ async function failOrRetry(p: { id: string; scheduledAt: Date; attempts: number 
 }
 
 /** Publish what's due and follow up on what's processing. Never throws. */
+const OLD_FILES = (now: number): Prisma.InstagramPostWhereInput => ({
+  OR: [
+    { status: "PUBLISHED", postedAt: { lt: new Date(now - 2 * 86400_000) } },
+    { status: "APP", scheduledAt: { lt: new Date(now - 2 * 86400_000) } },
+  ],
+  AND: [{ OR: [{ NOT: { photoIds: { isEmpty: true } } }, { videoUrl: { not: null } }, { coverMediaId: { not: null } }] }],
+});
+
+/** Instagram keeps its own copy once published; "app" posts are done 2 days after their slot. */
+async function freeOldFiles(now: number) {
+  for (const o of await prisma.instagramPost.findMany({ where: OLD_FILES(now), take: 20 })) await freeFiles(o);
+}
+
 export async function runDueInstagramPosts(now = Date.now()): Promise<{ published: number; failed: number }> {
   const out = { published: 0, failed: 0 };
   try {
-    if (!instagramConfigured()) return out;
     await ensureSchema();
+    await freeOldFiles(now);
+    if (!instagramConfigured()) return out;
     if (!instagramTokenMode() && !(await prisma.instagramAccount.count())) return out;
 
     await prisma.instagramPost.updateMany({
@@ -782,19 +835,6 @@ export async function runDueInstagramPosts(now = Date.now()): Promise<{ publishe
       }
     }
 
-    // Housekeeping: Instagram keeps its own copy once published; "app" posts
-    // are done 2 days after their slot.
-    const old = await prisma.instagramPost.findMany({
-      where: {
-        OR: [
-          { status: "PUBLISHED", postedAt: { lt: new Date(now - 2 * 86400_000) } },
-          { status: "APP", scheduledAt: { lt: new Date(now - 2 * 86400_000) } },
-        ],
-        AND: [{ OR: [{ NOT: { photoIds: { isEmpty: true } } }, { videoUrl: { not: null } }, { coverMediaId: { not: null } }] }],
-      },
-      take: 20,
-    });
-    for (const o of old) await freeFiles(o);
   } catch (e) {
     console.error("[instagram-scheduler]", e instanceof Error ? e.message : e);
   }
@@ -817,10 +857,14 @@ export async function runInstagramIfDue(): Promise<void> {
   if (now - lastLocal < 30_000) return;
   lastLocal = now;
   try {
-    if (!instagramConfigured()) return;
     await ensureSchema();
     const pending = await prisma.instagramPost.count({
-      where: { OR: [{ status: "SCHEDULED", scheduledAt: { lte: new Date(now) } }, { status: "PROCESSING" }] },
+      where: {
+        OR: [
+          ...(instagramConfigured() ? [{ status: "SCHEDULED", scheduledAt: { lte: new Date(now) } }, { status: "PROCESSING" }] : []),
+          OLD_FILES(now),
+        ],
+      },
     });
     if (!pending) return;
     const claimed = await prisma.$queryRawUnsafe<{ key: string }[]>(

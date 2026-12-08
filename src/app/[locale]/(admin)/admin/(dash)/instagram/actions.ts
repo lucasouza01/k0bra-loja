@@ -25,7 +25,7 @@ async function guard() {
 }
 
 export type IgResult =
-  | { ok: true; postId: string; scheduledAt: string; photos: number; left: number; duplicateOf: string | null }
+  | { ok: true; postId: string; scheduledAt: string; mode: IgMode; photos: number; left: number; duplicateOf: string | null }
   | { ok: false; error: string };
 
 export async function addIgCarouselAction(link: string): Promise<IgResult> {
@@ -37,6 +37,7 @@ export async function addIgCarouselAction(link: string): Promise<IgResult> {
       ok: true,
       postId: r.postId,
       scheduledAt: r.scheduledAt.toISOString(),
+      mode: r.mode,
       photos: r.photos,
       left: r.left,
       duplicateOf: r.duplicateOf?.toISOString() ?? null,
@@ -79,6 +80,7 @@ export async function igSaveSettingsAction(form: FormData) {
     carouselHours: String(form.get("carouselHours") ?? ""),
     reelHours: String(form.get("reelHours") ?? ""),
     tiktokHandle: String(form.get("tiktokHandle") ?? ""),
+    via: form.has("via") ? String(form.get("via")) : undefined,
   });
   revalidatePath(PATH);
 }
