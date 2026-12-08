@@ -30,6 +30,8 @@ export type CarouselSettings = {
   privacy: string; // the owner's choice; defaults to everyone (falls back to "Only me" while TikTok hasn't approved the app)
   allowComment: boolean;
   autoMusic: boolean;
+  /** "inbox": the store sends each post to the TikTok inbox (1 tap); "manual": only prepared — downloaded for Metricool & co. */
+  mode: "inbox" | "manual";
 };
 
 export async function getCarouselSettings(): Promise<CarouselSettings> {
@@ -39,6 +41,7 @@ export async function getCarouselSettings(): Promise<CarouselSettings> {
     privacy: s["tt.privacy"] || DEFAULT_PRIVACY,
     allowComment: s["tt.allowComment"] !== "off",
     autoMusic: s["tt.autoMusic"] !== "off",
+    mode: s["tt.mode"] === "manual" ? "manual" : "inbox",
   };
 }
 
@@ -48,6 +51,7 @@ export async function saveCarouselSettings(v: CarouselSettings) {
     "tt.privacy": v.privacy || DEFAULT_PRIVACY,
     "tt.allowComment": v.allowComment ? "on" : "off",
     "tt.autoMusic": v.autoMusic ? "on" : "off",
+    "tt.mode": v.mode,
   });
 }
 
@@ -163,7 +167,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 // ------------------------------------------------------------ scheduling
 
-const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "PUBLISHED"];
+const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "EXPORTED", "PUBLISHED"];
 
 /**
  * The next free slot, 3 h apart from its neighbours: right after the last post

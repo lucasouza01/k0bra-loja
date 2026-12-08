@@ -434,7 +434,9 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
     data: { status: "SCHEDULED", error: "Upload interrupted — retrying." },
   });
 
-  const due = await prisma.tikTokPost.findMany({
+  // "Só preparar" mode: posts are downloaded for another app (e.g. Metricool), never sent from here.
+  const manual = (await prisma.setting.findUnique({ where: { key: "tt.mode" } }))?.value === "manual";
+  const due = manual ? [] : await prisma.tikTokPost.findMany({
     where: { status: "SCHEDULED", scheduledAt: { lte: new Date(now) } },
     orderBy: { scheduledAt: "asc" },
     take: 2,
@@ -514,7 +516,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
 
   // Housekeeping: a published carousel's own photos aren't needed after 3 days.
   const old = await prisma.tikTokPost.findMany({
-    where: { kind: "photo", status: { in: ["PUBLISHED", "INBOX"] }, postedAt: { lt: new Date(now - 3 * 86_400_000) } },
+    where: { kind: "photo", status: { in: ["PUBLISHED", "INBOX", "EXPORTED"] }, postedAt: { lt: new Date(now - 3 * 86_400_000) } },
     select: { id: true, photoIds: true },
     orderBy: { postedAt: "desc" }, // cleaned ones keep 1 id; the newest old ones are the uncleaned
     take: 20,

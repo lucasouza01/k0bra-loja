@@ -17,7 +17,7 @@ import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
 import { TikTokSaver } from "./TikTokSaver";
-import { ChangeTime, CopyButton, CoverPool, PasteBox } from "./CarouselTools";
+import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, type ReadyPost } from "./CarouselTools";
 import {
   cancelTikTokPostAction,
   deleteTikTokPostAction,
@@ -34,6 +34,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  EXPORTED: { label: "Descarregado (para o Metricool)", cls: "bg-cloud text-mute" },
   INBOX: { label: "Na tua caixa do TikTok — falta publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
@@ -143,7 +144,7 @@ export default async function TikTokPage({
     }),
     prisma.tikTokPost.findMany({ where: { status: "FAILED" }, orderBy: { scheduledAt: "desc" }, take: 20 }),
     prisma.tikTokPost.findMany({
-      where: { status: { in: ["PUBLISHED", "CANCELLED"] } },
+      where: { status: { in: ["PUBLISHED", "CANCELLED", "EXPORTED"] } },
       orderBy: { scheduledAt: "desc" },
       take: 15,
     }),
@@ -161,6 +162,14 @@ export default async function TikTokPage({
       mediaUrl(m.id, m.mime),
     ]),
   );
+
+  const ready_ = (p: (typeof upcoming)[number]): ReadyPost | null => {
+    if (p.kind !== "photo" || p.photoIds.length < 2) return null;
+    const photos = p.photoIds.map((id) => media.get(id)).filter((u): u is string => !!u);
+    return photos.length ? { id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos } : null;
+  };
+  const downloadable = upcoming.filter((p) => p.status === "SCHEDULED").map(ready_).filter((r): r is ReadyPost => !!r);
+  const manualMode = auto.mode === "manual";
 
   const cronSecret = process.env.CRON_SECRET ?? "";
   const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
@@ -229,6 +238,7 @@ export default async function TikTokPage({
               </form>
             )}
             {p.status === "SCHEDULED" && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
+            {(p.status === "SCHEDULED" || p.status === "EXPORTED") && ready_(p) && <ReadyDownload post={ready_(p)!} markDone={manualMode} />}
             {p.status === "SCHEDULED" && (
               <form action={cancelTikTokPostAction.bind(null, p.id)}>
                 <button type="submit" className={btn}>
@@ -331,7 +341,14 @@ export default async function TikTokPage({
           </p>
           <PasteBox ready={ready} />
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
-          {inboxMode && account && (
+          {manualMode && (
+            <p className="mt-4 rounded-md bg-cloud px-4 py-3 text-[13px] leading-relaxed text-mute">
+              Modo <strong className="text-ink">Metricool</strong>: a loja só prepara os carrosséis (não envia nada para o TikTok). Em
+              &ldquo;Próximos posts&rdquo; carrega em <strong className="text-ink">Descarregar pronto</strong> (ou{" "}
+              <strong className="text-ink">Descarregar todos</strong>) e agenda-os no Metricool à hora indicada.
+            </p>
+          )}
+          {inboxMode && account && !manualMode && (
             <div className="mt-4 rounded-md bg-[color:var(--warning-bg)] px-4 py-3 text-[13px] leading-relaxed text-[color:var(--warning-fg)]">
               <p className="font-semibold">Falta 1 toque teu em cada post.</p>
               <p className="mt-1">
@@ -372,6 +389,12 @@ export default async function TikTokPage({
               {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
             </span>
           </div>
+          {downloadable.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
+              <DownloadAll posts={downloadable} markDone={manualMode} />
+              <span>Um .zip com uma pasta por post (hora no nome), fotos pela ordem certa e a legenda — melhor no computador.</span>
+            </div>
+          )}
 
           {inboxPosts.length > 0 && (
             <div className="mb-3 rounded-lg border border-[color:var(--warning-fg)]/40 px-3">
@@ -413,6 +436,21 @@ export default async function TikTokPage({
                   className="rounded-md border border-line bg-paper px-3 py-2 text-sm leading-relaxed text-ink focus:border-[var(--accent)] focus:outline-none"
                 />
               </label>
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Como publicar</legend>
+                <label className="flex items-start gap-2.5 text-[13px] text-ink">
+                  <input type="radio" name="mode" value="inbox" defaultChecked={!manualMode} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
+                  <span>
+                    Caixa do TikTok <span className="text-faint">— à hora marcada chega ao teu TikTok e carregas em Publicar (1 toque)</span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2.5 text-[13px] text-ink">
+                  <input type="radio" name="mode" value="manual" defaultChecked={manualMode} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
+                  <span>
+                    Metricool (ou outra app) <span className="text-faint">— a loja só prepara; descarregas e agendas lá, publica sozinho</span>
+                  </span>
+                </label>
+              </fieldset>
               <div className="flex flex-wrap items-end gap-5">
                 <label className="flex flex-col gap-1.5">
                   <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Quem pode ver</span>

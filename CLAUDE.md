@@ -298,6 +298,14 @@ Rules:
   user's express consent per upload, so the Direct Post audit is not pursued
   (do not prepare a review that hides the autopilot). The app stays in Sandbox
   with the owner's account as target user.
+- **Publish mode** (`tt.mode`, Definições → "Como publicar"): `inbox` (default,
+  above) or `manual` ("Metricool ou outra app"): the queue never sends to TikTok;
+  **Descarregar pronto** (per post: phone share sheet / computer .zip with
+  `01-capa.jpg`, `02.jpg`… + `legenda.txt`, caption copied) and **Descarregar
+  todos** (one folder per post, named by its slot time) hand carousels to an
+  audited scheduler that auto-publishes (e.g. Metricool, ≤35 photos). In manual
+  mode a download marks the post `EXPORTED` (slots still advance; photos cleaned
+  after 3 days). Downloading in inbox mode changes nothing.
 - Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free
   slot"), Cancelar, Ver fotos; failed posts on top with Tentar de novo.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)

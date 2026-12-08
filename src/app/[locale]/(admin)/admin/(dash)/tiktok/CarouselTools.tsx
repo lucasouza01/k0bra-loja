@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { makeZip } from "@/lib/zip";
 import {
   addCarouselAction,
   deleteCoverAction,
+  markExportedAction,
   reschedulePostAction,
   undoCarouselAction,
   type CarouselResult,
@@ -311,6 +313,126 @@ export function CoverPool({ covers }: { covers: { id: string; url: string }[] })
           ? `${covers.length} capa${covers.length === 1 ? "" : "s"} — cada carrossel começa com uma, escolhida ao acaso e sem repetir até usar todas.`
           : "Ainda não há capas — adiciona as imagens que queres como 1.ª foto. Nenhum post sai sem capa."}
       </p>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------ "Descarregar pronto"
+
+export type ReadyPost = { id: string; when: string; caption: string; photos: string[] };
+
+function folderName(iso: string): string {
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}`;
+}
+
+/** The carousel exactly as it should be posted: cover first, then the shuffled photos, in order. */
+async function postFiles(post: ReadyPost, prefix = ""): Promise<{ name: string; blob: Blob }[]> {
+  const files: { name: string; blob: Blob }[] = [];
+  for (let i = 0; i < post.photos.length; i++) {
+    const path = new URL(post.photos[i], location.href).pathname; // same origin, www or not
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`Foto ${i + 1} não carregou (HTTP ${res.status}).`);
+    const blob = await res.blob();
+    const n = String(i + 1).padStart(2, "0");
+    files.push({ name: `${prefix}${n}${i === 0 ? "-capa" : ""}.jpg`, blob });
+  }
+  return files;
+}
+
+function saveFile(blob: Blob, name: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+}
+
+/** One carousel → phone: share sheet ("Guardar imagens") + caption copied; computer: .zip with legenda.txt. */
+export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function go() {
+    setBusy(true);
+    setNote(null);
+    try {
+      try {
+        await navigator.clipboard.writeText(post.caption); // ready to paste in Metricool
+      } catch {
+        /* the zip has legenda.txt */
+      }
+      const files = await postFiles(post);
+      const asFiles = files.map((f) => new File([f.blob], f.name, { type: "image/jpeg" }));
+      const phone = matchMedia("(pointer: coarse)").matches && typeof navigator.canShare === "function" && navigator.canShare({ files: asFiles });
+      if (phone) {
+        try {
+          await navigator.share({ files: asFiles });
+        } catch (e) {
+          if (e instanceof DOMException && e.name === "AbortError") return;
+          throw e;
+        }
+      } else {
+        const zip = await makeZip([...files, { name: "legenda.txt", blob: new Blob([post.caption], { type: "text/plain" }) }]);
+        saveFile(zip, `${folderName(post.when)}.zip`);
+      }
+      if (markDone) await markExportedAction([post.id]);
+      setNote("Pronto ✓ — legenda copiada. Fotos pela ordem certa (01 = capa).");
+      router.refresh();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "Não deu para descarregar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={go} disabled={busy} className={small}>
+        {busy ? "A preparar…" : "Descarregar pronto"}
+      </button>
+      {note && <span className="w-full text-[12px] text-mute">{note}</span>}
+    </>
+  );
+}
+
+/** Every scheduled carousel in one .zip — one folder per post, named by its time (best on a computer). */
+export function DownloadAll({ posts, markDone }: { posts: ReadyPost[]; markDone: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function go() {
+    setError(null);
+    try {
+      const all: { name: string; blob: Blob }[] = [];
+      for (let i = 0; i < posts.length; i++) {
+        setBusy(`A preparar ${i + 1} de ${posts.length}…`);
+        const dir = `${folderName(posts[i].when)}/`;
+        all.push(...(await postFiles(posts[i], dir)));
+        all.push({ name: `${dir}legenda.txt`, blob: new Blob([posts[i].caption], { type: "text/plain" }) });
+      }
+      setBusy("A criar o ficheiro…");
+      saveFile(await makeZip(all), `tiktok-carrosseis-${folderName(new Date().toISOString()).slice(0, 10)}.zip`);
+      if (markDone) await markExportedAction(posts.map((p) => p.id));
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não deu para descarregar.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={go} disabled={!!busy} className={small}>
+        {busy ?? `Descarregar todos (${posts.length})`}
+      </button>
+      {error && <span className="text-[12px] text-[color:var(--danger-fg)]">{error}</span>}
     </div>
   );
 }

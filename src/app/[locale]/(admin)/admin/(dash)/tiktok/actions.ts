@@ -131,6 +131,7 @@ export async function saveCarouselSettingsAction(formData: FormData) {
     privacy: PRIVACY.includes(privacy) ? privacy : "",
     allowComment: formData.get("allowComment") === "on",
     autoMusic: formData.get("autoMusic") === "on",
+    mode: formData.get("mode") === "manual" ? "manual" : "inbox",
   });
   revalidatePath(PATH);
   redirect(`${PATH}?saved=1`);
@@ -174,4 +175,15 @@ export async function deleteCoverAction(id: string) {
   await deleteCover(id);
   revalidatePath(PATH);
   redirect(`${PATH}?settings=1#covers`);
+}
+
+/** After "Descarregar pronto": mark carousels as handed to another app (kept for 3 days, then photos cleaned). */
+export async function markExportedAction(ids: string[]): Promise<{ ok: boolean }> {
+  if (!(await getSession())) return { ok: false };
+  await prisma.tikTokPost.updateMany({
+    where: { id: { in: ids.slice(0, 200) }, kind: "photo", status: "SCHEDULED" },
+    data: { status: "EXPORTED", postedAt: new Date() },
+  });
+  revalidatePath(PATH);
+  return { ok: true };
 }
