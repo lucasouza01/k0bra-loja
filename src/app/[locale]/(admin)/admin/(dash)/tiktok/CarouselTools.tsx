@@ -298,7 +298,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 /** Resize any image (incl. iPhone photos) to a JPEG the store accepts. */
-async function toJpeg(file: File, maxSide = 1920): Promise<Blob> {
+export async function toJpeg(file: File, maxSide = 1920): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {

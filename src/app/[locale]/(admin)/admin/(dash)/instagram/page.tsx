@@ -16,7 +16,10 @@ import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { CopyButton } from "../tiktok/CarouselTools";
 import { IgPasteBox } from "./IgPasteBox";
+import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import {
+  setCaptionAction,
+  setModeAction,
   igCancelAction,
   igDisconnectAction,
   igPublishNowAction,
@@ -25,8 +28,8 @@ import {
 } from "./actions";
 
 export const dynamic = "force-dynamic";
-// "Publicar já" creates the containers and waits for Instagram (≈20–40 s).
-export const maxDuration = 60;
+// "Publicar já" / a TikTok video link wait for Instagram / TikTok (≈20–90 s).
+export const maxDuration = 120;
 export const metadata = { title: "Admin — Instagram" };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -36,6 +39,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
   CANCELLED: { label: "Cancelado", cls: "bg-cloud text-mute" },
+  APP: { label: "Para a app", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
 };
 
 const ERRORS: Record<string, string> = {
@@ -117,42 +121,73 @@ export default async function InstagramPage({
     prisma.tikTokMedia.count({ where: { kind: "cover" } }),
     prisma.setting.findUnique({ where: { key: CRON_SEEN_KEY } }),
     prisma.instagramPost.findMany({
-      where: { status: { in: ["SCHEDULED", "PUBLISHING", "PROCESSING"] } },
+      where: {
+        OR: [
+          { status: { in: ["SCHEDULED", "PUBLISHING", "PROCESSING"] } },
+          { status: "APP", scheduledAt: { gte: new Date(now - 2 * 3_600_000) } },
+        ],
+      },
       orderBy: { scheduledAt: "asc" },
       take: 60,
     }),
     prisma.instagramPost.findMany({ where: { status: "FAILED" }, orderBy: { scheduledAt: "desc" }, take: 20 }),
     prisma.instagramPost.findMany({
-      where: { status: { in: ["PUBLISHED", "CANCELLED"] } },
+      where: {
+        OR: [
+          { status: { in: ["PUBLISHED", "CANCELLED"] } },
+          { status: "APP", scheduledAt: { lt: new Date(now - 2 * 3_600_000) } },
+        ],
+      },
       orderBy: { updatedAt: "desc" },
       take: 10,
     }),
   ]);
-  const slot = await nextIgSlot(now, settings.hours);
+  const [reelSlot, carouselSlot] = await Promise.all([
+    nextIgSlot("reel", now, settings.reelHours),
+    nextIgSlot("carousel", now, settings.carouselHours),
+  ]);
   const cronSeen = Number(cronRow?.value ?? 0);
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
   const expiresSoon = account && account.expiresAt.getTime() - now < 3 * 86400_000;
-  const ready = configured && !!account && coverCount > 0;
+  const ready = configured && !!account;
+  const carouselReady = ready && coverCount > 0;
   const allDone = ready && clockOn;
-  const hoursLabel = settings.hours.map((h) => `${h}h`).join(" · ");
+  const hours = (hs: number[]) => hs.map((h) => `${h}h`).join(" · ");
   const last = upcoming.at(-1);
 
   const row = (p: Post) => {
     const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
+    const reel = p.kind === "reel";
+    const thumb = reel ? (p.coverMediaId ? mediaUrl(p.coverMediaId) : null) : p.photoIds[0] ? mediaUrl(p.photoIds[0]) : null;
+    const editable = ["SCHEDULED", "FAILED", "APP"].includes(p.status);
     return (
       <li key={p.id} className="flex flex-col gap-3 border-b border-line py-4 last:border-0 sm:flex-row sm:items-start">
-        {p.photoIds[0] ? (
+        {thumb ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={mediaUrl(p.photoIds[0])} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
+          <img src={thumb} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
+        ) : reel && p.videoUrl ? (
+          <video
+            src={`${p.videoUrl}#t=${(p.thumbOffsetMs ?? 0) / 1000 || 0.1}`}
+            muted
+            playsInline
+            preload="metadata"
+            className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover"
+          />
         ) : (
           <div className="h-24 w-[77px] shrink-0 rounded-md bg-cloud" />
         )}
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-mute">
+            <span className="rounded bg-cloud px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink">
+              {reel ? "Reel" : "Carrossel"}
+            </span>
             <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
-            Carrossel · {p.photoIds.length || "—"} fotos
+            {!reel && `${p.photoIds.length || "—"} fotos`}
           </p>
+          {p.status === "APP" && (
+            <p className="mt-1 text-[12px] text-ink">Agenda-o na app do Instagram para {lisbon(p.scheduledAt)} (com a música que quiseres).</p>
+          )}
           {p.error && p.status !== "PUBLISHED" && <p className="mt-1 text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             {(p.status === "SCHEDULED" || p.status === "FAILED") && (
@@ -162,7 +197,24 @@ export default async function InstagramPage({
                 </button>
               </form>
             )}
-            {(p.status === "SCHEDULED" || p.status === "FAILED") && (
+            {p.status === "APP" && p.videoUrl && (
+              <AppKit videoUrl={p.videoUrl} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} caption={p.caption} />
+            )}
+            {reel && (p.status === "SCHEDULED" || p.status === "FAILED") && (
+              <form action={setModeAction.bind(null, p.id, "app")}>
+                <button type="submit" className={btn}>
+                  Passar para a app
+                </button>
+              </form>
+            )}
+            {p.status === "APP" && (
+              <form action={setModeAction.bind(null, p.id, "auto")}>
+                <button type="submit" className={btn}>
+                  Publicar sozinho
+                </button>
+              </form>
+            )}
+            {editable && (
               <form action={igCancelAction.bind(null, p.id)}>
                 <button type="submit" className={btn}>
                   Cancelar
@@ -182,7 +234,32 @@ export default async function InstagramPage({
               </a>
             )}
           </div>
-          {p.photoIds.length > 1 && (
+          {reel && editable && p.videoUrl && (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-[12px] text-mute">Mudar capa</summary>
+              <CoverEditor postId={p.id} videoUrl={p.videoUrl} offsetMs={p.thumbOffsetMs} />
+            </details>
+          )}
+          {editable && (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-[12px] text-mute">Mudar legenda</summary>
+              <form action={setCaptionAction.bind(null, p.id)} className="mt-2 flex flex-col gap-2">
+                <textarea
+                  name="caption"
+                  defaultValue={p.caption}
+                  rows={5}
+                  maxLength={2200}
+                  className="rounded-md border border-line bg-paper p-3 text-[13px] text-ink focus:border-[var(--accent)] focus:outline-none"
+                />
+                <div>
+                  <button type="submit" className={btn}>
+                    Guardar legenda
+                  </button>
+                </div>
+              </form>
+            </details>
+          )}
+          {!reel && p.photoIds.length > 1 && (
             <details className="mt-2">
               <summary className="cursor-pointer text-[12px] text-mute">Ver fotos</summary>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -264,8 +341,8 @@ export default async function InstagramPage({
                 <p>Primeiro o passo 2.</p>
               )}
             </Step>
-            <Step n={4} done={coverCount > 0} title="Capas">
-              <p>São as mesmas capas do TikTok (aba TikTok → Definições → Capas). Aqui são cortadas para 4:5.</p>
+            <Step n={4} done={coverCount > 0} title="Capas (só para carrosséis)">
+              <p>São as mesmas capas do TikTok (aba TikTok → Definições → Capas). Aqui são cortadas para 4:5. Os Reels não precisam.</p>
             </Step>
             <Step n={5} done={clockOn} title="Relógio">
               <p>
@@ -277,16 +354,29 @@ export default async function InstagramPage({
         </Panel>
       )}
 
-      <Panel title="Novo carrossel">
+      <Panel title="Novo post">
         <div className="flex flex-col gap-3">
-          <p className="text-[13px] text-mute">
-            Cola o link de um carrossel do TikTok. Fica: <span className="text-ink">capa + até 9 fotos baralhadas</span>, cortadas para
-            4:5, com a tua legenda do Instagram, no próximo horário livre ({hoursLabel}, hora de Lisboa). Publica sozinho, sem tocares em
-            nada.
-          </p>
-          <IgPasteBox ready={ready} />
-          {ready && <p className="text-[12px] text-faint">Próximo horário livre: {lisbon(slot)}</p>}
-          {!ready && <p className="text-[12px] text-faint">Fica disponível quando os passos acima estiverem feitos.</p>}
+          <NewPost
+            ready={ready}
+            carousel={
+              <div className="flex flex-col gap-3">
+                <p className="text-[13px] text-mute">
+                  Cola o link de um carrossel do TikTok: <span className="text-ink">capa + até 9 fotos baralhadas</span>, cortadas para 4:5,
+                  com a legenda dos carrosséis. Horários: {hours(settings.carouselHours)}.
+                </p>
+                <IgPasteBox ready={carouselReady} />
+                {carouselReady && <p className="text-[12px] text-faint">Próximo horário livre: {lisbon(carouselSlot)}</p>}
+                {ready && !carouselReady && <p className="text-[12px] text-faint">Faltam as capas (passo 4).</p>}
+              </div>
+            }
+          />
+          {ready ? (
+            <p className="text-[12px] text-faint">
+              Reels: {hours(settings.reelHours)} · próximo horário livre {lisbon(reelSlot)} (hora de Lisboa).
+            </p>
+          ) : (
+            <p className="text-[12px] text-faint">Fica disponível quando a conta estiver ligada (passos acima).</p>
+          )}
         </div>
       </Panel>
 
@@ -294,7 +384,7 @@ export default async function InstagramPage({
         <p className="mb-2 text-[13px] text-mute">
           {upcoming.length
             ? `${upcoming.length} na fila · cheia até ${lisbon(last!.scheduledAt)}`
-            : "Nada na fila. Cola um link acima."}
+            : "Nada na fila. Junta um vídeo ou um carrossel acima."}
           {account && ` · Conta @${account.username}`}
         </p>
         {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
@@ -310,22 +400,26 @@ export default async function InstagramPage({
       <Fold title="Definições">
         <form action={igSaveSettingsAction} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-[13px] text-mute">
-            Legenda do Instagram (até 2200 caracteres, máx. 30 hashtags)
-            <textarea
-              name="caption"
-              defaultValue={settings.caption}
-              rows={6}
-              maxLength={2200}
-              className="rounded-md border border-line bg-paper p-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none"
-            />
+            Legenda dos Reels (até 2200 caracteres, máx. 30 hashtags)
+            <textarea name="reelCaption" defaultValue={settings.reelCaption} rows={5} maxLength={2200} className="rounded-md border border-line bg-paper p-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
           </label>
           <label className="flex flex-col gap-1.5 text-[13px] text-mute">
-            Horas de publicação (hora de Lisboa, separadas por vírgula)
-            <input
-              name="hours"
-              defaultValue={settings.hours.join(", ")}
-              className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none"
-            />
+            Legenda dos carrosséis
+            <textarea name="caption" defaultValue={settings.caption} rows={5} maxLength={2200} className="rounded-md border border-line bg-paper p-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
+          </label>
+          <div className="flex flex-wrap gap-4">
+            <label className="flex flex-col gap-1.5 text-[13px] text-mute">
+              Horas dos Reels (Lisboa)
+              <input name="reelHours" defaultValue={settings.reelHours.join(", ")} className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
+            </label>
+            <label className="flex flex-col gap-1.5 text-[13px] text-mute">
+              Horas dos carrosséis (Lisboa)
+              <input name="carouselHours" defaultValue={settings.carouselHours.join(", ")} className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1.5 text-[13px] text-mute">
+            @ da tua conta TikTok (só links de vídeos desta conta são aceites)
+            <input name="tiktokHandle" defaultValue={settings.tiktokHandle ? `@${settings.tiktokHandle}` : ""} placeholder="@aconta" className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
           </label>
           <div>
             <button type="submit" className={solid}>
@@ -334,8 +428,8 @@ export default async function InstagramPage({
           </div>
         </form>
         <p className="mt-4 text-[12px] text-faint">
-          A legenda nova vale para os posts que colares a seguir (os que já estão na fila ficam com a anterior). Música não dá para
-          pôr pela API do Instagram.
+          As legendas novas valem para os posts que juntares a seguir (os que já estão na fila mudam-se em “Mudar legenda”). Música
+          não dá para pôr pela API do Instagram — para isso usa “Preparar para a app”.
         </p>
         {account && (
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[13px] text-mute">

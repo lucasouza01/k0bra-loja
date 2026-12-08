@@ -378,4 +378,9 @@ CREATE TABLE IF NOT EXISTS "InstagramPost" (
     CONSTRAINT "InstagramPost_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "InstagramPost_status_scheduledAt_idx" ON "InstagramPost"("status", "scheduledAt");
+ALTER TABLE "InstagramPost" ADD COLUMN IF NOT EXISTS "kind" TEXT NOT NULL DEFAULT 'carousel';
+ALTER TABLE "InstagramPost" ADD COLUMN IF NOT EXISTS "mode" TEXT NOT NULL DEFAULT 'auto';
+ALTER TABLE "InstagramPost" ADD COLUMN IF NOT EXISTS "videoUrl" TEXT;
+ALTER TABLE "InstagramPost" ADD COLUMN IF NOT EXISTS "coverMediaId" TEXT;
+ALTER TABLE "InstagramPost" ADD COLUMN IF NOT EXISTS "thumbOffsetMs" INTEGER;
 `;

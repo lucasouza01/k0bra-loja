@@ -12,31 +12,31 @@ datasource db {
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  team        String
-  description String
-  category    String // primary category slug, e.g. "club" | "national" | "retro"
-  categories  String[] @default([]) // extra category slugs (a product can be in several)
-  kit         String // "home" | "away" | "third" | "retro"
-  season      String
-  priceEur    Int
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  team         String
+  description  String
+  category     String // primary category slug, e.g. "club" | "national" | "retro"
+  categories   String[] @default([]) // extra category slugs (a product can be in several)
+  kit          String // "home" | "away" | "third" | "retro"
+  season       String
+  priceEur     Int
   salePriceEur Int?
-  costEur     Int?
-  sku         String?
-  status      String   @default("active") // "active" | "draft" | "archived"
-  collection  String? // club/nation this belongs to, e.g. "AC Milan", "Portugal"
-  league      String? // league/competition, e.g. "Serie A", "National Teams"
-  imageUrl    String? // primary image (first of images; used for cards/thumbnails)
-  images      String[] @default([]) // full gallery: front, back, detail, …
-  stock       Int      @default(0) // total; kept in sync with stockBySize when present
-  stockBySize Json? // { "S": 10, "M": 4, ... } per-size counts
-  isNew       Boolean  @default(false)
-  sizes       String[]
-  colorway    Json // { primary, secondary, number, numberColor, pattern }
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  costEur      Int?
+  sku          String?
+  status       String   @default("active") // "active" | "draft" | "archived"
+  collection   String? // club/nation this belongs to, e.g. "AC Milan", "Portugal"
+  league       String? // league/competition, e.g. "Serie A", "National Teams"
+  imageUrl     String? // primary image (first of images; used for cards/thumbnails)
+  images       String[] @default([]) // full gallery: front, back, detail, …
+  stock        Int      @default(0) // total; kept in sync with stockBySize when present
+  stockBySize  Json? // { "S": 10, "M": 4, ... } per-size counts
+  isNew        Boolean  @default(false)
+  sizes        String[]
+  colorway     Json // { primary, secondary, number, numberColor, pattern }
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([category])
   @@index([status])
@@ -45,17 +45,17 @@ model Product {
 /// A storefront customer account. Password is stored only as a scrypt hash
 /// (salt:hash). Orders placed while signed in link back via Order.userId.
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  name           String
   /// Explicit consent to marketing email (win-back etc.). Transactional email
   /// (account / order updates) never depends on this.
-  marketingOptIn Boolean @default(false)
-  locale       String   @default("en") // language the customer signed up in
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  orders       Order[]
+  marketingOptIn Boolean  @default(false)
+  locale         String   @default("en") // language the customer signed up in
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  orders         Order[]
 }
 
 /// A promo / discount code. `type` is "percentage" (value = percent, e.g. 10)
@@ -420,25 +420,33 @@ model InstagramAccount {
   updatedAt   DateTime @updatedAt
 }
 
-/// A carousel scheduled to Instagram. status: SCHEDULED → PUBLISHING →
-/// (PROCESSING) → PUBLISHED | FAILED; CANCELLED. photoIds = TikTokMedia ids
-/// (kind "ig", 4:5 JPEG, cover first); coverId = the pool cover used.
+/// A post scheduled to Instagram. kind "carousel" | "reel". status:
+/// SCHEDULED → PUBLISHING → (PROCESSING) → PUBLISHED | FAILED; CANCELLED; APP
+/// (reel the owner schedules in the Instagram app, holds its slot).
+/// Carousels: photoIds = TikTokMedia ids (kind "ig", 4:5 JPEG, cover first),
+/// coverId = the pool cover used. Reels: videoUrl (Vercel Blob), cover =
+/// coverMediaId (TikTokMedia kind "igcover") or thumbOffsetMs (a frame).
 model InstagramPost {
-  id          String    @id @default(cuid())
-  caption     String    @default("")
-  photoIds    String[]  @default([])
-  coverId     String?
-  sourceUrl   String?
-  scheduledAt DateTime
-  status      String    @default("SCHEDULED")
-  containerId String?
-  mediaId     String?
-  permalink   String?
-  error       String?
-  attempts    Int       @default(0)
-  postedAt    DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  kind          String    @default("carousel")
+  mode          String    @default("auto")
+  videoUrl      String?
+  coverMediaId  String?
+  thumbOffsetMs Int?
+  caption       String    @default("")
+  photoIds      String[]  @default([])
+  coverId       String?
+  sourceUrl     String?
+  scheduledAt   DateTime
+  status        String    @default("SCHEDULED")
+  containerId   String?
+  mediaId       String?
+  permalink     String?
+  error         String?
+  attempts      Int       @default(0)
+  postedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([status, scheduledAt])
 }

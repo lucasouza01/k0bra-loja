@@ -251,3 +251,127 @@ export async function lookupTikTok(input: string): Promise<TikTokPost> {
     502,
   );
 }
+
+/* ------------------------------ videos ------------------------------ */
+
+export type TikTokVideo = {
+  id: string;
+  author: string | null;
+  cover: string | null;
+  width: number | null;
+  height: number | null;
+  /** The clean (no burned-in watermark) MP4 TikTok's web player streams. */
+  data: Buffer;
+  mime: string;
+};
+
+/** Hosts TikTok streams web-player videos from (CDN + *.tiktok.com webapp hosts). */
+function isTikTokVideoHost(u: URL): boolean {
+  const h = u.hostname.toLowerCase();
+  return isTikTokCdnUrl(u) || (u.protocol === "https:" && h.endsWith(".tiktok.com"));
+}
+
+/**
+ * The web player's stream (`playAddr` / `bitrateInfo`) has no watermark; the
+ * "download" rendition (`downloadAddr`) has one burned in and is never used.
+ * Returns the candidate URLs, best first.
+ */
+function cleanVideoUrls(video: Record<string, Json>): string[] {
+  const out: string[] = [];
+  const push = (v: Json) => {
+    if (typeof v === "string" && v.startsWith("http")) out.push(v);
+  };
+  push(video.playAddr);
+  if (Array.isArray(video.bitrateInfo)) {
+    const sorted = [...video.bitrateInfo].filter(isObj).sort((a, b) => Number(b.Bitrate ?? 0) - Number(a.Bitrate ?? 0));
+    for (const b of sorted) {
+      const pa = isObj(b.PlayAddr) ? b.PlayAddr : null;
+      if (pa && Array.isArray(pa.UrlList)) pa.UrlList.forEach(push);
+    }
+  }
+  return [...new Set(out)];
+}
+
+const MAX_VIDEO_BYTES = 300 * 1024 * 1024; // Instagram's Reels limit
+
+async function downloadVideo(raw: string, jar: Jar): Promise<{ data: Buffer; mime: string }> {
+  let url = new URL(raw);
+  for (let hop = 0; hop < 5; hop++) {
+    if (!isTikTokVideoHost(url)) throw new TikTokError("The video link pointed outside TikTok.");
+    const res = await fetch(url, {
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(45_000),
+      headers: {
+        "user-agent": UA,
+        referer: "https://www.tiktok.com/",
+        accept: "video/mp4,video/*;q=0.9,*/*;q=0.5",
+        ...(jar.header() ? { cookie: jar.header() } : {}),
+      },
+    });
+    if (res.status >= 300 && res.status < 400) {
+      url = new URL(res.headers.get("location") ?? "", url);
+      continue;
+    }
+    if (!res.ok) throw new TikTokError(`TikTok didn't return the video (HTTP ${res.status}).`, 502);
+    const len = Number(res.headers.get("content-length") ?? 0);
+    if (len > MAX_VIDEO_BYTES) throw new TikTokError("O vídeo tem mais de 300 MB (limite do Instagram).");
+    const data = Buffer.from(await res.arrayBuffer());
+    if (data.length > MAX_VIDEO_BYTES) throw new TikTokError("O vídeo tem mais de 300 MB (limite do Instagram).");
+    const mime = (res.headers.get("content-type") ?? "video/mp4").split(";")[0].trim();
+    if (!mime.startsWith("video/") && mime !== "application/octet-stream") throw new TikTokError("TikTok didn't return a video.");
+    return { data, mime: mime.startsWith("video/") ? mime : "video/mp4" };
+  }
+  throw new TikTokError("Too many redirects for the video.", 502);
+}
+
+/**
+ * A TikTok VIDEO post → its clean MP4 (no watermark), cover and author.
+ * Refuses when TikTok only offers the watermarked rendition.
+ */
+export async function fetchTikTokVideo(input: string): Promise<TikTokVideo> {
+  const start = extractLink(input);
+  const jar = new Jar();
+  const first = await getPage(start, jar);
+  const id = postId(first.url) ?? postId(start);
+  if (!id) throw new TikTokError("Não encontrei um vídeo nesse link. No TikTok usa Partilhar → Copiar link.");
+
+  let item: Record<string, Json> | null = null;
+  for (const block of jsonBlocks(first.html)) if ((item = findItem(block, id))) break;
+  if (!item || !isObj(item.video) || !cleanVideoUrls(item.video).length) {
+    const user = first.url.pathname.match(/\/@([^/]+)/)?.[1] ?? "i";
+    const page = await getPage(new URL(`https://www.tiktok.com/@${user}/video/${id}`), jar);
+    for (const block of jsonBlocks(page.html)) if ((item = findItem(block, id))) break;
+  }
+  if (!item) throw new TikTokError("O TikTok não devolveu esse vídeo (privado, apagado ou bloqueado). Tenta daqui a um minuto.", 502);
+  const meta = toPost(item, id);
+  if (meta.kind === "photo") throw new TikTokError("Esse link é um carrossel de fotos — usa a aba Carrossel.");
+  const video = isObj(item.video) ? item.video : {};
+  const urls = cleanVideoUrls(video);
+  if (!urls.length) throw new TikTokError("O TikTok não tem versão sem marca de água deste vídeo — não foi agendado.");
+
+  let lastErr: unknown = null;
+  for (const u of urls) {
+    try {
+      const { data, mime } = await downloadVideo(u, jar);
+      const w = Number(video.width);
+      const h = Number(video.height);
+      const cover =
+        (typeof video.originCover === "string" && video.originCover) ||
+        (typeof video.cover === "string" && video.cover) ||
+        null;
+      return {
+        id: meta.id,
+        author: meta.author,
+        cover,
+        width: Number.isFinite(w) && w > 0 ? w : null,
+        height: Number.isFinite(h) && h > 0 ? h : null,
+        data,
+        mime,
+      };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new TikTokError("Não deu para descarregar o vídeo do TikTok.", 502);
+}

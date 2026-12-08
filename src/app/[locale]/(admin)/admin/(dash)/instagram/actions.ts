@@ -2,13 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import {
+  addReelFromTikTok,
+  addUploadedReel,
+  cancelInstagramPost,
   deleteInstagramPost,
   disconnectInstagram,
   publishInstagramNow,
   saveIgSettings,
   scheduleInstagramFromLink,
+  setPostCaption,
+  setReelCoverOffset,
+  setReelMode,
+  type IgMode,
 } from "@/lib/instagram-post";
 
 const PATH = "/admin/instagram";
@@ -54,7 +60,7 @@ export async function igPublishNowAction(id: string) {
 
 export async function igCancelAction(id: string) {
   await guard();
-  await prisma.instagramPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "FAILED"] } }, data: { status: "CANCELLED" } });
+  await cancelInstagramPost(id);
   revalidatePath(PATH);
 }
 
@@ -66,12 +72,78 @@ export async function igRemoveAction(id: string) {
 
 export async function igSaveSettingsAction(form: FormData) {
   await guard();
-  await saveIgSettings({ caption: String(form.get("caption") ?? ""), hours: String(form.get("hours") ?? "") });
+  await saveIgSettings({
+    caption: String(form.get("caption") ?? ""),
+    reelCaption: String(form.get("reelCaption") ?? ""),
+    carouselHours: String(form.get("carouselHours") ?? ""),
+    reelHours: String(form.get("reelHours") ?? ""),
+    tiktokHandle: String(form.get("tiktokHandle") ?? ""),
+  });
   revalidatePath(PATH);
 }
 
 export async function igDisconnectAction() {
   await guard();
   await disconnectInstagram();
+  revalidatePath(PATH);
+}
+
+// ------------------------------------------------------------ reels
+
+export type ReelResult =
+  | { ok: true; postId: string; scheduledAt: string; mode: IgMode; vertical: boolean | null; duplicateOf: string | null }
+  | { ok: false; error: string };
+
+const asMode = (m: unknown): IgMode => (m === "app" ? "app" : "auto");
+
+export async function addUploadedReelAction(v: {
+  videoUrl: string;
+  mode: string;
+  width?: number | null;
+  height?: number | null;
+}): Promise<ReelResult> {
+  try {
+    await guard();
+    const r = await addUploadedReel({ videoUrl: String(v.videoUrl), mode: asMode(v.mode), width: v.width, height: v.height });
+    revalidatePath(PATH);
+    return { ok: true, postId: r.postId, scheduledAt: r.scheduledAt.toISOString(), mode: r.mode, vertical: r.vertical, duplicateOf: null };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function addTikTokReelAction(link: string, mode: string): Promise<ReelResult> {
+  try {
+    await guard();
+    const r = await addReelFromTikTok(String(link ?? "").trim(), asMode(mode));
+    revalidatePath(PATH);
+    return {
+      ok: true,
+      postId: r.postId,
+      scheduledAt: r.scheduledAt.toISOString(),
+      mode: r.mode,
+      vertical: r.vertical,
+      duplicateOf: r.duplicateOf?.toISOString() ?? null,
+    };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function setCoverOffsetAction(id: string, ms: number) {
+  await guard();
+  await setReelCoverOffset(id, Number(ms) || 0);
+  revalidatePath(PATH);
+}
+
+export async function setCaptionAction(id: string, form: FormData) {
+  await guard();
+  await setPostCaption(id, String(form.get("caption") ?? ""));
+  revalidatePath(PATH);
+}
+
+export async function setModeAction(id: string, mode: string) {
+  await guard();
+  await setReelMode(id, asMode(mode));
   revalidatePath(PATH);
 }

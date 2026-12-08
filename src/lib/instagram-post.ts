@@ -4,15 +4,19 @@ import sharp from "sharp";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
-import { lookupTikTok } from "./tiktok";
+import { del, put } from "@vercel/blob";
+import { fetchTikTokVideo, isTikTokCdnUrl, lookupTikTok } from "./tiktok";
 import { downloadTikTokImage, importBundledCovers, mediaUrl, shuffle } from "./tiktok-carousel";
 import { notifyInstagramFailure } from "./automations";
 
 /**
- * Instagram autopilot — the owner pastes a TikTok carousel link in Admin →
- * Instagram; the photos are cropped to 4:5, shuffled, a cover from the shared
- * cover pool goes first (≤10 items, Instagram's carousel limit) and the post
- * is scheduled into the next free daily slot (default 12h · 17h · 21h Lisbon).
+ * Instagram autopilot (Admin → Instagram). Two kinds of post share one queue:
+ * - **reel**: a video uploaded from the phone (Vercel Blob) or pulled from the
+ *   store's OWN TikTok (clean, no-watermark stream), slots 13h · 20h Lisbon;
+ *   mode "auto" (published here) or "app" (status APP: the owner schedules it
+ *   in the Instagram app to add trending music — it still holds its slot).
+ * - **carousel**: a TikTok carousel link → cover from the shared pool + up to 9
+ *   shuffled photos cropped to 4:5, slot 17h Lisbon.
  * The server publishes it with the Instagram API with Instagram Login
  * (graph.instagram.com, Content Publishing) — a real post, no app tap.
  *
@@ -27,10 +31,15 @@ const SCOPES = ["instagram_business_basic", "instagram_business_content_publish"
 export const IG_MAX_PHOTOS = 10; // Instagram's carousel limit (cover + 9)
 const IG_W = 1080;
 const IG_H = 1350; // 4:5 — the tallest ratio Instagram accepts
-const DEFAULT_HOURS = [12, 17, 21];
+const DEFAULT_CAROUSEL_HOURS = [17];
+const DEFAULT_REEL_HOURS = [13, 20];
+export const IG_MAX_VIDEO_BYTES = 300 * 1024 * 1024;
+export const DEFAULT_IG_REEL_CAPTION = "Som ligado 🔊 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #footballshirts #unboxing #k0bra";
 export const DEFAULT_IG_CAPTION = "🐍 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #football #footballshirts #k0bra";
 /** Statuses that occupy a slot. */
-const LIVE = ["SCHEDULED", "PUBLISHING", "PROCESSING", "PUBLISHED"];
+const LIVE = ["SCHEDULED", "PUBLISHING", "PROCESSING", "PUBLISHED", "APP"];
+export type IgKind = "carousel" | "reel";
+export type IgMode = "auto" | "app";
 
 function appId(): string {
   return (process.env.INSTAGRAM_APP_ID ?? "").trim();
@@ -184,22 +193,42 @@ async function session(): Promise<{ token: string; igUserId: string }> {
 
 // ------------------------------------------------------------ settings + slots
 
-export type IgSettings = { caption: string; hours: number[] };
+export type IgSettings = {
+  caption: string;
+  reelCaption: string;
+  carouselHours: number[];
+  reelHours: number[];
+  tiktokHandle: string;
+};
 
-export function parseHours(v: string | undefined): number[] {
+export function parseHours(v: string | undefined, fallback: number[]): number[] {
   const hs = [...new Set((v ?? "").split(/[^0-9]+/).filter(Boolean).map(Number))]
     .filter((h) => Number.isInteger(h) && h >= 0 && h <= 23)
     .sort((a, b) => a - b);
-  return hs.length ? hs.slice(0, 12) : DEFAULT_HOURS;
+  return hs.length ? hs.slice(0, 12) : fallback;
 }
+
+const cleanHandle = (v: string | undefined) => (v ?? "").trim().replace(/^@+/, "").toLowerCase().slice(0, 40);
 
 export async function getIgSettings(): Promise<IgSettings> {
   const s = await getSettings();
-  return { caption: s["ig.caption"] ?? DEFAULT_IG_CAPTION, hours: parseHours(s["ig.hours"]) };
+  return {
+    caption: s["ig.caption"] ?? DEFAULT_IG_CAPTION,
+    reelCaption: s["ig.reelCaption"] ?? DEFAULT_IG_REEL_CAPTION,
+    carouselHours: parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS),
+    reelHours: parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS),
+    tiktokHandle: cleanHandle(s["ig.tiktokHandle"]),
+  };
 }
 
-export async function saveIgSettings(v: { caption: string; hours: string }) {
-  await setSettings({ "ig.caption": v.caption.slice(0, 2200), "ig.hours": parseHours(v.hours).join(",") });
+export async function saveIgSettings(v: { caption: string; reelCaption: string; carouselHours: string; reelHours: string; tiktokHandle: string }) {
+  await setSettings({
+    "ig.caption": v.caption.slice(0, 2200),
+    "ig.reelCaption": v.reelCaption.slice(0, 2200),
+    "ig.carouselHours": parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS).join(","),
+    "ig.reelHours": parseHours(v.reelHours, DEFAULT_REEL_HOURS).join(","),
+    "ig.tiktokHandle": cleanHandle(v.tiktokHandle),
+  });
 }
 
 const lisbonFmt = new Intl.DateTimeFormat("en-GB", {
@@ -224,13 +253,14 @@ function lisbonAt(y: number, m: number, d: number, hour: number): Date {
   return new Date(guess - offset);
 }
 
-/** First daily slot ≥ 5 min from now that no live post holds (gaps get filled first). */
-export async function nextIgSlot(now = Date.now(), hours?: number[]): Promise<Date> {
-  const hs = hours ?? (await getIgSettings()).hours;
+/** First daily slot of this kind ≥ 5 min from now that no live post holds (gaps get filled first). */
+export async function nextIgSlot(kind: IgKind, now = Date.now(), hours?: number[]): Promise<Date> {
+  const st = hours ? null : await getIgSettings();
+  const hs = hours ?? (kind === "reel" ? st!.reelHours : st!.carouselHours);
   const taken = new Set(
     (
       await prisma.instagramPost.findMany({
-        where: { status: { in: LIVE }, scheduledAt: { gte: new Date(now) } },
+        where: { kind, status: { in: LIVE }, scheduledAt: { gte: new Date(now) } },
         select: { scheduledAt: true },
       })
     ).map((p) => p.scheduledAt.getTime()),
@@ -302,7 +332,7 @@ export async function scheduleInstagramFromLink(link: string): Promise<IgSchedul
   }
   const source = `https://www.tiktok.com/@${post.author || "i"}/photo/${post.id}`;
   const dup = await prisma.instagramPost.findFirst({
-    where: { status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/photo/${post.id}` } },
+    where: { kind: "carousel", status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/photo/${post.id}` } },
     orderBy: { scheduledAt: "desc" },
     select: { scheduledAt: true },
   });
@@ -315,9 +345,9 @@ export async function scheduleInstagramFromLink(link: string): Promise<IgSchedul
   const ids = [await saveIgPhoto(Buffer.from(coverRow.data))];
   for (const d of downloaded) ids.push(await saveIgPhoto(d));
 
-  const scheduledAt = await nextIgSlot(Date.now(), settings.hours);
+  const scheduledAt = await nextIgSlot("carousel", Date.now(), settings.carouselHours);
   const row = await prisma.instagramPost.create({
-    data: { caption: settings.caption, photoIds: ids, coverId: cover.id, sourceUrl: source, scheduledAt },
+    data: { kind: "carousel", caption: settings.caption, photoIds: ids, coverId: cover.id, sourceUrl: source, scheduledAt },
   });
   return {
     postId: row.id,
@@ -329,15 +359,169 @@ export async function scheduleInstagramFromLink(link: string): Promise<IgSchedul
 }
 
 async function deleteIgPhotos(ids: string[]) {
-  if (ids.length) await prisma.tikTokMedia.deleteMany({ where: { id: { in: ids }, kind: "ig" } });
+  if (ids.length) await prisma.tikTokMedia.deleteMany({ where: { id: { in: ids }, kind: { in: ["ig", "igcover"] } } });
 }
 
-/** "Anular" / "Remover": drop the post and its own photos (covers in the pool stay). */
+const isBlobUrl = (u: string) => {
+  try {
+    return new URL(u).hostname.endsWith(".blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+};
+
+async function deleteVideo(url: string | null) {
+  if (url && isBlobUrl(url)) await del(url).catch(() => {});
+}
+
+/** Free a post's stored files (video in Blob, its own photos / cover image). */
+async function freeFiles(p: { id: string; photoIds: string[]; videoUrl: string | null; coverMediaId: string | null }) {
+  await deleteVideo(p.videoUrl);
+  await deleteIgPhotos([...p.photoIds, ...(p.coverMediaId ? [p.coverMediaId] : [])]);
+  await prisma.instagramPost.update({ where: { id: p.id }, data: { photoIds: [], videoUrl: null, coverMediaId: null } });
+}
+
+/** "Anular" / "Remover": drop the post and its own files (covers in the pool stay). */
 export async function deleteInstagramPost(id: string) {
-  const p = await prisma.instagramPost.findUnique({ where: { id }, select: { photoIds: true, status: true } });
+  const p = await prisma.instagramPost.findUnique({ where: { id } });
   if (!p || p.status === "PUBLISHING") return;
-  await deleteIgPhotos(p.photoIds);
+  await freeFiles(p);
   await prisma.instagramPost.delete({ where: { id } });
+}
+
+export async function cancelInstagramPost(id: string) {
+  const p = await prisma.instagramPost.findUnique({ where: { id } });
+  if (!p || !["SCHEDULED", "FAILED", "APP"].includes(p.status)) return;
+  await prisma.instagramPost.update({ where: { id }, data: { status: "CANCELLED" } });
+  await freeFiles(p);
+}
+
+// ------------------------------------------------------------ reels
+
+/** A cover image → JPEG within 1080×1920, stored as TikTokMedia kind "igcover". */
+export async function saveReelCoverImage(data: Buffer): Promise<string> {
+  const jpg = await sharp(data)
+    .rotate()
+    .resize(1080, 1920, { fit: "inside", withoutEnlargement: true })
+    .flatten({ background: "#ffffff" })
+    .jpeg({ quality: 90, mozjpeg: true })
+    .toBuffer();
+  const row = await prisma.tikTokMedia.create({
+    data: { kind: "igcover", mime: "image/jpeg", data: new Uint8Array(jpg), size: jpg.length },
+    select: { id: true },
+  });
+  return row.id;
+}
+
+export type IgReelAdded = { postId: string; scheduledAt: Date; mode: IgMode; vertical: boolean | null };
+
+const isVertical = (w?: number | null, h?: number | null) => (w && h ? Math.abs(w / h - 9 / 16) < 0.03 : null);
+
+async function createReel(data: {
+  videoUrl: string;
+  mode: IgMode;
+  sourceUrl?: string | null;
+  coverMediaId?: string | null;
+}): Promise<{ id: string; scheduledAt: Date }> {
+  const settings = await getIgSettings();
+  const scheduledAt = await nextIgSlot("reel", Date.now(), settings.reelHours);
+  const row = await prisma.instagramPost.create({
+    data: {
+      kind: "reel",
+      mode: data.mode,
+      status: data.mode === "app" ? "APP" : "SCHEDULED",
+      caption: settings.reelCaption,
+      videoUrl: data.videoUrl,
+      sourceUrl: data.sourceUrl ?? null,
+      coverMediaId: data.coverMediaId ?? null,
+      scheduledAt,
+    },
+    select: { id: true, scheduledAt: true },
+  });
+  return row;
+}
+
+/** A video the browser already put in Vercel Blob → reel in the next free reel slot. */
+export async function addUploadedReel(v: { videoUrl: string; mode: IgMode; width?: number | null; height?: number | null }): Promise<IgReelAdded> {
+  await ensureSchema();
+  if (!isBlobUrl(v.videoUrl)) throw new Error("O vídeo não foi carregado corretamente — tenta outra vez.");
+  const r = await createReel({ videoUrl: v.videoUrl, mode: v.mode });
+  return { postId: r.id, scheduledAt: r.scheduledAt, mode: v.mode, vertical: isVertical(v.width, v.height) };
+}
+
+/** A video from the store's OWN TikTok → clean MP4 to Blob (+ TikTok's cover) → reel. */
+export async function addReelFromTikTok(link: string, mode: IgMode): Promise<IgReelAdded & { duplicateOf: Date | null }> {
+  await ensureSchema();
+  const { tiktokHandle } = await getIgSettings();
+  if (!tiktokHandle) throw new Error("Primeiro escreve o @ da tua conta TikTok em Definições (só links da tua conta).");
+  const v = await fetchTikTokVideo(link);
+  if ((v.author ?? "").toLowerCase() !== tiktokHandle) {
+    throw new Error(`Esse vídeo é de @${v.author ?? "?"}, não da tua conta (@${tiktokHandle}). Só dá para usar vídeos teus.`);
+  }
+  const dup = await prisma.instagramPost.findFirst({
+    where: { kind: "reel", status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/video/${v.id}` } },
+    orderBy: { scheduledAt: "desc" },
+    select: { scheduledAt: true },
+  });
+  const blob = await put(`instagram/tiktok-${v.id}.mp4`, v.data, {
+    access: "public",
+    contentType: v.mime,
+    addRandomSuffix: true,
+  });
+  let coverMediaId: string | null = null;
+  if (v.cover) {
+    try {
+      const u = new URL(v.cover);
+      if (isTikTokCdnUrl(u)) {
+        const res = await fetch(u, { headers: { referer: "https://www.tiktok.com/" }, signal: AbortSignal.timeout(15_000) });
+        if (res.ok) coverMediaId = await saveReelCoverImage(Buffer.from(await res.arrayBuffer()));
+      }
+    } catch {
+      /* first frame then */
+    }
+  }
+  const r = await createReel({
+    videoUrl: blob.url,
+    mode,
+    sourceUrl: `https://www.tiktok.com/@${v.author}/video/${v.id}`,
+    coverMediaId,
+  });
+  return { postId: r.id, scheduledAt: r.scheduledAt, mode, vertical: isVertical(v.width, v.height), duplicateOf: dup?.scheduledAt ?? null };
+}
+
+/** Cover = a moment of the video (ms) — drops an uploaded cover image. */
+export async function setReelCoverOffset(id: string, ms: number) {
+  const p = await prisma.instagramPost.findUnique({ where: { id }, select: { coverMediaId: true } });
+  if (!p) return;
+  if (p.coverMediaId) await deleteIgPhotos([p.coverMediaId]);
+  await prisma.instagramPost.update({
+    where: { id },
+    data: { thumbOffsetMs: Math.max(0, Math.round(ms)), coverMediaId: null },
+  });
+}
+
+/** Cover = an uploaded image. */
+export async function setReelCoverImage(id: string, data: Buffer) {
+  const p = await prisma.instagramPost.findUnique({ where: { id }, select: { coverMediaId: true, kind: true } });
+  if (!p || p.kind !== "reel") throw new Error("Post não encontrado.");
+  const mediaId = await saveReelCoverImage(data);
+  if (p.coverMediaId) await deleteIgPhotos([p.coverMediaId]);
+  await prisma.instagramPost.update({ where: { id }, data: { coverMediaId: mediaId, thumbOffsetMs: null } });
+}
+
+export async function setPostCaption(id: string, caption: string) {
+  await prisma.instagramPost.updateMany({
+    where: { id, status: { in: ["SCHEDULED", "FAILED", "APP"] } },
+    data: { caption: caption.slice(0, 2200) },
+  });
+}
+
+/** Switch a reel between "publish here" and "I'll schedule it in the app". */
+export async function setReelMode(id: string, mode: IgMode) {
+  await prisma.instagramPost.updateMany({
+    where: { id, kind: "reel", status: { in: mode === "app" ? ["SCHEDULED", "FAILED"] : ["APP"] } },
+    data: { mode, status: mode === "app" ? "APP" : "SCHEDULED", attempts: 0, error: null },
+  });
 }
 
 // ------------------------------------------------------------ publishing
@@ -347,9 +531,28 @@ async function containerStatus(token: string, id: string): Promise<string> {
   return r.status_code ?? "IN_PROGRESS";
 }
 
-/** Create the item containers + the carousel container; returns the carousel container id. */
-async function createContainer(post: { caption: string; photoIds: string[] }): Promise<string> {
+/** Create the container(s) to publish; returns the top container id. */
+async function createContainer(post: {
+  kind: string;
+  caption: string;
+  photoIds: string[];
+  videoUrl: string | null;
+  coverMediaId: string | null;
+  thumbOffsetMs: number | null;
+}): Promise<string> {
   const { token, igUserId } = await session();
+  if (post.kind === "reel") {
+    if (!post.videoUrl) throw new Error("Este Reel já não tem vídeo.");
+    const params: Record<string, string> = {
+      media_type: "REELS",
+      video_url: post.videoUrl,
+      caption: post.caption,
+      share_to_feed: "true",
+    };
+    if (post.coverMediaId) params.cover_url = mediaUrl(post.coverMediaId);
+    else if (post.thumbOffsetMs != null) params.thumb_offset = String(post.thumbOffsetMs);
+    return (await api<{ id: string }>(`${igUserId}/media`, token, params)).id;
+  }
   const urls = post.photoIds.slice(0, IG_MAX_PHOTOS).map((id) => mediaUrl(id));
   if (!urls.length) throw new Error("Este post já não tem fotos.");
   if (urls.length === 1) {
@@ -390,7 +593,7 @@ async function attempt(id: string): Promise<"published" | "processing"> {
   const p = await prisma.instagramPost.findUniqueOrThrow({ where: { id } });
   const containerId = await createContainer(p);
   const { token } = await session();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < (p.kind === "reel" ? 14 : 10); i++) {
     const st = await containerStatus(token, containerId);
     if (st === "FINISHED") {
       const out = await publishContainer(containerId);
@@ -400,7 +603,13 @@ async function attempt(id: string): Promise<"published" | "processing"> {
       });
       return "published";
     }
-    if (st === "ERROR" || st === "EXPIRED") throw new Error("O Instagram não conseguiu preparar o carrossel.");
+    if (st === "ERROR" || st === "EXPIRED") {
+      throw new Error(
+        p.kind === "reel"
+          ? "O Instagram não conseguiu processar o vídeo (formato, duração 3 s–15 min, ou tamanho > 300 MB)."
+          : "O Instagram não conseguiu preparar o carrossel.",
+      );
+    }
     await new Promise((r) => setTimeout(r, 3000));
   }
   await prisma.instagramPost.update({ where: { id }, data: { status: "PROCESSING", containerId } });
@@ -443,7 +652,7 @@ export async function runDueInstagramPosts(now = Date.now()): Promise<{ publishe
           });
           out.published++;
         } else if (st !== "IN_PROGRESS" || p.updatedAt.getTime() < now - 60 * 60_000) {
-          await failOrRetry(p, "O Instagram não conseguiu preparar o carrossel.", out);
+          await failOrRetry(p, p.kind === "reel" ? "O Instagram não conseguiu processar o vídeo." : "O Instagram não conseguiu preparar o carrossel.", out);
         }
       } catch (e) {
         await failOrRetry(p, e instanceof Error ? e.message : String(e), out);
@@ -468,16 +677,19 @@ export async function runDueInstagramPosts(now = Date.now()): Promise<{ publishe
       }
     }
 
-    // Housekeeping: Instagram keeps its own copy once published.
+    // Housekeeping: Instagram keeps its own copy once published; "app" posts
+    // are done 2 days after their slot.
     const old = await prisma.instagramPost.findMany({
-      where: { status: "PUBLISHED", postedAt: { lt: new Date(now - 2 * 86400_000) }, NOT: { photoIds: { isEmpty: true } } },
-      select: { id: true, photoIds: true },
+      where: {
+        OR: [
+          { status: "PUBLISHED", postedAt: { lt: new Date(now - 2 * 86400_000) } },
+          { status: "APP", scheduledAt: { lt: new Date(now - 2 * 86400_000) } },
+        ],
+        AND: [{ OR: [{ NOT: { photoIds: { isEmpty: true } } }, { videoUrl: { not: null } }, { coverMediaId: { not: null } }] }],
+      },
       take: 20,
     });
-    for (const o of old) {
-      await deleteIgPhotos(o.photoIds);
-      await prisma.instagramPost.update({ where: { id: o.id }, data: { photoIds: [] } });
-    }
+    for (const o of old) await freeFiles(o);
   } catch (e) {
     console.error("[instagram-scheduler]", e instanceof Error ? e.message : e);
   }
