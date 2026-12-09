@@ -401,7 +401,8 @@ Rules:
   `net="ig"` → `igRescheduleAction` / `rescheduleIgPost`; the picker is **Lisbon wall
   time** sent as "YYYY-MM-DDTHH:mm" → `lisbonWall()`, or "Próxima vaga livre"; works
   on SCHEDULED, EXPORTED, BOOKED and FAILED — status kept, FAILED → SCHEDULED),
-  Cancelar, tap the thumbnail → every photo full-screen (`PostPhotos`, also on
+  **Apagar** (`DeletePost`, one confirm; on every post except while uploading —
+  deletes the post + its slides, covers stay), tap the thumbnail → every photo full-screen (`PostPhotos`, also on
   Instagram carousels); failed posts on top with Tentar de novo. Owner wants **little
   text on screen**: short labels, no explanatory paragraphs.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)
@@ -502,7 +503,8 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   automation `instagram-failed`). Files (Blob video, photos, cover) are freed 2
   days after publishing / after an APP slot, and at once on cancel/remove.
   Queue actions: Publicar já, Tentar de novo, Passar para a app / Publicar
-  sozinho, Cancelar, Remover, Mudar capa, Mudar legenda, Ver no Instagram.
+  sozinho, **Apagar** (every post except while publishing), Mudar capa, Mudar
+  legenda, Ver no Instagram.
 - **Clock**: the same `/api/cron/tiktok` call runs `runDueInstagramPosts`
   too; also `after(runInstagramIfDue)` in the store/admin layouts
   (`job.instagram.lastRun` lock).

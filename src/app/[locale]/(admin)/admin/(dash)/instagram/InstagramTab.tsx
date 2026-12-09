@@ -18,13 +18,13 @@ import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
+import { DeletePost } from "../tiktok/DeletePost";
 import { PostPhotos } from "../tiktok/PostPhotos";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
   setModeAction,
   igBookedAction,
-  igCancelAction,
   igDisconnectAction,
   igPublishNowAction,
   igRemoveAction,
@@ -233,19 +233,8 @@ export async function InstagramTab({
                 </button>
               </form>
             )}
-            {editable && (
-              <form action={igCancelAction.bind(null, p.id)}>
-                <button type="submit" className={btn}>
-                  Cancelar
-                </button>
-              </form>
-            )}
-            {(p.status === "PUBLISHED" || p.status === "CANCELLED" || p.status === "FAILED") && (
-              <form action={igRemoveAction.bind(null, p.id)}>
-                <button type="submit" className={btn}>
-                  Remover
-                </button>
-              </form>
+            {p.status !== "PUBLISHING" && (
+              <DeletePost action={igRemoveAction.bind(null, p.id)} className={cn(btn, "text-[color:var(--danger-fg)]")} />
             )}
             {p.permalink && (
               <a href={p.permalink} target="_blank" rel="noreferrer" className={btn}>

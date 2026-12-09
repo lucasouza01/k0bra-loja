@@ -21,6 +21,7 @@ import {
   queueEnd,
   releaseStaleCleaning,
 } from "@/lib/tiktok-carousel";
+import { DeletePost } from "./DeletePost";
 import { PostPhotos } from "./PostPhotos";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
@@ -29,7 +30,6 @@ import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
 import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, SendToTikTok, type ReadyPost } from "./CarouselTools";
 import {
-  cancelTikTokPostAction,
   deleteTikTokPostAction,
   markBookedAction,
   disconnectTikTokAction,
@@ -291,19 +291,8 @@ export async function TikTokTab({
                 </button>
               </form>
             )}
-            {p.status === "SCHEDULED" && (
-              <form action={cancelTikTokPostAction.bind(null, p.id)}>
-                <button type="submit" className={btn}>
-                  Cancelar
-                </button>
-              </form>
-            )}
-            {["PUBLISHED", "INBOX", "FAILED", "CANCELLED"].includes(p.status) && (
-              <form action={deleteTikTokPostAction.bind(null, p.id)}>
-                <button type="submit" className={cn(btn, "text-[color:var(--danger-fg)]")}>
-                  Remover
-                </button>
-              </form>
+            {!["UPLOADING", "PROCESSING"].includes(p.status) && (
+              <DeletePost action={deleteTikTokPostAction.bind(null, p.id)} className={cn(btn, "text-[color:var(--danger-fg)]")} />
             )}
             {p.status === "PUBLISHED" && p.postId && account && (
               <a href={`https://www.tiktok.com/@${creator?.username || "i"}/photo/${p.postId}`} target="_blank" rel="noreferrer" className={btn}>
