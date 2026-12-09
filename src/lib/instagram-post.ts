@@ -38,7 +38,9 @@ const IG_H = 1350; // 4:5 — the tallest ratio Instagram accepts
 const DEFAULT_CAROUSEL_HOURS = [17];
 const DEFAULT_REEL_HOURS = [13, 20];
 export const IG_MAX_VIDEO_BYTES = 300 * 1024 * 1024;
-export const DEFAULT_IG_REEL_CAPTION = "Som ligado 🔊 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #footballshirts #unboxing #k0bra";
+/** Standard Reel caption (owner, 9 Dec 2026): "Available in bio" + a Christmas emoji + the standard hashtags. */
+export const DEFAULT_IG_REEL_CAPTION = "Available in bio 🎄\n\n#futebol #camisolasdefutebol #football #footballshirts #k0bra";
+const OLD_IG_REEL_CAPTION = "Som ligado 🔊 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #footballshirts #unboxing #k0bra";
 export const DEFAULT_IG_CAPTION = "🐍 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #football #footballshirts #k0bra";
 /** Statuses that occupy a slot. */
 const LIVE = ["SCHEDULED", "PUBLISHING", "PROCESSING", "PUBLISHED", "APP"];
@@ -325,10 +327,14 @@ export function parseHours(v: string | undefined, fallback: number[], max = 12):
 const cleanHandle = (v: string | undefined) => (v ?? "").trim().replace(/^@+/, "").toLowerCase().slice(0, 40);
 
 export async function getIgSettings(): Promise<IgSettings> {
-  const s = await getSettings();
+  // Read fresh (not the 5-min settings cache) so a caption/hours change applies at once.
+  await ensureSchema();
+  const s = Object.fromEntries(
+    (await prisma.setting.findMany({ where: { key: { startsWith: "ig." } }, select: { key: true, value: true } })).map((r) => [r.key, r.value]),
+  );
   return {
     caption: s["ig.caption"] ?? DEFAULT_IG_CAPTION,
-    reelCaption: s["ig.reelCaption"] ?? DEFAULT_IG_REEL_CAPTION,
+    reelCaption: s["ig.reelCaption"] || DEFAULT_IG_REEL_CAPTION,
     carouselHours: parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY),
     reelHours: parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS, IG_REELS_PER_DAY),
     tiktokHandle: cleanHandle(s["ig.tiktokHandle"]),
@@ -361,7 +367,7 @@ export async function saveIgSettings(v: {
   await setSettings({
     ...(v.via !== undefined ? { "ig.via": v.via === "app" ? "app" : "auto" } : {}),
     "ig.caption": v.caption.slice(0, 2200),
-    "ig.reelCaption": v.reelCaption.slice(0, 2200),
+    "ig.reelCaption": v.reelCaption.trim().slice(0, 2200) || DEFAULT_IG_REEL_CAPTION,
     "ig.carouselHours": parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY).join(","),
     "ig.reelHours": parseHours(v.reelHours, DEFAULT_REEL_HOURS, IG_REELS_PER_DAY).join(","),
     "ig.tiktokHandle": cleanHandle(v.tiktokHandle),
@@ -800,11 +806,40 @@ async function freeOldFiles(now: number) {
   for (const o of await prisma.instagramPost.findMany({ where: OLD_FILES(now), take: 20 })) await freeFiles(o);
 }
 
+/**
+ * One-off (owner, 9 Dec 2026): the standard Reel caption becomes
+ * DEFAULT_IG_REEL_CAPTION, and Reels not yet out that still carry the previous
+ * standard caption get it too (a caption changed by hand is left alone).
+ */
+const REEL_CAPTION_KEY = "ig.reelCaption.set-2026-12-09";
+let reelCaptionDone = false;
+export async function applyReelCaptionOnce(): Promise<void> {
+  if (reelCaptionDone) return;
+  await ensureSchema();
+  if (!(await prisma.setting.findUnique({ where: { key: REEL_CAPTION_KEY } }))) {
+    const prev = (await prisma.setting.findUnique({ where: { key: "ig.reelCaption" } }))?.value;
+    await prisma.$transaction([
+      prisma.instagramPost.updateMany({
+        where: { kind: "reel", status: { in: ["SCHEDULED", "APP", "FAILED"] }, caption: { in: [OLD_IG_REEL_CAPTION, ...(prev ? [prev] : [])] } },
+        data: { caption: DEFAULT_IG_REEL_CAPTION },
+      }),
+      prisma.setting.upsert({
+        where: { key: "ig.reelCaption" },
+        create: { key: "ig.reelCaption", value: DEFAULT_IG_REEL_CAPTION },
+        update: { value: DEFAULT_IG_REEL_CAPTION },
+      }),
+      prisma.setting.upsert({ where: { key: REEL_CAPTION_KEY }, create: { key: REEL_CAPTION_KEY, value: new Date().toISOString() }, update: {} }),
+    ]);
+  }
+  reelCaptionDone = true;
+}
+
 export async function runDueInstagramPosts(now = Date.now()): Promise<{ published: number; failed: number }> {
   const out = { published: 0, failed: 0 };
   try {
     await ensureSchema();
     await resetSocialQueuesOnce(); // one-off "start from zero" before anything goes out
+    await applyReelCaptionOnce();
     await freeOldFiles(now);
     if (!instagramConfigured()) return out;
     if (!instagramTokenMode() && !(await prisma.instagramAccount.count())) return out;

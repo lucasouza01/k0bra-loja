@@ -412,7 +412,11 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   (`src/lib/tiktok.ts`) downloads the web player's clean stream (`playAddr` /
   `bitrateInfo`, never the watermarked `downloadAddr`; if there's none, it
   refuses — nothing is erased or blurred) → Blob, + TikTok's cover. Non-9:16
-  videos are accepted with a warning. Caption `ig.reelCaption`; slots
+  videos are accepted with a warning. Caption `ig.reelCaption` — standard
+  (owner, 9 Dec 2026) "Available in bio 🎄" + `#futebol #camisolasdefutebol
+  #football #footballshirts #k0bra` (`DEFAULT_IG_REEL_CAPTION`; one-off
+  `applyReelCaptionOnce` set it and updated pending Reels still on the old
+  standard caption; `getIgSettings` reads `ig.*` fresh from the DB); slots
   `ig.reelHours` (default `13,20` Lisbon, max 2 a day). Published as `REELS` with
   `share_to_feed=true`; cover = uploaded image (`coverMediaId`, TikTokMedia
   kind `igcover`, `cover_url`) or a frame (`thumbOffsetMs` → `thumb_offset`),
