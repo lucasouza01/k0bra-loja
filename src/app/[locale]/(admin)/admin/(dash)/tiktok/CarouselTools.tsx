@@ -67,15 +67,15 @@ export function describePrefs(p: ImportPrefs): string {
  * The one thing to do on this page: paste a TikTok carousel link. Pasting
  * starts it straight away; the result can be taken back with "Anular".
  */
-export function PasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs: ImportPrefs }) {
+export function PasteBox({ ready, prefs: initialPrefs, studio, canDraft }: { ready: boolean; prefs: ImportPrefs; studio: boolean; canDraft: boolean }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<CarouselResult | null>(null);
   const [draft, setDraft] = useState<DraftResult | null>(null);
   const [undone, setUndone] = useState(false);
-  // What a pasted link does: straight to TikTok drafts (default) or into the daily slots (5 a day).
-  const [target, setTarget] = useState<"drafts" | "schedule">("drafts");
+  // What a pasted link does: into the daily slots (5 a day; in Studio mode = ready to download) or straight to TikTok drafts.
+  const [target, setTarget] = useState<"drafts" | "schedule">(studio || !canDraft ? "schedule" : "drafts");
   const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
   const field = useRef<HTMLInputElement>(null);
 
@@ -153,8 +153,17 @@ export function PasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs
   return (
     <div className="flex flex-col gap-3">
       <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
-        {seg("drafts", "Enviar já para os rascunhos")}
-        {seg("schedule", "Agendar (5 por dia)")}
+        {studio ? (
+          <>
+            {seg("schedule", "Preparar para o TikTok Studio")}
+            {canDraft && seg("drafts", "Enviar já para os rascunhos")}
+          </>
+        ) : (
+          <>
+            {canDraft && seg("drafts", "Enviar já para os rascunhos")}
+            {seg("schedule", "Agendar (5 por dia)")}
+          </>
+        )}
       </div>
       <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} />
       <form
@@ -232,7 +241,9 @@ export function PasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs
         <div className="rounded-md bg-[color:var(--success-bg)] px-4 py-3 text-[13px] text-[color:var(--success-fg)]" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p>
-              ✓ Agendado para <strong>{lisbon(res.scheduledAt)}</strong> · {res.photos} fotos (capa + {res.photos - 1})
+              {studio ? "✓ Pronto para " : "✓ Agendado para "}
+              <strong>{lisbon(res.scheduledAt)}</strong> · {res.photos} fotos (capa + {res.photos - 1})
+              {studio && " — em “Próximos posts” carrega em Descarregar pronto e agenda-o no TikTok Studio para essa hora."}
             </p>
             <button type="button" onClick={() => undo(res.postId)} disabled={busy} className={small}>
               Anular

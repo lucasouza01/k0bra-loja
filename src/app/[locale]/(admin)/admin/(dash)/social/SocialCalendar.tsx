@@ -78,6 +78,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   PUBLISHING: { label: "A publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "A processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   INBOX: { label: "Nos rascunhos", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  TO_DOWNLOAD: { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   APP: { label: "Publicar na app", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   EXPORTED: { label: "Descarregado", cls: "bg-cloud-2 text-mute" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
@@ -297,7 +298,7 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
   const to = new Date(keyToUtc(days[6]).getTime() + 36 * 3_600_000);
   const inWeek = { OR: [{ scheduledAt: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }] };
 
-  const [stats, ig, tt, igSet, ttSet, nextReel, nextCarousel, nextTt, draftsToday] = await Promise.all([
+  const [stats, ig, tt, igSet, ttSet, nextReel, nextCarousel, nextTt, draftsToday, ttMode] = await Promise.all([
     getSocialStats(),
     prisma.instagramPost.findMany({
       where: { status: { not: "CANCELLED" }, ...inWeek },
@@ -318,7 +319,9 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
       where: { status: { in: ["INBOX", "PUBLISHED"] }, postedAt: { gte: new Date(now.getTime() - 36 * 3_600_000) } },
       select: { postedAt: true },
     }),
+    prisma.setting.findUnique({ where: { key: "tt.mode" } }),
   ]);
+  const studio = ttMode?.value === "manual"; // TikTok Studio: the owner downloads and schedules there
 
   const igPosts: Post[] = ig.map((p) => ({
     id: p.id,
@@ -330,7 +333,7 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
     id: p.id,
     at: p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt,
     kind: p.kind === "photo" ? "carousel" : "video",
-    status: p.status,
+    status: studio && p.status === "SCHEDULED" ? "TO_DOWNLOAD" : p.status,
   }));
 
   // Instagram's fixed daily slots that are still free (future only).
@@ -417,7 +420,11 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
           posts={ttPosts}
           free={ttFree}
           next={ttNext}
-          note={`${ttSet.hours.length} carrosséis por dia. Rascunhos enviados hoje: ${drafts} de 5.`}
+          note={
+            studio
+              ? `${ttSet.hours.length} carrosséis por dia. Prepara aqui, descarrega e agenda no TikTok Studio.`
+              : `${ttSet.hours.length} carrosséis por dia. Rascunhos enviados hoje: ${drafts} de 5.`
+          }
           chips={
             <>
               {followers(stats.ttFollowers, stats.ttGoal) && <Chip>{followers(stats.ttFollowers, stats.ttGoal)}</Chip>}

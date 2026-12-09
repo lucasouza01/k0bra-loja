@@ -167,11 +167,14 @@ export async function TikTokTab({
     return photos.length ? { id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos } : null;
   };
   const downloadable = upcoming.filter((p) => p.status === "SCHEDULED").map(ready_).filter((r): r is ReadyPost => !!r);
-  const manualMode = auto.mode === "manual";
+  // Read fresh (not the 5-min settings cache): the mode can have just been switched to TikTok Studio.
+  const manualMode = (await prisma.setting.findUnique({ where: { key: "tt.mode" } }))?.value === "manual";
 
   const cronSecret = process.env.CRON_SECRET ?? "";
   const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
-  const ready = configured && !!account && !!creator && covers.length > 0;
+  const linked = configured && !!account && !!creator;
+  // TikTok Studio mode only needs the covers: nothing is sent to TikTok from here.
+  const ready = covers.length > 0 && (manualMode || linked);
   const hoursText = auto.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ");
 
   const clockGuide = (
@@ -228,7 +231,7 @@ export async function TikTokTab({
             <p className="mt-1 break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {(p.status === "SCHEDULED" || p.status === "FAILED") && (
+            {((p.status === "SCHEDULED" && !manualMode) || p.status === "FAILED") && (
               <form action={postNowAction.bind(null, p.id)}>
                 <button type="submit" className={btn}>
                   {p.status === "FAILED" ? "Tentar de novo" : "Publicar já"}
@@ -299,7 +302,7 @@ export async function TikTokTab({
 
       <div className="flex max-w-4xl flex-col gap-5">
         {/* 1 — Setup guide, only until everything is ready */}
-        {(!ready || !clockOn) && (
+        {(!ready || (!manualMode && !clockOn)) && (
           <Panel title={ready ? "Falta só um passo" : "Configurar (só uma vez)"}>
             <ol className="flex flex-col gap-4">
               <Step done={configured} n={1} title="Chaves do TikTok na Vercel">
@@ -338,13 +341,19 @@ export async function TikTokTab({
             <span className="text-ink">Colar link</span>. Uma das tuas capas fica
             primeiro, depois as fotos (escolhes abaixo se baralha e se tira a 1.ª), com a legenda de sempre. Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>.
           </p>
-          <PasteBox ready={ready} prefs={await getImportPrefs("tt")} />
+          <PasteBox ready={ready} prefs={await getImportPrefs("tt")} studio={manualMode} canDraft={linked} />
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
           {manualMode && (
             <p className="mt-4 rounded-md bg-cloud px-4 py-3 text-[13px] leading-relaxed text-mute">
-              Modo <strong className="text-ink">Só preparar</strong>: a loja só prepara os carrosséis (não envia nada para o TikTok). Em
-              &ldquo;Próximos posts&rdquo; carrega em <strong className="text-ink">Descarregar pronto</strong> (ou{" "}
-              <strong className="text-ink">Descarregar todos</strong>) e publica-os noutra app à hora indicada.
+              <strong className="text-ink">Modo TikTok Studio</strong> — a loja prepara, tu agendas:
+              <br />1. Em &ldquo;Próximos posts&rdquo; carrega em <strong className="text-ink">Descarregar pronto</strong> (ou{" "}
+              <strong className="text-ink">Descarregar todos</strong>). A legenda fica copiada.
+              <br />2. No computador abre{" "}
+              <a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noreferrer" className="text-ink underline">
+                TikTok Studio → Carregar
+              </a>{" "}
+              e escolhe as fotos pela ordem (01 = capa).
+              <br />3. Cola a legenda → <strong className="text-ink">Agendar</strong> → a hora que aparece no post.
             </p>
           )}
           {inboxMode && account && !manualMode && (
@@ -384,9 +393,11 @@ export async function TikTokTab({
                 "Fila vazia"
               )}
             </span>
-            <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
-              {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
-            </span>
+            {!manualMode && (
+              <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
+                {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
+              </span>
+            )}
           </div>
           {downloadable.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
@@ -446,7 +457,7 @@ export async function TikTokTab({
                 <label className="flex items-start gap-2.5 text-[13px] text-ink">
                   <input type="radio" name="mode" value="manual" defaultChecked={manualMode} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
                   <span>
-                    Só preparar <span className="text-faint">— a loja não envia nada; descarregas e publicas tu noutra app</span>
+                    TikTok Studio <span className="text-faint">— a loja não envia nada; descarregas e agendas tu no TikTok Studio</span>
                   </span>
                 </label>
               </fieldset>

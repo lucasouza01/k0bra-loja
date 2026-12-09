@@ -342,14 +342,22 @@ Rules:
   user's express consent per upload, so the Direct Post audit is not pursued
   (do not prepare a review that hides the autopilot). The app stays in Sandbox
   with the owner's account as target user.
-- **Publish mode** (`tt.mode`, Definições → "Como publicar"): `inbox` (default,
-  above) or `manual` ("Metricool ou outra app"): the queue never sends to TikTok;
-  **Descarregar pronto** (per post: phone share sheet / computer .zip with
-  `01-capa.jpg`, `02.jpg`… + `legenda.txt`, caption copied) and **Descarregar
-  todos** (one folder per post, named by its slot time) hand carousels to an
-  audited scheduler that auto-publishes (e.g. Metricool, ≤35 photos). In manual
-  mode a download marks the post `EXPORTED` (slots still advance; photos cleaned
-  after 3 days). Downloading in inbox mode changes nothing.
+- **Publish mode** (`tt.mode`, Definições → "Como publicar"): `manual` =
+  **TikTok Studio** (the owner's flow since 9 Dec 2026 — inbox drafts can't be
+  scheduled, TikTok Studio can schedule carousels and videos; no API puts posts
+  there) or `inbox` (caixa do TikTok). A one-off (`tt.mode.studio-2026-12-09`
+  claim, in `resetSocialQueuesOnce`) switched it to `manual`. In Studio mode the
+  paste box defaults to **"Preparar para o TikTok Studio"** (takes the next of
+  the 5 daily slots; "Enviar já para os rascunhos" stays as 2nd option when the
+  account is connected), nothing is sent to TikTok, "Publicar já" is hidden,
+  the setup only needs covers (no account/clock), and each post has
+  **Descarregar pronto** (phone share sheet / computer .zip with `01-capa.jpg`,
+  `02.jpg`… + `legenda.txt`, caption copied) + **Descarregar todos** (one folder
+  per post, named by its slot time) → the owner uploads in TikTok Studio
+  (tiktok.com/tiktokstudio/upload) and schedules at the slot. A download marks
+  the post `EXPORTED`; the calendar shows SCHEDULED as "Por descarregar". The
+  tab and calendar read `tt.mode` fresh from the DB (not the 5-min settings
+  cache).
 - Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free
   slot"), Cancelar, Ver fotos; failed posts on top with Tentar de novo.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)

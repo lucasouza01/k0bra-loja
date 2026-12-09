@@ -3,6 +3,7 @@ import { del } from "@vercel/blob";
 import { ensureSchema } from "./db-bootstrap";
 import { prisma } from "./prisma";
 import { getSettings, setSettings } from "./settings";
+import { bust, TAGS } from "./cache";
 
 /**
  * "Onde estamos" for Admin → Redes sociais: the account numbers the owner
@@ -68,11 +69,20 @@ export async function saveSocialStats(v: Record<string, string>) {
  * it a one-off.
  */
 const RESET_KEY = "social.reset.2026-12-09";
+/** Owner, 9 Dec 2026: TikTok posts are scheduled in TikTok Studio → "manual" mode once (switchable back in Definições). */
+const STUDIO_KEY = "tt.mode.studio-2026-12-09";
 let resetDone = false;
 
 export async function resetSocialQueuesOnce(): Promise<void> {
   if (resetDone) return;
   await ensureSchema();
+  if (!(await prisma.setting.findUnique({ where: { key: STUDIO_KEY } }))) {
+    await prisma.$transaction([
+      prisma.setting.upsert({ where: { key: "tt.mode" }, create: { key: "tt.mode", value: "manual" }, update: { value: "manual" } }),
+      prisma.setting.upsert({ where: { key: STUDIO_KEY }, create: { key: STUDIO_KEY, value: new Date().toISOString() }, update: {} }),
+    ]);
+    bust(TAGS.settings);
+  }
   if (await prisma.setting.findUnique({ where: { key: RESET_KEY } })) {
     resetDone = true;
     return;
