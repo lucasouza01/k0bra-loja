@@ -12,7 +12,7 @@ import {
   tiktokRedirectUri,
   type CreatorInfo,
 } from "@/lib/tiktok-post";
-import { getCarouselSettings, importBundledCovers, INTERVAL_MIN, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
+import { getCarouselSettings, getImportPrefs, importBundledCovers, INTERVAL_MIN, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
@@ -340,10 +340,10 @@ export default async function TikTokPage({
         <Panel title="Novo carrossel">
           <p className="mb-4 text-[13px] leading-relaxed text-mute">
             No TikTok abre o carrossel → <span className="text-ink">Partilhar → Copiar link</span> → carrega em{" "}
-            <span className="text-ink">Colar link</span>. Fica logo agendado: fotos baralhadas, uma das tuas capas primeiro, a
-            legenda de sempre. Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>.
+            <span className="text-ink">Colar link</span>. Uma das tuas capas fica
+            primeiro, depois as fotos (escolhes abaixo se baralha e se tira a 1.ª), com a legenda de sempre. Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>.
           </p>
-          <PasteBox ready={ready} />
+          <PasteBox ready={ready} prefs={await getImportPrefs("tt")} />
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
           {manualMode && (
             <p className="mt-4 rounded-md bg-cloud px-4 py-3 text-[13px] leading-relaxed text-mute">

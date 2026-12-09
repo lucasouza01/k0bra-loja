@@ -13,6 +13,9 @@ import {
   nextSlot,
   saveCarouselSettings,
   scheduleCarouselFromLink,
+  asImportOptions,
+  saveImportPrefs,
+  type ImportOptions,
 } from "@/lib/tiktok-carousel";
 
 const PATH = "/admin/tiktok";
@@ -142,10 +145,12 @@ export type CarouselResult =
   | { ok: false; error: string };
 
 /** Paste a TikTok carousel link → stored, shuffled, cover first, scheduled. */
-export async function addCarouselAction(link: string): Promise<CarouselResult> {
+export async function addCarouselAction(link: string, options?: ImportOptions): Promise<CarouselResult> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
-    const r = await scheduleCarouselFromLink(String(link ?? "").trim());
+    const how = asImportOptions(options);
+    await saveImportPrefs("tt", how);
+    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), how);
     revalidatePath(PATH);
     return {
       ok: true,
@@ -191,10 +196,12 @@ export async function markExportedAction(ids: string[]): Promise<{ ok: boolean }
 export type DraftResult = { ok: true; postId: string; photos: number; arrived: boolean; duplicateOf: string | null } | { ok: false; error: string };
 
 /** "Rascunhos já": link → final carousel (cover + shuffled photos + caption) → straight to the TikTok inbox. */
-export async function sendDraftAction(link: string): Promise<DraftResult> {
+export async function sendDraftAction(link: string, options?: ImportOptions): Promise<DraftResult> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
-    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { now: true });
+    const how = asImportOptions(options);
+    await saveImportPrefs("tt", how);
+    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true });
     const state = await sendToDraftsNow(r.postId);
     revalidatePath(PATH);
     return { ok: true, postId: r.postId, photos: r.photos, arrived: state === "inbox", duplicateOf: r.duplicateOf?.toISOString() ?? null };

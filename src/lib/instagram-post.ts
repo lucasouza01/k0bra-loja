@@ -7,7 +7,7 @@ import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
 import { del, put } from "@vercel/blob";
 import { fetchTikTokVideo, isTikTokCdnUrl, lookupTikTok } from "./tiktok";
-import { downloadTikTokImage, importBundledCovers, mediaUrl, shuffle } from "./tiktok-carousel";
+import { asImportOptions, downloadTikTokImage, importBundledCovers, mediaUrl, pickImages, type ImportOptions } from "./tiktok-carousel";
 import { notifyInstagramFailure } from "./automations";
 
 /**
@@ -451,7 +451,8 @@ async function pickIgCover(): Promise<{ id: string } | null> {
 export type IgScheduled = { postId: string; scheduledAt: Date; mode: IgMode; photos: number; left: number; duplicateOf: Date | null };
 
 /** TikTok carousel link → cover + up to 9 shuffled 4:5 photos → scheduled Instagram post. */
-export async function scheduleInstagramFromLink(link: string): Promise<IgScheduled> {
+export async function scheduleInstagramFromLink(link: string, options?: Partial<ImportOptions>): Promise<IgScheduled> {
+  const how = asImportOptions(options);
   await ensureSchema();
   const settings = await getIgSettings();
   const cover = await pickIgCover();
@@ -468,7 +469,7 @@ export async function scheduleInstagramFromLink(link: string): Promise<IgSchedul
     select: { scheduledAt: true },
   });
 
-  const picked = shuffle(post.images).slice(0, IG_MAX_PHOTOS - 1);
+  const { picked, available } = pickImages(post.images, how, IG_MAX_PHOTOS - 1);
   const downloaded: Buffer[] = [];
   for (const img of picked) downloaded.push((await downloadTikTokImage(img.url)).data);
 
@@ -495,7 +496,7 @@ export async function scheduleInstagramFromLink(link: string): Promise<IgSchedul
     scheduledAt,
     mode,
     photos: ids.length,
-    left: Math.max(0, post.images.length - picked.length),
+    left: Math.max(0, available - picked.length),
     duplicateOf: dup?.scheduledAt ?? null,
   };
 }

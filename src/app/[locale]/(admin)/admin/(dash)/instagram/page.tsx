@@ -4,7 +4,7 @@ import { moduleBySlug } from "@/lib/admin-nav";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
 import { CRON_SEEN_KEY } from "@/lib/tiktok-post";
-import { importBundledCovers, mediaUrl } from "@/lib/tiktok-carousel";
+import { getImportPrefs, importBundledCovers, mediaUrl } from "@/lib/tiktok-carousel";
 import {
   getIgSettings,
   getInstagramAccount,
@@ -99,6 +99,7 @@ export default async function InstagramPage({
   const now = requestTime();
 
   const status = await instagramStatus();
+  const importPrefs = await getImportPrefs("ig");
   const [siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
     getSettings(),
     getInstagramAccount(),
@@ -343,10 +344,10 @@ export default async function InstagramPage({
             carousel={
               <div className="flex flex-col gap-3">
                 <p className="text-[13px] text-mute">
-                  Cola o link de um carrossel do TikTok: <span className="text-ink">capa + até 9 fotos baralhadas</span>, cortadas para 4:5,
+                  Cola o link de um carrossel do TikTok: <span className="text-ink">capa + até 9 fotos</span> (escolhes abaixo se baralha e se tira a 1.ª), cortadas para 4:5,
                   com a legenda dos carrosséis. Horários: {hours(settings.carouselHours)}.
                 </p>
-                <IgPasteBox ready={carouselReady} />
+                <IgPasteBox ready={carouselReady} prefs={importPrefs} />
                 {carouselReady && <p className="text-[12px] text-faint">Próximo horário livre: {lisbon(carouselSlot)}</p>}
                 {!carouselReady && (
                   <p className="text-[12px] text-faint">Faltam as capas — adiciona-as na aba TikTok → Definições → Capas.</p>

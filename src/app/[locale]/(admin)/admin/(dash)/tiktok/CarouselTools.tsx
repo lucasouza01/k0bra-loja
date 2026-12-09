@@ -34,11 +34,40 @@ function lisbon(iso: string | Date): string {
 
 const looksLikeTikTok = (v: string) => /tiktok\.com\//i.test(v);
 
+export type ImportPrefs = { skipFirst: boolean; shuffle: boolean };
+
+/** The two choices for an imported TikTok carousel (shared by the TikTok and Instagram paste boxes). */
+export function ImportOptionsPicker({ value, onChange, disabled }: { value: ImportPrefs; onChange: (v: ImportPrefs) => void; disabled?: boolean }) {
+  const box = "h-4 w-4 shrink-0 accent-[var(--accent)]";
+  return (
+    <fieldset className="flex flex-col gap-2 text-[13px] text-mute sm:flex-row sm:gap-6" disabled={disabled}>
+      <legend className="sr-only">Opções das fotos</legend>
+      <label className="flex cursor-pointer items-center gap-2">
+        <input type="checkbox" className={box} checked={value.skipFirst} onChange={(e) => onChange({ ...value, skipFirst: e.target.checked })} />
+        <span>
+          <span className="text-ink">Apagar a 1.ª foto</span> do TikTok (começa na 2.ª)
+        </span>
+      </label>
+      <label className="flex cursor-pointer items-center gap-2">
+        <input type="checkbox" className={box} checked={value.shuffle} onChange={(e) => onChange({ ...value, shuffle: e.target.checked })} />
+        <span>
+          <span className="text-ink">Baralhar as fotos</span> (desligado = ordem do TikTok)
+        </span>
+      </label>
+    </fieldset>
+  );
+}
+
+/** "capa + fotos baralhadas, sem a 1.ª" — what a pasted link will produce, in words. */
+export function describePrefs(p: ImportPrefs): string {
+  return `${p.shuffle ? "fotos baralhadas" : "fotos pela ordem do TikTok"}${p.skipFirst ? ", sem a 1.ª" : ""}`;
+}
+
 /**
  * The one thing to do on this page: paste a TikTok carousel link. Pasting
  * starts it straight away; the result can be taken back with "Anular".
  */
-export function PasteBox({ ready }: { ready: boolean }) {
+export function PasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs: ImportPrefs }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,6 +76,7 @@ export function PasteBox({ ready }: { ready: boolean }) {
   const [undone, setUndone] = useState(false);
   // What a pasted link does: straight to TikTok drafts (default) or into the 3 h schedule.
   const [target, setTarget] = useState<"drafts" | "schedule">("drafts");
+  const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
   const field = useRef<HTMLInputElement>(null);
 
   async function go(value: string) {
@@ -58,7 +88,7 @@ export function PasteBox({ ready }: { ready: boolean }) {
     setUndone(false);
     if (target === "drafts") {
       try {
-        const d = await sendDraftAction(v);
+        const d = await sendDraftAction(v, prefs);
         setDraft(d);
         if (d.ok) setLink("");
         router.refresh();
@@ -70,7 +100,7 @@ export function PasteBox({ ready }: { ready: boolean }) {
       return;
     }
     try {
-      const r = await addCarouselAction(v);
+      const r = await addCarouselAction(v, prefs);
       setRes(r);
       if (r.ok) {
         setLink("");
@@ -126,6 +156,7 @@ export function PasteBox({ ready }: { ready: boolean }) {
         {seg("drafts", "Enviar já para os rascunhos")}
         {seg("schedule", "Agendar (a cada 3 h)")}
       </div>
+      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -167,8 +198,8 @@ export function PasteBox({ ready }: { ready: boolean }) {
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />
           {target === "drafts"
-            ? "A montar o carrossel (capa + fotos baralhadas + legenda) e a enviar para o TikTok… (até ~40 s)"
-            : "A guardar as fotos, a baralhar e a pôr a capa… (uns segundos)"}
+            ? `A montar o carrossel (capa + ${describePrefs(prefs)} + legenda) e a enviar para o TikTok… (até ~40 s)`
+            : `A guardar as fotos (${describePrefs(prefs)}) e a pôr a capa… (uns segundos)`}
         </p>
       )}
 

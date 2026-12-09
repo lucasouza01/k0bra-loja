@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addIgCarouselAction, undoIgCarouselAction, type IgResult } from "./actions";
+import { describePrefs, ImportOptionsPicker, type ImportPrefs } from "../tiktok/CarouselTools";
 
 const input =
   "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
@@ -25,12 +26,13 @@ function lisbon(iso: string): string {
 const looksLikeTikTok = (v: string) => /tiktok\.com\//i.test(v);
 
 /** Paste a TikTok carousel link → scheduled on Instagram in the next free slot. */
-export function IgPasteBox({ ready }: { ready: boolean }) {
+export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs: ImportPrefs }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<IgResult | null>(null);
   const [undone, setUndone] = useState(false);
+  const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
   const field = useRef<HTMLInputElement>(null);
 
   async function go(value: string) {
@@ -40,7 +42,7 @@ export function IgPasteBox({ ready }: { ready: boolean }) {
     setRes(null);
     setUndone(false);
     try {
-      const r = await addIgCarouselAction(v);
+      const r = await addIgCarouselAction(v, prefs);
       setRes(r);
       if (r.ok) {
         setLink("");
@@ -76,6 +78,7 @@ export function IgPasteBox({ ready }: { ready: boolean }) {
 
   return (
     <div className="flex flex-col gap-3">
+      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -115,8 +118,8 @@ export function IgPasteBox({ ready }: { ready: boolean }) {
 
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
-          <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />A preparar: capa + fotos baralhadas, cortadas
-          para 4:5… (uns segundos)
+          <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />A preparar: capa +{" "}
+          {describePrefs(prefs)}, cortadas para 4:5… (uns segundos)
         </p>
       )}
 

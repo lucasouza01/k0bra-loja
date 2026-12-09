@@ -283,6 +283,13 @@ Rules:
   starts at the last post already out + 3 h (or now + 3 h if that's past) and
   **fills the first gap** in the queue (e.g. a cancelled post) before appending.
   No queue limit; the tab shows "Fila cheia até…".
+- **Import options** (both paste boxes, TikTok and Instagram): "Apagar a 1.ª
+  foto" (drop the TikTok carousel's first photo, start at the 2nd) and
+  "Baralhar as fotos" (off = TikTok's order). `ImportOptionsPicker` in
+  `CarouselTools.tsx`; `pickImages` / `getImportPrefs` / `saveImportPrefs` in
+  `tiktok-carousel.ts`; the last choice is remembered per tab (`tt.skipFirst`,
+  `tt.shuffle`, `ig.skipFirst`, `ig.shuffle`; defaults: keep 1st, shuffle).
+  Our cover is always added first either way.
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,

@@ -205,6 +205,39 @@ export async function downloadTikTokImage(raw: string): Promise<{ data: Buffer; 
   throw new Error("Too many redirects for a photo.");
 }
 
+// ------------------------------------------------------------ import options
+
+/** How a TikTok carousel's photos are taken: drop its first photo? shuffle the rest? */
+export type ImportOptions = { skipFirst: boolean; shuffle: boolean };
+
+/** The last choice per tab ("tt" / "ig"), so the paste box opens as it was left. */
+export async function getImportPrefs(prefix: "tt" | "ig"): Promise<ImportOptions> {
+  const s = await getSettings();
+  return { skipFirst: s[`${prefix}.skipFirst`] === "on", shuffle: s[`${prefix}.shuffle`] !== "off" };
+}
+
+export async function saveImportPrefs(prefix: "tt" | "ig", o: ImportOptions) {
+  await setSettings({ [`${prefix}.skipFirst`]: o.skipFirst ? "on" : "off", [`${prefix}.shuffle`]: o.shuffle ? "on" : "off" });
+}
+
+export function asImportOptions(v: unknown): ImportOptions {
+  const o = (v ?? {}) as Partial<ImportOptions>;
+  return { skipFirst: o.skipFirst === true, shuffle: o.shuffle !== false };
+}
+
+/** Apply the options to a carousel's photos: skip the first, shuffle (or keep TikTok's order), cap at `max`. */
+export function pickImages<T>(images: T[], o: ImportOptions, max: number): { picked: T[]; available: number } {
+  const pool = o.skipFirst ? images.slice(1) : images;
+  if (!pool.length) {
+    throw new Error(
+      o.skipFirst
+        ? "Esse carrossel só tem 1 foto — sem ela não sobra nenhuma. Desliga “Apagar a 1.ª foto” e tenta outra vez."
+        : "Esse carrossel não tem fotos.",
+    );
+  }
+  return { picked: (o.shuffle ? shuffle(pool) : pool).slice(0, max), available: pool.length };
+}
+
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -297,7 +330,11 @@ export type ScheduledCarousel = {
  * Link → stored, shuffled photos + a cover first → scheduled photo post.
  * Nothing is scheduled without a cover.
  */
-export async function scheduleCarouselFromLink(link: string, opts: { now?: boolean } = {}): Promise<ScheduledCarousel> {
+export async function scheduleCarouselFromLink(
+  link: string,
+  opts: { now?: boolean } & Partial<ImportOptions> = {},
+): Promise<ScheduledCarousel> {
+  const how = asImportOptions(opts);
   const settings = await getCarouselSettings();
   const cover = await pickCover();
   if (!cover) throw new Error("Primeiro adiciona as capas (em Definições → Capas). Nenhum post sai sem capa.");
@@ -314,11 +351,13 @@ export async function scheduleCarouselFromLink(link: string, opts: { now?: boole
   });
 
   // Download every photo first (so a half-failed link schedules nothing).
+  // Order is decided up front (TikTok's order, or shuffled), first photo dropped if asked.
+  const { picked } = pickImages(post.images, how, MAX_PHOTOS - 1);
   const downloaded: { data: Buffer; mime: string }[] = [];
-  for (const img of post.images.slice(0, MAX_PHOTOS - 1)) downloaded.push(await downloadTikTokImage(img.url));
+  for (const img of picked) downloaded.push(await downloadTikTokImage(img.url));
 
   const slideIds: string[] = [];
-  for (const d of shuffle(downloaded)) slideIds.push(await saveMedia("slide", d.data, d.mime));
+  for (const d of downloaded) slideIds.push(await saveMedia("slide", d.data, d.mime));
 
   const scheduledAt = opts.now ? new Date() : await nextSlot();
   const title = (settings.caption.split("\n")[0] || "").trim().slice(0, 90);

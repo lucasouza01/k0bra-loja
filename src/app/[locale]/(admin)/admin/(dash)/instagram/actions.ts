@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { getSettings, setSettings } from "@/lib/settings";
+import { asImportOptions, saveImportPrefs, type ImportOptions } from "@/lib/tiktok-carousel";
 import {
   addReelFromTikTok,
   addUploadedReel,
@@ -28,10 +29,12 @@ export type IgResult =
   | { ok: true; postId: string; scheduledAt: string; mode: IgMode; photos: number; left: number; duplicateOf: string | null }
   | { ok: false; error: string };
 
-export async function addIgCarouselAction(link: string): Promise<IgResult> {
+export async function addIgCarouselAction(link: string, options?: ImportOptions): Promise<IgResult> {
   try {
     await guard();
-    const r = await scheduleInstagramFromLink(String(link ?? "").trim());
+    const how = asImportOptions(options);
+    await saveImportPrefs("ig", how);
+    const r = await scheduleInstagramFromLink(String(link ?? "").trim(), how);
     revalidatePath(PATH);
     return {
       ok: true,
