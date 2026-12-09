@@ -42,7 +42,7 @@ import {
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
-  CLEANING: { label: "A tirar números", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  CLEANING: { label: "A renumerar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   EXPORTED: { label: "Descarregado — falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },

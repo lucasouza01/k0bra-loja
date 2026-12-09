@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * "Tirar números": removes the ranking number ("10. Real Madrid Away") from a
- * pending carousel's photos, in the browser (OCR via tesseract.js, see
- * src/lib/clean-numbers.ts), and swaps each cleaned photo in on the server.
+ * "Renumerar": each photo's ranking line ("10. Real Madrid Away") becomes a
+ * white box with its position in the carousel ("3. Real Madrid Away"), in the
+ * browser (OCR via tesseract.js, see src/lib/clean-numbers.ts); each new photo
+ * is swapped in on the server.
  * The cover (photo 0) is never touched; photos with no number stay as they are.
  */
 export type Net = "tt" | "ig";
@@ -22,7 +23,7 @@ export async function cleanPost(net: Net, postId: string, onStep?: (i: number, n
   const body = (await res.json().catch(() => ({}))) as { photos?: { id: string; url: string }[]; error?: string };
   if (!res.ok || !body.photos) throw new Error(body.error ?? "Não deu para abrir o post.");
   const photos = body.photos;
-  const { cleanNumbers, ocrWorker } = await import("@/lib/clean-numbers");
+  const { renumberPhoto, ocrWorker } = await import("@/lib/clean-numbers");
   await ocrWorker(); // fail early (e.g. reading data couldn't download) instead of once per photo
   const out: CleanReport = { cleaned: 0, total: photos.length - 1, failed: 0 };
   for (let i = 1; i < photos.length; i++) {
@@ -30,7 +31,7 @@ export async function cleanPost(net: Net, postId: string, onStep?: (i: number, n
     try {
       const img = await fetch(photos[i].url);
       if (!img.ok) throw new Error(`download ${img.status}`);
-      const r = await cleanNumbers(await img.blob());
+      const r = await renumberPhoto(await img.blob(), i); // photo i of the carousel (0 = cover) → "i."
       if (!r) continue;
       const form = new FormData();
       form.set("net", net);
@@ -54,11 +55,11 @@ export async function cleanPost(net: Net, postId: string, onStep?: (i: number, n
 }
 
 export function reportText(r: CleanReport): string {
-  const base = r.cleaned ? `✓ ${r.cleaned} ${r.cleaned === 1 ? "foto limpa" : "fotos limpas"}` : "Nenhum número encontrado";
+  const base = r.cleaned ? `✓ ${r.cleaned} ${r.cleaned === 1 ? "foto renumerada" : "fotos renumeradas"}` : "Nenhum número encontrado";
   return r.failed ? `${base} · ${r.failed} com erro` : base;
 }
 
-export const stepText = (i: number, n: number) => `A tirar números… foto ${i} de ${n}`;
+export const stepText = (i: number, n: number) => `A renumerar… foto ${i} de ${n}`;
 
 const small =
   "h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud disabled:opacity-50";
@@ -86,7 +87,7 @@ export function CleanNumbersButton({ net, postId }: { net: Net; postId: string }
   return (
     <>
       <button type="button" onClick={run} disabled={busy} className={small}>
-        Tirar números
+        Renumerar
       </button>
       {msg && (
         <span className="text-[12px] text-mute" aria-live="polite">

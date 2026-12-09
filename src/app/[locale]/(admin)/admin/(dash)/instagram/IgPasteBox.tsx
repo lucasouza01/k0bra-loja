@@ -52,11 +52,11 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
         setLink("");
         router.refresh();
         if (prefs.clean) {
-          setStep("A tirar números…");
+          setStep("A renumerar…");
           try {
             setCleanNote(reportText(await cleanPost("ig", r.postId, (i, n) => setStep(stepText(i, n)))));
           } catch (e) {
-            setCleanNote(`Números não tirados: ${e instanceof Error ? e.message : "erro"}`);
+            setCleanNote(`Não renumerado: ${e instanceof Error ? e.message : "erro"}`);
           }
           router.refresh();
         }

@@ -59,7 +59,7 @@ export function ImportOptionsPicker({ value, onChange, disabled }: { value: Impo
       </label>
       <label className="flex cursor-pointer items-center gap-2">
         <input type="checkbox" className={box} checked={value.clean} onChange={(e) => onChange({ ...value, clean: e.target.checked })} />
-        <span className="text-ink">Tirar os números</span>
+        <span className="text-ink">Renumerar as fotos</span>
       </label>
     </fieldset>
   );
@@ -149,11 +149,11 @@ export function PasteBox({
 
   /** Remove the list numbers from a just-imported post; never blocks the post itself. */
   async function clean(postId: string) {
-    setStep("A tirar números…");
+    setStep("A renumerar…");
     try {
       setCleanNote(reportText(await cleanPost("tt", postId, (i, n) => setStep(stepText(i, n)))));
     } catch (e) {
-      setCleanNote(`Números não tirados: ${e instanceof Error ? e.message : "erro"}`);
+      setCleanNote(`Não renumerado: ${e instanceof Error ? e.message : "erro"}`);
     }
   }
 

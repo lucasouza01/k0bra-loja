@@ -1,16 +1,14 @@
 /**
- * Browser-only: remove the ranking number burned into a carousel photo
- * ("10. Real Madrid Away" → "Real Madrid Away").
+ * Browser-only: renumber a ranking carousel's photos.
+ * ("10. Real Madrid Away" on the 3rd photo → a white box with "3. Real Madrid Away").
  *
  * 1. OCR (tesseract.js, loaded on demand) finds the words and their boxes.
- * 2. A target is a number word ("10.", "#3", "7)", or "10.Real" glued) that is
- *    followed by text on the same line — a bare "10" (a shirt number) is left
- *    alone unless it has the punctuation of a list.
- * 3. Only the number is erased — its letters plus the drop shadow / outline
- *    around them (pixels the overlay darkened, found against a background
- *    estimate) — and filled in from the surrounding photo. The rest of the line
- *    keeps its original pixels and position (moving it smeared the background
- *    showing through its letters), so a centred line ends up slightly right.
+ * 2. A target is a list number ("10.", "#3", "7)", or "10.Real" glued — it
+ *    must carry the mark, so "Top 10 MUST" or a shirt "10" never counts) that
+ *    leads a line of text.
+ * 3. That whole line is covered by a white rounded box (TikTok's "background"
+ *    text style) and written again in black TikTok Sans with the photo's
+ *    position in the carousel as its number.
  *
  * Photos where nothing is found come back as `null` (keep the original).
  */
@@ -20,7 +18,7 @@ type OcrSymbol = { text: string; bbox: Box };
 type OcrWord = { text: string; confidence: number; bbox: Box; symbols?: OcrSymbol[] | null };
 type OcrPage = { blocks: { paragraphs: { lines: { words: OcrWord[] }[] }[] }[] | null };
 
-export type Target = { num: Box; rest: Box | null; capH: number; label: string };
+export type Target = { num: Box; rest: Box | null; capH: number; label: string; words: OcrWord[] };
 
 // List numbers never start with 0 ("0 AIS" was a logo).
 const NUM_ONLY = /^#?[1-9]\d{0,2}[.,;):º°]*$/;
@@ -164,7 +162,9 @@ export async function findTargets(page: OcrPage, W: number, H: number, verify: (
     // "10" + "." read as separate bits: the number's box runs up to the first word of the text.
     if (rest) num = { ...num, x1: Math.max(num.x1, rest.x0 - capH * 0.12) };
     else num = { ...num, x1: num.x1 + capH * 0.35 };
-    targets.push({ num, rest, capH, label: [label, ...restWords.map((x) => x.text)].join(" ") });
+    // "10.Real" glued: "Real" is a word of the line too.
+    const lineWords = restFirst && glued ? [{ text: glued[2], confidence: w.confidence, bbox: restFirst }, ...restWords] : restWords;
+    targets.push({ num, rest, capH, label: [label, ...restWords.map((x) => x.text)].join(" "), words: lineWords });
   }
   return targets;
 }
@@ -173,198 +173,110 @@ export async function findTargets(page: OcrPage, W: number, H: number, verify: (
 
 const luma = (d: Uint8ClampedArray, i: number) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 
-function dilate(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
-  let cur = mask;
-  for (let k = 0; k < r; k++) {
-    const next = new Uint8Array(cur);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        if (cur[y * w + x]) continue;
-        if ((x > 0 && cur[y * w + x - 1]) || (x < w - 1 && cur[y * w + x + 1]) || (y > 0 && cur[(y - 1) * w + x]) || (y < h - 1 && cur[(y + 1) * w + x]))
-          next[y * w + x] = 1;
-      }
-    }
-    cur = next;
-  }
-  return cur;
+const FONT = "K0TikTokSans";
+let fontP: Promise<void> | null = null;
+
+/** TikTok Sans Bold (OFL, shipped in public/fonts), loaded once. */
+function loadFont(): Promise<void> {
+  fontP ??= (async () => {
+    const faces = [
+      new FontFace(FONT, "url(/fonts/tiktok-sans-latin-700-normal.woff2)", {
+        weight: "700",
+        unicodeRange:
+          "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      }),
+      new FontFace(FONT, "url(/fonts/tiktok-sans-latin-ext-700-normal.woff2)", {
+        weight: "700",
+        unicodeRange: "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+      }),
+    ];
+    for (const f of faces) document.fonts.add(await f.load());
+  })().catch((e) => {
+    fontP = null;
+    throw e;
+  });
+  return fontP;
 }
 
-/** Remove tiny isolated bits (background specks picked up as "text"). */
-function dropSpecks(m: Uint8Array, w: number, h: number, minArea: number) {
-  const seen = new Uint8Array(w * h);
-  const stack: number[] = [];
-  for (let s0 = 0; s0 < w * h; s0++) {
-    if (!m[s0] || seen[s0]) continue;
-    const comp: number[] = [];
-    stack.push(s0);
-    seen[s0] = 1;
-    while (stack.length) {
-      const p = stack.pop()!;
-      comp.push(p);
-      const x = p % w, y = (p - x) / w;
-      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]) {
-        if (q >= 0 && m[q] && !seen[q]) {
-          seen[q] = 1;
-          stack.push(q);
-        }
-      }
-    }
-    if (comp.length < minArea) for (const p of comp) m[p] = 0;
-  }
+/** The text after the number, tidied: no stray marks the OCR picked up at its ends. */
+export function restText(words: { text: string }[]): string {
+  return words
+    .map((w) => w.text)
+    .join(" ")
+    .replace(/^[^\p{L}\d]+/u, "")
+    .replace(/[^\p{L}\d)!?]+$/u, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-/** Fill masked pixels from the outside in (onion peel), then smooth them a little. */
-function inpaint(d: Uint8ClampedArray, w: number, h: number, mask: Uint8Array, passes = 8) {
-  const hole = new Uint8Array(mask);
-  const N = [
-    [-1, 0, 1],
-    [1, 0, 1],
-    [0, -1, 1],
-    [0, 1, 1],
-    [-1, -1, 0.7],
-    [1, -1, 0.7],
-    [-1, 1, 0.7],
-    [1, 1, 0.7],
-  ];
-  for (let guard = 0; guard < w + h; guard++) {
-    const fill: [number, number, number, number][] = [];
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const p = y * w + x;
-        if (!hole[p]) continue;
-        let r = 0, g = 0, b = 0, s = 0;
-        for (const [dx, dy, wt] of N) {
-          const xx = x + dx, yy = y + dy;
-          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-          const q = yy * w + xx;
-          if (hole[q]) continue;
-          r += d[q * 4] * wt;
-          g += d[q * 4 + 1] * wt;
-          b += d[q * 4 + 2] * wt;
-          s += wt;
-        }
-        if (s > 0) fill.push([p, r / s, g / s, b / s]);
-      }
-    }
-    if (!fill.length) break;
-    for (const [p, r, g, b] of fill) {
-      d[p * 4] = r;
-      d[p * 4 + 1] = g;
-      d[p * 4 + 2] = b;
-      hole[p] = 0;
-    }
+/**
+ * Where the line's letters really are, top of the capitals to the baseline: rows of the mask
+ * that are full of text. Word boxes can't be trusted for this — a wall edge or a stripe
+ * touching the letters stretches them (descender rows are thin, so they drop out too).
+ */
+function textBand(mask: Uint8Array, W: number, H: number, line: Box): { top: number; base: number } {
+  const x0 = Math.max(0, Math.floor(line.x0)), x1 = Math.min(W, Math.ceil(line.x1));
+  const y0 = Math.max(0, Math.floor(line.y0)), y1 = Math.min(H, Math.ceil(line.y1));
+  const rows: number[] = [];
+  let best = y0;
+  for (let y = y0; y < y1; y++) {
+    let c = 0;
+    for (let x = x0; x < x1; x++) c += mask[y * W + x];
+    rows.push(c);
+    if (c > rows[best - y0]) best = y;
   }
-  for (let pass = 0; pass < passes; pass++) {
-    const src = new Uint8ClampedArray(d);
-    for (let y = 1; y < h - 1; y++) {
-      for (let x = 1; x < w - 1; x++) {
-        const p = y * w + x;
-        if (!mask[p]) continue;
-        for (let c = 0; c < 3; c++) {
-          let s = 0;
-          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += src[((y + dy) * w + x + dx) * 4 + c];
-          d[p * 4 + c] = s / 9;
-        }
-      }
-    }
-  }
+  const min = rows[best - y0] * 0.3;
+  let top = best, base = best;
+  while (top > y0 && rows[top - 1 - y0] >= min) top--;
+  while (base < y1 - 1 && rows[base + 1 - y0] >= min) base++;
+  return { top, base: base + 1 };
 }
 
-/** Erase one target's number (and its shadow) from the canvas; the rest of the line is left untouched. */
-export function applyTarget(ctx: CanvasRenderingContext2D, W: number, H: number, t: Target, mask: Uint8Array) {
-  const capH = t.capH;
+/**
+ * Cover the target's line with a white rounded box and write "n. text" in black
+ * TikTok Sans over it, at the same size and alignment (centred lines stay centred).
+ */
+export function relabel(ctx: CanvasRenderingContext2D, W: number, H: number, t: Target, n: number, text: string, mask: Uint8Array, was: string) {
   const line = t.rest ? union(t.num, t.rest) : t.num;
-  const reach = Math.max(3, Math.ceil(capH * 0.5)); // how far a drop shadow / outline spreads around the letters
-  const pad = reach + Math.ceil(capH * 0.3);
-  const rx0 = Math.max(0, Math.floor(line.x0 - pad));
-  const ry0 = Math.max(0, Math.floor(line.y0 - pad));
-  const rx1 = Math.min(W, Math.ceil(line.x1 + pad));
-  const ry1 = Math.min(H, Math.ceil(line.y1 + pad));
-  const w = rx1 - rx0;
-  const h = ry1 - ry0;
-  if (w < 4 || h < 4) return;
-  const img = ctx.getImageData(rx0, ry0, w, h);
-  const d = img.data;
-  const orig = new Uint8ClampedArray(d);
-  const n = w * h;
-
-  // Text pixels (see textMask) inside the (slightly padded) word boxes = the letters.
-  const inner = Math.ceil(capH * 0.08);
-  const boxes = [t.num, ...(t.rest ? [t.rest] : [])];
-  const text = new Uint8Array(n);
-  for (const b of boxes) {
-    for (let y = Math.max(0, b.y0 - inner - ry0); y < Math.min(h, b.y1 + inner - ry0); y++)
-      for (let x = Math.max(0, b.x0 - inner - rx0); x < Math.min(w, b.x1 + inner - rx0); x++) if (mask[(y + ry0) * W + x + rx0]) text[y * w + x] = 1;
+  const { top, base } = textBand(mask, W, H, line);
+  const label = text ? `${n}. ${text}` : `${n}.`;
+  ctx.save();
+  ctx.font = `700 100px ${FONT}`;
+  const capRatio = ctx.measureText("H").actualBoundingBoxAscent / 100 || 0.72;
+  let size = Math.max(8, base - top) / capRatio;
+  // Same size check from the width: the old line written in this font should be as wide as it was.
+  const wasW = ctx.measureText(was).width / 100;
+  if (wasW > 0) {
+    const byWidth = (line.x1 - line.x0) / wasW;
+    if (size > byWidth * 1.25 || size < byWidth * 0.8) size = byWidth;
   }
-  dropSpecks(text, w, h, Math.max(6, capH * capH * 0.004)); // small enough to keep a "." (capH can be inflated by a shadow)
-
-  // The background without the overlay: the zone around the letters filled in from outside it.
-  const zone = dilate(text, w, h, reach);
-  const bg = new Uint8ClampedArray(orig);
-  inpaint(bg, w, h, zone, Math.max(8, reach * 2));
-  const thr = 16;
-
-  // Overlay = the letters + what they darkened around them (shadow, outline) + their bright anti-aliased edge,
-  // kept only where it touches the letters (dark hair or a shirt nearby stays put).
-  const near = dilate(text, w, h, Math.max(2, Math.ceil(capH * 0.08)));
-  const close = dilate(near, w, h, Math.max(1, Math.ceil(capH * 0.22))); // a shadow is strongest close to the letters
-  const cand = new Uint8Array(n);
-  for (let p = 0; p < n; p++) {
-    if (text[p]) cand[p] = 1;
-    else if (zone[p]) {
-      const dl = luma(orig, p * 4) - luma(bg, p * 4);
-      // Further out only a clearly dark pixel counts (a busy background differs from the fill everywhere).
-      // A black outline on a dark photo is no darker than the fill, but it is dark: it goes too.
-      if ((close[p] && (dl < -thr || luma(orig, p * 4) < 100)) || dl < -thr * 2.5 || (near[p] && dl > thr)) cand[p] = 1;
-    }
+  const cap = size * capRatio;
+  const padX = cap * 0.6;
+  ctx.font = `700 ${size}px ${FONT}`;
+  let width = ctx.measureText(label).width;
+  if (width + padX * 2 > W * 0.96) {
+    size *= (W * 0.96 - padX * 2) / width;
+    ctx.font = `700 ${size}px ${FONT}`;
+    width = ctx.measureText(label).width;
   }
-  // Each overlay pixel belongs to the number (1) or to the rest of the line (2): the nearest letter decides.
-  const x0 = t.rest ? Math.max(0, Math.ceil(t.num.x1 - rx0)) : w; // never carry the number's "." along
-  const owner = new Uint8Array(n);
-  let queue: number[] = [];
-  for (let p = 0; p < n; p++) {
-    if (!text[p]) continue;
-    owner[p] = p % w < x0 ? 1 : 2;
-    queue.push(p);
-  }
-  while (queue.length) {
-    const next: number[] = [];
-    for (const p of queue) {
-      const x = p % w;
-      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p + w < n ? p + w : -1]) {
-        if (q < 0 || !cand[q] || owner[q]) continue;
-        owner[q] = owner[p];
-        next.push(q);
-      }
-    }
-    queue = next;
-  }
-  const numPart = new Uint8Array(n);
-  const restPart = new Uint8Array(n);
-  for (let p = 0; p < n; p++) {
-    if (owner[p] === 1) numPart[p] = 1;
-    if (owner[p] === 2) restPart[p] = 1;
-  }
-
-  // Erase only the number (+ its shadow/outline). The rest of the line stays exactly as it was: moving it
-  // would expose background between and around its letters that can only be guessed (smudges).
-  const restKeep = dilate(restPart, w, h, 1);
-  const numErase = dilate(numPart, w, h, 1);
-  // Other overlay text nearby (the next line, the rest's letters) must not bleed into the fill either.
-  const otherText = new Uint8Array(n);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[(y + ry0) * W + x + rx0]) otherText[y * w + x] = 1;
-  const otherKeep = dilate(otherText, w, h, 2);
-  const hole = new Uint8Array(n);
-  for (let p = 0; p < n; p++) if ((numErase[p] && !restPart[p]) || restKeep[p] || otherKeep[p]) hole[p] = 1;
-  const fill = new Uint8ClampedArray(orig);
-  inpaint(fill, w, h, hole, 12); // the rest's letters are part of the hole, so they never bleed into the fill
-  for (let p = 0; p < n; p++) {
-    if (!numErase[p] || restPart[p]) continue;
-    d[p * 4] = fill[p * 4];
-    d[p * 4 + 1] = fill[p * 4 + 1];
-    d[p * 4 + 2] = fill[p * 4 + 2];
-  }
-  ctx.putImageData(img, rx0, ry0);
+  const centred = Math.abs((line.x0 + line.x1) / 2 - W / 2) < W * 0.07;
+  let tx = centred ? (line.x0 + line.x1) / 2 - width / 2 : line.x0;
+  tx = Math.min(Math.max(tx, padX), W - padX - width);
+  // The box hides the old line (plus its shadow) and holds the new one, on the same baseline.
+  const reach = cap * 0.4;
+  const bx0 = Math.max(0, Math.min(tx - padX, line.x0 - reach));
+  const bx1 = Math.min(W, Math.max(tx + width + padX, line.x1 + reach));
+  const by0 = Math.max(0, Math.min(base - cap * 1.5, top - reach));
+  const by1 = Math.min(H, base + cap * 0.6);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(bx0, by0, bx1 - bx0, by1 - by0, Math.min(cap * 0.45, (by1 - by0) / 2));
+  ctx.fill();
+  ctx.fillStyle = "#000000";
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillText(label, centred ? (bx0 + bx1) / 2 - width / 2 : tx, (by0 + by1) / 2 + cap / 2);
+  ctx.restore();
 }
 
 /**
@@ -440,8 +352,11 @@ export function ocrWorker(): Promise<Worker> {
   return workerP;
 }
 
-/** Returns the cleaned JPEG + what was removed, or null when the photo has no list number (keep the original). */
-export async function cleanNumbers(blob: Blob): Promise<{ blob: Blob; labels: string[] } | null> {
+/**
+ * Renumber one photo: its list line becomes "n. text" on a white box.
+ * Returns the new JPEG + the new line(s), or null when the photo has no list number (keep the original).
+ */
+export async function renumberPhoto(blob: Blob, n: number): Promise<{ blob: Blob; labels: string[] } | null> {
   const bmp = await createImageBitmap(blob);
   const canvas = document.createElement("canvas");
   canvas.width = bmp.width;
@@ -449,25 +364,41 @@ export async function cleanNumbers(blob: Blob): Promise<{ blob: Blob; labels: st
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(bmp, 0, 0);
   bmp.close?.();
-  const worker = await ocrWorker();
+  const [worker] = await Promise.all([ocrWorker(), loadFont()]);
   const mask = textMask(ctx, canvas.width, canvas.height);
   const bin = maskCanvas(mask, canvas.width, canvas.height);
   const { data } = await worker.recognize(bin, {}, { blocks: true, text: false });
-  const verify = async (b: Box): Promise<{ text: string; conf: number } | null> => {
+  const readLine = async (b: Box, whitelist: string): Promise<{ text: string; conf: number }> => {
     const m = Math.round((b.y1 - b.y0) * 0.25);
     const rect = { left: Math.max(0, b.x0 - m), top: Math.max(0, b.y0 - m), width: b.x1 - b.x0 + 2 * m, height: b.y1 - b.y0 + 2 * m };
-    await worker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789#.)" });
+    await worker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: whitelist });
     try {
       const r = await worker.recognize(bin, { rectangle: rect }, { text: true, blocks: false });
-      const txt = (r.data.text ?? "").trim();
-      return /\d/.test(txt) ? { text: txt, conf: r.data.confidence ?? 0 } : null;
+      return { text: (r.data.text ?? "").trim(), conf: r.data.confidence ?? 0 };
     } finally {
       await worker.setParameters({ tessedit_pageseg_mode: "11", tessedit_char_whitelist: "" });
     }
   };
+  const verify = async (b: Box) => {
+    const r = await readLine(b, "0123456789#.)");
+    return /\d/.test(r.text) ? r : null;
+  };
   const targets = await findTargets(data, canvas.width, canvas.height, verify);
   if (!targets.length) return null;
-  for (const t of targets) applyTarget(ctx, canvas.width, canvas.height, t, mask);
+  const labels: string[] = [];
+  for (const t of targets) {
+    // The text is typed again, so read the line once more as one line (better than the scattered words).
+    let text = restText(t.words);
+    if (t.rest) {
+      const again = await readLine(t.rest, "");
+      const tidy = restText([again]);
+      const sparseConf = t.words.length ? t.words.reduce((s, w) => s + w.confidence, 0) / t.words.length : 0;
+      if (tidy && again.conf >= 75 && again.conf >= sparseConf - 5) text = tidy;
+    }
+    const was = `${t.label.split(" ")[0]} ${text}`.trim(); // the old line, for the size check
+    relabel(ctx, canvas.width, canvas.height, t, n, text, mask, was);
+    labels.push(text ? `${n}. ${text}` : `${n}.`);
+  }
   const out = await new Promise<Blob | null>((res) => canvas.toBlob((b) => res(b), "image/jpeg", 0.92));
-  return out ? { blob: out, labels: targets.map((t) => t.label) } : null;
+  return out ? { blob: out, labels } : null;
 }
