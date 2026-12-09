@@ -594,14 +594,17 @@ export async function addUploadedReel(v: { videoUrl: string; mode: IgMode; width
 }
 
 /** A video from the store's OWN TikTok → clean MP4 to Blob (+ TikTok's cover) → reel. */
-export async function addReelFromTikTok(link: string, mode: IgMode): Promise<IgReelAdded & { duplicateOf: Date | null }> {
+export async function addReelFromTikTok(
+  link: string,
+  mode: IgMode,
+): Promise<IgReelAdded & { duplicateOf: Date | null; otherAuthor: string | null }> {
   await ensureSchema();
   const { tiktokHandle } = await getIgSettings();
-  if (!tiktokHandle) throw new Error("Primeiro escreve o @ da tua conta TikTok em Definições (só links da tua conta).");
   const v = await fetchTikTokVideo(link);
-  if ((v.author ?? "").toLowerCase() !== tiktokHandle) {
-    throw new Error(`Esse vídeo é de @${v.author ?? "?"}, não da tua conta (@${tiktokHandle}). Só dá para usar vídeos teus.`);
-  }
+  // Any account is accepted (the owner's call); a video that isn't from the
+  // store's own TikTok just gets a reminder to credit / have permission.
+  const author = (v.author ?? "").toLowerCase();
+  const otherAuthor = author && author !== tiktokHandle ? v.author! : null;
   const dup = await prisma.instagramPost.findFirst({
     where: { kind: "reel", status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/video/${v.id}` } },
     orderBy: { scheduledAt: "desc" },
@@ -630,7 +633,14 @@ export async function addReelFromTikTok(link: string, mode: IgMode): Promise<IgR
     sourceUrl: `https://www.tiktok.com/@${v.author}/video/${v.id}`,
     coverMediaId,
   });
-  return { postId: r.id, scheduledAt: r.scheduledAt, mode: r.mode, vertical: isVertical(v.width, v.height), duplicateOf: dup?.scheduledAt ?? null };
+  return {
+    postId: r.id,
+    scheduledAt: r.scheduledAt,
+    mode: r.mode,
+    vertical: isVertical(v.width, v.height),
+    duplicateOf: dup?.scheduledAt ?? null,
+    otherAuthor,
+  };
 }
 
 /** Cover = a moment of the video (ms) — drops an uploaded cover image. */

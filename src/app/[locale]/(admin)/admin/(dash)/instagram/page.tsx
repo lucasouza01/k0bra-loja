@@ -422,7 +422,7 @@ export default async function InstagramPage({
             </label>
           </div>
           <label className="flex flex-col gap-1.5 text-[13px] text-mute">
-            @ da tua conta TikTok (só links de vídeos desta conta são aceites)
+            @ da tua conta TikTok (opcional — vídeos de outras contas são aceites, só mostram um lembrete de crédito)
             <input name="tiktokHandle" defaultValue={settings.tiktokHandle ? `@${settings.tiktokHandle}` : ""} placeholder="@aconta" className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
           </label>
           <div>

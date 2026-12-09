@@ -87,6 +87,7 @@ function resultText(r: Extract<ReelResult, { ok: true }>): string {
   let t = r.mode === "app" ? `✓ Pronto — agenda-o no Metricool ou na app do Instagram para ${when}` : `✓ Agendado para ${when}`;
   if (r.vertical === false) t += " · ⚠️ não é vertical (9:16): vai aparecer com barras ou cortado";
   if (r.duplicateOf) t += ` · ⚠️ este vídeo já tinha sido usado (${lisbon(r.duplicateOf)})`;
+  if (r.otherAuthor) t += ` · vídeo de @${r.otherAuthor} — confirma que tens autorização e dá crédito na legenda`;
   return t;
 }
 
@@ -199,9 +200,9 @@ function VideoAdder({ ready, canAuto }: { ready: boolean; canAuto: boolean }) {
                 addLink(text);
               }
             }}
-            placeholder="…ou cola o link de um vídeo do teu TikTok"
+            placeholder="…ou cola o link de um vídeo do TikTok"
             inputMode="url"
-            aria-label="Link de um vídeo do teu TikTok"
+            aria-label="Link de um vídeo do TikTok"
             className={input}
             disabled={!ready || busy}
           />

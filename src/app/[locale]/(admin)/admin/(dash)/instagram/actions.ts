@@ -97,7 +97,15 @@ export async function igDisconnectAction() {
 // ------------------------------------------------------------ reels
 
 export type ReelResult =
-  | { ok: true; postId: string; scheduledAt: string; mode: IgMode; vertical: boolean | null; duplicateOf: string | null }
+  | {
+      ok: true;
+      postId: string;
+      scheduledAt: string;
+      mode: IgMode;
+      vertical: boolean | null;
+      duplicateOf: string | null;
+      otherAuthor?: string | null;
+    }
   | { ok: false; error: string };
 
 const asMode = (m: unknown): IgMode => (m === "app" ? "app" : "auto");
@@ -130,6 +138,7 @@ export async function addTikTokReelAction(link: string, mode: string): Promise<R
       mode: r.mode,
       vertical: r.vertical,
       duplicateOf: r.duplicateOf?.toISOString() ?? null,
+      otherAuthor: r.otherAuthor,
     };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };

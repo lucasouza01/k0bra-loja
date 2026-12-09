@@ -367,8 +367,9 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
 - **Reels (main format)**: "Novo post → Vídeo". Upload one or many videos from
   the phone (browser → Vercel Blob via `/api/admin/tiktok/video-upload`, MP4/MOV
   ≤ 300 MB; each takes the next free reel slot in the order picked), or paste a
-  link to a video from the store's **own** TikTok (`ig.tiktokHandle`, checked
-  against the post author; other accounts are refused). `fetchTikTokVideo`
+  link to a TikTok video from **any** account (owner's choice; `ig.tiktokHandle`
+  is optional — a video from another author is accepted with a "get permission /
+  credit them" reminder in the result line). `fetchTikTokVideo`
   (`src/lib/tiktok.ts`) downloads the web player's clean stream (`playAddr` /
   `bitrateInfo`, never the watermarked `downloadAddr`; if there's none, it
   refuses — nothing is erased or blurred) → Blob, + TikTok's cover. Non-9:16
