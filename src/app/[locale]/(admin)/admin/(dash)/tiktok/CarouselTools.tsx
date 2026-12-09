@@ -518,6 +518,13 @@ function folderName(iso: string): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}`;
 }
 
+/** A random file name ("gerfoiu.jpg"): downloads never carry our order/labels or clash with earlier ones. */
+export function randomName(ext: string): string {
+  const abc = "abcdefghijklmnopqrstuvwxyz";
+  const r = crypto.getRandomValues(new Uint8Array(7));
+  return `${Array.from(r, (x) => abc[x % 26]).join("")}.${ext}`;
+}
+
 /** The carousel exactly as it should be posted: cover first, then the shuffled photos, in order. */
 async function postFiles(post: ReadyPost, prefix = ""): Promise<{ name: string; blob: Blob }[]> {
   const files: { name: string; blob: Blob }[] = [];
@@ -526,8 +533,7 @@ async function postFiles(post: ReadyPost, prefix = ""): Promise<{ name: string; 
     const res = await fetch(path);
     if (!res.ok) throw new Error(`Foto ${i + 1} não carregou (HTTP ${res.status}).`);
     const blob = await res.blob();
-    const n = String(i + 1).padStart(2, "0");
-    files.push({ name: `${prefix}${n}${i === 0 ? "-capa" : ""}.jpg`, blob });
+    files.push({ name: `${prefix}${randomName("jpg")}`, blob }); // order = list/zip order (cover first)
   }
   return files;
 }
@@ -601,7 +607,7 @@ export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => v
         {files.map((f, i) => (
           <li key={f.name}>
             <a href={urls[i]} download={f.name} className="text-ink underline underline-offset-2">
-              {f.name}
+              {i + 1}. {f.name}
             </a>
           </li>
         ))}

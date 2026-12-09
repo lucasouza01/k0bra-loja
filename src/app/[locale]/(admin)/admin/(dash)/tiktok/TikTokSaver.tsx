@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { makeZip } from "@/lib/zip";
+import { randomName } from "./CarouselTools";
 
 type Img = { url: string; proxy: string; width: number | null; height: number | null };
 type Post = { id: string; author: string | null; caption: string | null; images: Img[] };
@@ -76,15 +77,14 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
 
       // Fetch every photo now, so "Save all" can open the share sheet instantly
       // (phones only allow it straight after the tap).
-      const base = `${(p.author ?? "tiktok").replace(/[^\w.-]/g, "")}-${p.id}`;
       let done = 0;
       const files = await Promise.all(
-        p.images.map(async (im, i) => {
+        p.images.map(async (im) => {
           const r = await fetch(im.proxy);
           if (!r.ok) throw new Error(await r.text());
           const blob = await r.blob();
           if (id === run.current) setLoaded(++done);
-          return { name: `${base}-${String(i + 1).padStart(2, "0")}.${ext(blob.type)}`, blob };
+          return { name: randomName(ext(blob.type)), blob };
         }),
       );
       if (id === run.current) setReady(files);
@@ -133,7 +133,7 @@ export function TikTokSaver({ initialUrl }: { initialUrl?: string }) {
       saveBlob(files[0].blob, files[0].name);
       return;
     }
-    saveBlob(await makeZip(files), `${files[0].name.replace(/-\d+\.\w+$/, "")}.zip`);
+    saveBlob(await makeZip(files), randomName("zip"));
   }
 
   const total = post?.images.length ?? 0;

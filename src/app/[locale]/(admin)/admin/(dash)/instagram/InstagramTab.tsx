@@ -19,6 +19,7 @@ import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
 import { CleanNumbersButton } from "../tiktok/CleanNumbers";
+import { PostPhotos } from "../tiktok/PostPhotos";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
@@ -159,7 +160,9 @@ export async function InstagramTab({
     const editable = ["SCHEDULED", "FAILED", "APP"].includes(p.status);
     return (
       <li key={p.id} className="flex flex-col gap-3 border-b border-line py-4 last:border-0 sm:flex-row sm:items-start">
-        {thumb ? (
+        {thumb && !reel ? (
+          <PostPhotos urls={p.photoIds.map((id) => mediaUrl(id))} className="h-24 w-[77px] rounded-md bg-cloud object-cover" />
+        ) : thumb ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={thumb} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
         ) : reel && p.videoUrl ? (
@@ -279,17 +282,7 @@ export async function InstagramTab({
               </form>
             </details>
           )}
-          {!reel && p.photoIds.length > 1 && (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-[12px] text-mute">Ver fotos</summary>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {p.photoIds.map((id) => (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img key={id} src={mediaUrl(id)} alt="" className="h-20 w-16 rounded bg-cloud object-cover" loading="lazy" />
-                ))}
-              </div>
-            </details>
-          )}
+
         </div>
       </li>
     );

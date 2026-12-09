@@ -22,6 +22,7 @@ import {
   releaseStaleCleaning,
 } from "@/lib/tiktok-carousel";
 import { CleanNumbersButton } from "./CleanNumbers";
+import { PostPhotos } from "./PostPhotos";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
@@ -241,8 +242,10 @@ export async function TikTokTab({
     return (
       <li key={p.id} className="flex gap-3 py-3">
         {thumb ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" loading="lazy" className="h-20 w-15 shrink-0 rounded border border-line object-cover" />
+          <PostPhotos
+            urls={p.photoIds.map((id) => media.get(id)).filter((u): u is string => !!u)}
+            className="h-20 w-15 rounded border border-line object-cover"
+          />
         ) : (
           <div className="flex h-20 w-15 shrink-0 items-center justify-center rounded border border-line bg-cloud font-mono text-[10px] text-faint">
             {p.kind === "photo" ? "—" : "vídeo"}
@@ -313,25 +316,7 @@ export async function TikTokTab({
               </a>
             )}
           </div>
-          {p.kind === "photo" && p.photoIds.length > 0 && (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-[12px] text-mute underline">Ver fotos</summary>
-              <div className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-8">
-                {p.photoIds.map((id, i) =>
-                  media.get(id) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={id}
-                      src={media.get(id)}
-                      alt={i === 0 ? "Capa" : `Foto ${i}`}
-                      loading="lazy"
-                      className={cn("aspect-[3/4] w-full rounded border object-cover", i === 0 ? "border-ink" : "border-line")}
-                    />
-                  ) : null,
-                )}
-              </div>
-            </details>
-          )}
+
         </div>
       </li>
     );

@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { PhoneFiles, toJpeg } from "../tiktok/CarouselTools";
+import { PhoneFiles, randomName, toJpeg } from "../tiktok/CarouselTools";
 import { addTikTokReelAction, addUploadedReelAction, setCoverOffsetAction, type ReelResult } from "./actions";
 
 const input =
@@ -348,7 +348,7 @@ export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; cove
       parts.push(new File([await v.blob()], "reel.mp4", { type: "video/mp4" }));
       if (coverUrl) {
         const c = await fetch(coverUrl);
-        if (c.ok) parts.push(new File([await c.blob()], "capa.jpg", { type: "image/jpeg" }));
+        if (c.ok) parts.push(new File([await c.blob()], randomName("jpg"), { type: "image/jpeg" }));
       }
       if (matchMedia("(pointer: coarse)").matches) {
         setReady(parts); // phone: real download links (+ optional gallery)

@@ -338,9 +338,13 @@ Rules:
 - **Remove ranking numbers** ("10. Real Madrid Away" → "Real Madrid Away"):
   browser-only OCR in `src/lib/clean-numbers.ts` (tesseract.js, loaded on
   demand; worker/core/`eng` data from jsdelivr, ~3 MB once, then cached).
-  Finds a list number ("10.", "#3", "7)") followed by text on the same line,
-  inpaints it and shifts the creator's own pixels of the rest of the line — the
-  text is never re-typed; a bare "10" (shirt number) is left alone. Third
+  Finds a list number ("10.", "#3", "7)" — it must carry the "."/")"/"#", so
+  "Top 10 MUST" or a shirt "10" is never touched) leading a line of text and
+  erases only the number plus its drop shadow/outline (pixels darker than a
+  background estimate, owned by the nearest letter), filled from the photo
+  with other overlay text excluded as a source. The rest of the line keeps its
+  pixels and position (shifting it smeared the background — the owner saw
+  "borra preta"), so centred lines end up slightly right. Third
   import option "Tirar os números" (`tt.clean` / `ig.clean`, default on) runs
   it right after import, plus a per-post **Tirar números** button on pending
   carousel rows (`tiktok/CleanNumbers.tsx`, `cleanPost`). Each cleaned photo
@@ -388,8 +392,9 @@ Rules:
   publishes in the app, as before; a "Ligar a conta do TikTok" link shows when no
   account), nothing is sent to TikTok, "Publicar já" is hidden,
   the setup only needs covers (no account/clock), and each post has
-  **Descarregar pronto** (caption copied; computer → .zip with `01-capa.jpg`,
-  `02.jpg`… + `legenda.txt`; phone → `PhoneFiles`: real download links + "Descarregar
+  **Descarregar pronto** (caption copied; computer → .zip with the photos in
+  order, cover first, + `legenda.txt`; every downloaded image gets a random
+  name like `gerfoiu.jpg` (`randomName`, also the Saver and `AppKit`); phone → `PhoneFiles`: real download links + "Descarregar
   todos", never the share sheet unless "Guardar na galeria" is tapped — Meta Business
   Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
   per post, named by its slot time) → the owner uploads in TikTok Studio
@@ -408,7 +413,8 @@ Rules:
   `net="ig"` → `igRescheduleAction` / `rescheduleIgPost`; the picker is **Lisbon wall
   time** sent as "YYYY-MM-DDTHH:mm" → `lisbonWall()`, or "Próxima vaga livre"; works
   on SCHEDULED, EXPORTED, BOOKED and FAILED — status kept, FAILED → SCHEDULED),
-  Cancelar, Ver fotos; failed posts on top with Tentar de novo. Owner wants **little
+  Cancelar, tap the thumbnail → every photo full-screen (`PostPhotos`, also on
+  Instagram carousels); failed posts on top with Tentar de novo. Owner wants **little
   text on screen**: short labels, no explanatory paragraphs.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)
   emails the team once (`notifyTikTokFailure`, automation `tiktok-failed`).
@@ -477,7 +483,7 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   Facebook has an ad restriction, so no business portfolio/token yet) **every
   new post is `APP`**: the tab still builds it (slot, cover, shuffled 4:5
   photos, caption) and the owner downloads it — reels via `AppKit`, carousels
-  via the TikTok tab's `ReadyDownload` (`01-capa.jpg`…, caption copied) — and
+  via the TikTok tab's `ReadyDownload` (random file names, caption copied) — and
   schedules it in Metricool (or another Instagram-approved scheduler, or the
   Instagram app). The wizard then sits in a collapsed "Ligar à Meta (opcional)".
   Once connected, Definições → "Como publicar" picks `auto` (store publishes)
