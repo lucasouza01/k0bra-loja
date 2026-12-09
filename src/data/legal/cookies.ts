@@ -3,7 +3,7 @@ import type { LegalDoc, LegalDocByLocale } from "@/components/legal/LegalArticle
 /** K0bra cookie policy, per locale. ES/FR fall back to EN. */
 const en: LegalDoc = {
   title: "Cookie Policy",
-  updated: "Last updated: 25 November 2026",
+  updated: "Last updated: 9 December 2026",
   blocks: [
     {
       p: [
@@ -22,7 +22,7 @@ const en: LegalDoc = {
       ul: [
         "Essential — needed for the store to work: keeping you signed in, saving your cart and remembering your theme (light/dark). Without these, parts of the store don't work, so they don't depend on consent.",
         "Measurement (first-party analytics) — a first-party audience measurement, with a random per-browser identifier, to count visits and understand the journey across pages, without identifying you personally. We also estimate the country from the IP address.",
-        "Marketing and advertising — if we use advertising tools (for example Meta, Google or TikTok), these may set cookies or pixels to measure and personalise ads. They are only loaded with your consent.",
+        "Marketing and advertising — if we use advertising tools (for example Meta, Google or TikTok) or social-media analytics (Metricool), these may set cookies or pixels to measure visits and personalise ads. They are only loaded with your consent.",
       ],
     },
     {
@@ -47,7 +47,7 @@ const en: LegalDoc = {
 
 const pt: LegalDoc = {
   title: "Política de Cookies",
-  updated: "Última atualização: 25 de novembro de 2026",
+  updated: "Última atualização: 9 de dezembro de 2026",
   blocks: [
     {
       p: [
@@ -66,7 +66,7 @@ const pt: LegalDoc = {
       ul: [
         "Essenciais — necessários para a loja funcionar: manter a tua sessão de conta iniciada, guardar o conteúdo do cesto e lembrar a tua preferência de tema (claro/escuro). Sem estes, partes da loja não funcionam, por isso não dependem de consentimento.",
         "Medição (analítica própria) — uma medição de audiência first-party, com um identificador aleatório por navegador, para contar visitas e perceber o percurso pelas páginas, sem te identificar pessoalmente. Estimamos também o país a partir do endereço IP.",
-        "Marketing e anúncios — quando utilizarmos ferramentas de publicidade (por exemplo Meta, Google ou TikTok), estas poderão colocar cookies ou pixels para medir e personalizar anúncios. Só são carregadas com o teu consentimento.",
+        "Marketing e anúncios — quando utilizarmos ferramentas de publicidade (por exemplo Meta, Google ou TikTok) ou de análise de redes sociais (Metricool), estas poderão colocar cookies ou pixels para medir visitas e personalizar anúncios. Só são carregadas com o teu consentimento.",
       ],
     },
     {

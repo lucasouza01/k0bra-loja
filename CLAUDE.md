@@ -545,6 +545,13 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   not when the bag has a code; closing hides it 7 days. `minItems` is enforced
   by `promoConditionsMet` / `promoFreeShipping` (catalog.ts) in the bag, the
   checkout UI and server-side in `placeOrder`.
+- **Tracking pixels** (`src/lib/pixels.ts`, `Pixels` in the store layout):
+  Meta / Google / TikTok via `NEXT_PUBLIC_*` IDs, plus **Metricool** (image
+  pixel `tracker.metricool.com/c3po.jpg?hash=…`, one hit per page view incl.
+  client navigation; hash defaulted in code, `NEXT_PUBLIC_METRICOOL_HASH` to
+  change or "off"). **All load only after the cookie banner's "Accept"**
+  (`hasAnalyticsConsent`); never on admin pages. The cookie policy
+  (`src/data/legal/cookies.ts`) names them.
 - **Approximate local currency**: the store charges in **EUR only**. Outside
   the euro area an indicative "≈ R$ 279" is shown next to euro prices (cards,
   PDP, bag total, checkout total + a "charged in EUR" note). Country from the

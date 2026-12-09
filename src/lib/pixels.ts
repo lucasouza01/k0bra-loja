@@ -8,6 +8,10 @@ const META = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
 const GA = process.env.NEXT_PUBLIC_GA_ID?.trim(); // GA4: G-XXXXXXX
 const ADS = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim(); // Google Ads: AW-XXXXXXXXX
 const TIKTOK = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID?.trim();
+// Metricool web tracking (visits shown next to the social stats). The hash is
+// public (it sits in every page's HTML); an env var can replace or ("off") remove it.
+const METRICOOL_ENV = process.env.NEXT_PUBLIC_METRICOOL_HASH?.trim();
+const METRICOOL = METRICOOL_ENV === "off" ? "" : METRICOOL_ENV || "b7b9df025d3e641f9615ab8038a3193c";
 const CURRENCY = "EUR";
 
 type W = Window & {
@@ -19,7 +23,15 @@ type W = Window & {
 let loaded = false;
 
 export function pixelsConfigured(): boolean {
-  return Boolean(META || GA || ADS || TIKTOK);
+  return Boolean(META || GA || ADS || TIKTOK || METRICOOL);
+}
+
+/** Metricool's tracking pixel: one image request per page view (it reads the page from the referrer). */
+function metricoolHit() {
+  if (!METRICOOL) return;
+  const img = new Image();
+  img.referrerPolicy = "no-referrer-when-downgrade"; // send the full page URL, not just the domain
+  img.src = `https://tracker.metricool.com/c3po.jpg?hash=${encodeURIComponent(METRICOOL)}&_=${Date.now()}`;
 }
 
 function injectInline(js: string) {
@@ -40,6 +52,8 @@ export function loadPixels(): void {
   if (loaded || typeof window === "undefined") return;
   if (!hasAnalyticsConsent() || !pixelsConfigured()) return;
   loaded = true;
+
+  metricoolHit();
 
   if (META) {
     injectInline(
@@ -68,6 +82,7 @@ export function pixelPageView(): void {
   if (META && w.fbq) w.fbq("track", "PageView");
   if (TIKTOK && w.ttq) w.ttq.page();
   if ((GA || ADS) && w.gtag) w.gtag("event", "page_view");
+  metricoolHit();
 }
 
 export function pixelAddToCart(value?: number): void {
