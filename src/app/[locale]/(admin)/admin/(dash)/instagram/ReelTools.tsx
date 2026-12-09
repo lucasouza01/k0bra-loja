@@ -94,7 +94,7 @@ function videoSize(file: File): Promise<{ width: number; height: number } | null
 
 function resultText(r: Extract<ReelResult, { ok: true }>): string {
   const when = lisbon(r.scheduledAt);
-  let t = r.mode === "app" ? `✓ Pronto — agenda-o no Metricool ou na app do Instagram para ${when}` : `✓ Agendado para ${when}`;
+  let t = r.mode === "app" ? `✓ Pronto — publica-o na app do Instagram às ${when}` : `✓ Agendado para ${when}`;
   if (r.vertical === false) t += " · ⚠️ não é vertical (9:16): vai aparecer com barras ou cortado";
   if (r.duplicateOf) t += ` · ⚠️ este vídeo já tinha sido usado (${lisbon(r.duplicateOf)})`;
   if (r.otherAuthor) t += ` · vídeo de @${r.otherAuthor} — confirma que tens autorização e dá crédito na legenda`;
@@ -363,7 +363,7 @@ export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; cove
         }
       }
       setState(
-        "✓ Legenda copiada. No Metricool: Criar publicação → Instagram → Reel → vídeo + capa → cola a legenda → data → Agendar. (Na app do Instagram: + → Reel → música → cola → Opções avançadas → Agendar.)",
+        "✓ Legenda copiada. Na app do Instagram: + → Reel → vídeo → música → capa → cola a legenda → Partilhar (ou Opções avançadas → Agendar).",
       );
     } catch {
       window.open(videoUrl, "_blank", "noopener");

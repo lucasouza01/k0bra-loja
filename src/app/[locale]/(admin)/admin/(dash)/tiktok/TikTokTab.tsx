@@ -32,7 +32,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  EXPORTED: { label: "Descarregado (para o Metricool)", cls: "bg-cloud text-mute" },
+  EXPORTED: { label: "Descarregado", cls: "bg-cloud text-mute" },
   INBOX: { label: "Na tua caixa do TikTok — falta publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
@@ -342,9 +342,9 @@ export async function TikTokTab({
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
           {manualMode && (
             <p className="mt-4 rounded-md bg-cloud px-4 py-3 text-[13px] leading-relaxed text-mute">
-              Modo <strong className="text-ink">Metricool</strong>: a loja só prepara os carrosséis (não envia nada para o TikTok). Em
+              Modo <strong className="text-ink">Só preparar</strong>: a loja só prepara os carrosséis (não envia nada para o TikTok). Em
               &ldquo;Próximos posts&rdquo; carrega em <strong className="text-ink">Descarregar pronto</strong> (ou{" "}
-              <strong className="text-ink">Descarregar todos</strong>) e agenda-os no Metricool à hora indicada.
+              <strong className="text-ink">Descarregar todos</strong>) e publica-os noutra app à hora indicada.
             </p>
           )}
           {inboxMode && account && !manualMode && (
@@ -446,7 +446,7 @@ export async function TikTokTab({
                 <label className="flex items-start gap-2.5 text-[13px] text-ink">
                   <input type="radio" name="mode" value="manual" defaultChecked={manualMode} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
                   <span>
-                    Metricool (ou outra app) <span className="text-faint">— a loja só prepara; descarregas e agendas lá, publica sozinho</span>
+                    Só preparar <span className="text-faint">— a loja não envia nada; descarregas e publicas tu noutra app</span>
                   </span>
                 </label>
               </fieldset>

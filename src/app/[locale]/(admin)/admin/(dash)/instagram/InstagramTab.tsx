@@ -133,7 +133,7 @@ export async function InstagramTab({
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
   const expiresSoon = account && account.expiresAt.getTime() - now < 3 * 86400_000;
   // Connected = the store can publish by itself. Without it (or by choice) every post
-  // is prepared for Metricool / the Instagram app ("APP").
+  // is prepared for the Instagram app ("APP").
   const ready = configured && !!account;
   const canAuto = ready && settings.via !== "app";
   const carouselReady = coverCount > 0;
@@ -182,7 +182,7 @@ export async function InstagramTab({
           </p>
           {p.status === "APP" && (
             <p className="mt-1 text-[12px] text-ink">
-              Agenda-o no Metricool (ou na app do Instagram) para {lisbon(p.scheduledAt)}. Descarrega antes de{" "}
+              Publica-o na app do Instagram às {lisbon(p.scheduledAt)}. Descarrega antes de{" "}
               {lisbon(new Date(p.scheduledAt.getTime() + 2 * 86400_000))} — depois os ficheiros são apagados.
             </p>
           )}
@@ -309,7 +309,7 @@ export async function InstagramTab({
         <>
           <section className="rounded-2xl border border-line bg-card p-5 admin-shadow">
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Como funciona agora</p>
-            <h2 className="mt-2 text-[18px] font-semibold text-ink">Tu preparas aqui, o Metricool publica</h2>
+            <h2 className="mt-2 text-[18px] font-semibold text-ink">Tu preparas aqui e publicas na app do Instagram</h2>
             <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5 text-[14px] leading-relaxed text-mute marker:text-faint">
               <li>
                 Junta vídeos ou carrosséis em <strong className="text-ink">Novo post</strong>. Cada um fica com o seu horário, capa, fotos
@@ -319,8 +319,8 @@ export async function InstagramTab({
                 Em cada post carrega em <strong className="text-ink">Descarregar</strong> — a legenda fica copiada.
               </li>
               <li>
-                No <strong className="text-ink">Metricool</strong> (ou noutra app de agendamento, ou na própria app do Instagram): cria a
-                publicação, põe os ficheiros pela ordem (01 = capa), cola a legenda e agenda para a hora indicada. Ele publica sozinho.
+                Na <strong className="text-ink">app do Instagram</strong>: + → Reel ou Publicação, põe os ficheiros pela ordem (01 = capa),
+                cola a legenda e publica (ou agenda em Opções avançadas) à hora indicada.
               </li>
             </ol>
             <p className="mt-3 text-[12px] text-faint">
@@ -354,7 +354,7 @@ export async function InstagramTab({
           />
           <p className="text-[12px] text-faint">
             Reels: {hours(settings.reelHours)} · próximo horário livre {lisbon(reelSlot)} (hora de Lisboa).
-            {!canAuto && " Ficam prontos para agendares no Metricool / app do Instagram."}
+            {!canAuto && " Ficam prontos para publicares na app do Instagram."}
           </p>
         </div>
       </Panel>
@@ -390,14 +390,14 @@ export async function InstagramTab({
               <label className="flex items-start gap-2">
                 <input type="radio" name="via" value="app" defaultChecked={!canAuto} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
                 <span>
-                  <span className="text-ink">Metricool ou app do Instagram</span> — a loja prepara (capa, fotos, legenda, hora) e tu
-                  descarregas e agendas lá.
+                  <span className="text-ink">Eu publico na app do Instagram</span> — a loja prepara (capa, fotos, legenda, hora) e tu
+                  descarregas e publicas lá.
                 </span>
               </label>
             </fieldset>
           ) : (
             <p className="text-[13px] text-mute">
-              Como publicar: <span className="text-ink">Metricool ou app do Instagram</span> (a loja ainda não está ligada à Meta).
+              Como publicar: <span className="text-ink">tu, na app do Instagram</span> (a loja ainda não está ligada à Meta).
             </p>
           )}
           <label className="flex flex-col gap-1.5 text-[13px] text-mute">

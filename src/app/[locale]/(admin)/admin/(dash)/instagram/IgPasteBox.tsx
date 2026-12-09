@@ -129,7 +129,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
             <p>
               ✓{" "}
               <strong>
-                {res.mode === "app" ? `Pronto — agenda-o no Metricool/Instagram para ${lisbon(res.scheduledAt)}` : `Agendado para ${lisbon(res.scheduledAt)}`}
+                {res.mode === "app" ? `Pronto — publica-o na app do Instagram às ${lisbon(res.scheduledAt)}` : `Agendado para ${lisbon(res.scheduledAt)}`}
               </strong>{" "}
               · {res.photos} fotos (capa + {res.photos - 1})
               {res.left > 0 && <> · {res.left} ficaram de fora (o Instagram aceita no máximo 10)</>}

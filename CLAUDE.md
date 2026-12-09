@@ -272,10 +272,14 @@ their query (OAuth callbacks still land on them). Server actions revalidate
   cancelled; published items at `postedAt`), each linking to its section.
   "Onde estamos" = numbers the owner types (followers, goal, posts, views,
   likes, goal date) stored as JSON in the `social.stats` Setting
-  (`src/lib/social.ts`, edit with `?edit=1` → `saveSocialStatsAction`); plus two
-  limit meters: IG reels in APP mode this month vs Metricool's free **20/month**,
-  and TikTok drafts sent today vs **5/day**. Nothing is fetched from the
-  networks for these numbers.
+  (`src/lib/social.ts`, edit with `?edit=1` → `saveSocialStatsAction`); plus
+  Instagram posts waiting to be published in the app (APP, this week) and TikTok
+  drafts sent today vs **5/day**. Nothing is fetched from the networks for these
+  numbers.
+- **Metricool is paused** (owner, Dec 2026): the admin copy no longer mentions
+  it — APP-mode Instagram posts are published by the owner in the Instagram app,
+  and the TikTok `manual` mode is labelled "Só preparar". The consent-gated
+  Metricool page-view pixel is still in `pixels.ts`.
 
 ### TikTok section
 

@@ -12,7 +12,7 @@ import { saveSocialStatsAction } from "./actions";
  * The calendar of Admin → Redes sociais: the REAL queues of both networks
  * (TikTok posts + Instagram posts) laid out by Lisbon day, a week at a time,
  * plus "Onde estamos" (numbers typed by the owner) and the two daily/monthly
- * limits that matter: Metricool's free 20 posts a month and TikTok's 5 drafts a day.
+ * what's waiting: Instagram posts to publish in the app this week and TikTok's 5 drafts a day.
  */
 
 const TZ = "Europe/Lisbon";
@@ -147,9 +147,8 @@ export async function SocialCalendar({ week, edit }: { week?: string; edit: bool
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const from = new Date(keyToUtc(start).getTime() - 36 * 3_600_000);
   const to = new Date(keyToUtc(days[6]).getTime() + 36 * 3_600_000);
-  const monthKey = today.slice(0, 7);
 
-  const [stats, tt, ig, monthReels, draftsToday] = await Promise.all([
+  const [stats, tt, ig, draftsToday] = await Promise.all([
     getSocialStats(),
     prisma.tikTokPost.findMany({
       where: { status: { not: "CANCELLED" }, OR: [{ scheduledAt: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }] },
@@ -160,10 +159,6 @@ export async function SocialCalendar({ week, edit }: { week?: string; edit: bool
       where: { status: { not: "CANCELLED" }, OR: [{ scheduledAt: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }] },
       select: { id: true, kind: true, status: true, scheduledAt: true, postedAt: true, photoIds: true, coverMediaId: true },
       take: 400,
-    }),
-    prisma.instagramPost.findMany({
-      where: { kind: "reel", status: "APP", scheduledAt: { gte: new Date(now.getTime() - 40 * 86400_000), lte: new Date(now.getTime() + 40 * 86400_000) } },
-      select: { scheduledAt: true },
     }),
     prisma.tikTokPost.findMany({
       where: { status: { in: ["INBOX", "PUBLISHED"] }, postedAt: { gte: new Date(now.getTime() - 36 * 3_600_000) } },
@@ -194,7 +189,8 @@ export async function SocialCalendar({ week, edit }: { week?: string; edit: bool
 
   const weekItems = days.flatMap((d) => byDay.get(d) ?? []);
   const published = weekItems.filter((i) => i.status === "PUBLISHED").length;
-  const metricool = monthReels.filter((r) => dayKey(r.scheduledAt).slice(0, 7) === monthKey).length;
+  const igApp = weekItems.filter((i) => i.net === "ig" && i.status === "APP");
+  const igAppLeft = igApp.filter((i) => i.at.getTime() >= now.getTime() - 3_600_000).length;
   const drafts = draftsToday.filter((r) => r.postedAt && dayKey(r.postedAt) === today).length;
   const goalNote = stats.goalDate ? ` · objetivo até ${shortDate(stats.goalDate)}` : "";
 
@@ -213,12 +209,13 @@ export async function SocialCalendar({ week, edit }: { week?: string; edit: bool
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <NetStat net="ig" f={stats.igFollowers} goal={stats.igGoal} posts={stats.igPosts} views={stats.igViews} viewsLabel="visualizações" />
           <NetStat net="tt" f={stats.ttFollowers} goal={stats.ttGoal} posts={stats.ttPosts} views={stats.ttViews} viewsLabel="visualizações (7 dias)" likes={stats.ttLikes} />
-          <Limit
-            title="Reels para o Metricool este mês"
-            used={metricool}
-            max={20}
-            note={metricool > 20 ? `${metricool - 20} a mais: agenda esses na app do Instagram` : `${20 - metricool} vagas no plano grátis`}
-          />
+          <div className="rounded-xl border border-line bg-card p-4">
+            <p className="text-[13px] text-mute">Instagram para publicar na app</p>
+            <p className="mt-1 font-mono text-[28px] font-semibold leading-tight text-ink">{igAppLeft}</p>
+            <p className="mt-2 text-[12px] text-faint">
+              {igApp.length ? `${igApp.length} esta semana · descarrega na secção Instagram` : "Nada esta semana"}
+            </p>
+          </div>
           <Limit title="Rascunhos TikTok enviados hoje" used={drafts} max={5} note={`Esta semana: ${published} publicados de ${weekItems.length}${goalNote}`} />
         </div>
         {edit ? <StatsForm s={stats} /> : null}

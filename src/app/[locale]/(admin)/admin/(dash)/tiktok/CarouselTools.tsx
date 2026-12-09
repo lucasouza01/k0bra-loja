@@ -457,7 +457,7 @@ export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: b
     setNote(null);
     try {
       try {
-        await navigator.clipboard.writeText(post.caption); // ready to paste in Metricool
+        await navigator.clipboard.writeText(post.caption); // ready to paste in the app
       } catch {
         /* the zip has legenda.txt */
       }
