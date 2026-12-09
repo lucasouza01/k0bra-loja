@@ -19,6 +19,7 @@ import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
 import { DeletePost } from "../tiktok/DeletePost";
+import { PostCaption } from "../tiktok/PostCaption";
 import { PostPhotos } from "../tiktok/PostPhotos";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
@@ -184,6 +185,7 @@ export async function InstagramTab({
             <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
             {!reel && `${p.photoIds.length || "—"} fotos`}
           </p>
+          <PostCaption caption={p.caption ?? ""} />
           {p.error && p.status !== "PUBLISHED" && <p className="mt-1 text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             {(p.status === "SCHEDULED" || p.status === "FAILED") && (

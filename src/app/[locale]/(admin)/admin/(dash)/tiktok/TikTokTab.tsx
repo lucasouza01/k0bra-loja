@@ -22,6 +22,7 @@ import {
   releaseStaleCleaning,
 } from "@/lib/tiktok-carousel";
 import { DeletePost } from "./DeletePost";
+import { PostCaption } from "./PostCaption";
 import { PostPhotos } from "./PostPhotos";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
@@ -259,6 +260,7 @@ export async function TikTokTab({
             {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"}
             {!manualMode && ` · ${PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}`}
           </p>
+          <PostCaption caption={p.caption ?? ""} />
           {p.error && p.status !== "PUBLISHED" && (
             <p className="mt-1 break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>
           )}

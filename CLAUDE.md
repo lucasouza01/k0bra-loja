@@ -403,7 +403,8 @@ Rules:
   on SCHEDULED, EXPORTED, BOOKED and FAILED — status kept, FAILED → SCHEDULED),
   **Apagar** (`DeletePost`, one confirm; on every post except while uploading —
   deletes the post + its slides, covers stay), tap the thumbnail → every photo full-screen (`PostPhotos`, also on
-  Instagram carousels); failed posts on top with Tentar de novo. Owner wants **little
+  Instagram carousels); each post shows its caption (`PostCaption`: one line,
+  tap → whole text + Copiar; also on Instagram); failed posts on top with Tentar de novo. Owner wants **little
   text on screen**: short labels, no explanatory paragraphs.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)
   emails the team once (`notifyTikTokFailure`, automation `tiktok-failed`).
