@@ -311,11 +311,15 @@ export type IgSettings = {
   via: IgMode;
 };
 
-export function parseHours(v: string | undefined, fallback: number[]): number[] {
+/** The daily plan (owner): 2 reels + 1 carousel a day. */
+export const IG_REELS_PER_DAY = 2;
+export const IG_CAROUSELS_PER_DAY = 1;
+
+export function parseHours(v: string | undefined, fallback: number[], max = 12): number[] {
   const hs = [...new Set((v ?? "").split(/[^0-9]+/).filter(Boolean).map(Number))]
     .filter((h) => Number.isInteger(h) && h >= 0 && h <= 23)
     .sort((a, b) => a - b);
-  return hs.length ? hs.slice(0, 12) : fallback;
+  return hs.length ? hs.slice(0, max) : fallback;
 }
 
 const cleanHandle = (v: string | undefined) => (v ?? "").trim().replace(/^@+/, "").toLowerCase().slice(0, 40);
@@ -325,8 +329,8 @@ export async function getIgSettings(): Promise<IgSettings> {
   return {
     caption: s["ig.caption"] ?? DEFAULT_IG_CAPTION,
     reelCaption: s["ig.reelCaption"] ?? DEFAULT_IG_REEL_CAPTION,
-    carouselHours: parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS),
-    reelHours: parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS),
+    carouselHours: parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY),
+    reelHours: parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS, IG_REELS_PER_DAY),
     tiktokHandle: cleanHandle(s["ig.tiktokHandle"]),
     via: s["ig.via"] === "app" ? "app" : "auto",
   };
@@ -358,8 +362,8 @@ export async function saveIgSettings(v: {
     ...(v.via !== undefined ? { "ig.via": v.via === "app" ? "app" : "auto" } : {}),
     "ig.caption": v.caption.slice(0, 2200),
     "ig.reelCaption": v.reelCaption.slice(0, 2200),
-    "ig.carouselHours": parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS).join(","),
-    "ig.reelHours": parseHours(v.reelHours, DEFAULT_REEL_HOURS).join(","),
+    "ig.carouselHours": parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY).join(","),
+    "ig.reelHours": parseHours(v.reelHours, DEFAULT_REEL_HOURS, IG_REELS_PER_DAY).join(","),
     "ig.tiktokHandle": cleanHandle(v.tiktokHandle),
   });
 }

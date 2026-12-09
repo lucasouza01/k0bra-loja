@@ -410,11 +410,11 @@ export async function InstagramTab({
           </label>
           <div className="flex flex-wrap gap-4">
             <label className="flex flex-col gap-1.5 text-[13px] text-mute">
-              Horas dos Reels (Lisboa)
+              Horas dos 2 Reels do dia (Lisboa)
               <input name="reelHours" defaultValue={settings.reelHours.join(", ")} className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] text-mute">
-              Horas dos carrosséis (Lisboa)
+              Hora do carrossel do dia (Lisboa)
               <input name="carouselHours" defaultValue={settings.carouselHours.join(", ")} className="h-10 max-w-xs rounded-md border border-line bg-paper px-3 text-[14px] text-ink focus:border-[var(--accent)] focus:outline-none" />
             </label>
           </div>

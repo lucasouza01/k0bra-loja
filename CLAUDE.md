@@ -272,8 +272,11 @@ their query (OAuth callbacks still land on them). Server actions revalidate
   Instagram = the earlier of `nextIgSlot("reel")` / `nextIgSlot("carousel")`,
   with the other as "Depois"; TikTok = carrossel at `nextSlot()` (5 a day), plus
   drafts sent today vs **5/day**), a Mon–Sun week strip (`?day=YYYY-MM-DD`, dot =
-  posts that day), a sentence for the picked day ("Hoje tens 1 reel e 1
-  carrossel.") and its rows: real posts (`TikTokPost` / `InstagramPost`, not
+  posts that day), the **daily plan** in the header (Instagram **2 reels + 1
+  carrossel**, `IG_REELS_PER_DAY` / `IG_CAROUSELS_PER_DAY` cap `ig.reelHours` /
+  `ig.carouselHours`; TikTok **5 carrosséis**), a sentence for the picked day
+  against the plan ("Hoje faltam 1 reel e 1 carrossel." — only what still has a
+  free slot; "está completo ✓"; past days "2 de 2 reels, 0 de 1 carrossel") and its rows: real posts (`TikTokPost` / `InstagramPost`, not
   cancelled; published at `postedAt`) + **free slots** (IG fixed hours still
   open; TikTok's daily hours, capped at the day's room left). Account numbers are owner-typed chips
   (`social.stats` Setting, `src/lib/social.ts`, `?edit=1` →
@@ -410,7 +413,7 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   `bitrateInfo`, never the watermarked `downloadAddr`; if there's none, it
   refuses — nothing is erased or blurred) → Blob, + TikTok's cover. Non-9:16
   videos are accepted with a warning. Caption `ig.reelCaption`; slots
-  `ig.reelHours` (default `13,20` Lisbon). Published as `REELS` with
+  `ig.reelHours` (default `13,20` Lisbon, max 2 a day). Published as `REELS` with
   `share_to_feed=true`; cover = uploaded image (`coverMediaId`, TikTokMedia
   kind `igcover`, `cover_url`) or a frame (`thumbOffsetMs` → `thumb_offset`),
   default TikTok's cover / first frame; changed in the queue ("Mudar capa":
@@ -432,8 +435,8 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
 - **Carousels**: "Novo post → Carrossel": TikTok carousel link → a cover from
   the **shared TikTok cover pool** (own rotation via `InstagramPost.coverId`) +
   up to **9 shuffled photos** (max 10 items), cropped to **4:5 1080×1350**
-  (TikTokMedia kind `ig`), caption `ig.caption`, slots `ig.carouselHours`
-  (default `17`).
+  (TikTokMedia kind `ig`), caption `ig.caption`, slot `ig.carouselHours`
+  (default `17`, max 1 a day).
 - **Login — unified login (what Meta offers new apps)**: the owner links a
   business portfolio, creates a configuration (system-user token, never
   expires, the store's Instagram account as asset, `instagram_basic` +

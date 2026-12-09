@@ -118,28 +118,60 @@ function Chip({ children }: { children: ReactNode }) {
   return <span className="rounded-lg bg-cloud px-2.5 py-1 text-[12px] text-mute">{children}</span>;
 }
 
-/** Big sentence for the picked day: "Hoje 1 reel e 1 carrossel". */
-function DaySentence({ label, ahead, posts }: { label: string; ahead: boolean; posts: Post[] }) {
-  const counts = (["reel", "carousel", "video"] as Kind[])
-    .map((k) => [k, posts.filter((p) => p.kind === k).length] as const)
+type Plan = Partial<Record<Kind, number>>;
+const kindCount = (k: Kind, c: number) => `${c} ${c === 1 ? KIND_LABEL[k][0].toLowerCase() : KIND_LABEL[k][1]}`;
+const planText = (plan: Plan) =>
+  (Object.entries(plan) as [Kind, number][]).map(([k, c]) => kindCount(k, c)).join(" + ");
+
+/**
+ * Big sentence for the picked day against the daily plan: "Hoje faltam 1 reel e
+ * 1 carrossel." (only what still has a free slot that day), "Hoje está completo ✓",
+ * or progress for past days ("Ontem: 2 de 2 reels, 0 de 1 carrossel.").
+ */
+function DaySentence({ label, ahead, posts, plan, free }: { label: string; ahead: boolean; posts: Post[]; plan: Plan; free: Free[] }) {
+  const kinds = Object.keys(plan) as Kind[];
+  const done = (k: Kind) => posts.filter((p) => p.kind === k).length;
+  const missing = kinds
+    .map((k) => [k, Math.min(Math.max(0, plan[k]! - done(k)), free.filter((f) => f.kind === k).length)] as const)
     .filter(([, c]) => c > 0);
+  const complete = kinds.every((k) => done(k) >= plan[k]!);
+  const strong = (t: string) => <span className="text-ink">{t}</span>;
+
+  let body: ReactNode;
+  if (ahead && missing.length) {
+    const total = missing.reduce((n, [, c]) => n + c, 0);
+    body = (
+      <>
+        {total === 1 ? " falta " : " faltam "}
+        {missing.map(([k, c], i) => (
+          <span key={k}>
+            {i > 0 && (i === missing.length - 1 ? " e " : ", ")}
+            {strong(kindCount(k, c))}
+          </span>
+        ))}
+        .
+      </>
+    );
+  } else if (complete) {
+    body = <> está {strong("completo ✓")}</>;
+  } else {
+    body = (
+      <>
+        :{" "}
+        {kinds.map((k, i) => (
+          <span key={k}>
+            {i > 0 && ", "}
+            {strong(`${done(k)} de ${kindCount(k, plan[k]!)}`)}
+          </span>
+        ))}
+        .
+      </>
+    );
+  }
   return (
     <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] text-mute">
       {label}
-      {ahead ? " tens " : ": "}
-      {counts.length === 0 ? (
-        <span>{ahead ? "nada agendado." : "sem posts."}</span>
-      ) : (
-        counts.map(([k, c], i) => (
-          <span key={k}>
-            {i > 0 && (i === counts.length - 1 ? " e " : ", ")}
-            <span className="text-ink">
-              {c} {c === 1 ? KIND_LABEL[k][0].toLowerCase() : KIND_LABEL[k][1]}
-            </span>
-          </span>
-        ))
-      )}
-      {counts.length > 0 && "."}
+      {body}
     </p>
   );
 }
@@ -151,6 +183,7 @@ function NetCalendar(p: {
   today: string;
   posts: Post[];
   free: Free[];
+  plan: Plan;
   next: Free;
   after?: Free;
   note: string;
@@ -171,7 +204,10 @@ function NetCalendar(p: {
       <div className="relative flex flex-col gap-5">
         <header className="flex flex-wrap items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: NET[net].color }} />
-          <h2 className="mr-auto text-[17px] font-semibold text-ink">{NET[net].name}</h2>
+          <h2 className="mr-auto text-[17px] font-semibold text-ink">
+            {NET[net].name}
+            <span className="ml-2 text-[13px] font-normal text-mute">{planText(p.plan)} por dia</span>
+          </h2>
           {p.chips}
         </header>
 
@@ -216,7 +252,13 @@ function NetCalendar(p: {
           })}
         </nav>
 
-        <DaySentence label={dayName(sel, today)} ahead={daysBetween(today, sel) >= 0} posts={dayPosts} />
+        <DaySentence
+          label={dayName(sel, today)}
+          ahead={daysBetween(today, sel) >= 0}
+          posts={dayPosts}
+          plan={p.plan}
+          free={p.free.filter((f) => dayKey(f.at) === sel)}
+        />
 
         <ul className="flex flex-col gap-1.5">
           {rows.length === 0 && <li className="text-[13px] text-faint">Nada neste dia.</li>}
@@ -401,6 +443,7 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
           today={today}
           posts={igPosts}
           free={igFree}
+          plan={{ reel: igSet.reelHours.length, carousel: igSet.carouselHours.length }}
           next={igNext[0]}
           after={igNext[1]}
           note="Publica na app do Instagram à hora indicada."
@@ -419,11 +462,12 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
           today={today}
           posts={ttPosts}
           free={ttFree}
+          plan={{ carousel: ttSet.hours.length }}
           next={ttNext}
           note={
             studio
-              ? `${ttSet.hours.length} carrosséis por dia. Prepara aqui, descarrega e agenda no TikTok Studio.`
-              : `${ttSet.hours.length} carrosséis por dia. Rascunhos enviados hoje: ${drafts} de 5.`
+              ? "Prepara aqui, descarrega e agenda no TikTok Studio."
+              : `Rascunhos enviados hoje: ${drafts} de 5.`
           }
           chips={
             <>
