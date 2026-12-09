@@ -410,13 +410,13 @@ function lisbonAt(y: number, m: number, d: number, hour: number): Date {
 }
 
 /** First daily slot of this kind ≥ 5 min from now that no live post holds (gaps get filled first). */
-export async function nextIgSlot(kind: IgKind, now = Date.now(), hours?: number[]): Promise<Date> {
+export async function nextIgSlot(kind: IgKind, now = Date.now(), hours?: number[], skipId?: string): Promise<Date> {
   const st = hours ? null : await getIgSettings();
   const hs = hours ?? (kind === "reel" ? st!.reelHours : st!.carouselHours);
   const taken = new Set(
     (
       await prisma.instagramPost.findMany({
-        where: { kind, status: { in: LIVE }, scheduledAt: { gte: new Date(now) } },
+        where: { kind, status: { in: LIVE }, scheduledAt: { gte: new Date(now) }, ...(skipId ? { NOT: { id: skipId } } : {}) },
         select: { scheduledAt: true },
       })
     ).map((p) => p.scheduledAt.getTime()),
@@ -701,6 +701,18 @@ export async function setReelMode(id: string, mode: IgMode) {
     where: { id, status: { in: mode === "app" ? ["SCHEDULED", "FAILED"] : ["APP"] } },
     data: { mode, status: mode === "app" ? "APP" : "SCHEDULED", attempts: 0, error: null },
   });
+}
+
+/** New time for a post (null = next free slot of its kind). FAILED goes back to SCHEDULED; others keep their status. */
+export async function rescheduleIgPost(id: string, when: Date | null): Promise<boolean> {
+  const p = await prisma.instagramPost.findUnique({ where: { id } });
+  if (!p || !["SCHEDULED", "FAILED", "APP", "BOOKED"].includes(p.status)) return false;
+  const at = when ?? (await nextIgSlot(p.kind as IgKind, Date.now(), undefined, p.id));
+  await prisma.instagramPost.update({
+    where: { id },
+    data: { scheduledAt: at, attempts: 0, ...(p.status === "FAILED" ? { status: "SCHEDULED", error: null } : {}) },
+  });
+  return true;
 }
 
 /** The owner scheduled an APP post themselves (Business Suite / Instagram app) → BOOKED; `false` undoes it. */

@@ -224,8 +224,7 @@ function VideoAdder({ ready, canAuto, access }: { ready: boolean; canAuto: boole
         </form>
       </div>
       <p className="text-[12px] text-faint">
-        Podes escolher vários vídeos de uma vez — ficam nos próximos horários de Reels, pela ordem em que os escolheste. MP4 ou MOV, até 300
-        MB, 3 s a 15 min.
+        Vários de uma vez · MP4/MOV até 300 MB
       </p>
       {lines.length > 0 && (
         <ul className="flex flex-col gap-1.5" aria-live="polite">
@@ -365,7 +364,7 @@ export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; cove
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
       }
-      setState("✓ Descarregado e legenda copiada. Agenda-o no Instagram (ou no Business Suite) à hora do slot.");
+      setState("✓ Legenda copiada.");
     } catch {
       window.open(videoUrl, "_blank", "noopener");
       setState("Abri o vídeo noutro separador (guarda-o daí). A legenda foi copiada.");

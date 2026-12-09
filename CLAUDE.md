@@ -384,8 +384,12 @@ Rules:
   freed 2 days after the slot like APP. The
   tab and calendar read `tt.mode` fresh from the DB (not the 5-min settings
   cache).
-- Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free
-  slot"), Cancelar, Ver fotos; failed posts on top with Tentar de novo.
+- Queue actions: Publicar já, **Mudar hora** (`ChangeTime`, shared with Instagram via
+  `net="ig"` → `igRescheduleAction` / `rescheduleIgPost`; the picker is **Lisbon wall
+  time** sent as "YYYY-MM-DDTHH:mm" → `lisbonWall()`, or "Próxima vaga livre"; works
+  on SCHEDULED, EXPORTED, BOOKED and FAILED — status kept, FAILED → SCHEDULED),
+  Cancelar, Ver fotos; failed posts on top with Tentar de novo. Owner wants **little
+  text on screen**: short labels, no explanatory paragraphs.
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)
   emails the team once (`notifyTikTokFailure`, automation `tiktok-failed`).
 - **Clock**: `/api/cron/tiktok?key=<CRON_SECRET>` stamps `job.tiktok.cronSeenAt`;

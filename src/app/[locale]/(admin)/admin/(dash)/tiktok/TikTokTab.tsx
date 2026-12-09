@@ -241,7 +241,8 @@ export async function TikTokTab({
             {late && <span className="text-[12px] text-[color:var(--warning-fg)]">atrasado — liga o relógio</span>}
           </div>
           <p className="mt-0.5 text-[12px] text-faint">
-            {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"} · {PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}
+            {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"}
+            {!manualMode && ` · ${PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}`}
           </p>
           {p.error && p.status !== "PUBLISHED" && (
             <p className="mt-1 break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>
@@ -254,7 +255,7 @@ export async function TikTokTab({
                 </button>
               </form>
             )}
-            {p.status === "SCHEDULED" && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
+            {["SCHEDULED", "EXPORTED", "BOOKED", "FAILED"].includes(p.status) && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
             {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
               <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
             )}
@@ -366,25 +367,18 @@ export async function TikTokTab({
 
         {/* 2 — The main action */}
         <Panel title="Novo carrossel">
-          <p className="mb-4 text-[13px] leading-relaxed text-mute">
-            No TikTok abre o carrossel → <span className="text-ink">Partilhar → Copiar link</span> → carrega em{" "}
-            <span className="text-ink">Colar link</span>. Uma das tuas capas fica
-            primeiro, depois as fotos (escolhes abaixo se baralha e se tira a 1.ª), com a legenda de sempre. Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>.
+          <p className="mb-3 text-[13px] text-mute">
+            Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
           </p>
           <PasteBox ready={ready} prefs={await getImportPrefs("tt")} studio={manualMode} canDraft={linked} />
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
           {manualMode && (
-            <p className="mt-4 rounded-md bg-cloud px-4 py-3 text-[13px] leading-relaxed text-mute">
-              <strong className="text-ink">Modo TikTok Studio</strong> — a loja prepara, tu agendas:
-              <br />1. Em &ldquo;Próximos posts&rdquo; carrega em <strong className="text-ink">Descarregar pronto</strong> (ou{" "}
-              <strong className="text-ink">Descarregar todos</strong>). A legenda fica copiada.
-              <br />2. No computador abre{" "}
-              <a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noreferrer" className="text-ink underline">
-                TikTok Studio → Carregar
+            <p className="mt-3 text-[12px] text-faint">
+              Descarregar →{" "}
+              <a href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noreferrer" className="underline">
+                TikTok Studio
               </a>{" "}
-              e escolhe as fotos pela ordem (01 = capa).
-              <br />3. Cola a legenda → <strong className="text-ink">Agendar</strong> → a hora que aparece no post.
-              <br />4. Volta aqui e carrega em <strong className="text-ink">✓ Marcar como agendado</strong>.
+              → Agendar → ✓ Marcar como agendado
             </p>
           )}
           {inboxMode && account && !manualMode && (
@@ -397,7 +391,6 @@ export async function TikTokTab({
               </p>
             </div>
           )}
-          <p className="mt-4 text-[11px] text-faint">Só repostes fotos tuas ou com autorização de quem as criou.</p>
         </Panel>
 
         {/* 3 — Queue */}
@@ -433,7 +426,6 @@ export async function TikTokTab({
           {downloadable.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
               <DownloadAll posts={downloadable} markDone={manualMode} />
-              <span>Um .zip com uma pasta por post (hora no nome), fotos pela ordem certa e a legenda — melhor no computador.</span>
             </div>
           )}
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { getSettings, setSettings } from "@/lib/settings";
-import { asImportOptions, saveImportPrefs, type ImportOptions } from "@/lib/tiktok-carousel";
+import { asImportOptions, lisbonWall, saveImportPrefs, type ImportOptions } from "@/lib/tiktok-carousel";
 import {
   addReelFromTikTok,
   addUploadedReel,
@@ -17,6 +17,7 @@ import {
   setReelCoverOffset,
   setReelMode,
   setIgBooked,
+  rescheduleIgPost,
   type IgMode,
 } from "@/lib/instagram-post";
 
@@ -162,6 +163,16 @@ export async function setModeAction(id: string, mode: string) {
   await guard();
   await setReelMode(id, asMode(mode));
   revalidatePath(PATH);
+}
+
+/** "Mudar hora" (`wall` = "YYYY-MM-DDTHH:mm" Lisbon; "" = next free slot). */
+export async function igRescheduleAction(id: string, wall: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  await guard();
+  const when = wall ? lisbonWall(wall) : null;
+  if (wall && !when) return { ok: false, error: "Escolhe uma data e hora válidas." };
+  if (!(await rescheduleIgPost(id, when))) return { ok: false, error: "Este post já não pode mudar de hora." };
+  revalidatePath(PATH);
+  return { ok: true };
 }
 
 /** "Marcar como agendado" / "Desmarcar" for posts the owner schedules outside the store. */

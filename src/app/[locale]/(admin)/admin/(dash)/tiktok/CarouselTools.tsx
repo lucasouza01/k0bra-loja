@@ -13,6 +13,7 @@ import {
   type CarouselResult,
   type DraftResult,
 } from "./actions";
+import { igRescheduleAction } from "../instagram/actions";
 
 const input =
   "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
@@ -243,7 +244,6 @@ export function PasteBox({ ready, prefs: initialPrefs, studio, canDraft }: { rea
             <p>
               {studio ? "✓ Pronto para " : "✓ Agendado para "}
               <strong>{lisbon(res.scheduledAt)}</strong> · {res.photos} fotos (capa + {res.photos - 1})
-              {studio && " — em “Próximos posts” carrega em Descarregar pronto e agenda-o no TikTok Studio para essa hora."}
             </p>
             <button type="button" onClick={() => undo(res.postId)} disabled={busy} className={small}>
               Anular
@@ -267,20 +267,35 @@ export function PasteBox({ ready, prefs: initialPrefs, studio, canDraft }: { rea
 }
 
 /** "Mudar hora" for one queued post. */
-export function ChangeTime({ id, current }: { id: string; current: string }) {
+/** "YYYY-MM-DDTHH:mm" in Lisbon — every time in the admin is Lisbon time, whatever the device's zone. */
+function lisbonInput(iso: string): string {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Lisbon",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(iso))
+      .map((x) => [x.type, x.value]),
+  );
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+export function ChangeTime({ id, current, net = "tt" }: { id: string; current: string; net?: "tt" | "ig" }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // datetime-local wants the browser's local time.
-  const d = new Date(current);
-  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-  const [value, setValue] = useState(local);
+  const [value, setValue] = useState(() => lisbonInput(current));
 
-  async function save(iso: string) {
+  async function save(wall: string) {
     setBusy(true);
     setError(null);
-    const r = await reschedulePostAction(id, iso);
+    const r = await (net === "ig" ? igRescheduleAction : reschedulePostAction)(id, wall);
     setBusy(false);
     if (r.ok) {
       setOpen(false);
@@ -303,7 +318,8 @@ export function ChangeTime({ id, current }: { id: string; current: string }) {
         onChange={(e) => setValue(e.target.value)}
         className="h-8 rounded-md border border-line bg-paper px-2 text-[13px] text-ink"
       />
-      <button type="button" disabled={busy || !value} onClick={() => save(new Date(value).toISOString())} className={small}>
+      <span className="text-[12px] text-faint">Lisboa</span>
+      <button type="button" disabled={busy || !value} onClick={() => save(value)} className={small}>
         Guardar
       </button>
       <button type="button" disabled={busy} onClick={() => save("")} className={small}>
@@ -480,7 +496,7 @@ export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => v
 
   function all() {
     files.forEach((f, i) => setTimeout(() => downloadOne(f), i * 700)); // one by one, in order
-    setNote("A descarregar pela ordem — se o telemóvel perguntar, carrega em Descarregar em cada um.");
+    setNote("Se o telemóvel perguntar, confirma cada um.");
   }
 
   async function gallery() {
@@ -521,12 +537,8 @@ export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => v
           </li>
         ))}
       </ul>
-      <p className="text-[12px] leading-relaxed text-mute">
-        Legenda copiada. Descarregados ficam em Ficheiros → Transferências.
-        {share &&
-          (video
-            ? " Para o Business Suite: Guardar na galeria → “Guardar vídeo”, e no Business Suite escolhe-o da galeria."
-            : " Para o Business Suite: Guardar na galeria → “Guardar imagens”, e no Business Suite escolhe-as da galeria pela ordem 01, 02…")}
+      <p className="text-[12px] text-mute">
+        Legenda copiada.{share && (video ? " Business Suite: Guardar na galeria → Guardar vídeo." : " Business Suite: Guardar na galeria → Guardar imagens.")}
       </p>
       {note && <p className="text-[12px] text-mute">{note}</p>}
     </div>
@@ -556,7 +568,7 @@ export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: b
       } else {
         const zip = await makeZip([...files, { name: "legenda.txt", blob: new Blob([post.caption], { type: "text/plain" }) }]);
         saveFile(zip, `${folderName(post.when)}.zip`);
-        setNote("Pronto ✓ — legenda copiada. Fotos pela ordem certa (01 = capa).");
+        setNote("✓ Legenda copiada.");
       }
       if (markDone) await markExportedAction([post.id]);
       router.refresh();

@@ -10,6 +10,7 @@ import { disconnectAccount, runDueTikTokPosts, sendToDraftsNow } from "@/lib/tik
 import {
   deleteCover,
   deleteSlides,
+  lisbonWall,
   nextSlot,
   parseTtHours,
   saveCarouselSettings,
@@ -117,11 +118,20 @@ export async function disconnectTikTokAction() {
 }
 
 /** Move a scheduled post to another time ("" = the next free slot). */
-export async function reschedulePostAction(id: string, iso: string): Promise<{ ok: true } | { ok: false; error: string }> {
+/** New time for a post (`wall` = "YYYY-MM-DDTHH:mm" Lisbon; "" = next free slot). Downloaded/marked posts keep their status. */
+export async function reschedulePostAction(id: string, wall: string): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão." };
-  const when = iso ? new Date(iso) : await nextSlot(Date.now(), id);
-  if (Number.isNaN(when.getTime())) return { ok: false, error: "Escolhe uma data e hora válidas." };
-  await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "FAILED"] } }, data: { scheduledAt: when, status: "SCHEDULED", attempts: 0 } });
+  const when = wall ? lisbonWall(wall) : await nextSlot(Date.now(), id);
+  if (!when) return { ok: false, error: "Escolhe uma data e hora válidas." };
+  const a = await prisma.tikTokPost.updateMany({
+    where: { id, status: { in: ["SCHEDULED", "EXPORTED", "BOOKED"] } },
+    data: { scheduledAt: when, attempts: 0 },
+  });
+  const b = await prisma.tikTokPost.updateMany({
+    where: { id, status: "FAILED" },
+    data: { scheduledAt: when, status: "SCHEDULED", attempts: 0, error: null },
+  });
+  if (a.count + b.count === 0) return { ok: false, error: "Este post já não pode mudar de hora." };
   revalidatePath(PATH);
   return { ok: true };
 }

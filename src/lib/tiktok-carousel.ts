@@ -281,9 +281,9 @@ const lisbonParts = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** `hour`:00 Lisbon time on the Lisbon day `key` (YYYY-MM-DD), as a UTC instant. */
-export function lisbonHour(key: string, hour: number): Date {
+export function lisbonHour(key: string, hour: number, minute = 0): Date {
   const [y, m, d] = key.split("-").map(Number);
-  const guess = Date.UTC(y, m - 1, d, hour);
+  const guess = Date.UTC(y, m - 1, d, hour, minute);
   const p = Object.fromEntries(lisbonParts.formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
   return new Date(guess - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - guess));
 }
@@ -321,6 +321,14 @@ export async function nextSlot(now = Date.now(), skipId?: string): Promise<Date>
 }
 
 /** When the last scheduled post goes out (the queue "ends"), or null. */
+/** "YYYY-MM-DDTHH:mm" read as Lisbon wall time (the admin shows every time in Lisbon). */
+export function lisbonWall(v: string): Date | null {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(v);
+  if (!m) return null;
+  const t = lisbonHour(m[1], Number(m[2]), Number(m[3]));
+  return Number.isNaN(t.getTime()) ? null : t;
+}
+
 export async function queueEnd(): Promise<Date | null> {
   const last = await prisma.tikTokPost.findFirst({
     where: { status: { in: ["SCHEDULED", "EXPORTED", "BOOKED"] } },

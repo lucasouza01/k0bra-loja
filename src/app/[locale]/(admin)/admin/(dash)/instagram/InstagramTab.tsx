@@ -17,7 +17,7 @@ import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
-import { ReadyDownload } from "../tiktok/CarouselTools";
+import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
@@ -139,7 +139,6 @@ export async function InstagramTab({
   const ready = configured && !!account;
   const canAuto = ready && settings.via !== "app";
   const carouselReady = coverCount > 0;
-  const hours = (hs: number[]) => hs.map((h) => `${h}h`).join(" · ");
   const last = upcoming.at(-1);
 
   const wizard = (
@@ -182,12 +181,6 @@ export async function InstagramTab({
             <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
             {!reel && `${p.photoIds.length || "—"} fotos`}
           </p>
-          {p.status === "APP" && (
-            <p className="mt-1 text-[12px] text-ink">
-              Agenda-o para {lisbon(p.scheduledAt)} (Business Suite ou app do Instagram) e depois carrega em ✓ Marcar como agendado.
-              Descarrega antes de {lisbon(new Date(p.scheduledAt.getTime() + 2 * 86400_000))} — depois os ficheiros são apagados.
-            </p>
-          )}
           {p.error && p.status !== "PUBLISHED" && <p className="mt-1 text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             {(p.status === "SCHEDULED" || p.status === "FAILED") && (
@@ -219,6 +212,9 @@ export async function InstagramTab({
                   Desmarcar
                 </button>
               </form>
+            )}
+            {["SCHEDULED", "FAILED", "APP", "BOOKED"].includes(p.status) && (
+              <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} net="ig" />
             )}
             {ready && (p.status === "SCHEDULED" || p.status === "FAILED") && (
               <form action={setModeAction.bind(null, p.id, "app")}>
@@ -323,27 +319,6 @@ export async function InstagramTab({
         wizard
       ) : (
         <>
-          <section className="rounded-2xl border border-line bg-card p-5 admin-shadow">
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Como funciona agora</p>
-            <h2 className="mt-2 text-[18px] font-semibold text-ink">Tu preparas aqui e publicas na app do Instagram</h2>
-            <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5 text-[14px] leading-relaxed text-mute marker:text-faint">
-              <li>
-                Junta vídeos ou carrosséis em <strong className="text-ink">Novo post</strong>. Cada um fica com o seu horário, capa, fotos
-                baralhadas e legenda já feitas.
-              </li>
-              <li>
-                Em cada post carrega em <strong className="text-ink">Descarregar</strong> — a legenda fica copiada.
-              </li>
-              <li>
-                Na <strong className="text-ink">app do Instagram</strong>: + → Reel ou Publicação, põe os ficheiros pela ordem (01 = capa),
-                cola a legenda e publica (ou agenda em Opções avançadas) à hora indicada.
-              </li>
-            </ol>
-            <p className="mt-3 text-[12px] text-faint">
-              Os ficheiros ficam aqui até 2 dias depois do horário de cada post. Se um dia ligares a Meta (abaixo), a loja passa a publicar
-              sozinha.
-            </p>
-          </section>
           <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
         </>
       )}
@@ -356,12 +331,8 @@ export async function InstagramTab({
             access={access}
             carousel={
               <div className="flex flex-col gap-3">
-                <p className="text-[13px] text-mute">
-                  Cola o link de um carrossel do TikTok: <span className="text-ink">capa + até 9 fotos</span> (escolhes abaixo se baralha e se tira a 1.ª), cortadas para 4:5,
-                  com a legenda dos carrosséis. Horários: {hours(settings.carouselHours)}.
-                </p>
                 <IgPasteBox ready={carouselReady} prefs={importPrefs} />
-                {carouselReady && <p className="text-[12px] text-faint">Próximo horário livre: {lisbon(carouselSlot)}</p>}
+                {carouselReady && <p className="text-[12px] text-faint">Próxima vaga: {lisbon(carouselSlot)}</p>}
                 {!carouselReady && (
                   <p className="text-[12px] text-faint">Faltam as capas — adiciona-as na aba TikTok → Definições → Capas.</p>
                 )}
@@ -369,8 +340,7 @@ export async function InstagramTab({
             }
           />
           <p className="text-[12px] text-faint">
-            Reels: {hours(settings.reelHours)} · próximo horário livre {lisbon(reelSlot)} (hora de Lisboa).
-            {!canAuto && " Ficam prontos para publicares na app do Instagram."}
+            Próximo Reel: {lisbon(reelSlot)}
           </p>
         </div>
       </Panel>
@@ -406,8 +376,7 @@ export async function InstagramTab({
               <label className="flex items-start gap-2">
                 <input type="radio" name="via" value="app" defaultChecked={!canAuto} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
                 <span>
-                  <span className="text-ink">Eu publico na app do Instagram</span> — a loja prepara (capa, fotos, legenda, hora) e tu
-                  descarregas e publicas lá.
+                  <span className="text-ink">Eu agendo</span> (Business Suite / app do Instagram).
                 </span>
               </label>
             </fieldset>
@@ -444,10 +413,6 @@ export async function InstagramTab({
             </button>
           </div>
         </form>
-        <p className="mt-4 text-[12px] text-faint">
-          As legendas novas valem para os posts que juntares a seguir (os que já estão na fila mudam-se em “Mudar legenda”). Música
-          não dá para pôr pela API do Instagram — para isso usa “Preparar para a app”.
-        </p>
         {account && status.tokenMode && (
           <p className="mt-6 border-t border-line pt-4 text-[13px] text-mute">
             Conta ligada: <span className="text-ink">@{account.username}</span> (chave na Vercel, não expira). Para desligar, apaga{" "}
