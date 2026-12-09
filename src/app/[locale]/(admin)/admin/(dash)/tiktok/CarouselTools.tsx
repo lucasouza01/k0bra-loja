@@ -9,6 +9,7 @@ import {
   markExportedAction,
   reschedulePostAction,
   sendDraftAction,
+  sendPostToTikTokAction,
   undoCarouselAction,
   type CarouselResult,
   type DraftResult,
@@ -68,7 +69,20 @@ export function describePrefs(p: ImportPrefs): string {
  * The one thing to do on this page: paste a TikTok carousel link. Pasting
  * starts it straight away; the result can be taken back with "Anular".
  */
-export function PasteBox({ ready, prefs: initialPrefs, studio, canDraft }: { ready: boolean; prefs: ImportPrefs; studio: boolean; canDraft: boolean }) {
+export function PasteBox({
+  ready,
+  prefs: initialPrefs,
+  studio,
+  canDraft,
+  last,
+}: {
+  ready: boolean;
+  prefs: ImportPrefs;
+  studio: boolean;
+  canDraft: boolean;
+  /** The owner's last choice, remembered server-side. */
+  last?: "drafts" | "schedule";
+}) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -76,7 +90,7 @@ export function PasteBox({ ready, prefs: initialPrefs, studio, canDraft }: { rea
   const [draft, setDraft] = useState<DraftResult | null>(null);
   const [undone, setUndone] = useState(false);
   // What a pasted link does: into the daily slots (5 a day; in Studio mode = ready to download) or straight to TikTok drafts.
-  const [target, setTarget] = useState<"drafts" | "schedule">(studio || !canDraft ? "schedule" : "drafts");
+  const [target, setTarget] = useState<"drafts" | "schedule">(!canDraft ? "schedule" : (last ?? (studio ? "schedule" : "drafts")));
   const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
   const field = useRef<HTMLInputElement>(null);
 
@@ -157,11 +171,11 @@ export function PasteBox({ ready, prefs: initialPrefs, studio, canDraft }: { rea
         {studio ? (
           <>
             {seg("schedule", "Preparar para o TikTok Studio")}
-            {canDraft && seg("drafts", "Enviar já para os rascunhos")}
+            {canDraft && seg("drafts", "Enviar para o TikTok")}
           </>
         ) : (
           <>
-            {canDraft && seg("drafts", "Enviar já para os rascunhos")}
+            {canDraft && seg("drafts", "Enviar para o TikTok")}
             {seg("schedule", "Agendar (5 por dia)")}
           </>
         )}
@@ -330,6 +344,31 @@ export function ChangeTime({ id, current, net = "tt" }: { id: string; current: s
       </button>
       {error && <span className="text-[12px] text-[color:var(--danger-fg)]">{error}</span>}
     </div>
+  );
+}
+
+/** "Enviar para o TikTok" on a queued carousel → TikTok inbox/drafts (~30 s); the owner publishes it in the app. */
+export function SendToTikTok({ id }: { id: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  async function go() {
+    setBusy(true);
+    setNote(null);
+    const r = await sendPostToTikTokAction(id);
+    setBusy(false);
+    if (r.ok) {
+      setNote(r.arrived ? "✓ No TikTok — abre a app e publica." : "✓ Enviado — chega ao TikTok em 1–2 min.");
+      router.refresh();
+    } else setNote(r.error);
+  }
+  return (
+    <>
+      <button type="button" onClick={go} disabled={busy} className={small}>
+        {busy ? "A enviar… (até 30 s)" : "Enviar para o TikTok"}
+      </button>
+      {note && <span className="w-full text-[12px] text-mute">{note}</span>}
+    </>
   );
 }
 

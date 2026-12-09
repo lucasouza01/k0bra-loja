@@ -17,7 +17,7 @@ import { Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
 import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
-import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, type ReadyPost } from "./CarouselTools";
+import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, SendToTikTok, type ReadyPost } from "./CarouselTools";
 import {
   cancelTikTokPostAction,
   deleteTikTokPostAction,
@@ -185,6 +185,8 @@ export async function TikTokTab({
   const cronSecret = process.env.CRON_SECRET ?? "";
   const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
   const linked = configured && !!account && !!creator;
+  const canSend = configured && !!account; // send to the TikTok inbox (errors show on the post)
+  const lastTarget = (await prisma.setting.findUnique({ where: { key: "tt.pasteTarget" } }))?.value;
   // TikTok Studio mode only needs the covers: nothing is sent to TikTok from here.
   const ready = covers.length > 0 && (manualMode || linked);
   const hoursText = auto.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ");
@@ -258,6 +260,9 @@ export async function TikTokTab({
             {["SCHEDULED", "EXPORTED", "BOOKED", "FAILED"].includes(p.status) && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
             {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
               <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
+            )}
+            {manualMode && canSend && p.kind === "photo" && (p.status === "SCHEDULED" || p.status === "EXPORTED") && (
+              <SendToTikTok id={p.id} />
             )}
             {canBook && (
               <form action={markBookedAction.bind(null, p.id, true)}>
@@ -370,7 +375,19 @@ export async function TikTokTab({
           <p className="mb-3 text-[13px] text-mute">
             Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
           </p>
-          <PasteBox ready={ready} prefs={await getImportPrefs("tt")} studio={manualMode} canDraft={linked} />
+          <PasteBox
+            ready={ready}
+            prefs={await getImportPrefs("tt")}
+            studio={manualMode}
+            canDraft={canSend}
+            last={lastTarget === "drafts" || lastTarget === "schedule" ? lastTarget : undefined}
+          />
+          {manualMode && configured && !account && (
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a href="/api/tiktok/connect" className="mt-2 inline-block text-[12px] text-mute underline">
+              Ligar a conta do TikTok para poder enviar para lá
+            </a>
+          )}
           {!ready && <p className="mt-2 text-[12px] text-faint">Termina os passos de configuração acima para começar.</p>}
           {manualMode && (
             <p className="mt-3 text-[12px] text-faint">

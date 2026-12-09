@@ -365,8 +365,12 @@ Rules:
   there) or `inbox` (caixa do TikTok). A one-off (`tt.mode.studio-2026-12-09`
   claim, in `resetSocialQueuesOnce`) switched it to `manual`. In Studio mode the
   paste box defaults to **"Preparar para o TikTok Studio"** (takes the next of
-  the 5 daily slots; "Enviar já para os rascunhos" stays as 2nd option when the
-  account is connected), nothing is sent to TikTok, "Publicar já" is hidden,
+  the 5 daily slots; **"Enviar para o TikTok"** stays as 2nd option whenever the
+  account is connected — the box opens on the last choice, `tt.pasteTarget`), and
+  every queued SCHEDULED/EXPORTED carousel has **Enviar para o TikTok**
+  (`SendToTikTok` → `sendPostToTikTokAction` → `sendToDraftsNow`, inbox → owner
+  publishes in the app, as before; a "Ligar a conta do TikTok" link shows when no
+  account), nothing is sent to TikTok, "Publicar já" is hidden,
   the setup only needs covers (no account/clock), and each post has
   **Descarregar pronto** (caption copied; computer → .zip with `01-capa.jpg`,
   `02.jpg`… + `legenda.txt`; phone → `PhoneFiles`: real download links + "Descarregar
