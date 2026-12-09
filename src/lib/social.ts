@@ -1,4 +1,7 @@
 import "server-only";
+import { del } from "@vercel/blob";
+import { ensureSchema } from "./db-bootstrap";
+import { prisma } from "./prisma";
 import { getSettings, setSettings } from "./settings";
 
 /**
@@ -53,4 +56,38 @@ export async function saveSocialStats(v: Record<string, string>) {
     else out[k] = s === "" || !Number.isFinite(+s) ? null : Math.max(0, Math.round(+s));
   }
   await setSettings({ [KEY]: JSON.stringify(out) });
+}
+
+// ------------------------------------------------------------ one-time reset
+
+/**
+ * "Começar do zero" (owner, 9 Dec 2026): deletes every TikTok and Instagram
+ * post in the store's queues once, with their own files (photos, uploaded
+ * videos). The shared cover pool stays. Runs before the publishers and on the
+ * Redes sociais page, so nothing old can go out first; the claim Setting makes
+ * it a one-off.
+ */
+const RESET_KEY = "social.reset.2026-12-09";
+let resetDone = false;
+
+export async function resetSocialQueuesOnce(): Promise<void> {
+  if (resetDone) return;
+  await ensureSchema();
+  if (await prisma.setting.findUnique({ where: { key: RESET_KEY } })) {
+    resetDone = true;
+    return;
+  }
+  const [tt, ig] = await Promise.all([
+    prisma.tikTokPost.findMany({ select: { videoUrl: true } }),
+    prisma.instagramPost.findMany({ select: { videoUrl: true } }),
+  ]);
+  const videos = [...tt, ...ig].map((p) => p.videoUrl).filter((u): u is string => !!u && /\.blob\.vercel-storage\.com/.test(u));
+  if (videos.length && process.env.BLOB_READ_WRITE_TOKEN) await del(videos).catch(() => {});
+  await prisma.$transaction([
+    prisma.tikTokPost.deleteMany({}),
+    prisma.instagramPost.deleteMany({}),
+    prisma.tikTokMedia.deleteMany({ where: { kind: { in: ["slide", "ig", "igcover"] } } }),
+    prisma.setting.upsert({ where: { key: RESET_KEY }, create: { key: RESET_KEY, value: new Date().toISOString() }, update: {} }),
+  ]);
+  resetDone = true;
 }

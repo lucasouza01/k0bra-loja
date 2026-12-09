@@ -5,6 +5,7 @@ import { ensureSchema } from "./db-bootstrap";
 import { deleteSlides, photoUrls } from "./tiktok-carousel";
 import { notifyTikTokFailure } from "./automations";
 import { fetchBlob } from "./blob-access";
+import { resetSocialQueuesOnce } from "./social";
 
 /**
  * TikTok Scheduler — the store owner connects the store's TikTok account
@@ -443,6 +444,7 @@ async function fetchStatus(publishId: string) {
  */
 export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: number; failed: number; started: number }> {
   const out = { published: 0, failed: 0, started: 0 };
+  await resetSocialQueuesOnce().catch(() => {}); // one-off "start from zero" before anything goes out
   if (!tiktokConfigured()) return out;
   await ensureSchema();
   if (!(await prisma.tikTokAccount.count())) return out;

@@ -5,6 +5,7 @@ import { prisma } from "./prisma";
 import type { Prisma } from "@prisma/client";
 import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
+import { resetSocialQueuesOnce } from "./social";
 import { del } from "@vercel/blob";
 import { blobViewUrl, putBlob } from "./blob-access";
 import { fetchTikTokVideo, isTikTokCdnUrl, lookupTikTok } from "./tiktok";
@@ -799,6 +800,7 @@ export async function runDueInstagramPosts(now = Date.now()): Promise<{ publishe
   const out = { published: 0, failed: 0 };
   try {
     await ensureSchema();
+    await resetSocialQueuesOnce(); // one-off "start from zero" before anything goes out
     await freeOldFiles(now);
     if (!instagramConfigured()) return out;
     if (!instagramTokenMode() && !(await prisma.instagramAccount.count())) return out;

@@ -267,15 +267,24 @@ sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
 their query (OAuth callbacks still land on them). Server actions revalidate
 `/admin/social`.
 
-- **Calendário**: a Mon–Sun week in Lisbon time (`?week=YYYY-MM-DD`, ◀ Hoje ▶)
-  showing the REAL queues of both networks (`TikTokPost` + `InstagramPost`, not
-  cancelled; published items at `postedAt`), each linking to its section.
-  "Onde estamos" = numbers the owner types (followers, goal, posts, views,
-  likes, goal date) stored as JSON in the `social.stats` Setting
-  (`src/lib/social.ts`, edit with `?edit=1` → `saveSocialStatsAction`); plus
-  Instagram posts waiting to be published in the app (APP, this week) and TikTok
-  drafts sent today vs **5/day**. Nothing is fetched from the networks for these
-  numbers.
+- **Calendário** (`SocialCalendar.tsx`): one card per network (Instagram,
+  TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
+  Instagram = the earlier of `nextIgSlot("reel")` / `nextIgSlot("carousel")`,
+  with the other as "Depois"; TikTok = carrossel at `nextSlot()`, plus drafts
+  sent today vs **5/day**), a Mon–Sun week strip (`?day=YYYY-MM-DD`, dot =
+  posts that day), a sentence for the picked day ("Hoje tens 1 reel e 1
+  carrossel.") and its rows: real posts (`TikTokPost` / `InstagramPost`, not
+  cancelled; published at `postedAt`) + **free slots** (IG fixed hours still
+  open; TikTok's next 3 h slot). Account numbers are owner-typed chips
+  (`social.stats` Setting, `src/lib/social.ts`, `?edit=1` →
+  `saveSocialStatsAction`) with one line "Números atualizados há N dias".
+  Nothing is fetched from the networks for these numbers.
+- **One-time reset** (owner, 9 Dec 2026, "começar do zero"):
+  `resetSocialQueuesOnce()` (`social.ts`) deleted every TikTok/Instagram post +
+  their own files (slides, ig photos, uploaded videos; the cover pool stays),
+  claimed by the `social.reset.2026-12-09` Setting. It runs at the start of
+  `runDueTikTokPosts` / `runDueInstagramPosts` and on the Redes sociais page;
+  a no-op afterwards.
 - **Metricool is paused** (owner, Dec 2026): the admin copy no longer mentions
   it — APP-mode Instagram posts are published by the owner in the Instagram app,
   and the TikTok `manual` mode is labelled "Só preparar". The consent-gated

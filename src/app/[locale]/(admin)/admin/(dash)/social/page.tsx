@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { moduleBySlug } from "@/lib/admin-nav";
 import { cn } from "@/lib/cn";
+import { resetSocialQueuesOnce } from "@/lib/social";
 import { PageHeader } from "../_components/ui";
 import { TikTokTab } from "../tiktok/TikTokTab";
 import { InstagramTab } from "../instagram/InstagramTab";
@@ -24,6 +25,7 @@ type Tab = (typeof TABS)[number][0];
  */
 export default async function SocialPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
+  await resetSocialQueuesOnce(); // one-off "começar do zero" (no-op after the first run)
   const tab: Tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as Tab) : "calendario";
   const mod = moduleBySlug("social")!;
 
@@ -50,7 +52,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       ) : tab === "instagram" ? (
         <InstagramTab searchParams={sp} />
       ) : (
-        <SocialCalendar week={sp.week} edit={sp.edit === "1"} />
+        <SocialCalendar day={sp.day} edit={sp.edit === "1"} />
       )}
     </div>
   );
