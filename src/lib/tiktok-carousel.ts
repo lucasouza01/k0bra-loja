@@ -267,7 +267,7 @@ export function shuffle<T>(arr: T[]): T[] {
 
 // ------------------------------------------------------------ scheduling
 
-const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "EXPORTED", "PUBLISHED"];
+const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "EXPORTED", "BOOKED", "PUBLISHED"];
 
 const lisbonDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit" });
 const lisbonParts = new Intl.DateTimeFormat("en-GB", {
@@ -323,7 +323,7 @@ export async function nextSlot(now = Date.now(), skipId?: string): Promise<Date>
 /** When the last scheduled post goes out (the queue "ends"), or null. */
 export async function queueEnd(): Promise<Date | null> {
   const last = await prisma.tikTokPost.findFirst({
-    where: { status: "SCHEDULED" },
+    where: { status: { in: ["SCHEDULED", "EXPORTED", "BOOKED"] } },
     orderBy: { scheduledAt: "desc" },
     select: { scheduledAt: true },
   });

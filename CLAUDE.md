@@ -374,7 +374,14 @@ Rules:
   Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
   per post, named by its slot time) → the owner uploads in TikTok Studio
   (tiktok.com/tiktokstudio/upload) and schedules at the slot. A download marks
-  the post `EXPORTED`; the calendar shows SCHEDULED as "Por descarregar". The
+  the post `EXPORTED` ("Descarregado — falta agendar"); once scheduled in
+  TikTok Studio the owner taps **✓ Marcar como agendado** → `BOOKED` (green,
+  "Desmarcar" undoes → EXPORTED; `markBookedAction`). EXPORTED/BOOKED stay in
+  "Próximos posts" until 2 h past their slot and always show the slot time. The
+  calendar shows SCHEDULED as "Por descarregar", EXPORTED/APP as "Falta agendar",
+  BOOKED as "Agendado ✓". Instagram APP posts get the same button (APP → `BOOKED`,
+  `setIgBooked` / `igBookedAction`); BOOKED holds its slot (`LIVE`) and its files are
+  freed 2 days after the slot like APP. The
   tab and calendar read `tt.mode` fresh from the DB (not the 5-min settings
   cache).
 - Queue actions: Publicar já, Mudar hora (`reschedulePostAction`, or "next free

@@ -43,7 +43,7 @@ export const DEFAULT_IG_REEL_CAPTION = "Available in bio 🎄\n\n#futebol #camis
 const OLD_IG_REEL_CAPTION = "Som ligado 🔊 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #footballshirts #unboxing #k0bra";
 export const DEFAULT_IG_CAPTION = "🐍 Camisolas de futebol na K0bra — link na bio.\n\n#futebol #camisolasdefutebol #football #footballshirts #k0bra";
 /** Statuses that occupy a slot. */
-const LIVE = ["SCHEDULED", "PUBLISHING", "PROCESSING", "PUBLISHED", "APP"];
+const LIVE = ["SCHEDULED", "PUBLISHING", "PROCESSING", "PUBLISHED", "APP", "BOOKED"];
 export type IgKind = "carousel" | "reel";
 export type IgMode = "auto" | "app";
 
@@ -703,6 +703,14 @@ export async function setReelMode(id: string, mode: IgMode) {
   });
 }
 
+/** The owner scheduled an APP post themselves (Business Suite / Instagram app) → BOOKED; `false` undoes it. */
+export async function setIgBooked(id: string, booked: boolean) {
+  await prisma.instagramPost.updateMany({
+    where: { id, status: booked ? "APP" : "BOOKED" },
+    data: { status: booked ? "BOOKED" : "APP" },
+  });
+}
+
 // ------------------------------------------------------------ publishing
 
 async function containerStatus(token: string, id: string): Promise<string> {
@@ -809,7 +817,7 @@ async function failOrRetry(p: { id: string; scheduledAt: Date; attempts: number 
 const OLD_FILES = (now: number): Prisma.InstagramPostWhereInput => ({
   OR: [
     { status: "PUBLISHED", postedAt: { lt: new Date(now - 2 * 86400_000) } },
-    { status: "APP", scheduledAt: { lt: new Date(now - 2 * 86400_000) } },
+    { status: { in: ["APP", "BOOKED"] }, scheduledAt: { lt: new Date(now - 2 * 86400_000) } },
   ],
   AND: [{ OR: [{ NOT: { photoIds: { isEmpty: true } } }, { videoUrl: { not: null } }, { coverMediaId: { not: null } }] }],
 });

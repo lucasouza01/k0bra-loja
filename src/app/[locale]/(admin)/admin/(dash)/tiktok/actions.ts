@@ -196,6 +196,18 @@ export async function markExportedAction(ids: string[]): Promise<{ ok: boolean }
   return { ok: true };
 }
 
+/** "Marcar como agendado" (scheduled by the owner in TikTok Studio) → BOOKED; `false` undoes it (→ EXPORTED). */
+export async function markBookedAction(id: string, booked: boolean) {
+  if (!(await getSession())) redirect("/admin/login");
+  if (booked) {
+    await prisma.tikTokPost.updateMany({ where: { id, kind: "photo", status: "SCHEDULED" }, data: { status: "BOOKED", postedAt: new Date() } });
+    await prisma.tikTokPost.updateMany({ where: { id, kind: "photo", status: "EXPORTED" }, data: { status: "BOOKED" } });
+  } else {
+    await prisma.tikTokPost.updateMany({ where: { id, status: "BOOKED" }, data: { status: "EXPORTED" } });
+  }
+  revalidatePath(PATH);
+}
+
 export type DraftResult = { ok: true; postId: string; photos: number; arrived: boolean; duplicateOf: string | null } | { ok: false; error: string };
 
 /** "Rascunhos já": link → final carousel (cover + shuffled photos + caption) → straight to the TikTok inbox. */

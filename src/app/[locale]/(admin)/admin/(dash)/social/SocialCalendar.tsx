@@ -79,8 +79,9 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   PROCESSING: { label: "A processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   INBOX: { label: "Nos rascunhos", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   TO_DOWNLOAD: { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  APP: { label: "Publicar na app", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  EXPORTED: { label: "Descarregado", cls: "bg-cloud-2 text-mute" },
+  APP: { label: "Falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  EXPORTED: { label: "Falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  BOOKED: { label: "Agendado ✓", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
 };
@@ -308,7 +309,7 @@ function NetCalendar(p: {
                     {KIND_LABEL[r.post.kind][0]}
                     {!r.slot && <span className="ml-1.5 text-[12px] text-faint">(extra)</span>}
                   </span>
-                  <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", (STATUS[r.post.status] ?? STATUS.EXPORTED).cls)}>
+                  <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", (STATUS[r.post.status] ?? STATUS.PUBLISHED).cls)}>
                     {(STATUS[r.post.status] ?? { label: r.post.status }).label}
                   </span>
                   <span className="w-12 text-right font-mono text-[13px] text-mute">{timeFmt.format(r.post.at)}</span>

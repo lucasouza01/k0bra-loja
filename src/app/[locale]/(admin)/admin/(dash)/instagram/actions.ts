@@ -16,6 +16,7 @@ import {
   setPostCaption,
   setReelCoverOffset,
   setReelMode,
+  setIgBooked,
   type IgMode,
 } from "@/lib/instagram-post";
 
@@ -160,6 +161,13 @@ export async function setCaptionAction(id: string, form: FormData) {
 export async function setModeAction(id: string, mode: string) {
   await guard();
   await setReelMode(id, asMode(mode));
+  revalidatePath(PATH);
+}
+
+/** "Marcar como agendado" / "Desmarcar" for posts the owner schedules outside the store. */
+export async function igBookedAction(id: string, booked: boolean) {
+  await guard();
+  await setIgBooked(id, booked);
   revalidatePath(PATH);
 }
 

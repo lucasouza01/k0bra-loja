@@ -22,6 +22,7 @@ import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
   setModeAction,
+  igBookedAction,
   igCancelAction,
   igDisconnectAction,
   igPublishNowAction,
@@ -37,7 +38,8 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
   CANCELLED: { label: "Cancelado", cls: "bg-cloud text-mute" },
-  APP: { label: "Para a app", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  APP: { label: "Falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  BOOKED: { label: "Agendado ✓", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
 };
 
 const ERRORS: Record<string, string> = {
@@ -107,7 +109,7 @@ export async function InstagramTab({
       where: {
         OR: [
           { status: { in: ["SCHEDULED", "PUBLISHING", "PROCESSING"] } },
-          { status: "APP", scheduledAt: { gte: new Date(now - 2 * 3_600_000) } },
+          { status: { in: ["APP", "BOOKED"] }, scheduledAt: { gte: new Date(now - 2 * 3_600_000) } },
         ],
       },
       orderBy: { scheduledAt: "asc" },
@@ -118,7 +120,7 @@ export async function InstagramTab({
       where: {
         OR: [
           { status: { in: ["PUBLISHED", "CANCELLED"] } },
-          { status: "APP", scheduledAt: { lt: new Date(now - 2 * 3_600_000) } },
+          { status: { in: ["APP", "BOOKED"] }, scheduledAt: { lt: new Date(now - 2 * 3_600_000) } },
         ],
       },
       orderBy: { updatedAt: "desc" },
@@ -182,8 +184,8 @@ export async function InstagramTab({
           </p>
           {p.status === "APP" && (
             <p className="mt-1 text-[12px] text-ink">
-              Publica-o na app do Instagram às {lisbon(p.scheduledAt)}. Descarrega antes de{" "}
-              {lisbon(new Date(p.scheduledAt.getTime() + 2 * 86400_000))} — depois os ficheiros são apagados.
+              Agenda-o para {lisbon(p.scheduledAt)} (Business Suite ou app do Instagram) e depois carrega em ✓ Marcar como agendado.
+              Descarrega antes de {lisbon(new Date(p.scheduledAt.getTime() + 2 * 86400_000))} — depois os ficheiros são apagados.
             </p>
           )}
           {p.error && p.status !== "PUBLISHED" && <p className="mt-1 text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
@@ -203,6 +205,20 @@ export async function InstagramTab({
                 post={{ id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos: p.photoIds.map((id) => mediaUrl(id)) }}
                 markDone={false}
               />
+            )}
+            {p.status === "APP" && (
+              <form action={igBookedAction.bind(null, p.id, true)}>
+                <button type="submit" className={cn(btn, "border-[color:var(--success-fg)]! text-[color:var(--success-fg)]!")}>
+                  ✓ Marcar como agendado
+                </button>
+              </form>
+            )}
+            {p.status === "BOOKED" && (
+              <form action={igBookedAction.bind(null, p.id, false)}>
+                <button type="submit" className={btn}>
+                  Desmarcar
+                </button>
+              </form>
             )}
             {ready && (p.status === "SCHEDULED" || p.status === "FAILED") && (
               <form action={setModeAction.bind(null, p.id, "app")}>

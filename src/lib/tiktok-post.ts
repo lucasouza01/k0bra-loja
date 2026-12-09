@@ -537,7 +537,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
 
   // Housekeeping: a published carousel's own photos aren't needed after 3 days.
   const old = await prisma.tikTokPost.findMany({
-    where: { kind: "photo", status: { in: ["PUBLISHED", "INBOX", "EXPORTED"] }, postedAt: { lt: new Date(now - 3 * 86_400_000) } },
+    where: { kind: "photo", status: { in: ["PUBLISHED", "INBOX", "EXPORTED", "BOOKED"] }, postedAt: { lt: new Date(now - 3 * 86_400_000) } },
     select: { id: true, photoIds: true },
     orderBy: { postedAt: "desc" }, // cleaned ones keep 1 id; the newest old ones are the uncleaned
     take: 20,

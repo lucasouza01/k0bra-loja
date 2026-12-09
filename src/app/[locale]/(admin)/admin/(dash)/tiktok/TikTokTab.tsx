@@ -21,6 +21,7 @@ import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload
 import {
   cancelTikTokPostAction,
   deleteTikTokPostAction,
+  markBookedAction,
   disconnectTikTokAction,
   postNowAction,
   refreshQueueAction,
@@ -32,7 +33,8 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  EXPORTED: { label: "Descarregado", cls: "bg-cloud text-mute" },
+  EXPORTED: { label: "Descarregado — falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  BOOKED: { label: "Agendado no TikTok Studio ✓", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   INBOX: { label: "Na tua caixa do TikTok — falta publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
@@ -136,13 +138,23 @@ export async function TikTokTab({
     queueEnd(),
     prisma.setting.findMany({ where: { key: { in: [CRON_SEEN_KEY, INBOX_MODE_KEY] } } }),
     prisma.tikTokPost.findMany({
-      where: { status: { in: ["SCHEDULED", "UPLOADING", "PROCESSING"] } },
+      where: {
+        OR: [
+          { status: { in: ["SCHEDULED", "UPLOADING", "PROCESSING"] } },
+          { status: { in: ["EXPORTED", "BOOKED"] }, scheduledAt: { gte: new Date(now - 2 * 3_600_000) } },
+        ],
+      },
       orderBy: { scheduledAt: "asc" },
       take: 200,
     }),
     prisma.tikTokPost.findMany({ where: { status: "FAILED" }, orderBy: { scheduledAt: "desc" }, take: 20 }),
     prisma.tikTokPost.findMany({
-      where: { status: { in: ["PUBLISHED", "CANCELLED", "EXPORTED"] } },
+      where: {
+        OR: [
+          { status: { in: ["PUBLISHED", "CANCELLED"] } },
+          { status: { in: ["EXPORTED", "BOOKED"] }, scheduledAt: { lt: new Date(now - 2 * 3_600_000) } },
+        ],
+      },
       orderBy: { scheduledAt: "desc" },
       take: 15,
     }),
@@ -205,9 +217,13 @@ export async function TikTokTab({
   );
 
   const postRow = (p: (typeof upcoming)[number]) => {
-    const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
+    const s =
+      manualMode && p.status === "SCHEDULED"
+        ? { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" }
+        : (STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" });
     const thumb = p.kind === "photo" ? media.get(p.photoIds[0]) : undefined;
-    const late = p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
+    const late = !manualMode && p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
+    const canBook = p.kind === "photo" && (p.status === "EXPORTED" || (manualMode && p.status === "SCHEDULED"));
     return (
       <li key={p.id} className="flex gap-3 py-3">
         {thumb ? (
@@ -220,7 +236,7 @@ export async function TikTokTab({
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[13px] font-semibold text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</span>
+            <span className="font-mono text-[13px] font-semibold text-ink">{lisbon(p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt)}</span>
             <span className={cn("rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
             {late && <span className="text-[12px] text-[color:var(--warning-fg)]">atrasado — liga o relógio</span>}
           </div>
@@ -241,6 +257,20 @@ export async function TikTokTab({
             {p.status === "SCHEDULED" && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
             {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
               <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
+            )}
+            {canBook && (
+              <form action={markBookedAction.bind(null, p.id, true)}>
+                <button type="submit" className={cn(btn, "border-[color:var(--success-fg)]! text-[color:var(--success-fg)]!")}>
+                  ✓ Marcar como agendado
+                </button>
+              </form>
+            )}
+            {p.status === "BOOKED" && (
+              <form action={markBookedAction.bind(null, p.id, false)}>
+                <button type="submit" className={btn}>
+                  Desmarcar
+                </button>
+              </form>
             )}
             {p.status === "SCHEDULED" && (
               <form action={cancelTikTokPostAction.bind(null, p.id)}>
@@ -354,6 +384,7 @@ export async function TikTokTab({
               </a>{" "}
               e escolhe as fotos pela ordem (01 = capa).
               <br />3. Cola a legenda → <strong className="text-ink">Agendar</strong> → a hora que aparece no post.
+              <br />4. Volta aqui e carrega em <strong className="text-ink">✓ Marcar como agendado</strong>.
             </p>
           )}
           {inboxMode && account && !manualMode && (
@@ -425,7 +456,7 @@ export async function TikTokTab({
 
           {history.length > 0 && (
             <details className="mt-4 border-t border-line pt-3">
-              <summary className="cursor-pointer text-[12px] text-mute underline">Publicados recentemente ({history.length})</summary>
+              <summary className="cursor-pointer text-[12px] text-mute underline">Anteriores ({history.length})</summary>
               <ul className="divide-y divide-line">{history.map(postRow)}</ul>
             </details>
           )}
