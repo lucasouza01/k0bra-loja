@@ -10,6 +10,7 @@ import { disconnectAccount, runDueTikTokPosts, sendToDraftsNow } from "@/lib/tik
 import {
   deleteCover,
   deleteSlides,
+  firstTikTokPhoto,
   lisbonWall,
   nextSlot,
   parseTtHours,
@@ -177,12 +178,22 @@ export async function sendPostToTikTokAction(id: string): Promise<{ ok: true; ar
   }
 }
 
-export async function addCarouselAction(link: string, options?: ImportOptions): Promise<CarouselResult> {
+/** "Fundo liso (teste)": the link of the carousel's 1st photo, for the browser to cut out. */
+export async function firstPhotoAction(link: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
+  try {
+    return { ok: true, url: await firstTikTokPhoto(String(link ?? "").trim()) };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function addCarouselAction(link: string, options?: ImportOptions, firstPhoto?: string): Promise<CarouselResult> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
     const how = asImportOptions(options);
     await saveImportPrefs("tt", how);
-    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), how);
+    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, firstPhoto });
     await rememberTarget("schedule");
     revalidatePath(PATH);
     return {
@@ -193,6 +204,7 @@ export async function addCarouselAction(link: string, options?: ImportOptions): 
       duplicateOf: r.duplicateOf?.toISOString() ?? null,
     };
   } catch (e) {
+    if (firstPhoto) await deleteSlides([firstPhoto]).catch(() => {});
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }
@@ -243,12 +255,18 @@ export type DraftResult =
   | { ok: false; error: string };
 
 /** "Rascunhos já": link → final carousel (cover + shuffled photos + caption) → straight to the TikTok inbox. */
-export async function sendDraftAction(link: string, options?: ImportOptions): Promise<DraftResult> {
+export async function sendDraftAction(link: string, options?: ImportOptions, firstPhoto?: string): Promise<DraftResult> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
     const how = asImportOptions(options);
     await saveImportPrefs("tt", how);
-    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true });
+    let r;
+    try {
+      r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true, firstPhoto });
+    } catch (e) {
+      if (firstPhoto) await deleteSlides([firstPhoto]).catch(() => {});
+      throw e;
+    }
     await rememberTarget("drafts");
     const state = await sendToDraftsNow(r.postId);
     revalidatePath(PATH);

@@ -333,8 +333,15 @@ Rules:
   "Baralhar as fotos" (off = TikTok's order). `ImportOptionsPicker` in
   `CarouselTools.tsx`; `pickImages` / `getImportPrefs` / `saveImportPrefs` in
   `tiktok-carousel.ts`; the last choice is remembered per tab (`tt.skipFirst`,
-  `tt.shuffle`, `ig.skipFirst`, `ig.shuffle`; defaults: keep 1st, shuffle).
-  Our cover is always added first either way.
+  `tt.shuffle`, `ig.skipFirst`, `ig.shuffle`; defaults: drop 1st, shuffle).
+  Our cover is always added first either way. TikTok tab only: **"Fundo liso
+  na 1.ª foto (teste)"** (`tt.plainFirst`, off by default) — the browser cuts
+  TikTok's 1st photo out (`tiktok/plain-bg.ts`: transformers.js 4.3.2 from
+  jsDelivr + `onnx-community/BiRefNet_lite-ONNX` fp16 from Hugging Face, MIT,
+  ~100 MB once, cached) onto a plain white canvas, uploads it
+  (`/api/admin/tiktok/slide`) and it goes right after the cover
+  (`firstPhoto` in `scheduleCarouselFromLink`); if it fails the 1st photo is
+  just left out.
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,

@@ -6,6 +6,7 @@ import { makeZip } from "@/lib/zip";
 import {
   addCarouselAction,
   deleteCoverAction,
+  firstPhotoAction,
   markExportedAction,
   reschedulePostAction,
   sendDraftAction,
@@ -36,17 +37,35 @@ function lisbon(iso: string | Date): string {
 
 const looksLikeTikTok = (v: string) => /tiktok\.com\//i.test(v);
 
-export type ImportPrefs = { skipFirst: boolean; shuffle: boolean };
+export type ImportPrefs = { skipFirst: boolean; shuffle: boolean; plainFirst: boolean };
 
 /** The two choices for an imported TikTok carousel (shared by the TikTok and Instagram paste boxes). */
-export function ImportOptionsPicker({ value, onChange, disabled }: { value: ImportPrefs; onChange: (v: ImportPrefs) => void; disabled?: boolean }) {
+export function ImportOptionsPicker({
+  value,
+  onChange,
+  disabled,
+  plain,
+}: {
+  value: ImportPrefs;
+  onChange: (v: ImportPrefs) => void;
+  disabled?: boolean;
+  /** Offer "Fundo liso (teste)" (TikTok tab only). */
+  plain?: boolean;
+}) {
+  const replaced = plain && value.plainFirst;
   const box = "h-4 w-4 shrink-0 accent-[var(--accent)]";
   return (
     <fieldset className="flex flex-col gap-2 text-[13px] text-mute sm:flex-row sm:gap-6" disabled={disabled}>
       <legend className="sr-only">Opções das fotos</legend>
       <label className="flex cursor-pointer items-center gap-2">
-        <input type="checkbox" className={box} checked={value.skipFirst} onChange={(e) => onChange({ ...value, skipFirst: e.target.checked })} />
-        <span>
+        <input
+          type="checkbox"
+          className={box}
+          checked={replaced || value.skipFirst}
+          disabled={replaced}
+          onChange={(e) => onChange({ ...value, skipFirst: e.target.checked })}
+        />
+        <span className={replaced ? "opacity-50" : undefined}>
           <span className="text-ink">Apagar a 1.ª foto</span> do TikTok (começa na 2.ª)
         </span>
       </label>
@@ -56,13 +75,21 @@ export function ImportOptionsPicker({ value, onChange, disabled }: { value: Impo
           <span className="text-ink">Baralhar as fotos</span> (desligado = ordem do TikTok)
         </span>
       </label>
+      {plain && (
+        <label className="flex cursor-pointer items-center gap-2">
+          <input type="checkbox" className={box} checked={value.plainFirst} onChange={(e) => onChange({ ...value, plainFirst: e.target.checked })} />
+          <span>
+            <span className="text-ink">Fundo liso</span> na 1.ª foto (teste)
+          </span>
+        </label>
+      )}
     </fieldset>
   );
 }
 
 /** "capa + fotos baralhadas, sem a 1.ª" — what a pasted link will produce, in words. */
 export function describePrefs(p: ImportPrefs): string {
-  return `${p.shuffle ? "fotos baralhadas" : "fotos pela ordem do TikTok"}${p.skipFirst ? ", sem a 1.ª" : ""}`;
+  return `${p.shuffle ? "fotos baralhadas" : "fotos pela ordem do TikTok"}${p.plainFirst ? ", 1.ª com fundo liso" : p.skipFirst ? ", sem a 1.ª" : ""}`;
 }
 
 /**
@@ -92,7 +119,32 @@ export function PasteBox({
   // What a pasted link does: into the daily slots (5 a day; in Studio mode = ready to download) or straight to TikTok drafts.
   const [target, setTarget] = useState<"drafts" | "schedule">(!canDraft ? "schedule" : (last ?? (studio ? "schedule" : "drafts")));
   const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
+  const [stage, setStage] = useState<"plain" | null>(null);
+  const [plainNote, setPlainNote] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
+
+  /** "Fundo liso (teste)": TikTok's 1st photo → cut out on a plain canvas here → saved as a slide. */
+  async function makePlain(v: string): Promise<string | undefined> {
+    setStage("plain");
+    try {
+      const first = await firstPhotoAction(v);
+      if (!first.ok) throw new Error(first.error);
+      const img = await fetch(`/api/admin/tiktok/image?u=${encodeURIComponent(first.url)}`);
+      if (!img.ok) throw new Error("foto");
+      const { plainBackground } = await import("./plain-bg");
+      const form = new FormData();
+      form.append("file", new File([await plainBackground(await img.blob())], "plain.jpg", { type: "image/jpeg" }));
+      const up = await fetch("/api/admin/tiktok/slide", { method: "POST", body: form });
+      const j = (await up.json().catch(() => ({}))) as { id?: string };
+      if (!up.ok || !j.id) throw new Error("upload");
+      return j.id;
+    } catch {
+      setPlainNote("⚠️ O fundo liso falhou — seguiu sem a 1.ª foto.");
+      return undefined;
+    } finally {
+      setStage(null);
+    }
+  }
 
   async function go(value: string) {
     const v = value.trim();
@@ -101,9 +153,11 @@ export function PasteBox({
     setRes(null);
     setDraft(null);
     setUndone(false);
+    setPlainNote(null);
+    const firstPhoto = prefs.plainFirst ? await makePlain(v) : undefined;
     if (target === "drafts") {
       try {
-        const d = await sendDraftAction(v, prefs);
+        const d = await sendDraftAction(v, prefs, firstPhoto);
         if (d.ok) setLink("");
         setDraft(d);
         router.refresh();
@@ -115,7 +169,7 @@ export function PasteBox({
       return;
     }
     try {
-      const r = await addCarouselAction(v, prefs);
+      const r = await addCarouselAction(v, prefs, firstPhoto);
       setRes(r);
       if (r.ok) {
         setLink("");
@@ -180,7 +234,7 @@ export function PasteBox({
           </>
         )}
       </div>
-      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} />
+      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} plain />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -221,11 +275,15 @@ export function PasteBox({
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />
-          {target === "drafts"
+          {stage === "plain"
+            ? "A tirar o fundo da 1.ª foto… (a 1.ª vez demora mais)"
+            : target === "drafts"
             ? `A montar o carrossel (capa + ${describePrefs(prefs)} + legenda) e a enviar para o TikTok… (até ~40 s)`
             : `A guardar as fotos (${describePrefs(prefs)}) e a pôr a capa… (uns segundos)`}
         </p>
       )}
+
+      {plainNote && !busy && <p className="text-[13px] text-[color:var(--warning-fg)]">{plainNote}</p>}
 
       {draft?.ok && (
         <div className="rounded-md bg-[color:var(--success-bg)] px-4 py-3 text-[13px] text-[color:var(--success-fg)]" aria-live="polite">
