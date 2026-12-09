@@ -29,6 +29,7 @@ const PATHS: Record<string, string> = {
   affiliates: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17 14c2.3.3 4 2.2 4.5 5",
   instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.5-1.5h.01", // camera
   tiktok: "M4 4h16v12H4V4Zm4 4h.01M4 13l4-3 3 2 4-4 5 5M12 18v3m-3-2 3 3 3-3", // photos → download
+  social: "M4 5h16v15H4V5Zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2M8 17h2", // calendar
   reviews: "M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 17l-5.3 2.6 1-5.8-4.2-4.1 5.9-.9L12 3.5Z",
 };
 

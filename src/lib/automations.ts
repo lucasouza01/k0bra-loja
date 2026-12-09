@@ -693,7 +693,7 @@ export async function notifyInstagramFailure(post: { id: string; scheduledAt: Da
         `Motivo: ${reason}`,
         "Abre a aba Instagram no admin e carrega em “Tentar de novo”, ou cancela-o.",
       ],
-      cta: siteUrl() ? { label: "Abrir a aba Instagram", href: `${siteUrl()}/admin/instagram` } : undefined,
+      cta: siteUrl() ? { label: "Abrir a aba Instagram", href: `${siteUrl()}/admin/social?tab=instagram` } : undefined,
     });
     await dispatch("instagram-failed", post.id, to, `K0bra — post do Instagram falhou (${when})`, body);
   });
@@ -713,7 +713,7 @@ export async function notifyTikTokFailure(post: { id: string; scheduledAt: Date 
         `Motivo: ${reason}`,
         "Abre a aba TikTok no admin e carrega em “Tentar de novo”, ou cancela-o.",
       ],
-      cta: siteUrl() ? { label: "Abrir a aba TikTok", href: `${siteUrl()}/admin/tiktok` } : undefined,
+      cta: siteUrl() ? { label: "Abrir a aba TikTok", href: `${siteUrl()}/admin/social?tab=tiktok` } : undefined,
     });
     await dispatch("tiktok-failed", post.id, to, `K0bra — post do TikTok falhou (${when})`, body);
   });

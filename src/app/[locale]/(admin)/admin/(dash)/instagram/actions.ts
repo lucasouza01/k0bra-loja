@@ -19,7 +19,7 @@ import {
   type IgMode,
 } from "@/lib/instagram-post";
 
-const PATH = "/admin/instagram";
+const PATH = "/admin/social";
 
 async function guard() {
   if (!(await getSession())) throw new Error("Sem sessão — entra outra vez no admin.");

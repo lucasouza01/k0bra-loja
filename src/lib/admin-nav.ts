@@ -41,8 +41,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "20", slug: "code", title: "Code", blurb: "Custom scripts, snippets & embeds", status: "integration" },
   { num: "21", slug: "reviews", title: "Reviews", blurb: "Customer reviews gallery", status: "live" },
   { num: "22", slug: "affiliates", title: "Affiliates", blurb: "Instagram partner CRM, codes & commissions", status: "live" },
-  { num: "23", slug: "tiktok", title: "TikTok", blurb: "Cola o link de um carrossel → fica agendado e é publicado sozinho", status: "live" },
-  { num: "24", slug: "instagram", title: "Instagram", blurb: "Cola o link de um carrossel → publicado no Instagram 3× por dia", status: "live" },
+  { num: "23", slug: "social", title: "Redes sociais", blurb: "Calendário, TikTok e Instagram num só sítio", status: "live" },
 ];
 
 export function moduleHref(slug: string): string {

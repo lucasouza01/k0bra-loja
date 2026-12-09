@@ -11,7 +11,7 @@ import { ModuleIcon } from "./icons";
  *  else lives, one click away, behind the "More" disclosure below: all 21
  *  modules stay reachable, but the sidebar itself no longer reads as a wall
  *  of 21 equally-weighted tabs. */
-const PINNED = ["", "products", "orders", "customers", "affiliates", "tiktok", "instagram", "analytics"];
+const PINNED = ["", "products", "orders", "customers", "affiliates", "social", "analytics"];
 
 /** The rest, lightly grouped so the collapsed panel is still scannable. */
 const MORE_GROUPS: { label: string; slugs: string[] }[] = [

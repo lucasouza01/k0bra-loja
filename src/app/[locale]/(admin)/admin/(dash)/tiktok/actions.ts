@@ -18,7 +18,8 @@ import {
   type ImportOptions,
 } from "@/lib/tiktok-carousel";
 
-const PATH = "/admin/tiktok";
+const PATH = "/admin/social";
+const HERE = `${PATH}?tab=tiktok`;
 const PRIVACY = ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"];
 
 export type NewTikTokPost = {
@@ -72,14 +73,14 @@ export async function postNowAction(id: string) {
   await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "FAILED"] } }, data: { scheduledAt: new Date(), status: "SCHEDULED", attempts: 0 } });
   await runDueTikTokPosts();
   revalidatePath(PATH);
-  redirect(PATH);
+  redirect(HERE);
 }
 
 export async function cancelTikTokPostAction(id: string) {
   if (!(await getSession())) redirect("/admin/login");
   await prisma.tikTokPost.updateMany({ where: { id, status: "SCHEDULED" }, data: { status: "CANCELLED" } });
   revalidatePath(PATH);
-  redirect(PATH);
+  redirect(HERE);
 }
 
 /** Remove a finished/cancelled entry and its uploaded file. */
@@ -96,7 +97,7 @@ export async function deleteTikTokPostAction(id: string) {
     await prisma.tikTokPost.delete({ where: { id } });
   }
   revalidatePath(PATH);
-  redirect(PATH);
+  redirect(HERE);
 }
 
 /** Check the queue now (publishes what's due, refreshes processing statuses). */
@@ -104,14 +105,14 @@ export async function refreshQueueAction() {
   if (!(await getSession())) redirect("/admin/login");
   await runDueTikTokPosts();
   revalidatePath(PATH);
-  redirect(PATH);
+  redirect(HERE);
 }
 
 export async function disconnectTikTokAction() {
   if (!(await getSession())) redirect("/admin/login");
   await disconnectAccount();
   revalidatePath(PATH);
-  redirect(PATH);
+  redirect(HERE);
 }
 
 /** Move a scheduled post to another time ("" = the next free slot). */
@@ -137,7 +138,7 @@ export async function saveCarouselSettingsAction(formData: FormData) {
     mode: formData.get("mode") === "manual" ? "manual" : "inbox",
   });
   revalidatePath(PATH);
-  redirect(`${PATH}?saved=1`);
+  redirect(`${HERE}&saved=1`);
 }
 
 export type CarouselResult =
@@ -179,7 +180,7 @@ export async function deleteCoverAction(id: string) {
   if (!(await getSession())) redirect("/admin/login");
   await deleteCover(id);
   revalidatePath(PATH);
-  redirect(`${PATH}?settings=1#covers`);
+  redirect(`${HERE}&settings=1#covers`);
 }
 
 /** After "Descarregar pronto": mark carousels as handed to another app (kept for 3 days, then photos cleaned). */

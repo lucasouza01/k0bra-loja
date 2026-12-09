@@ -257,14 +257,27 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   "AI" label either way, per the owner). Americas pages are scored lower, not
   excluded.
 
-## TikTok — admin module 23 (one tab, in Portuguese)
+## Redes sociais — admin module 23 (one tab: Calendário · TikTok · Instagram, in Portuguese)
 
-`/admin/tiktok` is the single TikTok tab (pinned in the sidebar; the old
-`/admin/tiktok-schedule` redirects here). Top to bottom: a **setup guide**
-(keys → connect account → covers → clock) shown until everything is ready,
-**Novo carrossel** (paste box), **Próximos posts** (queue), and collapsed
-**Definições**, **Agendar vídeo manualmente** and **Descarregar fotos**.
-Admin copy here is Portuguese, per the owner.
+`/admin/social` is the single social tab (pinned in the sidebar), with three
+sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
+**TikTok** (`?tab=tiktok`, `tiktok/TikTokTab.tsx`) and **Instagram**
+(`?tab=instagram`, `instagram/InstagramTab.tsx`). The old `/admin/tiktok`,
+`/admin/instagram` and `/admin/tiktok-schedule` pages redirect here keeping
+their query (OAuth callbacks still land on them). Server actions revalidate
+`/admin/social`.
+
+- **Calendário**: a Mon–Sun week in Lisbon time (`?week=YYYY-MM-DD`, ◀ Hoje ▶)
+  showing the REAL queues of both networks (`TikTokPost` + `InstagramPost`, not
+  cancelled; published items at `postedAt`), each linking to its section.
+  "Onde estamos" = numbers the owner types (followers, goal, posts, views,
+  likes, goal date) stored as JSON in the `social.stats` Setting
+  (`src/lib/social.ts`, edit with `?edit=1` → `saveSocialStatsAction`); plus two
+  limit meters: IG reels in APP mode this month vs Metricool's free **20/month**,
+  and TikTok drafts sent today vs **5/day**. Nothing is fetched from the
+  networks for these numbers.
+
+### TikTok section
 
 **Carousel autopilot** (`src/lib/tiktok-carousel.ts`): pasting a link (or
 "Colar link", which reads the clipboard) starts at once, with **Anular** to take
@@ -359,9 +372,9 @@ sheet → "Save images"; desktop: `.zip` (`src/lib/zip.ts`). If lookups start
 failing, `parsePostHtml` is the place to look. Only repost photos the store owns
 or has permission for.
 
-## Instagram — admin module 24 (one tab, in Portuguese)
+### Instagram section
 
-`/admin/instagram` (pinned in the sidebar) **really publishes** (Instagram's
+`/admin/social?tab=instagram` **really publishes** (Instagram's
 Content Publishing API allows it for the owner's own professional account — no
 app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind`):
 - **Reels (main format)**: "Novo post → Vídeo". Upload one or many videos from
