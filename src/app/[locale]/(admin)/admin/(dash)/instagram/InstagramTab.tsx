@@ -10,6 +10,7 @@ import {
   instagramConfigured,
   instagramStatus,
   nextIgSlot,
+  squareQueuedIgPhotosOnce,
 } from "@/lib/instagram-post";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
@@ -96,6 +97,7 @@ export async function InstagramTab({
   const configured = instagramConfigured();
   await ensureSchema();
   await importBundledCovers();
+  await squareQueuedIgPhotosOnce().catch(() => {});
   const now = requestTime();
 
   const status = await instagramStatus();

@@ -471,7 +471,7 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   Instagram app at the slot it still holds. Switchable in the queue.
 - **Metricool / app mode (`ig.via`)**: without a Meta connection (the owner's
   Facebook has an ad restriction, so no business portfolio/token yet) **every
-  new post is `APP`**: the tab still builds it (slot, cover, shuffled 4:5
+  new post is `APP`**: the tab still builds it (slot, cover, shuffled 1:1
   photos, caption) and the owner downloads it — reels via `AppKit`, carousels
   via the TikTok tab's `ReadyDownload` (random file names, caption copied) — and
   schedules it in Metricool (or another Instagram-approved scheduler, or the
@@ -481,9 +481,14 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   Old files are freed even with no connection (`freeOldFiles`).
 - **Carousels**: "Novo post → Carrossel": TikTok carousel link → a cover from
   the **shared TikTok cover pool** (own rotation via `InstagramPost.coverId`) +
-  up to **9 shuffled photos** (max 10 items), cropped to **4:5 1080×1350**
-  (TikTokMedia kind `ig`), caption `ig.caption`, slot `ig.carouselHours`
-  (default `17`, max 1 a day).
+  up to **9 shuffled photos** (max 10 items), all **1:1 1080×1080** (owner,
+  Dec 2026; TikTokMedia kind `ig`, `toSquare`): a near-square photo (< 1.2) is
+  cropped to the square on its interesting part (sharp attention); a taller /
+  wider one is cropped at most to 4:5 and the square is filled with its own
+  darkened blur, so the shirt is never cut. One-off
+  `squareQueuedIgPhotosOnce` (`ig.square.2026-12-09`) squared the photos of
+  carousels already waiting (new media ids). Caption `ig.caption`, slot
+  `ig.carouselHours` (default `17`, max 1 a day).
 - **Login — unified login (what Meta offers new apps)**: the owner links a
   business portfolio, creates a configuration (system-user token, never
   expires, the store's Instagram account as asset, `instagram_basic` +

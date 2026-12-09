@@ -19,7 +19,7 @@ import { notifyInstagramFailure } from "./automations";
  *   mode "auto" (published here) or "app" (status APP: the owner schedules it
  *   in the Instagram app to add trending music — it still holds its slot).
  * - **carousel**: a TikTok carousel link → cover from the shared pool + up to 9
- *   shuffled photos cropped to 4:5, slot 17h Lisbon.
+ *   shuffled photos made 1:1 (square), slot 17h Lisbon.
  * The server publishes it with the Instagram API with Instagram Login
  * (graph.instagram.com, Content Publishing) — a real post, no app tap.
  *
@@ -33,8 +33,7 @@ const FB_GRAPH = "https://graph.facebook.com"; // Unified login (system-user tok
 const VERSION = "v23.0";
 const SCOPES = ["instagram_business_basic", "instagram_business_content_publish"];
 export const IG_MAX_PHOTOS = 10; // Instagram's carousel limit (cover + 9)
-const IG_W = 1080;
-const IG_H = 1350; // 4:5 — the tallest ratio Instagram accepts
+const IG_SIDE = 1080; // carousel photos are 1:1 (owner, Dec 2026)
 const DEFAULT_CAROUSEL_HOURS = [17];
 const DEFAULT_REEL_HOURS = [13, 20];
 export const IG_MAX_VIDEO_BYTES = 300 * 1024 * 1024;
@@ -433,18 +432,75 @@ export async function nextIgSlot(kind: IgKind, now = Date.now(), hours?: number[
 
 // ------------------------------------------------------------ photos
 
-/** Crop/scale to 1080×1350 (4:5) JPEG, EXIF rotation applied, no metadata. */
-async function toFourFive(data: Buffer): Promise<Buffer> {
-  return sharp(data)
-    .rotate()
-    .resize(IG_W, IG_H, { fit: "cover", position: "centre" })
-    .flatten({ background: "#ffffff" })
-    .jpeg({ quality: 90, mozjpeg: true })
-    .toBuffer();
+/**
+ * 1080×1080 (1:1) JPEG without cutting the shirt, EXIF rotation applied, no
+ * metadata. A near-square photo is cropped to the square on its interesting
+ * part (sharp's attention); a taller/wider one is cropped at most to 4:5 and
+ * the rest of the square is filled with the photo's own darkened blur.
+ */
+async function toSquare(data: Buffer): Promise<Buffer> {
+  const rotated = await sharp(data).rotate().flatten({ background: "#ffffff" }).toBuffer();
+  const { width: w = IG_SIDE, height: h = IG_SIDE } = await sharp(rotated).metadata();
+  const short = Math.min(w, h);
+  const jpeg = (img: ReturnType<typeof sharp>) => img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+  if (Math.max(w, h) / short < 1.2) {
+    return jpeg(sharp(rotated).resize(IG_SIDE, IG_SIDE, { fit: "cover", position: sharp.strategy.attention }));
+  }
+  const long = Math.round(short * 1.25);
+  const scale = IG_SIDE / long;
+  const fw = Math.round((w > h ? long : short) * scale);
+  const fh = Math.round((h > w ? long : short) * scale);
+  const fg = await sharp(rotated).resize(fw, fh, { fit: "cover", position: sharp.strategy.attention }).toBuffer();
+  const bg = await sharp(rotated).resize(IG_SIDE, IG_SIDE, { fit: "cover" }).blur(40).modulate({ brightness: 0.6 }).toBuffer();
+  return jpeg(sharp(bg).composite([{ input: fg, left: Math.round((IG_SIDE - fw) / 2), top: Math.round((IG_SIDE - fh) / 2) }]));
+}
+
+/**
+ * One-off (owner, Dec 2026: carousel photos must be 1:1): the photos of
+ * carousels still waiting (made at 4:5) become square too — as new media rows,
+ * since `/api/tiktok/media/<id>` is cached as immutable.
+ */
+const SQUARE_KEY = "ig.square.2026-12-09";
+let squareDone = false;
+export async function squareQueuedIgPhotosOnce(): Promise<void> {
+  if (squareDone) return;
+  await ensureSchema();
+  try {
+    await prisma.setting.create({ data: { key: SQUARE_KEY, value: new Date().toISOString() } });
+  } catch {
+    squareDone = true; // already done (or running elsewhere)
+    return;
+  }
+  const posts = await prisma.instagramPost.findMany({
+    where: { kind: "carousel", status: { in: ["SCHEDULED", "APP", "FAILED", "BOOKED"] } },
+    select: { id: true, photoIds: true },
+  });
+  for (const p of posts) {
+    const next: string[] = [];
+    const old: string[] = [];
+    for (const id of p.photoIds) {
+      const m = await prisma.tikTokMedia.findUnique({ where: { id }, select: { data: true, kind: true } });
+      if (!m || m.kind !== "ig") {
+        next.push(id);
+        continue;
+      }
+      const meta = await sharp(Buffer.from(m.data)).metadata();
+      if (meta.width === meta.height) {
+        next.push(id);
+        continue;
+      }
+      next.push(await saveIgPhoto(Buffer.from(m.data)));
+      old.push(id);
+    }
+    if (!old.length) continue;
+    await prisma.instagramPost.update({ where: { id: p.id }, data: { photoIds: next } });
+    await prisma.tikTokMedia.deleteMany({ where: { id: { in: old }, kind: "ig" } });
+  }
+  squareDone = true;
 }
 
 async function saveIgPhoto(data: Buffer): Promise<string> {
-  const jpg = await toFourFive(data);
+  const jpg = await toSquare(data);
   const row = await prisma.tikTokMedia.create({
     data: { kind: "ig", mime: "image/jpeg", data: new Uint8Array(jpg), size: jpg.length },
     select: { id: true },
@@ -475,7 +531,7 @@ async function pickIgCover(): Promise<{ id: string } | null> {
 
 export type IgScheduled = { postId: string; scheduledAt: Date; mode: IgMode; photos: number; left: number; duplicateOf: Date | null };
 
-/** TikTok carousel link → cover + up to 9 shuffled 4:5 photos → scheduled Instagram post. */
+/** TikTok carousel link → cover + up to 9 shuffled 1:1 photos → scheduled Instagram post. */
 export async function scheduleInstagramFromLink(link: string, options?: Partial<ImportOptions>): Promise<IgScheduled> {
   const how = asImportOptions(options);
   await ensureSchema();
@@ -873,6 +929,7 @@ export async function runDueInstagramPosts(now = Date.now()): Promise<{ publishe
     await ensureSchema();
     await resetSocialQueuesOnce(); // one-off "start from zero" before anything goes out
     await applyReelCaptionOnce();
+    await squareQueuedIgPhotosOnce();
     await freeOldFiles(now);
     if (!instagramConfigured()) return out;
     if (!instagramTokenMode() && !(await prisma.instagramAccount.count())) return out;

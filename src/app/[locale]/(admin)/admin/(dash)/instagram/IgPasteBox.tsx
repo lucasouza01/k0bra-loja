@@ -119,7 +119,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />A preparar: capa +{" "}
-          {describePrefs(prefs)}, cortadas para 4:5… (uns segundos)
+          {describePrefs(prefs)}, em 1:1… (uns segundos)
         </p>
       )}
 
