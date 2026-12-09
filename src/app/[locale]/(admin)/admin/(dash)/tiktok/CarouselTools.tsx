@@ -457,11 +457,88 @@ function saveFile(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 
-/** One carousel → phone: share sheet ("Guardar imagens") + caption copied; computer: .zip with legenda.txt. */
+const isPhone = () => matchMedia("(pointer: coarse)").matches;
+
+/** Real download of one file (no share sheet): phone → Ficheiros/Transferências, computer → Downloads. */
+function downloadOne(f: File) {
+  saveFile(f, f.name);
+}
+
+/**
+ * Phone panel once the files are ready: each file is a real download link (no share
+ * sheet), "Descarregar todos" downloads them one by one, and "Guardar na galeria"
+ * opens the phone menu only on request (Meta Business Suite reads from the gallery —
+ * it is not offered as a share target).
+ */
+export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => void }) {
+  const [urls] = useState(() => files.map((f) => URL.createObjectURL(f)));
+  const [note, setNote] = useState<string | null>(null);
+  const media = files.filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/")); // no .txt → "Guardar imagens" shows
+  const share =
+    media.length > 0 && typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: media });
+  const video = files.some((f) => f.type.startsWith("video/"));
+
+  function all() {
+    files.forEach((f, i) => setTimeout(() => downloadOne(f), i * 700)); // one by one, in order
+    setNote("A descarregar pela ordem — se o telemóvel perguntar, carrega em Descarregar em cada um.");
+  }
+
+  async function gallery() {
+    try {
+      await navigator.share({ files: media });
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      setNote("Não abriu o menu — usa Descarregar.");
+    }
+  }
+
+  function close() {
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    onClose();
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-2 rounded-md border border-line bg-paper p-3">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={all} className={small}>
+          Descarregar {files.length === 1 ? "ficheiro" : `todos (${files.length})`}
+        </button>
+        {share && (
+          <button type="button" onClick={gallery} className={small}>
+            Guardar na galeria
+          </button>
+        )}
+        <button type="button" onClick={close} className={small}>
+          Fechar
+        </button>
+      </div>
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
+        {files.map((f, i) => (
+          <li key={f.name}>
+            <a href={urls[i]} download={f.name} className="text-ink underline underline-offset-2">
+              {f.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[12px] leading-relaxed text-mute">
+        Legenda copiada. Descarregados ficam em Ficheiros → Transferências.
+        {share &&
+          (video
+            ? " Para o Business Suite: Guardar na galeria → “Guardar vídeo”, e no Business Suite escolhe-o da galeria."
+            : " Para o Business Suite: Guardar na galeria → “Guardar imagens”, e no Business Suite escolhe-as da galeria pela ordem 01, 02…")}
+      </p>
+      {note && <p className="text-[12px] text-mute">{note}</p>}
+    </div>
+  );
+}
+
+/** One carousel → computer: .zip with legenda.txt; phone: real download links (+ optional gallery). Caption copied. */
 export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [ready, setReady] = useState<File[] | null>(null);
 
   async function go() {
     setBusy(true);
@@ -473,21 +550,15 @@ export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: b
         /* the zip has legenda.txt */
       }
       const files = await postFiles(post);
-      const asFiles = files.map((f) => new File([f.blob], f.name, { type: "image/jpeg" }));
-      const phone = matchMedia("(pointer: coarse)").matches && typeof navigator.canShare === "function" && navigator.canShare({ files: asFiles });
-      if (phone) {
-        try {
-          await navigator.share({ files: asFiles });
-        } catch (e) {
-          if (e instanceof DOMException && e.name === "AbortError") return;
-          throw e;
-        }
+      if (isPhone()) {
+        const caption = new File([post.caption], "legenda.txt", { type: "text/plain" });
+        setReady([...files.map((f) => new File([f.blob], f.name, { type: "image/jpeg" })), caption]);
       } else {
         const zip = await makeZip([...files, { name: "legenda.txt", blob: new Blob([post.caption], { type: "text/plain" }) }]);
         saveFile(zip, `${folderName(post.when)}.zip`);
+        setNote("Pronto ✓ — legenda copiada. Fotos pela ordem certa (01 = capa).");
       }
       if (markDone) await markExportedAction([post.id]);
-      setNote("Pronto ✓ — legenda copiada. Fotos pela ordem certa (01 = capa).");
       router.refresh();
     } catch (e) {
       setNote(e instanceof Error ? e.message : "Não deu para descarregar.");
@@ -496,6 +567,7 @@ export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: b
     }
   }
 
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} />;
   return (
     <>
       <button type="button" onClick={go} disabled={busy} className={small}>

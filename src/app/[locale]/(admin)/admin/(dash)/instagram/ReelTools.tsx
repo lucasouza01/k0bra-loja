@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { toJpeg } from "../tiktok/CarouselTools";
+import { PhoneFiles, toJpeg } from "../tiktok/CarouselTools";
 import { addTikTokReelAction, addUploadedReelAction, setCoverOffsetAction, type ReelResult } from "./actions";
 
 const input =
@@ -337,6 +337,7 @@ export function CoverEditor({ postId, videoUrl, offsetMs }: { postId: string; vi
 /** "Para a app": hand over video + cover (phone share sheet, else downloads) and copy the caption. */
 export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; coverUrl: string | null; caption: string }) {
   const [state, setState] = useState<string | null>(null);
+  const [ready, setReady] = useState<File[] | null>(null);
 
   async function go() {
     setState("A preparar…");
@@ -350,27 +351,28 @@ export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; cove
         const c = await fetch(coverUrl);
         if (c.ok) parts.push(new File([await c.blob()], "capa.jpg", { type: "image/jpeg" }));
       }
-      const phone = matchMedia("(pointer: coarse)").matches && typeof navigator.canShare === "function" && navigator.canShare({ files: parts });
-      if (phone) {
-        await navigator.share({ files: parts });
-      } else {
-        for (const f of parts) {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(f);
-          a.download = f.name;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-        }
+      if (matchMedia("(pointer: coarse)").matches) {
+        setReady(parts); // phone: real download links (+ optional gallery)
+        setState(null);
+        return;
       }
-      setState(
-        "✓ Legenda copiada. Na app do Instagram: + → Reel → vídeo → música → capa → cola a legenda → Partilhar (ou Opções avançadas → Agendar).",
-      );
+      for (const f of parts) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(f);
+        a.download = f.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      }
+      setState("✓ Descarregado e legenda copiada. Agenda-o no Instagram (ou no Business Suite) à hora do slot.");
     } catch {
       window.open(videoUrl, "_blank", "noopener");
       setState("Abri o vídeo noutro separador (guarda-o daí). A legenda foi copiada.");
     }
   }
 
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} />;
   return (
     <div className="flex flex-col gap-1">
       <button type="button" onClick={go} className={small}>

@@ -368,8 +368,10 @@ Rules:
   the 5 daily slots; "Enviar já para os rascunhos" stays as 2nd option when the
   account is connected), nothing is sent to TikTok, "Publicar já" is hidden,
   the setup only needs covers (no account/clock), and each post has
-  **Descarregar pronto** (phone share sheet / computer .zip with `01-capa.jpg`,
-  `02.jpg`… + `legenda.txt`, caption copied) + **Descarregar todos** (one folder
+  **Descarregar pronto** (caption copied; computer → .zip with `01-capa.jpg`,
+  `02.jpg`… + `legenda.txt`; phone → `PhoneFiles`: real download links + "Descarregar
+  todos", never the share sheet unless "Guardar na galeria" is tapped — Meta Business
+  Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
   per post, named by its slot time) → the owner uploads in TikTok Studio
   (tiktok.com/tiktokstudio/upload) and schedules at the slot. A download marks
   the post `EXPORTED`; the calendar shows SCHEDULED as "Por descarregar". The
