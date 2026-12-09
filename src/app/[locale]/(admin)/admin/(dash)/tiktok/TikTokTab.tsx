@@ -462,7 +462,7 @@ export async function TikTokTab({
                 </label>
               </fieldset>
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Horários (hora de Lisboa, máx. 5 por dia)</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Horários dos 5 carrosséis do dia (hora de Lisboa) — sempre 5</span>
                 <input
                   name="hours"
                   defaultValue={auto.hours.join(", ")}

@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { getCarouselSettings, nextSlot } from "@/lib/tiktok-carousel";
-import { getIgSettings, nextIgSlot } from "@/lib/instagram-post";
+import { getCarouselSettings, nextSlot, TT_PER_DAY_MAX } from "@/lib/tiktok-carousel";
+import { getIgSettings, IG_CAROUSELS_PER_DAY, IG_REELS_PER_DAY, nextIgSlot } from "@/lib/instagram-post";
 import { getSocialStats, type SocialStats } from "@/lib/social";
 import { cn } from "@/lib/cn";
 import { saveSocialStatsAction } from "./actions";
@@ -123,22 +123,64 @@ const kindCount = (k: Kind, c: number) => `${c} ${c === 1 ? KIND_LABEL[k][0].toL
 const planText = (plan: Plan) =>
   (Object.entries(plan) as [Kind, number][]).map(([k, c]) => kindCount(k, c)).join(" + ");
 
+/** One line of a day: a plan slot (filled by a post, free, or already passed) or an extra post outside the plan. */
+type Row = { t: number; slot: Free | null; post: Post | null; state: "post" | "free" | "missed" };
+
 /**
- * Big sentence for the picked day against the daily plan: "Hoje faltam 1 reel e
- * 1 carrossel." (only what still has a free slot that day), "Hoje está completo ✓",
- * or progress for past days ("Ontem: 2 de 2 reels, 0 de 1 carrossel.").
+ * The day's rows: EVERY plan slot of that day (Instagram 2 reels + 1 carrossel,
+ * TikTok 5 carrosséis) — a post at the slot's exact time fills it; other posts
+ * of the same kind (e.g. drafts sent "now") fill past slots first, then the
+ * latest free ones, so the earliest free slot stays the "Próximo a agendar".
+ * Posts beyond the plan are listed as extra rows.
  */
-function DaySentence({ label, ahead, posts, plan, free }: { label: string; ahead: boolean; posts: Post[]; plan: Plan; free: Free[] }) {
+function dayRows(slots: Free[], posts: Post[], soon: number): Row[] {
+  const filled = new Map<number, Post>();
+  const used = new Set<string>();
+  slots.forEach((sl, i) => {
+    const p = posts.find((x) => !used.has(x.id) && x.kind === sl.kind && x.at.getTime() === sl.at.getTime());
+    if (p) {
+      filled.set(i, p);
+      used.add(p.id);
+    }
+  });
+  const order = slots
+    .map((_, i) => i)
+    .filter((i) => !filled.has(i))
+    .sort((a, b) => {
+      const pa = slots[a].at.getTime() < soon;
+      const pb = slots[b].at.getTime() < soon;
+      if (pa !== pb) return pa ? -1 : 1;
+      return pa ? slots[a].at.getTime() - slots[b].at.getTime() : slots[b].at.getTime() - slots[a].at.getTime();
+    });
+  for (const p of posts.filter((x) => !used.has(x.id)).sort((a, b) => a.at.getTime() - b.at.getTime())) {
+    const i = order.find((j) => !filled.has(j) && slots[j].kind === p.kind);
+    if (i !== undefined) {
+      filled.set(i, p);
+      used.add(p.id);
+    }
+  }
+  const rows: Row[] = slots.map((sl, i) => {
+    const p = filled.get(i) ?? null;
+    return { t: (p ?? sl).at.getTime(), slot: sl, post: p, state: p ? "post" : sl.at.getTime() >= soon ? "free" : "missed" };
+  });
+  for (const p of posts) if (!used.has(p.id)) rows.push({ t: p.at.getTime(), slot: null, post: p, state: "post" });
+  return rows.sort((a, b) => a.t - b.t);
+}
+
+/**
+ * Big sentence for the picked day against the plan: "Hoje faltam 1 reel e
+ * 1 carrossel." (free slots still ahead), "Hoje está completo ✓", or the
+ * balance ("Ontem: 2 de 2 reels, 0 de 1 carrossel.").
+ */
+function DaySentence({ label, rows, plan }: { label: string; rows: Row[]; plan: Plan }) {
   const kinds = Object.keys(plan) as Kind[];
-  const done = (k: Kind) => posts.filter((p) => p.kind === k).length;
-  const missing = kinds
-    .map((k) => [k, Math.min(Math.max(0, plan[k]! - done(k)), free.filter((f) => f.kind === k).length)] as const)
-    .filter(([, c]) => c > 0);
+  const done = (k: Kind) => rows.filter((r) => r.slot?.kind === k && r.post).length;
+  const missing = kinds.map((k) => [k, rows.filter((r) => r.slot?.kind === k && r.state === "free").length] as const).filter(([, c]) => c > 0);
   const complete = kinds.every((k) => done(k) >= plan[k]!);
   const strong = (t: string) => <span className="text-ink">{t}</span>;
 
   let body: ReactNode;
-  if (ahead && missing.length) {
+  if (missing.length) {
     const total = missing.reduce((n, [, c]) => n + c, 0);
     body = (
       <>
@@ -182,7 +224,8 @@ function NetCalendar(p: {
   sel: string;
   today: string;
   posts: Post[];
-  free: Free[];
+  slots: Free[];
+  soon: number;
   plan: Plan;
   next: Free;
   after?: Free;
@@ -192,10 +235,11 @@ function NetCalendar(p: {
   const { net, days, sel, today } = p;
   const byDay = (k: string) => p.posts.filter((x) => dayKey(x.at) === k);
   const dayPosts = byDay(sel);
-  const rows = [
-    ...dayPosts.map((x) => ({ t: x.at.getTime(), post: x as Post | null, free: null as Free | null })),
-    ...p.free.filter((f) => dayKey(f.at) === sel).map((f) => ({ t: f.at.getTime(), post: null, free: f })),
-  ].sort((a, b) => a.t - b.t);
+  const rows = dayRows(
+    p.slots.filter((f) => dayKey(f.at) === sel),
+    dayPosts,
+    p.soon,
+  );
   const href = `/admin/social?tab=${NET[net].tab}`;
 
   return (
@@ -252,35 +296,38 @@ function NetCalendar(p: {
           })}
         </nav>
 
-        <DaySentence
-          label={dayName(sel, today)}
-          ahead={daysBetween(today, sel) >= 0}
-          posts={dayPosts}
-          plan={p.plan}
-          free={p.free.filter((f) => dayKey(f.at) === sel)}
-        />
+        <DaySentence label={dayName(sel, today)} rows={rows} plan={p.plan} />
 
         <ul className="flex flex-col gap-1.5">
-          {rows.length === 0 && <li className="text-[13px] text-faint">Nada neste dia.</li>}
           {rows.map((r) =>
             r.post ? (
               <li key={r.post.id}>
                 <Link href={href} className="flex items-center gap-3 rounded-xl bg-cloud px-3 py-2.5 hover:bg-cloud-2">
                   <Tile net={net} kind={r.post.kind} />
-                  <span className="flex-1 text-[14px] text-ink">{KIND_LABEL[r.post.kind][0]}</span>
+                  <span className="flex-1 text-[14px] text-ink">
+                    {KIND_LABEL[r.post.kind][0]}
+                    {!r.slot && <span className="ml-1.5 text-[12px] text-faint">(extra)</span>}
+                  </span>
                   <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", (STATUS[r.post.status] ?? STATUS.EXPORTED).cls)}>
                     {(STATUS[r.post.status] ?? { label: r.post.status }).label}
                   </span>
                   <span className="w-12 text-right font-mono text-[13px] text-mute">{timeFmt.format(r.post.at)}</span>
                 </Link>
               </li>
-            ) : (
-              <li key={`free-${r.t}-${r.free!.kind}`}>
+            ) : r.state === "free" ? (
+              <li key={`free-${r.t}-${r.slot!.kind}`}>
                 <Link href={href} className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-3 py-2.5 hover:bg-cloud">
-                  <Tile net={net} kind={r.free!.kind} dim />
-                  <span className="flex-1 text-[14px] text-faint">Livre — {KIND_LABEL[r.free!.kind][0].toLowerCase()}</span>
-                  <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.free!.at)}</span>
+                  <Tile net={net} kind={r.slot!.kind} dim />
+                  <span className="flex-1 text-[14px] text-faint">Livre — {KIND_LABEL[r.slot!.kind][0].toLowerCase()}</span>
+                  <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.slot!.at)}</span>
                 </Link>
+              </li>
+            ) : (
+              <li key={`missed-${r.t}-${r.slot!.kind}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 opacity-60">
+                <Tile net={net} kind={r.slot!.kind} dim />
+                <span className="flex-1 text-[14px] text-faint line-through">{KIND_LABEL[r.slot!.kind][0]}</span>
+                <span className="text-[12px] text-faint">passou</span>
+                <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.slot!.at)}</span>
               </li>
             ),
           )}
@@ -378,27 +425,19 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
     status: studio && p.status === "SCHEDULED" ? "TO_DOWNLOAD" : p.status,
   }));
 
-  // Instagram's fixed daily slots that are still free (future only).
+  // Every plan slot of the week (past and future); the day view decides filled / free / passed.
   const soon = now.getTime() + 5 * 60_000;
-  const igFree: Free[] = days.flatMap((k) =>
+  const igSlots: Free[] = days.flatMap((k) =>
     [
       ...igSet.reelHours.map((h) => ({ at: lisbonInstant(k, h), kind: "reel" as Kind })),
       ...igSet.carouselHours.map((h) => ({ at: lisbonInstant(k, h), kind: "carousel" as Kind })),
-    ].filter((f) => f.at.getTime() >= soon && !igPosts.some((x) => x.kind === f.kind && x.at.getTime() === f.at.getTime())),
+    ].sort((a, b) => a.at.getTime() - b.at.getTime()),
   );
   const igNext = [
     { at: nextReel, kind: "reel" as Kind },
     { at: nextCarousel, kind: "carousel" as Kind },
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
-  // TikTok: 5 carousels a day at fixed hours; a day shows only as many free slots as it still has room for.
-  const ttFree: Free[] = days.flatMap((k) => {
-    const room = ttSet.hours.length - ttPosts.filter((x) => dayKey(x.at) === k).length;
-    if (room <= 0) return [];
-    return ttSet.hours
-      .map((h) => ({ at: lisbonInstant(k, h), kind: "carousel" as Kind }))
-      .filter((f) => f.at.getTime() >= soon && !ttPosts.some((x) => x.at.getTime() === f.at.getTime()))
-      .slice(0, room);
-  });
+  const ttSlots: Free[] = days.flatMap((k) => ttSet.hours.map((h) => ({ at: lisbonInstant(k, h), kind: "carousel" as Kind })));
   const ttNext: Free = { at: nextTt, kind: "carousel" };
   const drafts = draftsToday.filter((r) => r.postedAt && dayKey(r.postedAt) === today).length;
 
@@ -442,8 +481,9 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
           sel={sel}
           today={today}
           posts={igPosts}
-          free={igFree}
-          plan={{ reel: igSet.reelHours.length, carousel: igSet.carouselHours.length }}
+          slots={igSlots}
+          soon={soon}
+          plan={{ reel: IG_REELS_PER_DAY, carousel: IG_CAROUSELS_PER_DAY }}
           next={igNext[0]}
           after={igNext[1]}
           note="Publica na app do Instagram à hora indicada."
@@ -461,8 +501,9 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
           sel={sel}
           today={today}
           posts={ttPosts}
-          free={ttFree}
-          plan={{ carousel: ttSet.hours.length }}
+          slots={ttSlots}
+          soon={soon}
+          plan={{ carousel: TT_PER_DAY_MAX }}
           next={ttNext}
           note={
             studio

@@ -317,6 +317,19 @@ export type IgSettings = {
 export const IG_REELS_PER_DAY = 2;
 export const IG_CAROUSELS_PER_DAY = 1;
 
+/**
+ * Exactly `n` distinct daily hours: the typed ones first (sorted, max n), then
+ * topped up from `defaults`, then from the other hours of the day.
+ */
+export function exactHours(typed: number[], defaults: number[], n: number): number[] {
+  const out = [...new Set(typed)].slice(0, n);
+  for (const h of [...defaults, ...Array.from({ length: 24 }, (_, i) => i)]) {
+    if (out.length >= n) break;
+    if (!out.includes(h)) out.push(h);
+  }
+  return out.sort((a, b) => a - b);
+}
+
 export function parseHours(v: string | undefined, fallback: number[], max = 12): number[] {
   const hs = [...new Set((v ?? "").split(/[^0-9]+/).filter(Boolean).map(Number))]
     .filter((h) => Number.isInteger(h) && h >= 0 && h <= 23)
@@ -335,8 +348,8 @@ export async function getIgSettings(): Promise<IgSettings> {
   return {
     caption: s["ig.caption"] ?? DEFAULT_IG_CAPTION,
     reelCaption: s["ig.reelCaption"] || DEFAULT_IG_REEL_CAPTION,
-    carouselHours: parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY),
-    reelHours: parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS, IG_REELS_PER_DAY),
+    carouselHours: exactHours(parseHours(s["ig.carouselHours"], DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY), DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY),
+    reelHours: exactHours(parseHours(s["ig.reelHours"], DEFAULT_REEL_HOURS, IG_REELS_PER_DAY), DEFAULT_REEL_HOURS, IG_REELS_PER_DAY),
     tiktokHandle: cleanHandle(s["ig.tiktokHandle"]),
     via: s["ig.via"] === "app" ? "app" : "auto",
   };
@@ -368,8 +381,8 @@ export async function saveIgSettings(v: {
     ...(v.via !== undefined ? { "ig.via": v.via === "app" ? "app" : "auto" } : {}),
     "ig.caption": v.caption.slice(0, 2200),
     "ig.reelCaption": v.reelCaption.trim().slice(0, 2200) || DEFAULT_IG_REEL_CAPTION,
-    "ig.carouselHours": parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY).join(","),
-    "ig.reelHours": parseHours(v.reelHours, DEFAULT_REEL_HOURS, IG_REELS_PER_DAY).join(","),
+    "ig.carouselHours": exactHours(parseHours(v.carouselHours, DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY), DEFAULT_CAROUSEL_HOURS, IG_CAROUSELS_PER_DAY).join(","),
+    "ig.reelHours": exactHours(parseHours(v.reelHours, DEFAULT_REEL_HOURS, IG_REELS_PER_DAY), DEFAULT_REEL_HOURS, IG_REELS_PER_DAY).join(","),
     "ig.tiktokHandle": cleanHandle(v.tiktokHandle),
   });
 }

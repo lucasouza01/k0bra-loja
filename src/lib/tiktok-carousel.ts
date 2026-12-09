@@ -38,10 +38,17 @@ export type CarouselSettings = {
   hours: number[];
 };
 
-/** "10, 13, 16" → [10, 13, 16] (0–23, unique, sorted, max 5); fallback when empty/invalid. */
+/** "10, 13, 16" → always EXACTLY 5 distinct hours (the typed ones first, topped up from the defaults). */
 export function parseTtHours(v: string | undefined): number[] {
-  const hs = [...new Set((v ?? "").split(/[^0-9]+/).filter(Boolean).map(Number))].filter((h) => h >= 0 && h <= 23).sort((a, b) => a - b);
-  return hs.length ? hs.slice(0, TT_PER_DAY_MAX) : DEFAULT_TT_HOURS;
+  const typed = [...new Set((v ?? "").split(/[^0-9]+/).filter(Boolean).map(Number))]
+    .filter((h) => Number.isInteger(h) && h >= 0 && h <= 23)
+    .sort((a, b) => a - b)
+    .slice(0, TT_PER_DAY_MAX);
+  for (const h of [...DEFAULT_TT_HOURS, ...Array.from({ length: 24 }, (_, i) => i)]) {
+    if (typed.length >= TT_PER_DAY_MAX) break;
+    if (!typed.includes(h)) typed.push(h);
+  }
+  return typed.sort((a, b) => a - b);
 }
 
 export async function getCarouselSettings(): Promise<CarouselSettings> {
