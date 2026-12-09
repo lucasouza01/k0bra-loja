@@ -30,6 +30,7 @@ import { Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
 import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
+import { justAdded, newestOnTop } from "@/lib/social";
 import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, SendToTikTok, type ReadyPost } from "./CarouselTools";
 import {
   deleteTikTokPostAction,
@@ -255,6 +256,9 @@ export async function TikTokTab({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[13px] font-semibold text-ink">{lisbon(p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt)}</span>
             <span className={cn("rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
+            {justAdded(p, now) && ["SCHEDULED", "EXPORTED", "BOOKED", "UPLOADING", "PROCESSING"].includes(p.status) && (
+              <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-ink">Novo</span>
+            )}
             {late && <span className="text-[12px] text-[color:var(--warning-fg)]">atrasado — liga o relógio</span>}
           </div>
           <p className="mt-0.5 text-[12px] text-faint">
@@ -448,7 +452,7 @@ export async function TikTokTab({
           {upcoming.length === 0 ? (
             <p className="py-8 text-center text-sm text-faint">Nada agendado. Cola um link acima.</p>
           ) : (
-            <ul className="divide-y divide-line">{upcoming.map(postRow)}</ul>
+            <ul className="divide-y divide-line">{newestOnTop(upcoming, now).map(postRow)}</ul>
           )}
 
           {history.length > 0 && (

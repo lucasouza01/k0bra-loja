@@ -22,6 +22,7 @@ import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
 import { DeletePost } from "../tiktok/DeletePost";
 import { PostCaption } from "../tiktok/PostCaption";
 import { PostPhotos } from "../tiktok/PostPhotos";
+import { justAdded, newestOnTop } from "@/lib/social";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
@@ -185,6 +186,9 @@ export async function InstagramTab({
               {reel ? "Reel" : "Carrossel"}
             </span>
             <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
+            {justAdded(p, now) && ["SCHEDULED", "APP", "BOOKED", "PUBLISHING", "PROCESSING"].includes(p.status) && (
+              <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-ink">Novo</span>
+            )}
             {!reel && `${p.photoIds.length || "—"} fotos`}
           </p>
           <PostCaption caption={p.caption ?? ""} />
@@ -339,7 +343,7 @@ export async function InstagramTab({
           {account && ` · Conta @${account.username}`}
         </p>
         {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
-        {upcoming.length > 0 && <ul>{upcoming.map(row)}</ul>}
+        {upcoming.length > 0 && <ul>{newestOnTop(upcoming, now).map(row)}</ul>}
         {history.length > 0 && (
           <details className="mt-4">
             <summary className="cursor-pointer text-[13px] text-mute">Publicados / cancelados recentes</summary>

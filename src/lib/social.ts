@@ -101,3 +101,16 @@ export async function resetSocialQueuesOnce(): Promise<void> {
   ]);
   resetDone = true;
 }
+
+/** A post created in the last 30 min counts as "just pasted". */
+export const JUST_ADDED_MS = 30 * 60_000;
+export const justAdded = (p: { createdAt: Date }, now: number) => now - p.createdAt.getTime() < JUST_ADDED_MS;
+
+/**
+ * Queue display order: posts just pasted on top (newest first), then the rest
+ * by slot time — so the owner sees what they just added without scrolling.
+ */
+export function newestOnTop<T extends { createdAt: Date; scheduledAt: Date }>(posts: T[], now: number): T[] {
+  const fresh = posts.filter((p) => justAdded(p, now)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return [...fresh, ...posts.filter((p) => !justAdded(p, now))];
+}
