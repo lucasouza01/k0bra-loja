@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
 import { deleteSlides, photoUrls } from "./tiktok-carousel";
 import { notifyTikTokFailure } from "./automations";
+import { fetchBlob } from "./blob-access";
 
 /**
  * TikTok Scheduler — the store owner connects the store's TikTok account
@@ -327,7 +328,7 @@ async function publish(post: {
   const privacy = allowedPrivacy(post.privacyLevel, creator.privacyOptions);
   let size = post.videoSize;
   if (!size) {
-    const head = await fetch(post.videoUrl, { method: "HEAD", cache: "no-store" });
+    const head = await fetchBlob(post.videoUrl, { method: "HEAD", cache: "no-store" });
     size = Number(head.headers.get("content-length") || 0);
   }
   if (!size) throw new Error("Couldn't read the video file.");
@@ -358,7 +359,7 @@ async function publish(post: {
   for (let i = 0; i < count; i++) {
     const start = i * chunkSize;
     const end = i === count - 1 ? size - 1 : start + chunkSize - 1;
-    const part = await fetch(post.videoUrl, { headers: { Range: `bytes=${start}-${end}` }, cache: "no-store" });
+    const part = await fetchBlob(post.videoUrl, { headers: { Range: `bytes=${start}-${end}` }, cache: "no-store" });
     if (!part.ok) throw new Error(`Couldn't read the video (part ${i + 1}).`);
     const bytes = Buffer.from(await part.arrayBuffer());
     const put = await fetch(init.upload_url, {

@@ -5,7 +5,8 @@ import { prisma } from "./prisma";
 import type { Prisma } from "@prisma/client";
 import { ensureSchema } from "./db-bootstrap";
 import { getSettings, setSettings } from "./settings";
-import { del, put } from "@vercel/blob";
+import { del } from "@vercel/blob";
+import { blobViewUrl, putBlob } from "./blob-access";
 import { fetchTikTokVideo, isTikTokCdnUrl, lookupTikTok } from "./tiktok";
 import { asImportOptions, downloadTikTokImage, importBundledCovers, mediaUrl, pickImages, type ImportOptions } from "./tiktok-carousel";
 import { notifyInstagramFailure } from "./automations";
@@ -610,8 +611,7 @@ export async function addReelFromTikTok(
     orderBy: { scheduledAt: "desc" },
     select: { scheduledAt: true },
   });
-  const blob = await put(`instagram/tiktok-${v.id}.mp4`, v.data, {
-    access: "public",
+  const blob = await putBlob(`instagram/tiktok-${v.id}.mp4`, v.data, {
     contentType: v.mime,
     addRandomSuffix: true,
   });
@@ -700,7 +700,7 @@ async function createContainer(post: {
     if (!post.videoUrl) throw new Error("Este Reel já não tem vídeo.");
     const params: Record<string, string> = {
       media_type: "REELS",
-      video_url: post.videoUrl,
+      video_url: blobViewUrl(post.videoUrl),
       caption: post.caption,
       share_to_feed: "true",
     };

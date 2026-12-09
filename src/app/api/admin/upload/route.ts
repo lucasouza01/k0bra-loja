@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
+import { blobViewUrl, putBlob } from "@/lib/blob-access";
 import { getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -43,8 +43,8 @@ export async function POST(req: Request) {
   const key = `products/${Date.now()}-${safeName}`;
 
   try {
-    const blob = await put(key, file, { access: "public", addRandomSuffix: true });
-    return NextResponse.json({ url: blob.url });
+    const blob = await putBlob(key, file, { addRandomSuffix: true });
+    return NextResponse.json({ url: blobViewUrl(blob.url) });
   } catch {
     return NextResponse.json({ error: "Upload failed. Try again, or paste an image URL." }, { status: 500 });
   }

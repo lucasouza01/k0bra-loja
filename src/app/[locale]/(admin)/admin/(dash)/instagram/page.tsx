@@ -19,6 +19,7 @@ import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import { ReadyDownload } from "../tiktok/CarouselTools";
+import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
   setModeAction,
@@ -100,6 +101,7 @@ export default async function InstagramPage({
 
   const status = await instagramStatus();
   const importPrefs = await getImportPrefs("ig");
+  const access = await blobAccess().catch(() => "public" as const);
   const [siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
     getSettings(),
     getInstagramAccount(),
@@ -165,7 +167,7 @@ export default async function InstagramPage({
           <img src={thumb} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
         ) : reel && p.videoUrl ? (
           <video
-            src={`${p.videoUrl}#t=${(p.thumbOffsetMs ?? 0) / 1000 || 0.1}`}
+            src={`${blobViewUrl(p.videoUrl)}#t=${(p.thumbOffsetMs ?? 0) / 1000 || 0.1}`}
             muted
             playsInline
             preload="metadata"
@@ -199,7 +201,7 @@ export default async function InstagramPage({
               </form>
             )}
             {p.status === "APP" && p.videoUrl && (
-              <AppKit videoUrl={p.videoUrl} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} caption={p.caption} />
+              <AppKit videoUrl={blobViewUrl(p.videoUrl)} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} caption={p.caption} />
             )}
             {p.status === "APP" && !reel && p.photoIds.length > 0 && (
               <ReadyDownload
@@ -244,7 +246,7 @@ export default async function InstagramPage({
           {reel && editable && p.videoUrl && (
             <details className="mt-2">
               <summary className="cursor-pointer text-[12px] text-mute">Mudar capa</summary>
-              <CoverEditor postId={p.id} videoUrl={p.videoUrl} offsetMs={p.thumbOffsetMs} />
+              <CoverEditor postId={p.id} videoUrl={blobViewUrl(p.videoUrl)} offsetMs={p.thumbOffsetMs} />
             </details>
           )}
           {editable && (
@@ -341,6 +343,7 @@ export default async function InstagramPage({
           <NewPost
             ready
             canAuto={canAuto}
+            access={access}
             carousel={
               <div className="flex flex-col gap-3">
                 <p className="text-[13px] text-mute">

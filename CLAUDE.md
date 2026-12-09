@@ -553,6 +553,15 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   not when the bag has a code; closing hides it 7 days. `minItems` is enforced
   by `promoConditionsMet` / `promoFreeShipping` (catalog.ts) in the bag, the
   checkout UI and server-side in `placeOrder`.
+- **Vercel Blob, public OR private store** (`src/lib/blob-access.ts`): the
+  owner's store is **private** ("Cannot use public access on a private store").
+  `blobAccess()` probes once (cached in `blob.access` per token), `putBlob()`
+  writes with the right access (client `upload()` gets it as a prop:
+  `NewPost`/`ScheduleForm` `access`), `blobViewUrl()` turns a private URL into
+  a signed link `/api/media/blob/f.<ext>?u=…&s=…` (HMAC with AUTH_SECRET) that
+  302-redirects to a short-lived presigned blob URL (falls back to streaming),
+  and `fetchBlob()` reads server-side with the token. Use these for any new
+  blob read/write; product image uploads return the signed link.
 - **Tracking pixels** (`src/lib/pixels.ts`, `Pixels` in the store layout):
   Meta / Google / TikTok via `NEXT_PUBLIC_*` IDs, plus **Metricool** (image
   pixel `tracker.metricool.com/c3po.jpg?hash=…`, one hit per page view incl.

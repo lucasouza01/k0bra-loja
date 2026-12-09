@@ -45,7 +45,17 @@ function Seg<T extends string>({ value, options, onChange, label }: { value: T; 
 }
 
 /** "Novo post": Vídeo (upload / own TikTok link) | Carrossel (the existing paste box). */
-export function NewPost({ ready, canAuto, carousel }: { ready: boolean; canAuto: boolean; carousel: ReactNode }) {
+export function NewPost({
+  ready,
+  canAuto,
+  access,
+  carousel,
+}: {
+  ready: boolean;
+  canAuto: boolean;
+  access: "public" | "private";
+  carousel: ReactNode;
+}) {
   const [tab, setTab] = useState<"video" | "carousel">("video");
   return (
     <div className="flex flex-col gap-4">
@@ -58,7 +68,7 @@ export function NewPost({ ready, canAuto, carousel }: { ready: boolean; canAuto:
           ["carousel", "Carrossel"],
         ]}
       />
-      {tab === "video" ? <VideoAdder ready={ready} canAuto={canAuto} /> : carousel}
+      {tab === "video" ? <VideoAdder ready={ready} canAuto={canAuto} access={access} /> : carousel}
     </div>
   );
 }
@@ -91,7 +101,7 @@ function resultText(r: Extract<ReelResult, { ok: true }>): string {
   return t;
 }
 
-function VideoAdder({ ready, canAuto }: { ready: boolean; canAuto: boolean }) {
+function VideoAdder({ ready, canAuto, access }: { ready: boolean; canAuto: boolean; access: "public" | "private" }) {
   const router = useRouter();
   const [picked, setMode] = useState<"auto" | "app">("auto");
   const mode = canAuto ? picked : "app";
@@ -118,7 +128,7 @@ function VideoAdder({ ready, canAuto }: { ready: boolean; canAuto: boolean }) {
         const dims = await videoSize(f);
         const safe = f.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-60) || "video.mp4";
         const blob = await upload(`instagram/${Date.now()}-${safe}`, f, {
-          access: "public",
+          access, // the Blob store's mode (public or private)
           handleUploadUrl: "/api/admin/tiktok/video-upload",
           contentType: f.type || "video/mp4",
           multipart: f.size > 40 * 1024 * 1024,

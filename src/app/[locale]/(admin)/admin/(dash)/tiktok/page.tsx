@@ -16,6 +16,7 @@ import { getCarouselSettings, getImportPrefs, importBundledCovers, INTERVAL_MIN,
 import { cn } from "@/lib/cn";
 import { PageHeader, Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
+import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
 import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, type ReadyPost } from "./CarouselTools";
 import {
@@ -522,7 +523,7 @@ export default async function TikTokPage({
         {/* 5 — Extra tools (collapsed) */}
         {creator && (
           <Fold title="Agendar vídeo manualmente">
-            <ScheduleForm creator={creator} />
+            <ScheduleForm creator={creator} access={await blobAccess().catch(() => "public" as const)} />
           </Fold>
         )}
         <Fold title="Descarregar fotos de um carrossel" open={!!saverUrl}>

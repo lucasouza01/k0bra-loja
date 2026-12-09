@@ -39,7 +39,7 @@ function defaultWhen(): string {
  * when the account disabled them), commercial-content disclosure, and the
  * music-usage / branded-content consent line before posting.
  */
-export function ScheduleForm({ creator }: { creator: Creator }) {
+export function ScheduleForm({ creator, access = "public" }: { creator: Creator; access?: "public" | "private" }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [duration, setDuration] = useState<number | null>(null);
@@ -86,7 +86,7 @@ export function ScheduleForm({ creator }: { creator: Creator }) {
       setProgress(0);
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-60) || "video.mp4";
       const blob = await upload(`tiktok/${Date.now()}-${safe}`, file, {
-        access: "public",
+        access, // the Blob store's mode (public or private)
         handleUploadUrl: "/api/admin/tiktok/video-upload",
         contentType: file.type || "video/mp4",
         multipart: file.size > 40 * 1024 * 1024,
