@@ -178,7 +178,7 @@ export async function sendPostToTikTokAction(id: string): Promise<{ ok: true; ar
   }
 }
 
-/** "Fundo liso (teste)": the link of the carousel's 1st photo, for the browser to cut out. */
+/** The link of the carousel's 1st photo, for the browser to make the text cover from. */
 export async function firstPhotoAction(link: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
@@ -188,12 +188,12 @@ export async function firstPhotoAction(link: string): Promise<{ ok: true; url: s
   }
 }
 
-export async function addCarouselAction(link: string, options?: ImportOptions, firstPhoto?: string): Promise<CarouselResult> {
+export async function addCarouselAction(link: string, options?: ImportOptions, textCoverId?: string): Promise<CarouselResult> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
     const how = asImportOptions(options);
     await saveImportPrefs("tt", how);
-    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, firstPhoto });
+    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, textCoverId });
     await rememberTarget("schedule");
     revalidatePath(PATH);
     return {
@@ -204,7 +204,7 @@ export async function addCarouselAction(link: string, options?: ImportOptions, f
       duplicateOf: r.duplicateOf?.toISOString() ?? null,
     };
   } catch (e) {
-    if (firstPhoto) await deleteSlides([firstPhoto]).catch(() => {});
+    if (textCoverId) await deleteSlides([textCoverId]).catch(() => {});
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
 }
@@ -255,16 +255,16 @@ export type DraftResult =
   | { ok: false; error: string };
 
 /** "Rascunhos já": link → final carousel (cover + shuffled photos + caption) → straight to the TikTok inbox. */
-export async function sendDraftAction(link: string, options?: ImportOptions, firstPhoto?: string): Promise<DraftResult> {
+export async function sendDraftAction(link: string, options?: ImportOptions, textCoverId?: string): Promise<DraftResult> {
   if (!(await getSession())) return { ok: false, error: "Sem sessão — entra outra vez no admin." };
   try {
     const how = asImportOptions(options);
     await saveImportPrefs("tt", how);
     let r;
     try {
-      r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true, firstPhoto });
+      r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true, textCoverId });
     } catch (e) {
-      if (firstPhoto) await deleteSlides([firstPhoto]).catch(() => {});
+      if (textCoverId) await deleteSlides([textCoverId]).catch(() => {});
       throw e;
     }
     await rememberTarget("drafts");

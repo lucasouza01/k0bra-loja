@@ -226,8 +226,8 @@ export async function downloadTikTokImage(raw: string): Promise<{ data: Buffer; 
 // ------------------------------------------------------------ import options
 
 /** How a TikTok carousel's photos are taken: drop its first photo? shuffle the rest? */
-/** plainFirst = "Fundo liso (teste)": TikTok's 1st photo, cut out on a plain canvas in the browser (TikTok tab only). */
-export type ImportOptions = { skipFirst: boolean; shuffle: boolean; plainFirst: boolean };
+/** textCover = "Capa com a escrita da 1.ª foto": TikTok's 1st photo → only its writing, on a plain canvas, as the cover (TikTok tab only). */
+export type ImportOptions = { skipFirst: boolean; shuffle: boolean; textCover: boolean };
 
 /** The last choice per tab ("tt" / "ig"), so the paste box opens as it was left. */
 export async function getImportPrefs(prefix: "tt" | "ig"): Promise<ImportOptions> {
@@ -235,7 +235,7 @@ export async function getImportPrefs(prefix: "tt" | "ig"): Promise<ImportOptions
   return {
     skipFirst: s[`${prefix}.skipFirst`] !== "off",
     shuffle: s[`${prefix}.shuffle`] !== "off",
-    plainFirst: s[`${prefix}.plainFirst`] === "on",
+    textCover: s[`${prefix}.textCover`] === "on",
   };
 }
 
@@ -243,13 +243,13 @@ export async function saveImportPrefs(prefix: "tt" | "ig", o: ImportOptions) {
   await setSettings({
     [`${prefix}.skipFirst`]: o.skipFirst ? "on" : "off",
     [`${prefix}.shuffle`]: o.shuffle ? "on" : "off",
-    [`${prefix}.plainFirst`]: o.plainFirst ? "on" : "off",
+    [`${prefix}.textCover`]: o.textCover ? "on" : "off",
   });
 }
 
 export function asImportOptions(v: unknown): ImportOptions {
   const o = (v ?? {}) as Partial<ImportOptions>;
-  return { skipFirst: o.skipFirst !== false, shuffle: o.shuffle !== false, plainFirst: o.plainFirst === true };
+  return { skipFirst: o.skipFirst !== false, shuffle: o.shuffle !== false, textCover: o.textCover === true };
 }
 
 /** Apply the options to a carousel's photos: skip the first, shuffle (or keep TikTok's order), cap at `max`. */
@@ -387,11 +387,15 @@ export type ScheduledCarousel = {
  */
 export async function scheduleCarouselFromLink(
   link: string,
-  opts: { now?: boolean; firstPhoto?: string } & Partial<ImportOptions> = {},
+  opts: { now?: boolean; textCoverId?: string } & Partial<ImportOptions> = {},
 ): Promise<ScheduledCarousel> {
   const how = asImportOptions(opts);
   const settings = await getCarouselSettings();
-  const cover = await pickCover();
+  // "Capa com a escrita da 1.ª foto": the browser already made it (a saved slide) — it is the cover.
+  const textCover = opts.textCoverId
+    ? await prisma.tikTokMedia.findFirst({ where: { id: opts.textCoverId, kind: "slide" }, select: { id: true } })
+    : null;
+  const cover = textCover ?? (await pickCover());
   if (!cover) throw new Error("Primeiro adiciona as capas (em Definições → Capas). Nenhum post sai sem capa.");
 
   const post = await lookupTikTok(link);
@@ -407,18 +411,12 @@ export async function scheduleCarouselFromLink(
 
   // Download every photo first (so a half-failed link schedules nothing).
   // Order is decided up front (TikTok's order, or shuffled), first photo dropped if asked.
-  // "Fundo liso (teste)": the browser already made TikTok's 1st photo on a plain
-  // canvas (`firstPhoto`, a saved slide) — it goes right after the cover, in
-  // place of the original 1st photo.
-  const plain = opts.firstPhoto
-    ? await prisma.tikTokMedia.findFirst({ where: { id: opts.firstPhoto, kind: "slide" }, select: { id: true } })
-    : null;
-  const rest = plain ? post.images.slice(1) : post.images;
+  // With the text cover asked (made or not), TikTok's 1st photo itself is left out.
+  const skip = how.skipFirst || how.textCover;
   const { picked } =
-    plain && !rest.length
+    skip && post.images.length === 1 && textCover
       ? { picked: [] }
-      : // fundo liso asked but not made → the 1st photo is still left out
-        pickImages(rest, { ...how, skipFirst: plain ? false : how.skipFirst || how.plainFirst }, MAX_PHOTOS - (plain ? 2 : 1));
+      : pickImages(post.images, { ...how, skipFirst: skip }, MAX_PHOTOS - 1);
   const downloaded: { data: Buffer; mime: string }[] = [];
   for (const img of picked) downloaded.push(await downloadTikTokImage(img.url));
 
@@ -433,7 +431,7 @@ export async function scheduleCarouselFromLink(
       title,
       caption: settings.caption.slice(0, 4000),
       videoUrl: "",
-      photoIds: [cover.id, ...(plain ? [plain.id] : []), ...slideIds],
+      photoIds: [cover.id, ...slideIds],
       privacyLevel: settings.privacy,
       allowComment: settings.allowComment,
       autoMusic: settings.autoMusic,
@@ -441,10 +439,10 @@ export async function scheduleCarouselFromLink(
       scheduledAt,
     },
   });
-  return { postId: row.id, scheduledAt, photos: slideIds.length + (plain ? 2 : 1), duplicateOf: dup?.scheduledAt ?? null };
+  return { postId: row.id, scheduledAt, photos: slideIds.length + 1, duplicateOf: dup?.scheduledAt ?? null };
 }
 
-/** "Fundo liso (teste)": the CDN link of a TikTok carousel's 1st photo (the browser cuts it out). */
+/** The CDN link of a TikTok carousel's 1st photo (the browser keeps only its writing for the cover). */
 export async function firstTikTokPhoto(link: string): Promise<string> {
   const post = await lookupTikTok(link);
   if (post.kind !== "photo" || !post.images.length) throw new Error("Esse link não é um carrossel de fotos (vídeos não dá).");

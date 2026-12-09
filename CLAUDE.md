@@ -334,14 +334,15 @@ Rules:
   `CarouselTools.tsx`; `pickImages` / `getImportPrefs` / `saveImportPrefs` in
   `tiktok-carousel.ts`; the last choice is remembered per tab (`tt.skipFirst`,
   `tt.shuffle`, `ig.skipFirst`, `ig.shuffle`; defaults: drop 1st, shuffle).
-  Our cover is always added first either way. TikTok tab only: **"Fundo liso
-  na 1.ª foto (teste)"** (`tt.plainFirst`, off by default) — the browser cuts
-  TikTok's 1st photo out (`tiktok/plain-bg.ts`: transformers.js 4.3.2 from
-  jsDelivr + `onnx-community/BiRefNet_lite-ONNX` fp16 from Hugging Face, MIT,
-  ~100 MB once, cached) onto a plain white canvas, uploads it
-  (`/api/admin/tiktok/slide`) and it goes right after the cover
-  (`firstPhoto` in `scheduleCarouselFromLink`); if it fails the 1st photo is
-  just left out.
+  Our cover is always added first either way. TikTok tab only: **"Capa = escrita da 1.ª
+  foto (teste)"** (`tt.textCover`, off by default): the browser keeps only the
+  white overlay writing of TikTok's 1st photo (`tiktok/text-cover.ts`: bright
+  colourless mask → tesseract.js OCR keeps real words/lines → those letters'
+  own pixels, centred on plain black) and uploads it
+  (`/api/admin/tiktok/slide`, kind `slide`, not in the cover pool); that image
+  IS the cover (`textCoverId` in `scheduleCarouselFromLink`) and the 1st photo
+  is left out. No writing found / failure → a pool cover, 1st photo still out.
+  Emoji are not kept.
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,
