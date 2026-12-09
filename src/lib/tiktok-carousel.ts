@@ -19,8 +19,9 @@ import { BUNDLED_COVERS } from "@/data/tiktok-covers";
  */
 
 export const DEFAULT_CAPTION = "Top 10 Retro Kits\n#footballjerseys #football #soccer #worldcup #soccershirt";
-/** Fixed gap between posts: 3 h → 8 posts a day, at any hour. */
-export const INTERVAL_MIN = 180;
+/** 5 carousels a day at fixed Lisbon hours (editable in Definições, `tt.hours`). */
+export const DEFAULT_TT_HOURS = [10, 13, 16, 19, 22];
+export const TT_PER_DAY_MAX = 5;
 export const DEFAULT_PRIVACY = "PUBLIC_TO_EVERYONE";
 const MEDIA_BASE = "https://www.k0bra.store/api/tiktok/media";
 const MAX_PHOTOS = 35; // TikTok's limit per photo post
@@ -33,7 +34,15 @@ export type CarouselSettings = {
   autoMusic: boolean;
   /** "inbox": the store sends each post to the TikTok inbox (1 tap); "manual": only prepared — downloaded for Metricool & co. */
   mode: "inbox" | "manual";
+  /** Daily slots (Lisbon hours), at most 5 → 5 carousels a day. */
+  hours: number[];
 };
+
+/** "10, 13, 16" → [10, 13, 16] (0–23, unique, sorted, max 5); fallback when empty/invalid. */
+export function parseTtHours(v: string | undefined): number[] {
+  const hs = [...new Set((v ?? "").split(/[^0-9]+/).filter(Boolean).map(Number))].filter((h) => h >= 0 && h <= 23).sort((a, b) => a - b);
+  return hs.length ? hs.slice(0, TT_PER_DAY_MAX) : DEFAULT_TT_HOURS;
+}
 
 export async function getCarouselSettings(): Promise<CarouselSettings> {
   const s = await getSettings();
@@ -43,6 +52,7 @@ export async function getCarouselSettings(): Promise<CarouselSettings> {
     allowComment: s["tt.allowComment"] !== "off",
     autoMusic: s["tt.autoMusic"] !== "off",
     mode: s["tt.mode"] === "manual" ? "manual" : "inbox",
+    hours: parseTtHours(s["tt.hours"]),
   };
 }
 
@@ -53,6 +63,7 @@ export async function saveCarouselSettings(v: CarouselSettings) {
     "tt.allowComment": v.allowComment ? "on" : "off",
     "tt.autoMusic": v.autoMusic ? "on" : "off",
     "tt.mode": v.mode,
+    "tt.hours": v.hours.join(","),
   });
 }
 
@@ -251,35 +262,55 @@ export function shuffle<T>(arr: T[]): T[] {
 
 const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "EXPORTED", "PUBLISHED"];
 
+const lisbonDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit" });
+const lisbonParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Lisbon",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** `hour`:00 Lisbon time on the Lisbon day `key` (YYYY-MM-DD), as a UTC instant. */
+export function lisbonHour(key: string, hour: number): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hour);
+  const p = Object.fromEntries(lisbonParts.formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
+  return new Date(guess - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - guess));
+}
+
 /**
- * The next free slot, 3 h apart from its neighbours: right after the last post
- * that already went out (or now + 3 h if that's past), filling the first gap
- * in the queue that has room (e.g. a cancelled post), else after the last one.
+ * The next free slot: the first daily hour (`tt.hours`, Lisbon) at least 5 min
+ * from now that no live post holds, on a day that has fewer than its slot count
+ * of posts (drafts sent "now" count too) — so never more than 5 a day.
  */
 export async function nextSlot(now = Date.now(), skipId?: string): Promise<Date> {
   await ensureSchema();
-  const step = INTERVAL_MIN * 60_000;
-  const slack = 60_000; // a minute of tolerance for hand-moved times
-  const [prev, future] = await Promise.all([
-    prisma.tikTokPost.findFirst({
-      where: { status: { in: LIVE }, scheduledAt: { lte: new Date(now) }, ...(skipId ? { NOT: { id: skipId } } : {}) },
-      orderBy: { scheduledAt: "desc" },
-      select: { scheduledAt: true },
-    }),
-    prisma.tikTokPost.findMany({
-      where: { status: { in: LIVE }, scheduledAt: { gt: new Date(now) }, ...(skipId ? { NOT: { id: skipId } } : {}) },
-      orderBy: { scheduledAt: "asc" },
-      select: { scheduledAt: true },
-    }),
-  ]);
-  let c = prev ? prev.scheduledAt.getTime() + step : now + step;
-  if (c <= now) c = now + step;
-  for (const f of future) {
-    const t = f.scheduledAt.getTime();
-    if (t - c >= step - slack) return new Date(c); // fits before this one
-    c = Math.max(c, t + step);
+  const { hours } = await getCarouselSettings();
+  const live = await prisma.tikTokPost.findMany({
+    where: { status: { in: LIVE }, scheduledAt: { gte: new Date(now - 36 * 3_600_000) }, ...(skipId ? { NOT: { id: skipId } } : {}) },
+    select: { scheduledAt: true },
+  });
+  const taken = new Set(live.map((p) => p.scheduledAt.getTime()));
+  const perDay = new Map<string, number>();
+  for (const p of live) {
+    const k = lisbonDay.format(p.scheduledAt);
+    perDay.set(k, (perDay.get(k) ?? 0) + 1);
   }
-  return new Date(c);
+  const start = new Date(`${lisbonDay.format(new Date(now))}T12:00:00Z`);
+  for (let i = 0; i < 400; i++) {
+    const d = new Date(start);
+    d.setUTCDate(d.getUTCDate() + i);
+    const key = d.toISOString().slice(0, 10);
+    if ((perDay.get(key) ?? 0) >= hours.length) continue;
+    for (const h of hours) {
+      const t = lisbonHour(key, h);
+      if (t.getTime() >= now + 5 * 60_000 && !taken.has(t.getTime())) return t;
+    }
+  }
+  return new Date(now + 86400_000);
 }
 
 /** When the last scheduled post goes out (the queue "ends"), or null. */

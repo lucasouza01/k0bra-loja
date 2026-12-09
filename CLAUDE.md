@@ -270,12 +270,12 @@ their query (OAuth callbacks still land on them). Server actions revalidate
 - **Calendário** (`SocialCalendar.tsx`): one card per network (Instagram,
   TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
   Instagram = the earlier of `nextIgSlot("reel")` / `nextIgSlot("carousel")`,
-  with the other as "Depois"; TikTok = carrossel at `nextSlot()`, plus drafts
-  sent today vs **5/day**), a Mon–Sun week strip (`?day=YYYY-MM-DD`, dot =
+  with the other as "Depois"; TikTok = carrossel at `nextSlot()` (5 a day), plus
+  drafts sent today vs **5/day**), a Mon–Sun week strip (`?day=YYYY-MM-DD`, dot =
   posts that day), a sentence for the picked day ("Hoje tens 1 reel e 1
   carrossel.") and its rows: real posts (`TikTokPost` / `InstagramPost`, not
   cancelled; published at `postedAt`) + **free slots** (IG fixed hours still
-  open; TikTok's next 3 h slot). Account numbers are owner-typed chips
+  open; TikTok's daily hours, capped at the day's room left). Account numbers are owner-typed chips
   (`social.stats` Setting, `src/lib/social.ts`, `?edit=1` →
   `saveSocialStatsAction`) with one line "Números atualizados há N dias".
   Nothing is fetched from the networks for these numbers.
@@ -305,10 +305,12 @@ Rules:
   EXIF before committing.
 - **No cover, no post.** `pickCover` rotates: every cover is used once per round
   (random order), never the same one twice in a row.
-- **Fixed 3 h slots** (`INTERVAL_MIN = 180` → 8 a day, any hour). `nextSlot`
-  starts at the last post already out + 3 h (or now + 3 h if that's past) and
-  **fills the first gap** in the queue (e.g. a cancelled post) before appending.
-  No queue limit; the tab shows "Fila cheia até…".
+- **5 carousels a day** (owner, Dec 2026) at fixed Lisbon hours `tt.hours`
+  (default `10,13,16,19,22`, max 5, editable in Definições → "Horários";
+  `parseTtHours`, `DEFAULT_TT_HOURS` in `tiktok-carousel.ts`). `nextSlot` =
+  first hour ≥ now + 5 min that no live post holds, on a day with fewer posts
+  than slots (drafts sent "now" count too) — never more than 5 a day; cancelled
+  slots get filled first. No queue limit; the tab shows "Fila cheia até…".
 - **Import options** (both paste boxes, TikTok and Instagram): "Apagar a 1.ª
   foto" (drop the TikTok carousel's first photo, start at the 2nd) and
   "Baralhar as fotos" (off = TikTok's order). `ImportOptionsPicker` in
@@ -322,7 +324,7 @@ Rules:
   landscape inside 1920×1080, ≥360 px, JPEG, no metadata), and `photoUrls`
   re-fits older stored photos in place before each publish.
 - **"Enviar já para os rascunhos"** (default choice above the paste box; the other
-  is "Agendar (a cada 3 h)"): same carousel build, `scheduleCarouselFromLink(link,
+  is "Agendar (5 por dia)"): same carousel build, `scheduleCarouselFromLink(link,
   {now:true})` then `sendToDraftsNow` (`tiktok-post.ts`) uploads at once in inbox
   mode (`publishPhoto(post, true)`, MEDIA_UPLOAD) and polls ~24 s → `INBOX`. The
   owner finishes it in the TikTok app. Page `maxDuration = 60`.

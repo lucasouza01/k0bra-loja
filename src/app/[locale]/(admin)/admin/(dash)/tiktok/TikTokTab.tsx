@@ -11,7 +11,7 @@ import {
   tiktokRedirectUri,
   type CreatorInfo,
 } from "@/lib/tiktok-post";
-import { getCarouselSettings, getImportPrefs, importBundledCovers, INTERVAL_MIN, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
+import { getCarouselSettings, getImportPrefs, importBundledCovers, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
@@ -172,7 +172,7 @@ export async function TikTokTab({
   const cronSecret = process.env.CRON_SECRET ?? "";
   const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
   const ready = configured && !!account && !!creator && covers.length > 0;
-  const perDay = Math.round((24 * 60) / INTERVAL_MIN);
+  const hoursText = auto.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ");
 
   const clockGuide = (
     <ol className="list-decimal space-y-1.5 pl-5">
@@ -373,7 +373,7 @@ export async function TikTokTab({
         >
           <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-mute">
             <span>
-              {perDay} por dia · um a cada {INTERVAL_MIN / 60} h
+              {auto.hours.length} por dia · {hoursText}
             </span>
             <span>
               {end ? (
@@ -450,6 +450,15 @@ export async function TikTokTab({
                   </span>
                 </label>
               </fieldset>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Horários (hora de Lisboa, máx. 5 por dia)</span>
+                <input
+                  name="hours"
+                  defaultValue={auto.hours.join(", ")}
+                  inputMode="numeric"
+                  className="h-10 w-64 rounded-md border border-line bg-paper px-3 text-sm text-ink focus:border-[var(--accent)] focus:outline-none"
+                />
+              </label>
               <div className="flex flex-wrap items-end gap-5">
                 <label className="flex flex-col gap-1.5">
                   <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Quem pode ver</span>
@@ -475,8 +484,8 @@ export async function TikTokTab({
                 <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer" className="underline">
                   Music Usage Confirmation
                 </a>{" "}
-                do TikTok. Intervalo fixo: um post a cada {INTERVAL_MIN / 60} h ({perDay} por dia); se cancelares um, o próximo link tapa
-                esse buraco.
+                do TikTok. {auto.hours.length} carrosséis por dia ({hoursText}, hora de Lisboa); se cancelares um, o próximo link tapa esse
+                buraco.
               </p>
               <button type="submit" className={cn(solid, "w-fit")}>
                 Guardar definições

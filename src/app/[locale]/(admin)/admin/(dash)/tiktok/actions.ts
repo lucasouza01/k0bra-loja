@@ -11,6 +11,7 @@ import {
   deleteCover,
   deleteSlides,
   nextSlot,
+  parseTtHours,
   saveCarouselSettings,
   scheduleCarouselFromLink,
   asImportOptions,
@@ -136,6 +137,7 @@ export async function saveCarouselSettingsAction(formData: FormData) {
     allowComment: formData.get("allowComment") === "on",
     autoMusic: formData.get("autoMusic") === "on",
     mode: formData.get("mode") === "manual" ? "manual" : "inbox",
+    hours: parseTtHours(String(formData.get("hours") ?? "")),
   });
   revalidatePath(PATH);
   redirect(`${HERE}&saved=1`);

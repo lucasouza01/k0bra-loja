@@ -74,7 +74,7 @@ export function PasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs
   const [res, setRes] = useState<CarouselResult | null>(null);
   const [draft, setDraft] = useState<DraftResult | null>(null);
   const [undone, setUndone] = useState(false);
-  // What a pasted link does: straight to TikTok drafts (default) or into the 3 h schedule.
+  // What a pasted link does: straight to TikTok drafts (default) or into the daily slots (5 a day).
   const [target, setTarget] = useState<"drafts" | "schedule">("drafts");
   const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
   const field = useRef<HTMLInputElement>(null);
@@ -154,7 +154,7 @@ export function PasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs
     <div className="flex flex-col gap-3">
       <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
         {seg("drafts", "Enviar já para os rascunhos")}
-        {seg("schedule", "Agendar (a cada 3 h)")}
+        {seg("schedule", "Agendar (5 por dia)")}
       </div>
       <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} />
       <form

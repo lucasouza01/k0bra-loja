@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { nextSlot } from "@/lib/tiktok-carousel";
+import { getCarouselSettings, nextSlot } from "@/lib/tiktok-carousel";
 import { getIgSettings, nextIgSlot } from "@/lib/instagram-post";
 import { getSocialStats, type SocialStats } from "@/lib/social";
 import { cn } from "@/lib/cn";
@@ -297,7 +297,7 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
   const to = new Date(keyToUtc(days[6]).getTime() + 36 * 3_600_000);
   const inWeek = { OR: [{ scheduledAt: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }] };
 
-  const [stats, ig, tt, igSet, nextReel, nextCarousel, nextTt, draftsToday] = await Promise.all([
+  const [stats, ig, tt, igSet, ttSet, nextReel, nextCarousel, nextTt, draftsToday] = await Promise.all([
     getSocialStats(),
     prisma.instagramPost.findMany({
       where: { status: { not: "CANCELLED" }, ...inWeek },
@@ -310,6 +310,7 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
       take: 300,
     }),
     getIgSettings(),
+    getCarouselSettings(),
     nextIgSlot("reel", now.getTime()),
     nextIgSlot("carousel", now.getTime()),
     nextSlot(now.getTime()),
@@ -344,6 +345,15 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
     { at: nextReel, kind: "reel" as Kind },
     { at: nextCarousel, kind: "carousel" as Kind },
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
+  // TikTok: 5 carousels a day at fixed hours; a day shows only as many free slots as it still has room for.
+  const ttFree: Free[] = days.flatMap((k) => {
+    const room = ttSet.hours.length - ttPosts.filter((x) => dayKey(x.at) === k).length;
+    if (room <= 0) return [];
+    return ttSet.hours
+      .map((h) => ({ at: lisbonInstant(k, h), kind: "carousel" as Kind }))
+      .filter((f) => f.at.getTime() >= soon && !ttPosts.some((x) => x.at.getTime() === f.at.getTime()))
+      .slice(0, room);
+  });
   const ttNext: Free = { at: nextTt, kind: "carousel" };
   const drafts = draftsToday.filter((r) => r.postedAt && dayKey(r.postedAt) === today).length;
 
@@ -405,9 +415,9 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
           sel={sel}
           today={today}
           posts={ttPosts}
-          free={[ttNext]}
+          free={ttFree}
           next={ttNext}
-          note={`Ou envia já para os rascunhos: ${drafts} de 5 hoje.`}
+          note={`${ttSet.hours.length} carrosséis por dia. Rascunhos enviados hoje: ${drafts} de 5.`}
           chips={
             <>
               {followers(stats.ttFollowers, stats.ttGoal) && <Chip>{followers(stats.ttFollowers, stats.ttGoal)}</Chip>}
