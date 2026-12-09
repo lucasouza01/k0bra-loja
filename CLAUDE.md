@@ -343,6 +343,9 @@ Rules:
   IS the cover (`textCoverId` in `scheduleCarouselFromLink`) and the 1st photo
   is left out. No writing found / failure → a pool cover, 1st photo still out.
   Emoji are not kept.
+- **Caption chips** (`CaptionChips`, above the paste box): two one-tap copy
+  buttons — "#footballjerseys #football #soccer #worldcup #soccershirt" and
+  "All Available in Bio 🎁🔗" (owner, Dec 2026).
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,

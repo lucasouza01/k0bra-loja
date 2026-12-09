@@ -21,6 +21,7 @@ import {
   queueEnd,
   releaseStaleCleaning,
 } from "@/lib/tiktok-carousel";
+import { CaptionChips } from "./CaptionChips";
 import { DeletePost } from "./DeletePost";
 import { PostCaption } from "./PostCaption";
 import { PostPhotos } from "./PostPhotos";
@@ -361,6 +362,7 @@ export async function TikTokTab({
           <p className="mb-3 text-[13px] text-mute">
             Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
           </p>
+          <CaptionChips />
           <PasteBox
             ready={ready}
             prefs={await getImportPrefs("tt")}
