@@ -74,6 +74,22 @@ function unseal(sealed: string): string {
 
 type TikTokError = { code?: string; message?: string; log_id?: string };
 
+/** Plain-Portuguese next step for the TikTok errors the owner can fix. */
+const HINTS: [RegExp, string][] = [
+  [
+    /app_version_check_failed/i,
+    "A app do TikTok no telemóvel está desatualizada. Atualiza-a (App Store / Play Store), abre-a uma vez com a conta da loja e carrega em “Tentar de novo”.",
+  ],
+  [/picture_size_check_failed/i, "Uma foto é grande demais para o TikTok — carrega em “Tentar de novo” (a loja reduz as fotos antes de enviar)."],
+  [/spam_risk_too_many_pending_share/i, "Há demasiados posts à espera na tua caixa do TikTok (máx. 5 por dia). Publica ou apaga os que lá estão e tenta amanhã."],
+  [/access_token_invalid|scope_not_authorized/i, "O login do TikTok já não é válido — liga a conta outra vez no topo desta aba."],
+];
+
+export function tiktokHint(text: string): string {
+  const h = HINTS.find(([re]) => re.test(text));
+  return h ? `${h[1]} (${text})` : text;
+}
+
 async function apiJson<T>(path: string, token: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}${path}`, {
     method: body === undefined ? "GET" : "POST",
@@ -86,7 +102,7 @@ async function apiJson<T>(path: string, token: string, body?: unknown): Promise<
   });
   const json = (await res.json().catch(() => ({}))) as { data?: T; error?: TikTokError };
   if (!res.ok || (json.error?.code && json.error.code !== "ok")) {
-    throw new Error(`TikTok ${json.error?.code ?? res.status}: ${json.error?.message ?? res.statusText}`);
+    throw new Error(tiktokHint(`TikTok ${json.error?.code ?? res.status}: ${json.error?.message ?? res.statusText}`));
   }
   return json.data as T;
 }
@@ -482,7 +498,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
         await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "INBOX", postedAt: new Date(), error: null } });
         out.published++;
       } else if (s.status === "FAILED") {
-        const reason = s.fail_reason ?? "TikTok rejected the post.";
+        const reason = tiktokHint(s.fail_reason ?? "TikTok rejected the post.");
         await prisma.tikTokPost.update({ where: { id: p.id }, data: { status: "FAILED", error: reason } });
         await notifyTikTokFailure(p, reason);
         out.failed++;
@@ -551,7 +567,7 @@ export async function sendToDraftsNow(id: string): Promise<"inbox" | "processing
         await prisma.tikTokPost.update({ where: { id }, data: { status: "INBOX", postedAt: new Date(), error: null } });
         return "inbox";
       }
-      if (st?.status === "FAILED") throw new Error(`O TikTok recusou: ${st.fail_reason ?? "sem motivo"}`);
+      if (st?.status === "FAILED") throw new Error(tiktokHint(`O TikTok recusou: ${st.fail_reason ?? "sem motivo"}`));
     }
     return "processing"; // the queue run will finish following it
   } catch (e) {
