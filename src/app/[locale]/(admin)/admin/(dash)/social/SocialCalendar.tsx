@@ -74,7 +74,6 @@ const KIND_LABEL: Record<Kind, [string, string]> = {
 };
 const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[var(--accent-soft)] text-ink" },
-  CLEANING: { label: "A renumerar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PUBLISHING: { label: "A publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "A processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },

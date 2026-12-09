@@ -443,7 +443,7 @@ async function toFourFive(data: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-export async function saveIgPhoto(data: Buffer): Promise<string> {
+async function saveIgPhoto(data: Buffer): Promise<string> {
   const jpg = await toFourFive(data);
   const row = await prisma.tikTokMedia.create({
     data: { kind: "ig", mime: "image/jpeg", data: new Uint8Array(jpg), size: jpg.length },

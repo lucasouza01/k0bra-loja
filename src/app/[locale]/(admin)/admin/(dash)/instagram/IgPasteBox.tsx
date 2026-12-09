@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addIgCarouselAction, undoIgCarouselAction, type IgResult } from "./actions";
 import { describePrefs, ImportOptionsPicker, type ImportPrefs } from "../tiktok/CarouselTools";
-import { cleanPost, reportText, stepText } from "../tiktok/CleanNumbers";
 
 const input =
   "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
@@ -33,8 +32,6 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<IgResult | null>(null);
   const [undone, setUndone] = useState(false);
-  const [step, setStep] = useState<string | null>(null);
-  const [cleanNote, setCleanNote] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
   const field = useRef<HTMLInputElement>(null);
 
@@ -44,27 +41,16 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
     setBusy(true);
     setRes(null);
     setUndone(false);
-    setCleanNote(null);
     try {
       const r = await addIgCarouselAction(v, prefs);
       setRes(r);
       if (r.ok) {
         setLink("");
         router.refresh();
-        if (prefs.clean) {
-          setStep("A renumerar…");
-          try {
-            setCleanNote(reportText(await cleanPost("ig", r.postId, (i, n) => setStep(stepText(i, n)))));
-          } catch (e) {
-            setCleanNote(`Não renumerado: ${e instanceof Error ? e.message : "erro"}`);
-          }
-          router.refresh();
-        }
       }
     } catch {
       setRes({ ok: false, error: "Algo correu mal — tenta outra vez." });
     } finally {
-      setStep(null);
       setBusy(false);
     }
   }
@@ -130,12 +116,6 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
         </div>
       </form>
 
-      {busy && step && (
-        <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
-          <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />
-          {step}
-        </p>
-      )}
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />A preparar: capa +{" "}
@@ -163,11 +143,6 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
             </p>
           )}
         </div>
-      )}
-      {cleanNote && !undone && !busy && (
-        <p className="text-[13px] text-mute" aria-live="polite">
-          {cleanNote}
-        </p>
       )}
       {res?.ok && undone && <p className="text-[13px] text-mute">Anulado — não vai ser publicado.</p>}
       {res && !res.ok && (

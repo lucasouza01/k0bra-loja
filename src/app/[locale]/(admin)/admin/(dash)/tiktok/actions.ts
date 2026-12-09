@@ -239,7 +239,7 @@ export async function markBookedAction(id: string, booked: boolean) {
 }
 
 export type DraftResult =
-  | { ok: true; postId: string; photos: number; arrived: boolean; held?: boolean; duplicateOf: string | null }
+  | { ok: true; postId: string; photos: number; arrived: boolean; duplicateOf: string | null }
   | { ok: false; error: string };
 
 /** "Rascunhos já": link → final carousel (cover + shuffled photos + caption) → straight to the TikTok inbox. */
@@ -248,13 +248,8 @@ export async function sendDraftAction(link: string, options?: ImportOptions): Pr
   try {
     const how = asImportOptions(options);
     await saveImportPrefs("tt", how);
-    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true, hold: how.clean });
+    const r = await scheduleCarouselFromLink(String(link ?? "").trim(), { ...how, now: true });
     await rememberTarget("drafts");
-    // Numbers to remove first: held as CLEANING; the browser cleans it, then sends it (sendPostToTikTokAction).
-    if (how.clean) {
-      revalidatePath(PATH);
-      return { ok: true, postId: r.postId, photos: r.photos, arrived: false, held: true, duplicateOf: r.duplicateOf?.toISOString() ?? null };
-    }
     const state = await sendToDraftsNow(r.postId);
     revalidatePath(PATH);
     return { ok: true, postId: r.postId, photos: r.photos, arrived: state === "inbox", duplicateOf: r.duplicateOf?.toISOString() ?? null };

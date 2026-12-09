@@ -15,7 +15,6 @@ import {
   type DraftResult,
 } from "./actions";
 import { igRescheduleAction } from "../instagram/actions";
-import { cleanPost, reportText, stepText } from "./CleanNumbers";
 
 const input =
   "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
@@ -37,7 +36,7 @@ function lisbon(iso: string | Date): string {
 
 const looksLikeTikTok = (v: string) => /tiktok\.com\//i.test(v);
 
-export type ImportPrefs = { skipFirst: boolean; shuffle: boolean; clean: boolean };
+export type ImportPrefs = { skipFirst: boolean; shuffle: boolean };
 
 /** The two choices for an imported TikTok carousel (shared by the TikTok and Instagram paste boxes). */
 export function ImportOptionsPicker({ value, onChange, disabled }: { value: ImportPrefs; onChange: (v: ImportPrefs) => void; disabled?: boolean }) {
@@ -56,10 +55,6 @@ export function ImportOptionsPicker({ value, onChange, disabled }: { value: Impo
         <span>
           <span className="text-ink">Baralhar as fotos</span> (desligado = ordem do TikTok)
         </span>
-      </label>
-      <label className="flex cursor-pointer items-center gap-2">
-        <input type="checkbox" className={box} checked={value.clean} onChange={(e) => onChange({ ...value, clean: e.target.checked })} />
-        <span className="text-ink">Renumerar as fotos</span>
       </label>
     </fieldset>
   );
@@ -94,8 +89,6 @@ export function PasteBox({
   const [res, setRes] = useState<CarouselResult | null>(null);
   const [draft, setDraft] = useState<DraftResult | null>(null);
   const [undone, setUndone] = useState(false);
-  const [step, setStep] = useState<string | null>(null);
-  const [cleanNote, setCleanNote] = useState<string | null>(null);
   // What a pasted link does: into the daily slots (5 a day; in Studio mode = ready to download) or straight to TikTok drafts.
   const [target, setTarget] = useState<"drafts" | "schedule">(!canDraft ? "schedule" : (last ?? (studio ? "schedule" : "drafts")));
   const [prefs, setPrefs] = useState<ImportPrefs>(initialPrefs);
@@ -108,22 +101,15 @@ export function PasteBox({
     setRes(null);
     setDraft(null);
     setUndone(false);
-    setCleanNote(null);
     if (target === "drafts") {
       try {
         const d = await sendDraftAction(v, prefs);
         if (d.ok) setLink("");
-        if (d.ok && d.held) {
-          // Held on the server: clean the photos here, then send it.
-          await clean(d.postId);
-          const s = await sendPostToTikTokAction(d.postId);
-          setDraft(s.ok ? { ...d, arrived: s.arrived } : s);
-        } else setDraft(d);
+        setDraft(d);
         router.refresh();
       } catch {
         setDraft({ ok: false, error: "Algo correu mal — tenta outra vez." });
       } finally {
-        setStep(null);
         setBusy(false);
       }
       return;
@@ -134,26 +120,11 @@ export function PasteBox({
       if (r.ok) {
         setLink("");
         router.refresh();
-        if (prefs.clean) {
-          await clean(r.postId);
-          router.refresh();
-        }
       }
     } catch {
       setRes({ ok: false, error: "Algo correu mal — tenta outra vez." });
     } finally {
-      setStep(null);
       setBusy(false);
-    }
-  }
-
-  /** Remove the list numbers from a just-imported post; never blocks the post itself. */
-  async function clean(postId: string) {
-    setStep("A renumerar…");
-    try {
-      setCleanNote(reportText(await cleanPost("tt", postId, (i, n) => setStep(stepText(i, n)))));
-    } catch (e) {
-      setCleanNote(`Não renumerado: ${e instanceof Error ? e.message : "erro"}`);
     }
   }
 
@@ -247,10 +218,10 @@ export function PasteBox({
         </div>
       </form>
 
-      {busy && (step || !res) && (
+      {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-ink" />
-          {step ? step : target === "drafts"
+          {target === "drafts"
             ? `A montar o carrossel (capa + ${describePrefs(prefs)} + legenda) e a enviar para o TikTok… (até ~40 s)`
             : `A guardar as fotos (${describePrefs(prefs)}) e a pôr a capa… (uns segundos)`}
         </p>
@@ -300,7 +271,6 @@ export function PasteBox({
         </div>
       )}
       {undone && <p className="text-[13px] text-mute">Anulado — esse post foi retirado da fila.</p>}
-      {cleanNote && !undone && !busy && <p className="text-[13px] text-mute" aria-live="polite">{cleanNote}</p>}
       {res && !res.ok && (
         <p className="rounded-md bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]" aria-live="polite">
           {res.error}

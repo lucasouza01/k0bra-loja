@@ -18,7 +18,6 @@ import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
 import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
-import { CleanNumbersButton } from "../tiktok/CleanNumbers";
 import { PostPhotos } from "../tiktok/PostPhotos";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
@@ -219,9 +218,6 @@ export async function InstagramTab({
             )}
             {["SCHEDULED", "FAILED", "APP", "BOOKED"].includes(p.status) && (
               <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} net="ig" />
-            )}
-            {p.kind === "carousel" && p.photoIds.length > 1 && ["SCHEDULED", "FAILED", "APP"].includes(p.status) && (
-              <CleanNumbersButton net="ig" postId={p.id} />
             )}
             {ready && (p.status === "SCHEDULED" || p.status === "FAILED") && (
               <form action={setModeAction.bind(null, p.id, "app")}>

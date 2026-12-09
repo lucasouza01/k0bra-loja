@@ -559,7 +559,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
  */
 export async function sendToDraftsNow(id: string): Promise<"inbox" | "processing"> {
   // SCHEDULED, or already downloaded for TikTok Studio but sent to TikTok after all.
-  const claimed = await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "EXPORTED", "CLEANING"] } }, data: { status: "UPLOADING" } });
+  const claimed = await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "EXPORTED"] } }, data: { status: "UPLOADING" } });
   if (!claimed.count) throw new Error("Este post já não está na fila.");
   const p = await prisma.tikTokPost.findUniqueOrThrow({ where: { id } });
   try {

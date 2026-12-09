@@ -31,8 +31,7 @@
     "prisma": "^6.19.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "sharp": "^0.35.6",
-    "tesseract.js": "^7.0.0"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

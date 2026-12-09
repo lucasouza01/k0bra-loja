@@ -335,28 +335,6 @@ Rules:
   `tiktok-carousel.ts`; the last choice is remembered per tab (`tt.skipFirst`,
   `tt.shuffle`, `ig.skipFirst`, `ig.shuffle`; defaults: keep 1st, shuffle).
   Our cover is always added first either way.
-- **Renumber ranking photos** (owner, Dec 2026: erasing the number left
-  smudges, so now the line is replaced): browser-only OCR in
-  `src/lib/clean-numbers.ts` (tesseract.js, loaded on demand; worker/core/`eng`
-  data from jsdelivr, ~3 MB once). Finds a list number ("10.", "#3", "7)" — it
-  must carry the mark, so "Top 10 MUST" or a shirt "10" is never touched)
-  leading a line, covers that line with a **white rounded box** and writes
-  "n. text" in **black TikTok Sans Bold** (OFL woff2 in `public/fonts/`,
-  `FontFace`), where n = the photo's position in the carousel (cover = 0, not
-  touched) — the photos are shuffled, so the list reads 1, 2, 3… in order. Size
-  and baseline come from the mask's text rows (`textBand`) checked against the
-  old line's width; the text is re-read as one line (PSM 7) — OCR typos are
-  possible, so the owner checks via the thumbnail viewer. Import option
-  "Renumerar as fotos" (`tt.clean` / `ig.clean`, default on) runs it right after
-  import, plus a per-post **Renumerar** button on pending carousel rows
-  (`tiktok/CleanNumbers.tsx`, `cleanPost` → `renumberPhoto(blob, i)`). Each new
-  photo goes to `/api/admin/social/clean-photo` → `replaceCarouselPhoto`
-  (`src/lib/photo-replace.ts`): a NEW media id (the media route is immutable)
-  swapped into `photoIds[i]` only if it still holds the old id, old row deleted.
-  "Enviar para o TikTok" with the option on creates the post as `CLEANING` (a
-  hold the cron and `nextSlot` respect), renumbers it, then
-  `sendPostToTikTokAction`; `releaseStaleCleaning` returns a hold untouched for
-  15 min to SCHEDULED.
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,
