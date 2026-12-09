@@ -2,7 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 import { prisma } from "./prisma";
 import { ensureSchema } from "./db-bootstrap";
-import { deleteSlides, photoUrls } from "./tiktok-carousel";
+import { deleteSlides, photoUrls, releaseStaleCleaning } from "./tiktok-carousel";
 import { notifyTikTokFailure } from "./automations";
 import { fetchBlob } from "./blob-access";
 import { resetSocialQueuesOnce } from "./social";
@@ -449,6 +449,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
   await ensureSchema();
   if (!(await prisma.tikTokAccount.count())) return out;
 
+  await releaseStaleCleaning();
   // A run that died mid-upload: give it back to the queue.
   await prisma.tikTokPost.updateMany({
     where: { status: "UPLOADING", updatedAt: { lt: new Date(now - 15 * 60_000) } },
@@ -558,7 +559,7 @@ export async function runDueTikTokPosts(now = Date.now()): Promise<{ published: 
  */
 export async function sendToDraftsNow(id: string): Promise<"inbox" | "processing"> {
   // SCHEDULED, or already downloaded for TikTok Studio but sent to TikTok after all.
-  const claimed = await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "EXPORTED"] } }, data: { status: "UPLOADING" } });
+  const claimed = await prisma.tikTokPost.updateMany({ where: { id, status: { in: ["SCHEDULED", "EXPORTED", "CLEANING"] } }, data: { status: "UPLOADING" } });
   if (!claimed.count) throw new Error("Este post já não está na fila.");
   const p = await prisma.tikTokPost.findUniqueOrThrow({ where: { id } });
   try {

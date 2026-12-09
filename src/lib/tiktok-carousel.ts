@@ -226,21 +226,26 @@ export async function downloadTikTokImage(raw: string): Promise<{ data: Buffer; 
 // ------------------------------------------------------------ import options
 
 /** How a TikTok carousel's photos are taken: drop its first photo? shuffle the rest? */
-export type ImportOptions = { skipFirst: boolean; shuffle: boolean };
+/** clean = remove list numbers ("10.") from the photos in the browser right after import. */
+export type ImportOptions = { skipFirst: boolean; shuffle: boolean; clean: boolean };
 
 /** The last choice per tab ("tt" / "ig"), so the paste box opens as it was left. */
 export async function getImportPrefs(prefix: "tt" | "ig"): Promise<ImportOptions> {
   const s = await getSettings();
-  return { skipFirst: s[`${prefix}.skipFirst`] === "on", shuffle: s[`${prefix}.shuffle`] !== "off" };
+  return { skipFirst: s[`${prefix}.skipFirst`] === "on", shuffle: s[`${prefix}.shuffle`] !== "off", clean: s[`${prefix}.clean`] !== "off" };
 }
 
 export async function saveImportPrefs(prefix: "tt" | "ig", o: ImportOptions) {
-  await setSettings({ [`${prefix}.skipFirst`]: o.skipFirst ? "on" : "off", [`${prefix}.shuffle`]: o.shuffle ? "on" : "off" });
+  await setSettings({
+    [`${prefix}.skipFirst`]: o.skipFirst ? "on" : "off",
+    [`${prefix}.shuffle`]: o.shuffle ? "on" : "off",
+    [`${prefix}.clean`]: o.clean ? "on" : "off",
+  });
 }
 
 export function asImportOptions(v: unknown): ImportOptions {
   const o = (v ?? {}) as Partial<ImportOptions>;
-  return { skipFirst: o.skipFirst === true, shuffle: o.shuffle !== false };
+  return { skipFirst: o.skipFirst === true, shuffle: o.shuffle !== false, clean: o.clean !== false };
 }
 
 /** Apply the options to a carousel's photos: skip the first, shuffle (or keep TikTok's order), cap at `max`. */
@@ -267,7 +272,7 @@ export function shuffle<T>(arr: T[]): T[] {
 
 // ------------------------------------------------------------ scheduling
 
-const LIVE = ["SCHEDULED", "UPLOADING", "PROCESSING", "INBOX", "EXPORTED", "BOOKED", "PUBLISHED"];
+const LIVE = ["SCHEDULED", "CLEANING", "UPLOADING", "PROCESSING", "INBOX", "EXPORTED", "BOOKED", "PUBLISHED"];
 
 const lisbonDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit" });
 const lisbonParts = new Intl.DateTimeFormat("en-GB", {
@@ -378,7 +383,8 @@ export type ScheduledCarousel = {
  */
 export async function scheduleCarouselFromLink(
   link: string,
-  opts: { now?: boolean } & Partial<ImportOptions> = {},
+  /** hold: status CLEANING (numbers being removed in the browser) so nothing sends it meanwhile. */
+  opts: { now?: boolean; hold?: boolean } & Partial<ImportOptions> = {},
 ): Promise<ScheduledCarousel> {
   const how = asImportOptions(opts);
   const settings = await getCarouselSettings();
@@ -419,9 +425,18 @@ export async function scheduleCarouselFromLink(
       autoMusic: settings.autoMusic,
       sourceUrl: source,
       scheduledAt,
+      ...(opts.hold ? { status: "CLEANING" } : {}),
     },
   });
   return { postId: row.id, scheduledAt, photos: slideIds.length + 1, duplicateOf: dup?.scheduledAt ?? null };
+}
+
+/** A CLEANING hold whose browser went away (no photo swapped for 15 min) goes back to the queue. */
+export async function releaseStaleCleaning(): Promise<void> {
+  await prisma.tikTokPost.updateMany({
+    where: { status: "CLEANING", updatedAt: { lt: new Date(Date.now() - 15 * 60_000) } },
+    data: { status: "SCHEDULED" },
+  });
 }
 
 /** Public URLs (in order) of a photo post's images, for TikTok to pull. */

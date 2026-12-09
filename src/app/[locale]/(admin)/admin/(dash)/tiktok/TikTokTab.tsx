@@ -11,7 +11,17 @@ import {
   tiktokRedirectUri,
   type CreatorInfo,
 } from "@/lib/tiktok-post";
-import { getCarouselSettings, getImportPrefs, importBundledCovers, listCovers, mediaUrl, nextSlot, queueEnd } from "@/lib/tiktok-carousel";
+import {
+  getCarouselSettings,
+  getImportPrefs,
+  importBundledCovers,
+  listCovers,
+  mediaUrl,
+  nextSlot,
+  queueEnd,
+  releaseStaleCleaning,
+} from "@/lib/tiktok-carousel";
+import { CleanNumbersButton } from "./CleanNumbers";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
@@ -31,6 +41,7 @@ import {
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
+  CLEANING: { label: "A tirar números", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   EXPORTED: { label: "Descarregado — falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
@@ -131,6 +142,7 @@ export async function TikTokTab({
 
   const now = requestTime();
   await importBundledCovers(); // covers sent in chat (public/tiktok-covers), once each
+  await releaseStaleCleaning().catch(() => {});
   const [auto, coverRows, slot, end, flags, upcoming, failed, history, inboxPosts] = await Promise.all([
     getCarouselSettings(),
     listCovers(),
@@ -140,7 +152,7 @@ export async function TikTokTab({
     prisma.tikTokPost.findMany({
       where: {
         OR: [
-          { status: { in: ["SCHEDULED", "UPLOADING", "PROCESSING"] } },
+          { status: { in: ["SCHEDULED", "CLEANING", "UPLOADING", "PROCESSING"] } },
           { status: { in: ["EXPORTED", "BOOKED"] }, scheduledAt: { gte: new Date(now - 2 * 3_600_000) } },
         ],
       },
@@ -258,6 +270,9 @@ export async function TikTokTab({
               </form>
             )}
             {["SCHEDULED", "EXPORTED", "BOOKED", "FAILED"].includes(p.status) && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
+            {p.kind === "photo" && p.photoIds.length > 1 && ["SCHEDULED", "EXPORTED", "FAILED"].includes(p.status) && (
+              <CleanNumbersButton net="tt" postId={p.id} />
+            )}
             {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
               <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
             )}

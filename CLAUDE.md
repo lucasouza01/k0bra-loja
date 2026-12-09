@@ -335,6 +335,22 @@ Rules:
   `tiktok-carousel.ts`; the last choice is remembered per tab (`tt.skipFirst`,
   `tt.shuffle`, `ig.skipFirst`, `ig.shuffle`; defaults: keep 1st, shuffle).
   Our cover is always added first either way.
+- **Remove ranking numbers** ("10. Real Madrid Away" → "Real Madrid Away"):
+  browser-only OCR in `src/lib/clean-numbers.ts` (tesseract.js, loaded on
+  demand; worker/core/`eng` data from jsdelivr, ~3 MB once, then cached).
+  Finds a list number ("10.", "#3", "7)") followed by text on the same line,
+  inpaints it and shifts the creator's own pixels of the rest of the line — the
+  text is never re-typed; a bare "10" (shirt number) is left alone. Third
+  import option "Tirar os números" (`tt.clean` / `ig.clean`, default on) runs
+  it right after import, plus a per-post **Tirar números** button on pending
+  carousel rows (`tiktok/CleanNumbers.tsx`, `cleanPost`). Each cleaned photo
+  goes to `/api/admin/social/clean-photo` → `replaceCarouselPhoto`
+  (`src/lib/photo-replace.ts`): a NEW media id (the media route is immutable)
+  swapped into `photoIds[i]` only if it still holds the old id, old row deleted;
+  index 0 (our cover) is never touched. "Enviar para o TikTok" with the option
+  on creates the post as `CLEANING` (a hold the cron and `nextSlot` respect),
+  cleans it, then `sendPostToTikTokAction`; `releaseStaleCleaning` returns a
+  hold untouched for 15 min to SCHEDULED.
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,
