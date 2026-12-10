@@ -114,3 +114,53 @@ export function newestOnTop<T extends { createdAt: Date; scheduledAt: Date }>(po
   const fresh = posts.filter((p) => justAdded(p, now)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   return [...fresh, ...posts.filter((p) => !justAdded(p, now))];
 }
+
+// ------------------------------------------------------------ post states
+
+/**
+ * What the owner still has to do with a post — the filter used by the
+ * calendar and the TikTok tab. "Postado" = published here, or scheduled by the
+ * owner in TikTok Studio / the Instagram app (BOOKED) and its time has come.
+ * "Agendado" = BOOKED still ahead, or the store publishes it itself.
+ */
+export type SocialBucket = "todo" | "ready" | "booked" | "posted" | "failed";
+export const BUCKETS: [SocialBucket, string][] = [
+  ["todo", "Por descarregar"],
+  ["ready", "Falta agendar"],
+  ["booked", "Agendado"],
+  ["posted", "Postado"],
+  ["failed", "Falhou"],
+];
+export const isBucket = (v: unknown): v is SocialBucket => BUCKETS.some(([k]) => k === v);
+
+/** `studio` = TikTok Studio mode (SCHEDULED waits for the owner's download); Instagram passes false (its APP = falta agendar). */
+export function bucketOf(status: string, at: Date, now: number, studio: boolean): SocialBucket {
+  if (status === "PUBLISHED") return "posted";
+  if (status === "FAILED") return "failed";
+  if (status === "BOOKED") return at.getTime() <= now ? "posted" : "booked";
+  if (status === "EXPORTED" || status === "APP" || status === "INBOX") return "ready";
+  if (status === "SCHEDULED" && studio) return "todo";
+  return "booked"; // SCHEDULED (store publishes) / UPLOADING / PUBLISHING / PROCESSING
+}
+
+/** The same buckets as a TikTokPost query (matches bucketOf exactly). */
+export function ttBucketWhere(b: SocialBucket, studio: boolean, now: number) {
+  const at = new Date(now);
+  switch (b) {
+    case "todo":
+      return studio ? { status: "SCHEDULED" } : { id: "__none__" };
+    case "ready":
+      return { status: { in: ["EXPORTED", "INBOX"] } };
+    case "booked":
+      return {
+        OR: [
+          { status: "BOOKED", scheduledAt: { gt: at } },
+          { status: { in: studio ? ["UPLOADING", "PROCESSING"] : ["SCHEDULED", "UPLOADING", "PROCESSING"] } },
+        ],
+      };
+    case "posted":
+      return { OR: [{ status: "PUBLISHED" }, { status: "BOOKED", scheduledAt: { lte: at } }] };
+    case "failed":
+      return { status: "FAILED" };
+  }
+}

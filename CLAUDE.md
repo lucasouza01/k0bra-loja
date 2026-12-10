@@ -298,7 +298,7 @@ Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
   the header when any). `bucketOf`: "Postado" = PUBLISHED, or BOOKED whose time
   has come; "Agendado" = BOOKED still ahead or the store publishes it;
   EXPORTED/APP/INBOX = falta agendar; SCHEDULED in TikTok Studio mode = por
-  descarregar. Then the **whole month** as a heat grid (`MonthHeat`, ‹ › change
+  descarregar (`bucketOf` in `src/lib/social.ts`). Then the **whole month** as a heat grid (`MonthHeat`, ‹ › change
   month, `?day=YYYY-MM-DD`; a day is filled with the colour of the state that
   needs the owner most — orange only when all posted; count bottom-right), the
   picked day on an hour axis (`DayLine`, lanes IG/TT, time pills that stack
@@ -436,6 +436,12 @@ Rules:
   Instagram carousels); each post shows its caption (`PostCaption`: one line,
   tap → whole text + Copiar; also on Instagram); failed posts on top with Tentar de novo; posts pasted in the last 30 min sit at the top of "Próximos posts" (newest first, "Novo" badge; `newestOnTop` / `justAdded` in `social.ts`, both tabs), the rest by slot time. Owner wants **little
   text on screen**: short labels, no explanatory paragraphs.
+- **Queue filter** (owner, Dec 2026): "Próximos posts" has pills Todos ·
+  Por descarregar · Falta agendar · Agendado · Postado (· Falhou when any),
+  each with its count (`?tab=tiktok&f=`). Same states as the calendar:
+  `bucketOf` / `ttBucketWhere` / `BUCKETS` in `src/lib/social.ts` (shared, so
+  both always agree). A filter lists only those posts (max 100; Postado and
+  Falhou newest first, the rest by slot time).
 - **Failure alert**: a post that fails (3 tries, TikTok rejection, stuck 3 h)
   emails the team once (`notifyTikTokFailure`, automation `tiktok-failed`).
 - **Clock**: `/api/cron/tiktok?key=<CRON_SECRET>` stamps `job.tiktok.cronSeenAt`;

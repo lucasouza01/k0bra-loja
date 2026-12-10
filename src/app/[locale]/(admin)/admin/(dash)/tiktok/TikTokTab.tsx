@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
 import {
@@ -31,7 +32,7 @@ import { Panel } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
 import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
-import { justAdded, newestOnTop } from "@/lib/social";
+import { BUCKETS, isBucket, justAdded, newestOnTop, ttBucketWhere, type SocialBucket } from "@/lib/social";
 import { ChangeTime, CopyButton, CoverPool, DownloadAll, PasteBox, ReadyDownload, SendToTikTok, type ReadyPost } from "./CarouselTools";
 import {
   deleteTikTokPostAction,
@@ -127,9 +128,10 @@ function Fold({ title, open, children, id }: { title: string; open?: boolean; ch
 export async function TikTokTab({
   searchParams,
 }: {
-  searchParams: { error?: string; connected?: string; saved?: string; settings?: string; url?: string };
+  searchParams: { error?: string; connected?: string; saved?: string; settings?: string; url?: string; f?: string };
 }) {
   const { error, connected, saved, settings: openSettings, url: saverUrl } = searchParams;
+  const filter = isBucket(searchParams.f) ? searchParams.f : null; // queue filter (?f=), same states as the calendar
   const configured = tiktokConfigured();
   await ensureSchema();
   const now = requestTime();
@@ -158,8 +160,9 @@ export async function TikTokTab({
     blobAccess().catch(() => "public" as const),
   ]);
   const settingOf = (k: string) => settingRows.find((r) => r.key === k)?.value;
+  const manualMode = settingOf("tt.mode") === "manual";
 
-  const [auto, coverRows, slot, end, upcoming, failed, history, inboxPosts] = await Promise.all([
+  const [auto, coverRows, slot, end, upcoming, failed, history, inboxPosts, bucketCounts, filtered] = await Promise.all([
     getCarouselSettings(),
     listCovers(),
     nextSlot(now),
@@ -186,13 +189,21 @@ export async function TikTokTab({
       take: 15,
     }),
     prisma.tikTokPost.findMany({ where: { status: "INBOX" }, orderBy: { scheduledAt: "desc" }, take: 30 }),
+    Promise.all(BUCKETS.map(([b]) => prisma.tikTokPost.count({ where: ttBucketWhere(b, manualMode, now) }))),
+    filter
+      ? prisma.tikTokPost.findMany({
+          where: ttBucketWhere(filter, manualMode, now),
+          orderBy: { scheduledAt: filter === "posted" || filter === "failed" ? "desc" : "asc" },
+          take: 100,
+        })
+      : Promise.resolve([]),
   ]);
   const covers = coverRows.map((c) => ({ id: c.id, url: mediaUrl(c.id, c.mime) }));
   const flag = (k: string) => Number(settingOf(k) || 0);
   const cronSeen = flag(CRON_SEEN_KEY);
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
   const inboxMode = flag(INBOX_MODE_KEY) > 0;
-  const allIds = [...inboxPosts, ...upcoming, ...failed, ...history].flatMap((p) => p.photoIds);
+  const allIds = [...inboxPosts, ...upcoming, ...failed, ...history, ...filtered].flatMap((p) => p.photoIds);
   const media = new Map(
     (await prisma.tikTokMedia.findMany({ where: { id: { in: allIds } }, select: { id: true, mime: true } })).map((m) => [
       m.id,
@@ -206,7 +217,7 @@ export async function TikTokTab({
     return photos.length ? { id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos } : null;
   };
   const downloadable = upcoming.filter((p) => p.status === "SCHEDULED").map(ready_).filter((r): r is ReadyPost => !!r);
-  const manualMode = settingOf("tt.mode") === "manual";
+  const countOf = (b: SocialBucket) => bucketCounts[BUCKETS.findIndex(([k]) => k === b)];
 
   const cronSecret = process.env.CRON_SECRET ?? "";
   const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
@@ -444,6 +455,41 @@ export async function TikTokTab({
               </span>
             )}
           </div>
+          <nav className="mb-3 flex flex-wrap gap-1.5" aria-label="Filtro">
+            {[[null, "Todos"] as const, ...BUCKETS]
+              .filter(([b]) => !b || (b !== "failed" && (b !== "todo" || manualMode)) || countOf(b) > 0)
+              .map(([b, label]) => (
+                <Link
+                  key={label}
+                  href={b ? `/admin/social?tab=tiktok&f=${b}` : "/admin/social?tab=tiktok"}
+                  scroll={false}
+                  aria-current={filter === b ? "true" : undefined}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-[13px] transition-colors",
+                    filter === b ? "border-ink bg-ink text-on-ink" : "border-line text-mute hover:bg-cloud hover:text-ink",
+                  )}
+                >
+                  {label}
+                  {b && <span className="ml-1.5 font-mono text-[11px] opacity-70">{countOf(b)}</span>}
+                </Link>
+              ))}
+          </nav>
+          {filter ? (
+            filtered.length === 0 ? (
+              <p className="py-8 text-center text-sm text-faint">Nenhum post &quot;{BUCKETS.find(([k]) => k === filter)![1].toLowerCase()}&quot;.</p>
+            ) : (
+              <>
+                {filter === "todo" && downloadable.length > 0 && (
+                  <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
+                    <DownloadAll posts={downloadable} markDone={manualMode} />
+                  </div>
+                )}
+                <ul className="divide-y divide-line">{filtered.map(postRow)}</ul>
+                {filtered.length === 100 && <p className="pt-2 text-[12px] text-faint">Mostra os 100 primeiros.</p>}
+              </>
+            )
+          ) : (
+            <>
           {downloadable.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
               <DownloadAll posts={downloadable} markDone={manualMode} />
@@ -472,6 +518,8 @@ export async function TikTokTab({
               <summary className="cursor-pointer text-[12px] text-mute underline">Anteriores ({history.length})</summary>
               <ul className="divide-y divide-line">{history.map(postRow)}</ul>
             </details>
+          )}
+            </>
           )}
         </Panel>
 

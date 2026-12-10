@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
 import { getCarouselSettings, mediaUrl, nextSlot, TT_PER_DAY_MAX } from "@/lib/tiktok-carousel";
 import { getIgSettings, IG_CAROUSELS_PER_DAY, IG_REELS_PER_DAY, nextIgSlot } from "@/lib/instagram-post";
-import { getSocialStats, type SocialStats } from "@/lib/social";
+import { BUCKETS, bucketOf, getSocialStats, type SocialBucket, type SocialStats } from "@/lib/social";
 import { cn } from "@/lib/cn";
 import { PostPhotos } from "../tiktok/PostPhotos";
 import { saveSocialStatsAction } from "./actions";
@@ -73,27 +73,8 @@ const KIND_LABEL: Record<Kind, [string, string]> = {
   carousel: ["Carrossel", "carrosséis"],
   video: ["Vídeo", "vídeos"],
 };
-/** What the owner still has to do with a post — the calendar's filter. */
-type Bucket = "todo" | "ready" | "booked" | "posted" | "failed";
-const FILTERS: [Bucket, string][] = [
-  ["todo", "Por descarregar"],
-  ["ready", "Falta agendar"],
-  ["booked", "Agendado"],
-  ["posted", "Postado"],
-  ["failed", "Falhou"],
-];
-/**
- * "Postado" = published here, or scheduled by the owner (BOOKED) and its time
- * has come. "Agendado" = BOOKED still ahead, or the store publishes it itself.
- */
-function bucketOf(status: string, at: Date, now: number, studio: boolean): Bucket {
-  if (status === "PUBLISHED") return "posted";
-  if (status === "FAILED") return "failed";
-  if (status === "BOOKED") return at.getTime() <= now ? "posted" : "booked";
-  if (status === "EXPORTED" || status === "APP" || status === "INBOX") return "ready";
-  if (status === "SCHEDULED" && studio) return "todo";
-  return "booked"; // SCHEDULED (auto) / UPLOADING / PUBLISHING / PROCESSING
-}
+type Bucket = SocialBucket;
+const FILTERS = BUCKETS;
 
 type Post = {
   id: string;
