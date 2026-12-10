@@ -10,10 +10,10 @@ import { PostPhotos } from "../tiktok/PostPhotos";
 import { saveSocialStatsAction } from "./actions";
 
 /**
- * Calendário of Admin → Redes sociais: one calendar per network (Instagram,
- * TikTok) with a week strip, what the picked day holds (posts + free slots)
- * and, on top, WHAT TO SCHEDULE NEXT (format + time). Account numbers are
- * typed by the owner and shown as small chips with their last update.
+ * Calendário of Admin → Redes sociais, in the owner's dark reference style:
+ * the next free slot (orange card) + month counts per state that double as
+ * the filter, the whole month as a heat grid, the picked day on an hour axis
+ * and as a checklist (both networks), and the owner-typed account numbers.
  */
 
 const TZ = "Europe/Lisbon";
@@ -65,28 +65,14 @@ const num = (v: number) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 type Net = "ig" | "tt";
 type Kind = "reel" | "carousel" | "video";
 const NET = {
-  ig: { name: "Instagram", color: "#e1306c", tile: "bg-[#e1306c]/15 text-[#f06292]", tab: "instagram" },
-  tt: { name: "TikTok", color: "#25c7d4", tile: "bg-[#25c7d4]/15 text-[#25c7d4]", tab: "tiktok" },
+  ig: { name: "Instagram", color: "#e1306c", tab: "instagram" },
+  tt: { name: "TikTok", color: "#25c7d4", tab: "tiktok" },
 } as const;
 const KIND_LABEL: Record<Kind, [string, string]> = {
   reel: ["Reel", "reels"],
   carousel: ["Carrossel", "carrosséis"],
   video: ["Vídeo", "vídeos"],
 };
-const STATUS: Record<string, { label: string; cls: string }> = {
-  SCHEDULED: { label: "Agendado", cls: "bg-[var(--accent-soft)] text-ink" },
-  UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  PUBLISHING: { label: "A publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  PROCESSING: { label: "A processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  INBOX: { label: "Nos rascunhos", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  TO_DOWNLOAD: { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  APP: { label: "Falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  EXPORTED: { label: "Falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  BOOKED: { label: "Agendado ✓", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
-  PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
-  FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
-};
-
 /** What the owner still has to do with a post — the calendar's filter. */
 type Bucket = "todo" | "ready" | "booked" | "posted" | "failed";
 const FILTERS: [Bucket, string][] = [
@@ -96,14 +82,6 @@ const FILTERS: [Bucket, string][] = [
   ["posted", "Postado"],
   ["failed", "Falhou"],
 ];
-const BUCKET_CLS: Record<Bucket, string> = {
-  todo: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
-  ready: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
-  booked: "bg-[var(--accent-soft)] text-ink",
-  posted: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]",
-  failed: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]",
-};
-
 /**
  * "Postado" = published here, or scheduled by the owner (BOOKED) and its time
  * has come. "Agendado" = BOOKED still ahead, or the store publishes it itself.
@@ -119,6 +97,7 @@ function bucketOf(status: string, at: Date, now: number, studio: boolean): Bucke
 
 type Post = {
   id: string;
+  net: Net;
   at: Date;
   kind: Kind;
   status: string;
@@ -144,18 +123,6 @@ function KindIcon({ kind, className }: { kind: Kind; className?: string }) {
       )}
     </svg>
   );
-}
-
-function Tile({ net, kind, dim }: { net: Net; kind: Kind; dim?: boolean }) {
-  return (
-    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", dim ? "bg-cloud-2 text-faint" : NET[net].tile)}>
-      <KindIcon kind={kind} className="h-[18px] w-[18px]" />
-    </span>
-  );
-}
-
-function Chip({ children }: { children: ReactNode }) {
-  return <span className="rounded-lg bg-cloud px-2.5 py-1 text-[12px] text-mute">{children}</span>;
 }
 
 type Plan = Partial<Record<Kind, number>>;
@@ -207,257 +174,343 @@ function dayRows(slots: Free[], posts: Post[], soon: number): Row[] {
   return rows.sort((a, b) => a.t - b.t);
 }
 
-/**
- * Big sentence for the picked day against the plan: "Hoje faltam 1 reel e
- * 1 carrossel." (free slots still ahead), "Hoje está completo ✓", or the
- * balance ("Ontem: 2 de 2 reels, 0 de 1 carrossel.").
- */
-function DaySentence({ label, rows, plan }: { label: string; rows: Row[]; plan: Plan }) {
-  const kinds = Object.keys(plan) as Kind[];
-  const done = (k: Kind) => rows.filter((r) => r.slot?.kind === k && r.post).length;
-  const missing = kinds.map((k) => [k, rows.filter((r) => r.slot?.kind === k && r.state === "free").length] as const).filter(([, c]) => c > 0);
-  const complete = kinds.every((k) => done(k) >= plan[k]!);
-  const strong = (t: string) => <span className="text-ink">{t}</span>;
+/* ------------------------------------------------------------------ look */
+// Owner's dark reference (Dec 2026): near-black cards, orange = done, peach /
+// rose / cream for the states still open. Scoped by `.social-x` (globals.css).
 
-  let body: ReactNode;
-  if (missing.length) {
-    const total = missing.reduce((n, [, c]) => n + c, 0);
-    body = (
+const B_COLOR: Record<Bucket | "free", string> = {
+  posted: "var(--sx-orange)",
+  booked: "var(--sx-peach)",
+  ready: "var(--sx-rose)",
+  todo: "var(--sx-cream)",
+  failed: "#ff7a7a",
+  free: "var(--sx-cell)",
+};
+const B_LABEL = Object.fromEntries(FILTERS) as Record<Bucket, string>;
+/** The state that needs the owner most colours a whole day in the month. */
+const URGENCY: Bucket[] = ["failed", "todo", "ready", "booked", "posted"];
+const darkText = (b: Bucket | "free") => b !== "posted" && b !== "free";
+
+type IconName = "clock" | "download" | "pending" | "check" | "done" | "alert";
+function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
+  const d: Record<IconName, ReactNode> = {
+    clock: (
       <>
-        {total === 1 ? " falta " : " faltam "}
-        {missing.map(([k, c], i) => (
-          <span key={k}>
-            {i > 0 && (i === missing.length - 1 ? " e " : ", ")}
-            {strong(kindCount(k, c))}
-          </span>
-        ))}
-        .
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
       </>
-    );
-  } else if (complete) {
-    body = <> está {strong("completo ✓")}</>;
-  } else {
-    body = (
+    ),
+    download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />,
+    pending: (
       <>
-        :{" "}
-        {kinds.map((k, i) => (
-          <span key={k}>
-            {i > 0 && ", "}
-            {strong(`${done(k)} de ${kindCount(k, plan[k]!)}`)}
-          </span>
-        ))}
-        .
+        <rect x="4" y="5" width="16" height="15" rx="3" />
+        <path d="M8 3v4M16 3v4M4 10h16" />
       </>
-    );
+    ),
+    check: (
+      <>
+        <rect x="4" y="5" width="16" height="15" rx="3" />
+        <path d="m9 14 2 2 4-4M8 3v4M16 3v4" />
+      </>
+    ),
+    done: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="m8.5 12 2.5 2.5 4.5-5" />
+      </>
+    ),
+    alert: <path d="M12 4 3 19h18L12 4Zm0 6v4m0 3v.01" />,
+  };
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      {d[name]}
+    </svg>
+  );
+}
+
+/** Small "– – –" progress marks, like the reference's stat cards. */
+function Dashes({ share, color }: { share: number; color: string }) {
+  const lit = share > 0 ? Math.max(1, Math.round(Math.min(1, share) * 4)) : 0;
+  return (
+    <span className="flex gap-1" aria-hidden>
+      {Array.from({ length: 4 }, (_, i) => (
+        <span key={i} className="h-[3px] w-3.5 rounded-full" style={{ background: i < lit ? color : "rgba(255,255,255,0.14)" }} />
+      ))}
+    </span>
+  );
+}
+
+function StatCard(p: {
+  href: string;
+  icon: IconName;
+  label: string;
+  value: ReactNode;
+  badge?: ReactNode;
+  hero?: boolean;
+  on?: boolean;
+  dashes?: ReactNode;
+  sub?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={p.href}
+      scroll={false}
+      aria-current={p.on ? "true" : undefined}
+      className={cn(
+        "group relative flex min-h-[132px] flex-col overflow-hidden p-4 transition-transform hover:-translate-y-0.5",
+        p.hero ? "sx-hero" : "sx-card",
+        p.on && "ring-2 ring-[var(--sx-orange)] ring-offset-2 ring-offset-[#0b0b0b]",
+        p.className,
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className={cn("grid h-8 w-8 place-items-center rounded-lg", p.hero ? "sx-glass text-white" : "bg-white text-[#141414]")}>
+          <Icon name={p.icon} />
+        </span>
+        {p.badge && (
+          <span className={cn("rounded-full px-2.5 py-0.5 text-[11px]", p.hero ? "sx-glass text-white" : "bg-white/[0.07] text-mute")}>{p.badge}</span>
+        )}
+      </div>
+      <p className={cn("mt-auto pt-4 text-[14px]", p.hero ? "text-white/90" : "text-ink")}>{p.label}</p>
+      <div className="flex items-end justify-between gap-2">
+        <p className={cn("text-[28px] font-semibold leading-tight tracking-[-0.02em]", p.hero ? "text-white" : "text-ink")}>{p.value}</p>
+        <span className="pb-2.5">{p.dashes}</span>
+      </div>
+      {p.sub && <p className={cn("mt-1 truncate text-[12px]", p.hero ? "text-white/80" : "text-faint")}>{p.sub}</p>}
+    </Link>
+  );
+}
+
+/**
+ * The whole month as a heat grid: a day with posts is filled with the colour
+ * of the state that still needs the owner most (orange = all posted); with a
+ * filter only those posts count. Tap a day to see it.
+ */
+function MonthHeat(p: { weeks: string[][]; month: string; sel: string; today: string; posts: Post[]; filter: Bucket | null; q: (day: string) => string }) {
+  const byDay = new Map<string, Post[]>();
+  for (const x of p.posts) {
+    if (p.filter && x.bucket !== p.filter) continue;
+    const k = dayKey(x.at);
+    byDay.set(k, [...(byDay.get(k) ?? []), x]);
   }
   return (
-    <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] text-mute">
-      {label}
-      {body}
-    </p>
-  );
-}
-
-function NetCalendar(p: {
-  net: Net;
-  sel: string;
-  today: string;
-  posts: Post[];
-  slots: Free[];
-  soon: number;
-  plan: Plan;
-  next: Free;
-  after?: Free;
-  note: string;
-  chips: ReactNode;
-  filter: Bucket | null;
-  details: Map<string, Detail>;
-}) {
-  const { net, sel, today, filter } = p;
-  const dayPosts = p.posts.filter((x) => dayKey(x.at) === sel);
-  const rows: Row[] = filter
-    ? dayPosts
-        .filter((x) => x.bucket === filter)
-        .sort((a, b) => a.at.getTime() - b.at.getTime())
-        .map((x) => ({ t: x.at.getTime(), slot: null, post: x, state: "post" }))
-    : dayRows(
-        p.slots.filter((f) => dayKey(f.at) === sel),
-        dayPosts,
-        p.soon,
-      );
-  const href = `/admin/social?tab=${NET[net].tab}`;
-  const label = FILTERS.find(([k]) => k === filter)?.[1];
-
-  return (
-    <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl"
-        style={{ background: NET[net].color }}
-      />
-      <div className="relative flex flex-col gap-5">
-        <header className="flex flex-wrap items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: NET[net].color }} />
-          <h2 className="mr-auto text-[17px] font-semibold text-ink">
-            {NET[net].name}
-            <span className="ml-2 text-[13px] font-normal text-mute">{planText(p.plan)} por dia</span>
-          </h2>
-          {p.chips}
-        </header>
-
-        {/* Próximo a agendar — only when looking at today or ahead without a filter (else the day's posts come first) */}
-        {!filter && sel >= today && (
-          <div className="rounded-xl border border-line bg-paper/60 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-faint">Próximo a agendar</p>
-            <div className="mt-2 flex items-center gap-3">
-              <Tile net={net} kind={p.next.kind} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[18px] font-semibold leading-tight text-ink">{KIND_LABEL[p.next.kind][0]}</p>
-                <p className="text-[13px] text-mute">{when(p.next.at, today)}</p>
-              </div>
-              <Link href={href} className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-on-ink hover:bg-ink-2">
-                Agendar
-              </Link>
-            </div>
-            <p className="mt-3 text-[12px] text-faint">
-              {p.after ? `Depois: ${KIND_LABEL[p.after.kind][0].toLowerCase()} · ${when(p.after.at, today)}. ` : ""}
-              {p.note}
-            </p>
-          </div>
-        )}
-
-        {filter ? (
-          <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] text-mute">
-            {dayName(sel, today)} · {label}: <span className="text-ink">{rows.length}</span>
-          </p>
-        ) : (
-          <DaySentence label={dayName(sel, today)} rows={rows} plan={p.plan} />
-        )}
-
-        <ul className="flex flex-col gap-1.5">
-          {rows.map((r) => {
-            if (r.post) {
-              const d = p.details.get(r.post.id);
-              const shown =
-                r.post.status === "BOOKED" && r.post.bucket === "posted"
-                  ? { label: "Postado ✓", cls: BUCKET_CLS.posted }
-                  : (STATUS[r.post.status] ?? STATUS.PUBLISHED);
-              const caption = d?.caption.split("\n").find((l) => l.trim()) ?? "";
-              return (
-                <li key={r.post.id} className="flex items-center gap-3 rounded-xl bg-cloud px-3 py-2.5">
-                  {d?.photos.length ? (
-                    <PostPhotos urls={d.photos} className="h-12 w-9 rounded-md bg-cloud-2 object-cover" />
-                  ) : (
-                    <Tile net={net} kind={r.post.kind} />
-                  )}
-                  <Link href={href} className="min-w-0 flex-1 hover:underline">
-                    <span className="block text-[14px] text-ink">
-                      {KIND_LABEL[r.post.kind][0]}
-                      {!r.slot && !filter && <span className="ml-1.5 text-[12px] text-faint">(extra)</span>}
-                    </span>
-                    {caption && <span className="block truncate text-[12px] text-faint">{caption}</span>}
-                  </Link>
-                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", shown.cls)}>
-                    {shown.label}
-                  </span>
-                  <span className="w-12 shrink-0 text-right font-mono text-[13px] text-mute">{timeFmt.format(r.post.at)}</span>
-                </li>
-              );
-            }
-            return r.state === "free" ? (
-              <li key={`free-${r.t}-${r.slot!.kind}`}>
-                <Link href={href} className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-3 py-2.5 hover:bg-cloud">
-                  <Tile net={net} kind={r.slot!.kind} dim />
-                  <span className="flex-1 text-[14px] text-faint">Livre — {KIND_LABEL[r.slot!.kind][0].toLowerCase()}</span>
-                  <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.slot!.at)}</span>
-                </Link>
-              </li>
-            ) : (
-              <li key={`missed-${r.t}-${r.slot!.kind}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 opacity-60">
-                <Tile net={net} kind={r.slot!.kind} dim />
-                <span className="flex-1 text-[14px] text-faint line-through">{KIND_LABEL[r.slot!.kind][0]}</span>
-                <span className="text-[12px] text-faint">passou</span>
-                <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.slot!.at)}</span>
-              </li>
-            );
-          })}
-          {filter && !rows.length && <li className="rounded-xl px-3 py-2.5 text-[14px] text-faint">Nada neste dia.</li>}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/**
- * The whole month (Mon–Sun weeks). Each day shows how many posts each network
- * has (only the filtered state when a filter is on); tap a day to see them.
- */
-function MonthGrid(p: {
-  weeks: string[][];
-  month: string;
-  sel: string;
-  today: string;
-  ig: Post[];
-  tt: Post[];
-  filter: Bucket | null;
-  q: (day: string) => string;
-}) {
-  const count = (posts: Post[], k: string) => posts.filter((x) => dayKey(x.at) === k && (!p.filter || x.bucket === p.filter)).length;
-  return (
-    <section className="rounded-2xl border border-line bg-card p-3 admin-shadow sm:p-4" aria-label="Mês">
-      <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[11px] text-faint">
+    <div>
+      <div className="grid grid-cols-7 gap-1.5 pb-1.5 text-center text-[11px] text-faint">
         {WD_SHORT.map((d, i) => (
           <span key={i}>{d}</span>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-1.5">
         {p.weeks.flat().map((k) => {
-          const inMonth = k.slice(0, 7) === p.month;
+          const list = byDay.get(k) ?? [];
+          const top = URGENCY.find((b) => list.some((x) => x.bucket === b));
+          const tone: Bucket | "free" = top ?? "free";
           const on = k === p.sel;
-          const ig = count(p.ig, k);
-          const tt = count(p.tt, k);
+          const inMonth = k.slice(0, 7) === p.month;
+          const ig = list.filter((x) => x.net === "ig").length;
+          const tt = list.length - ig;
           return (
             <Link
               key={k}
               href={p.q(k)}
               scroll={false}
               aria-current={on ? "date" : undefined}
-              aria-label={`${fmtKey(k, { day: "numeric", month: "long" })}: ${ig} Instagram, ${tt} TikTok`}
+              aria-label={`${fmtKey(k, { day: "numeric", month: "long" })}: ${ig} Instagram, ${tt} TikTok${top ? ` — ${B_LABEL[top]}` : ""}`}
               className={cn(
-                "flex min-h-[52px] flex-col rounded-lg p-1.5 transition-colors sm:min-h-[64px]",
-                on ? "bg-ink text-on-ink" : "hover:bg-cloud",
-                !inMonth && !on && "opacity-40",
+                "flex min-h-[46px] flex-col justify-between rounded-[10px] p-1.5 transition-[transform,opacity] hover:scale-[1.04] sm:min-h-[58px] sm:p-2",
+                !inMonth && "opacity-35",
+                on && "ring-2 ring-white ring-offset-2 ring-offset-[#161616]",
               )}
+              style={{ background: B_COLOR[tone] }}
             >
-              <span className={cn("font-mono text-[13px]", on ? "font-semibold" : k === p.today ? "font-semibold text-[var(--accent)]" : "text-ink")}>
+              <span
+                className={cn(
+                  "font-mono text-[12px] leading-none",
+                  darkText(tone) ? "text-[#141414]" : tone === "posted" ? "text-white" : k === p.today ? "font-semibold text-[var(--sx-orange)]" : "text-mute",
+                  k === p.today && "font-semibold underline decoration-2 underline-offset-[3px]",
+                )}
+              >
                 {+k.slice(8)}
               </span>
-              <span className="mt-auto flex flex-wrap gap-1">
-                {ig > 0 && <Count n={ig} color={NET.ig.color} />}
-                {tt > 0 && <Count n={tt} color={NET.tt.color} />}
-              </span>
+              {list.length > 0 && (
+                <span className={cn("self-end font-mono text-[10px] leading-none", darkText(tone) ? "text-[#141414]/70" : "text-white/80")}>
+                  {list.length}
+                </span>
+              )}
             </Link>
           );
         })}
       </div>
-      <p className="mt-2 flex gap-3 px-1 text-[11px] text-faint">
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full" style={{ background: NET.ig.color }} /> Instagram
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full" style={{ background: NET.tt.color }} /> TikTok
-        </span>
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-mute">
+        {[...URGENCY.slice().reverse(), "free" as const].map((b) => (
+          <span key={b} className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: B_COLOR[b] }} />
+            {b === "free" ? "Sem posts" : B_LABEL[b]}
+          </span>
+        ))}
       </p>
-    </section>
+    </div>
   );
 }
 
-function Count({ n, color }: { n: number; color: string }) {
+/** One line of the picked day, from either network. */
+type Item = { net: Net; row: Row };
+
+/** The picked day on an hour axis: one lane per network, a pill per post / free slot. */
+function DayLine({ items, sel, now }: { items: Item[]; sel: string; now: number }) {
+  const hours = items.map((i) => {
+    const p = Object.fromEntries(partsFmt.formatToParts(new Date(i.row.t)).map((x) => [x.type, x.value]));
+    return +p.hour + +p.minute / 60;
+  });
+  const start = Math.max(0, Math.min(8, Math.floor(Math.min(...hours, 24))));
+  const end = 24;
+  const x = (h: number) => `${((h - start) / (end - start)) * 100}%`;
+  const ticks = Array.from({ length: Math.floor((end - start) / 2) + 1 }, (_, i) => start + i * 2);
+  const nowP = Object.fromEntries(partsFmt.formatToParts(new Date(now)).map((x) => [x.type, x.value]));
+  const nowH = dayKey(new Date(now)) === sel ? +nowP.hour + +nowP.minute / 60 : null;
   return (
-    <span className="inline-flex items-center gap-0.5 font-mono text-[10px] leading-none">
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
-      <span className="hidden sm:inline">{n}</span>
-    </span>
+    <div className="relative pl-9">
+      <div className="relative h-5">
+        {ticks.map((h) => (
+          <span key={h} className="absolute -translate-x-1/2 font-mono text-[10px] text-faint" style={{ left: x(h) }}>
+            {String(h % 24).padStart(2, "0")}h
+          </span>
+        ))}
+      </div>
+      {(["ig", "tt"] as Net[]).map((net) => {
+        // Pills closer than ~1.6 h would touch: put them on the next sub-row.
+        const rowsEnd: number[] = [];
+        const placed = items
+          .map((it, i) => ({ it, h: hours[i] }))
+          .filter(({ it }) => it.net === net)
+          .map(({ it, h }) => {
+            let lane = rowsEnd.findIndex((e) => h - e >= 1.6);
+            if (lane < 0) lane = rowsEnd.push(h) - 1;
+            else rowsEnd[lane] = h;
+            return { it, h, lane };
+          });
+        const lanes = Math.max(1, rowsEnd.length);
+        return (
+          <div key={net} className="relative border-t border-white/[0.06]" style={{ height: 16 + lanes * 32 }}>
+            <span className="absolute -left-9 top-1/2 -translate-y-1/2 font-mono text-[11px] text-mute">{net === "ig" ? "IG" : "TT"}</span>
+            {ticks.map((h) => (
+              <span key={h} className="absolute inset-y-0 w-px bg-white/[0.04]" style={{ left: x(h) }} />
+            ))}
+            {placed.map(({ it, h, lane }, i) => {
+              const r = it.row;
+              const tone: Bucket | "free" = r.post ? r.post.bucket : "free";
+              const time = timeFmt.format(new Date(r.t));
+              return (
+                <span
+                  key={i}
+                  title={`${KIND_LABEL[(r.post ?? r.slot)!.kind][0]} · ${time} · ${r.post ? B_LABEL[r.post.bucket] : "Livre"}`}
+                  className={cn(
+                    "absolute -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[11px] font-medium",
+                    !r.post && "border border-dashed border-white/20 text-faint",
+                    r.post && (darkText(tone) ? "text-[#141414]" : "text-white"),
+                  )}
+                  style={{ top: 8 + lane * 32, left: `clamp(28px, ${x(h)}, calc(100% - 28px))`, background: r.post ? B_COLOR[tone] : "transparent" }}
+                >
+                  {time}
+                </span>
+              );
+            })}
+          </div>
+        );
+      })}
+      {nowH != null && nowH >= start && (
+        <span className="pointer-events-none absolute bottom-0 top-5 w-px bg-[var(--sx-orange)]" style={{ left: `calc(2.25rem + (100% - 2.25rem) * ${(nowH - start) / (end - start)})` }}>
+          <span className="absolute -left-[3px] -top-1 h-[7px] w-[7px] rounded-full bg-[var(--sx-orange)]" />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** "% of the plan handled" + the day's states as one stacked bar, like the reference's onboarding card. */
+function StackBar({ items }: { items: Item[] }) {
+  const parts = ([...URGENCY.slice().reverse(), "free"] as (Bucket | "free")[])
+    .map((b) => [b, items.filter((i) => (i.row.post ? i.row.post.bucket === b : b === "free")).length] as const)
+    .filter(([, n]) => n > 0);
+  const total = parts.reduce((s, [, n]) => s + n, 0) || 1;
+  return (
+    <div className="flex gap-1.5">
+      {parts.map(([b, n]) => (
+        <div key={b} className="min-w-[44px]" style={{ flex: n }}>
+          <p className="pb-1.5 text-[12px] text-mute">{Math.round((n / total) * 100)}%</p>
+          <div
+            className={cn("h-11 rounded-xl", b === "free" && "border border-dashed border-white/15")}
+            style={{ background: B_COLOR[b] }}
+            title={`${b === "free" ? "Livre" : B_LABEL[b]}: ${n}`}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CheckDot({ row }: { row: Row }) {
+  const b = row.post?.bucket;
+  if (b === "posted" || b === "booked")
+    return (
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-bold text-[#141414]" style={{ background: B_COLOR[b] }} aria-label={B_LABEL[b]}>
+        ✓
+      </span>
+    );
+  if (b === "failed")
+    return (
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-[#ff7a7a] text-[12px] font-bold text-[#ff7a7a]" aria-label="Falhou">
+        !
+      </span>
+    );
+  return (
+    <span
+      className={cn("h-6 w-6 shrink-0 rounded-full border-2", row.post ? "border-white/25" : "border-dashed border-white/15")}
+      aria-label={b ? B_LABEL[b] : row.state === "free" ? "Livre" : "Passou"}
+    />
+  );
+}
+
+function DayList({ items, details, filter }: { items: Item[]; details: Map<string, Detail>; filter: Bucket | null }) {
+  if (!items.length) return <p className="py-6 text-center text-[13px] text-faint">{filter ? `Nada "${B_LABEL[filter].toLowerCase()}" neste dia.` : "Nada neste dia."}</p>;
+  return (
+    <ul className="flex flex-col">
+      {items.map(({ net, row: r }, i) => {
+        const d = r.post ? details.get(r.post.id) : undefined;
+        const kind = (r.post ?? r.slot)!.kind;
+        const caption = d?.caption.split("\n").find((l) => l.trim()) ?? "";
+        const state = r.post
+          ? r.post.status === "FAILED"
+            ? "Falhou"
+            : B_LABEL[r.post.bucket]
+          : r.state === "free"
+            ? "Livre"
+            : "Passou";
+        return (
+          <li key={r.post?.id ?? `${net}-${r.t}-${i}`} className={cn("flex items-center gap-3 border-b border-white/[0.06] py-2.5 last:border-0", r.state === "missed" && "opacity-50")}>
+            {d?.photos.length ? (
+              <PostPhotos urls={d.photos} className="h-11 w-8 rounded-md bg-white/5 object-cover" />
+            ) : (
+              <span className={cn("grid h-11 w-8 shrink-0 place-items-center rounded-md", r.post ? "bg-white/[0.06] text-ink" : "border border-dashed border-white/10 text-faint")}>
+                <KindIcon kind={kind} className="h-4 w-4" />
+              </span>
+            )}
+            <Link href={`/admin/social?tab=${NET[net].tab}`} className="min-w-0 flex-1">
+              <p className={cn("truncate text-[14px]", r.post ? "text-ink" : "text-faint", r.state === "missed" && "line-through")}>
+                {KIND_LABEL[kind][0]} <span className="text-faint">· {NET[net].name}</span>
+                {r.post && !r.slot && !filter && <span className="text-faint"> (extra)</span>}
+              </p>
+              <p className="truncate text-[12px] text-faint">
+                <span className="font-mono">{timeFmt.format(new Date(r.t))}</span> · {state}
+                {caption && ` · ${caption}`}
+              </p>
+            </Link>
+            <CheckDot row={r} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -578,6 +631,7 @@ export async function SocialCalendar({ day, edit, filter: f }: { day?: string; e
     const at = p.status === "PUBLISHED" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt;
     return {
       id: p.id,
+      net: "ig",
       at,
       kind: p.kind === "reel" ? "reel" : "carousel",
       status: p.status,
@@ -588,6 +642,7 @@ export async function SocialCalendar({ day, edit, filter: f }: { day?: string; e
     const at = p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt;
     return {
       id: p.id,
+      net: "tt",
       at,
       kind: p.kind === "photo" ? "carousel" : "video",
       status: studio && p.status === "SCHEDULED" ? "TO_DOWNLOAD" : p.status,
@@ -649,12 +704,9 @@ export async function SocialCalendar({ day, edit, filter: f }: { day?: string; e
 
   const updated = stats.updatedAt ? daysBetween(stats.updatedAt, today) : null;
   const updatedText =
-    updated == null
-      ? "Números ainda não atualizados"
-      : `Números atualizados ${updated <= 0 ? "hoje" : updated === 1 ? "ontem" : `há ${updated} dias`} (${fmtKey(stats.updatedAt!, { day: "numeric", month: "short", year: "numeric" }).replace(".", "")})`;
-  const followers = (f: number | null, goal: number | null) =>
-    f == null ? null : goal ? `${num(f)} / ${num(goal)} seguidores` : `${num(f)} seguidores`;
-  const monthName = fmtKey(sel, { month: "long", year: "numeric" });
+    updated == null ? "Números por atualizar" : `Números de ${updated <= 0 ? "hoje" : updated === 1 ? "ontem" : `há ${updated} dias`}`;
+  const monthName = fmtKey(sel, { month: "long", year: "numeric" }).replace(" de ", " ");
+  const todayLong = fmtKey(today, { weekday: "long", day: "numeric", month: "long" });
 
   // Links keep the picked filter / day.
   const q = (d: string, fl: Bucket | null = filter) => {
@@ -666,104 +718,175 @@ export async function SocialCalendar({ day, edit, filter: f }: { day?: string; e
   };
   const prevMonth = addDays(first, -1).slice(0, 8) + "01";
   const nextMonth = addDays(last, 1);
-  const inMonth = (x: Post) => x.at >= from && x.at <= to && dayKey(x.at).slice(0, 7) === month;
-  const monthCount = (b: Bucket | null) => [...igPosts, ...ttPosts].filter((x) => inMonth(x) && (!b || x.bucket === b)).length;
-  const pill = (on: boolean) =>
-    cn("rounded-full border px-3 py-1 text-[13px] transition-colors", on ? "border-ink bg-ink text-on-ink" : "border-line text-mute hover:bg-cloud");
+  const all = [...igPosts, ...ttPosts];
+  const ofMonth = all.filter((x) => dayKey(x.at).slice(0, 7) === month);
+  const monthCount = (b: Bucket) => ofMonth.filter((x) => x.bucket === b).length;
+  const todayCount = (b: Bucket) => all.filter((x) => x.bucket === b && dayKey(x.at) === today).length;
+
+  // The picked day, both networks: every plan slot (or, with a filter, only those posts).
+  const dayOf = (net: Net, posts: Post[], slots: Free[], useFilter = true): Item[] => {
+    const mine = posts.filter((x) => dayKey(x.at) === sel);
+    const rows: Row[] = filter && useFilter
+      ? mine.filter((x) => x.bucket === filter).map((x) => ({ t: x.at.getTime(), slot: null, post: x, state: "post" }))
+      : dayRows(slots, mine, soon);
+    return rows.map((row) => ({ net, row }));
+  };
+  const items = [...dayOf("ig", igPosts, igSlots), ...dayOf("tt", ttPosts, ttSlots)].sort((a, b) => a.row.t - b.row.t);
+  const planItems = filter ? [...dayOf("ig", igPosts, igSlots, false), ...dayOf("tt", ttPosts, ttSlots, false)] : items;
+  const slotTotal = igSlots.length + ttSlots.length;
+  const handled = planItems.filter((i) => i.row.slot && i.row.post && (i.row.post.bucket === "posted" || i.row.post.bucket === "booked")).length;
+  const pct = slotTotal ? Math.round((Math.min(handled, slotTotal) / slotTotal) * 100) : 0;
+
+  // Hero: the next free slot on either network.
+  const nexts = [
+    { net: "ig" as Net, f: igNext[0] },
+    { net: "tt" as Net, f: ttNext },
+  ].sort((a, b) => a.f.at.getTime() - b.f.at.getTime());
+  const [n1, n2] = nexts;
+  const failedMonth = monthCount("failed");
+  const pill = "grid h-8 min-w-8 place-items-center rounded-full bg-white/[0.06] px-3 text-[13px] text-mute transition-colors hover:bg-white/[0.12] hover:text-ink";
+
+  const cards: { b: Bucket; icon: IconName }[] = [
+    { b: "todo", icon: "download" },
+    { b: "ready", icon: "pending" },
+    { b: "booked", icon: "check" },
+    { b: "posted", icon: "done" },
+  ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="text-[22px] font-semibold capitalize text-ink">{monthName.replace(" de ", " ")}</h2>
+    <div className="social-x flex flex-col gap-3 text-ink">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="text-[24px] font-semibold capitalize tracking-[-0.01em]">{monthName}</h2>
+        <span className="rounded-full bg-white/[0.06] px-3 py-1 text-[12px] text-mute">{todayLong}</span>
         <div className="flex items-center gap-1">
-          <Link
-            href={q(prevMonth)}
-            scroll={false}
-            aria-label="Mês anterior"
-            className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud"
-          >
+          <Link href={q(prevMonth)} scroll={false} aria-label="Mês anterior" className={pill}>
             ‹
           </Link>
-          <Link href={q(today)} scroll={false} className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link href={q(today)} scroll={false} className={pill}>
             Hoje
           </Link>
-          <Link
-            href={q(nextMonth)}
-            scroll={false}
-            aria-label="Mês seguinte"
-            className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud"
-          >
+          <Link href={q(nextMonth)} scroll={false} aria-label="Mês seguinte" className={pill}>
             ›
           </Link>
         </div>
-        <p className="text-[12px] text-faint sm:ml-auto">
-          {updatedText} ·{" "}
-          <Link href={`/admin/social?edit=1${sel === today ? "" : `&day=${sel}`}`} className="text-mute underline underline-offset-2 hover:text-ink">
-            Atualizar
+        {failedMonth > 0 && (
+          <Link href={q(sel, filter === "failed" ? null : "failed")} scroll={false} className="rounded-full bg-[#ff7a7a]/15 px-3 py-1 text-[12px] text-[#ff7a7a]">
+            Falhou {failedMonth}
           </Link>
-        </p>
+        )}
       </div>
 
       {edit && <StatsForm s={stats} />}
 
-      <nav className="flex flex-wrap gap-1.5" aria-label="Filtro">
-        <Link href={q(sel, null)} scroll={false} className={pill(!filter)} aria-current={!filter ? "true" : undefined}>
-          Todos <span className="font-mono text-[11px] opacity-70">{monthCount(null)}</span>
-        </Link>
-        {FILTERS.filter(([k]) => k !== "failed" || monthCount("failed") > 0).map(([k, label]) => (
-          <Link key={k} href={q(sel, k)} scroll={false} className={pill(filter === k)} aria-current={filter === k ? "true" : undefined}>
-            {label} <span className="font-mono text-[11px] opacity-70">{monthCount(k)}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatCard
+          hero
+          className="col-span-2 lg:col-span-1"
+          href={`/admin/social?tab=${NET[n1.net].tab}`}
+          icon="clock"
+          badge={dayName(dayKey(n1.f.at), today)}
+          label={`Próximo · ${KIND_LABEL[n1.f.kind][0]} ${NET[n1.net].name}`}
+          value={timeFmt.format(n1.f.at)}
+          sub={`Depois: ${NET[n2.net].name} · ${when(n2.f.at, today)}${!studio ? ` · rascunhos hoje ${drafts}/5` : ""}`}
+        />
+        {cards.map(({ b, icon }) => {
+          const n = monthCount(b);
+          const t = todayCount(b);
+          return (
+            <StatCard
+              key={b}
+              href={q(sel, filter === b ? null : b)}
+              on={filter === b}
+              icon={icon}
+              label={B_LABEL[b]}
+              value={n}
+              badge={t ? `hoje ${t}` : "este mês"}
+              dashes={<Dashes share={ofMonth.length ? n / ofMonth.length : 0} color={B_COLOR[b]} />}
+            />
+          );
+        })}
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="xl:sticky xl:top-20">
-          <MonthGrid weeks={weeks} month={month} sel={sel} today={today} ig={igPosts} tt={ttPosts} filter={filter} q={(d) => q(d)} />
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <section className="sx-card p-4 sm:p-5" aria-label="Mês">
+            <header className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-[17px] font-medium">Calendário</h3>
+              {filter ? (
+                <Link href={q(sel, null)} scroll={false} className="rounded-full bg-white/[0.07] px-3 py-1 text-[12px] text-ink hover:bg-white/[0.12]">
+                  {B_LABEL[filter]} ✕
+                </Link>
+              ) : (
+                <span className="rounded-full bg-white/[0.07] px-3 py-1 text-[12px] text-mute">Todos · {ofMonth.length}</span>
+              )}
+            </header>
+            <MonthHeat weeks={weeks} month={month} sel={sel} today={today} posts={all} filter={filter} q={(d) => q(d)} />
+          </section>
+
+          <section className="sx-card hidden p-4 sm:block sm:p-5" aria-label="Linha do dia">
+            <header className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="text-[17px] font-medium">{dayName(sel, today)}</h3>
+              <span className="text-[12px] text-faint">
+                IG {planText({ reel: IG_REELS_PER_DAY, carousel: IG_CAROUSELS_PER_DAY })} · TT {planText({ carousel: TT_PER_DAY_MAX })}
+              </span>
+            </header>
+            {items.length ? <DayLine items={items.filter((i) => i.row.state !== "missed")} sel={sel} now={nowMs} /> : <p className="py-4 text-[13px] text-faint">Nada neste dia.</p>}
+          </section>
         </div>
-        <div className="flex flex-col gap-4">
-          <NetCalendar
-            net="ig"
-            sel={sel}
-            today={today}
-            posts={igPosts}
-            slots={igSlots}
-            soon={soon}
-            plan={{ reel: IG_REELS_PER_DAY, carousel: IG_CAROUSELS_PER_DAY }}
-            next={igNext[0]}
-            after={igNext[1]}
-            note="Publica na app do Instagram à hora indicada."
-            filter={filter}
-            details={details}
-            chips={
-              <>
-                {followers(stats.igFollowers, stats.igGoal) && <Chip>{followers(stats.igFollowers, stats.igGoal)}</Chip>}
-                {stats.igPosts != null && <Chip>{num(stats.igPosts)} posts</Chip>}
-                {stats.igViews != null && <Chip>{num(stats.igViews)} visualizações</Chip>}
-              </>
-            }
-          />
-          <NetCalendar
-            net="tt"
-            sel={sel}
-            today={today}
-            posts={ttPosts}
-            slots={ttSlots}
-            soon={soon}
-            plan={{ carousel: TT_PER_DAY_MAX }}
-            next={ttNext}
-            note={studio ? "Prepara aqui, descarrega e agenda no TikTok Studio." : `Rascunhos enviados hoje: ${drafts} de 5.`}
-            filter={filter}
-            details={details}
-            chips={
-              <>
-                {followers(stats.ttFollowers, stats.ttGoal) && <Chip>{followers(stats.ttFollowers, stats.ttGoal)}</Chip>}
-                {stats.ttLikes != null && <Chip>{num(stats.ttLikes)} curtidas</Chip>}
-                {stats.ttPosts != null && <Chip>{num(stats.ttPosts)} posts</Chip>}
-                {stats.ttViews != null && <Chip>{num(stats.ttViews)} visualizações (7 dias)</Chip>}
-              </>
-            }
-          />
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <section className="sx-card p-4 sm:p-5" aria-label="Dia escolhido">
+            <header className="flex items-baseline justify-between gap-2">
+              <h3 className="text-[17px] font-medium">{dayName(sel, today)}</h3>
+              <span className="text-[26px] font-semibold tracking-[-0.02em]" title="Vagas do plano já agendadas ou postadas">
+                {pct}%
+              </span>
+            </header>
+            <div className="mt-3">
+              <StackBar items={planItems} />
+            </div>
+            <div className="mt-4 rounded-2xl bg-black/25 px-3 pt-2 pb-1">
+              <div className="flex items-center justify-between py-1.5">
+                <p className="text-[14px] font-medium">{filter ? B_LABEL[filter] : "Posts do dia"}</p>
+                <span className="rounded-full bg-[var(--sx-orange)]/15 px-2 py-0.5 text-[11px] text-[var(--sx-orange)]">
+                  {items.filter((i) => i.row.post).length}
+                </span>
+              </div>
+              <DayList items={items} details={details} filter={filter} />
+            </div>
+          </section>
+
+          <section className="sx-card p-4 sm:p-5" aria-label="Contas">
+            <header className="flex items-center justify-between gap-2">
+              <h3 className="text-[17px] font-medium">Seguidores</h3>
+              <Link
+                href={`/admin/social?edit=1${sel === today ? "" : `&day=${sel}`}`}
+                className="rounded-full bg-white/[0.07] px-3 py-1 text-[11px] text-mute hover:text-ink"
+                title="Escreve os números das contas"
+              >
+                {updatedText} · Atualizar
+              </Link>
+            </header>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {(
+                [
+                  ["Instagram", stats.igFollowers, stats.igGoal, [stats.igPosts != null && `${num(stats.igPosts)} posts`, stats.igViews != null && `${num(stats.igViews)} visual.`]],
+                  ["TikTok", stats.ttFollowers, stats.ttGoal, [stats.ttLikes != null && `${num(stats.ttLikes)} curtidas`, stats.ttViews != null && `${num(stats.ttViews)} visual. 7d`]],
+                ] as const
+              ).map(([name, f, goal, extra]) => (
+                <div key={name} className="min-w-0">
+                  <p className="text-[12px] text-faint">{name}</p>
+                  <p className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">{f == null ? "—" : num(f)}</p>
+                  {goal ? (
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" title={`Objetivo ${num(goal)}`}>
+                      <div className="h-full rounded-full bg-[var(--sx-orange)]" style={{ width: `${Math.min(100, ((f ?? 0) / goal) * 100)}%` }} />
+                    </div>
+                  ) : null}
+                  <p className="mt-1 truncate text-[11px] text-faint">{extra.filter(Boolean).join(" · ")}</p>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
     </div>

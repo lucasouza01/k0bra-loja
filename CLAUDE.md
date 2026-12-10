@@ -287,34 +287,37 @@ Layout: the owner tried a window-height bento and a dark dashboard (Dec 2026)
 and asked to go back — the tab is the plain stacked panels (Novo carrossel,
 Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
 
-- **Calendário** (`SocialCalendar.tsx`): the **whole month** (`MonthGrid`,
-  Mon–Sun weeks, ‹ › change month, `?day=YYYY-MM-DD`; each day shows a dot +
-  count per network) and a **filter** (`?f=`): Todos · Por descarregar ·
-  Falta agendar · Agendado · **Postado** (· Falhou when any), with month
-  counts (`bucketOf`: "Postado" = PUBLISHED, or BOOKED whose time has come;
-  "Agendado" = BOOKED still ahead or the store publishes it; EXPORTED/APP/INBOX
-  = falta agendar; SCHEDULED in TikTok Studio mode = por descarregar). Tapping
-  a day lists that day's posts per network with photo (tap → all photos still
-  stored) + first caption line; with a filter only those posts. Beside it, one
-  card per network (Instagram, TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
-  Instagram = the earlier of `nextIgSlot("reel")` / `nextIgSlot("carousel")`,
-  with the other as "Depois"; TikTok = carrossel at `nextSlot()` (5 a day), plus
-  drafts sent today vs **5/day**; shown for today/ahead without a filter), the **daily plan** in the header (Instagram **2 reels + 1
-  carrossel**, `IG_REELS_PER_DAY` / `IG_CAROUSELS_PER_DAY` cap `ig.reelHours` /
-  `ig.carouselHours`; TikTok **5 carrosséis**, `TT_PER_DAY_MAX`) — the counts
-  are EXACT: `exactHours` / `parseTtHours` always return 2 + 1 / 5 hours (typed
-  ones first, topped up from the defaults), a sentence for the picked day
-  against the plan ("Hoje faltam 1 reel e 1 carrossel." = free slots still
-  ahead; "está completo ✓"; else "2 de 2 reels, 0 de 1 carrossel") and its
-  rows: **every plan slot of the day, always** (`dayRows`: 3 on Instagram, 5 on
-  TikTok) — filled by the post at that exact time, else by another post of that
-  kind (drafts sent "now" fill past slots first, then the latest free ones, so
-  the earliest free slot stays the "Próximo a agendar"), "Livre" when still
+- **Calendário** (`SocialCalendar.tsx`), in the owner's **dark reference style**
+  (Dec 2026 image: near-black cards, orange accent; scoped `.social-x` tokens +
+  `.sx-card` / `.sx-hero` / `.sx-glass` in `globals.css` — ONLY the calendar
+  uses them, the TikTok/Instagram tabs keep the plain admin look). Top: the
+  orange **Próximo** card (earliest free slot of either network:
+  `nextIgSlot("reel"/"carousel")`, `nextSlot()`; "Depois:" the other) + 4 stat
+  cards with the month counts — **Por descarregar · Falta agendar · Agendado ·
+  Postado** — that ARE the filter (`?f=`, tap again = Todos; "Falhou N" pill in
+  the header when any). `bucketOf`: "Postado" = PUBLISHED, or BOOKED whose time
+  has come; "Agendado" = BOOKED still ahead or the store publishes it;
+  EXPORTED/APP/INBOX = falta agendar; SCHEDULED in TikTok Studio mode = por
+  descarregar. Then the **whole month** as a heat grid (`MonthHeat`, ‹ › change
+  month, `?day=YYYY-MM-DD`; a day is filled with the colour of the state that
+  needs the owner most — orange only when all posted; count bottom-right), the
+  picked day on an hour axis (`DayLine`, lanes IG/TT, time pills that stack
+  when close; hidden on phones), and on the right the picked day card: % of
+  the plan slots agendados/postados, a stacked bar of the day's states
+  (`StackBar`) and a checklist of every plan slot + post of both networks
+  (`DayList`: photo → all photos still stored, first caption line, check
+  circle). Plus "Seguidores" (owner-typed numbers). Plan per day: Instagram
+  **2 reels + 1 carrossel** (`IG_REELS_PER_DAY` / `IG_CAROUSELS_PER_DAY`,
+  `ig.reelHours` / `ig.carouselHours`), TikTok **5 carrosséis**
+  (`TT_PER_DAY_MAX`); `exactHours` / `parseTtHours` always return 2 + 1 / 5
+  hours. `dayRows` fills every plan slot of the day — the post at that exact
+  time, else another post of that kind (drafts sent "now" fill past slots
+  first, then the latest free ones, so the earliest free slot stays the "Próximo a agendar"), "Livre" when still
   ahead, "passou" when missed; posts beyond the plan show as "(extra)". Posts =
   `TikTokPost` / `InstagramPost`, not cancelled, published ones at `postedAt`.
-  Account numbers are owner-typed chips
+  Account numbers are owner-typed
   (`social.stats` Setting, `src/lib/social.ts`, `?edit=1` →
-  `saveSocialStatsAction`) with one line "Números atualizados há N dias".
+  `saveSocialStatsAction`), "Números de hoje / ontem / há N dias · Atualizar".
   Nothing is fetched from the networks for these numbers.
 - **One-time reset** (owner, 9 Dec 2026, "começar do zero"):
   `resetSocialQueuesOnce()` (`social.ts`) deleted every TikTok/Instagram post +
