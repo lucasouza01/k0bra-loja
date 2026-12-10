@@ -29,6 +29,9 @@ const partsFmt = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 const dayKey = (d: Date) => dayKeyFmt.format(d); // YYYY-MM-DD in Lisbon
+/** "Now" line on the day axis only: the owner's local time (on holiday in Bahia, Dec 2026). Slots stay Lisbon time. */
+const NOW_TZ = "America/Bahia";
+const nowPartsFmt = new Intl.DateTimeFormat("en-CA", { timeZone: NOW_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const keyToUtc = (k: string) => new Date(`${k}T12:00:00Z`); // noon UTC: safe for date maths
 const addDays = (k: string, n: number) => {
   const d = keyToUtc(k);
@@ -347,8 +350,8 @@ function DayLine({ items, sel, now }: { items: Item[]; sel: string; now: number 
   const end = 24;
   const x = (h: number) => `${((h - start) / (end - start)) * 100}%`;
   const ticks = Array.from({ length: Math.floor((end - start) / 2) + 1 }, (_, i) => start + i * 2);
-  const nowP = Object.fromEntries(partsFmt.formatToParts(new Date(now)).map((x) => [x.type, x.value]));
-  const nowH = dayKey(new Date(now)) === sel ? +nowP.hour + +nowP.minute / 60 : null;
+  const nowP = Object.fromEntries(nowPartsFmt.formatToParts(new Date(now)).map((x) => [x.type, x.value]));
+  const nowH = `${nowP.year}-${nowP.month}-${nowP.day}` === sel ? +nowP.hour + +nowP.minute / 60 : null;
   return (
     <div className="relative pl-9">
       <div className="relative h-5">

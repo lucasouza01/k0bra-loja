@@ -353,7 +353,8 @@ Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
   month, `?day=YYYY-MM-DD`; a day is filled with the colour of the state that
   needs the owner most — orange only when all posted; count bottom-right), the
   picked day on an hour axis (`DayLine`, lanes IG/TT, time pills that stack
-  when close; hidden on phones), and on the right the picked day card: % of
+  when close; hidden on phones; the orange "now" line uses the owner's local
+  time `NOW_TZ` = America/Bahia while on holiday, Dec 2026 — slots stay Lisbon), and on the right the picked day card: % of
   the plan slots agendados/postados, a stacked bar of the day's states
   (`StackBar`) and a checklist of every plan slot + post of both networks
   (`DayList`: photo → all photos still stored, first caption line, check
