@@ -23,7 +23,7 @@ import {
   queueEnd,
   releaseStaleCleaning,
 } from "@/lib/tiktok-carousel";
-import { CaptionChips } from "./CaptionChips";
+import { CaptionChips, CaptionChipsEdit } from "./CaptionChips";
 import { DeletePost } from "./DeletePost";
 import { PostCaption } from "./PostCaption";
 import { PostPhotos } from "./PostPhotos";
@@ -595,6 +595,8 @@ export async function TikTokTab({
                 Guardar definições
               </button>
             </form>
+
+            <CaptionChipsEdit texts={captionChips} />
 
             <div>
               <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Capas</p>

@@ -369,12 +369,15 @@ Rules:
   is left out. No writing found / failure → a pool cover, 1st photo still out.
   Emoji are not kept.
 - **Caption chips** (`CaptionChips`, in each queued carousel's action row next to
-  "Descarregar pronto"; owner Dec 2026): two one-tap copy buttons — default "#footballjerseys #football #soccer #worldcup #soccershirt"
-  and "All Available in Bio 🎁🔗" (owner, Dec 2026). "Copiar …" copies at once;
-  a separate "Mudar" edits both texts (`tt.captionChips`, `getCaptionChips` /
-  `saveCaptionChipsAction`). Every copy button uses `tiktok/copy.ts`
-  (`copyText`: hidden textarea + execCommand, then Clipboard API) — **never a
-  prompt dialog**.
+  "Descarregar pronto"; owner Dec 2026): two one-tap copy buttons showing ONLY
+  an icon — **#** = "#footballjerseys #football #soccer #worldcup #soccershirt",
+  **🎁** = "All Available in Bio 🎁🔗" (`chipIcon`: 🎁 if the text has it, # if it
+  starts with #); ✓ after copying. Editing is kept well apart, in Definições →
+  "Botões de copiar" (`CaptionChipsEdit`; `tt.captionChips`, `getCaptionChips` /
+  `saveCaptionChipsAction`). Every copy button uses `tiktok/copy.ts` (`copyText`:
+  Clipboard API started in the tap AND execCommand with a `copy` listener over a
+  selected textarea — ok if either works); if both fail a selected read-only field
+  with the text appears. **Never a prompt dialog.**
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,
