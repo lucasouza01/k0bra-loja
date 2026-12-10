@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { makeZip } from "@/lib/zip";
+import { copyText } from "./copy";
 import {
   addCarouselAction,
   deleteCoverAction,
@@ -442,12 +443,9 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     <button
       type="button"
       onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
+        if (await copyText(value)) {
           setDone(true);
           setTimeout(() => setDone(false), 2500);
-        } catch {
-          window.prompt("Copia este link:", value);
         }
       }}
       className="h-10 rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2"
@@ -645,15 +643,17 @@ export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => v
           </li>
         ))}
       </ul>
-      <p className="text-[12px] text-mute">
-        Legenda copiada.{share && (video ? " Business Suite: Guardar na galeria → Guardar vídeo." : " Business Suite: Guardar na galeria → Guardar imagens.")}
-      </p>
+      {share && (
+        <p className="text-[12px] text-mute">
+          {video ? "Business Suite: Guardar na galeria → Guardar vídeo." : "Business Suite: Guardar na galeria → Guardar imagens."}
+        </p>
+      )}
       {note && <p className="text-[12px] text-mute">{note}</p>}
     </div>
   );
 }
 
-/** One carousel → computer: .zip with legenda.txt; phone: real download links (+ optional gallery). Caption copied. */
+/** One carousel → computer: .zip of the photos; phone: real download links (+ optional gallery). Photos only. */
 export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -664,19 +664,11 @@ export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: b
     setBusy(true);
     setNote(null);
     try {
-      try {
-        await navigator.clipboard.writeText(post.caption); // ready to paste in the app
-      } catch {
-        /* the zip has legenda.txt */
-      }
       const files = await postFiles(post);
       if (isPhone()) {
-        const caption = new File([post.caption], "legenda.txt", { type: "text/plain" });
-        setReady([...files.map((f) => new File([f.blob], f.name, { type: "image/jpeg" })), caption]);
+        setReady(files.map((f) => new File([f.blob], f.name, { type: "image/jpeg" })));
       } else {
-        const zip = await makeZip([...files, { name: "legenda.txt", blob: new Blob([post.caption], { type: "text/plain" }) }]);
-        saveFile(zip, `${folderName(post.when)}.zip`);
-        setNote("✓ Legenda copiada.");
+        saveFile(await makeZip(files), `${folderName(post.when)}.zip`);
       }
       if (markDone) await markExportedAction([post.id]);
       router.refresh();
@@ -712,7 +704,6 @@ export function DownloadAll({ posts, markDone }: { posts: ReadyPost[]; markDone:
         setBusy(`A preparar ${i + 1} de ${posts.length}…`);
         const dir = `${folderName(posts[i].when)}/`;
         all.push(...(await postFiles(posts[i], dir)));
-        all.push({ name: `${dir}legenda.txt`, blob: new Blob([posts[i].caption], { type: "text/plain" }) });
       }
       setBusy("A criar o ficheiro…");
       saveFile(await makeZip(all), `tiktok-carrosseis-${folderName(new Date().toISOString()).slice(0, 10)}.zip`);

@@ -344,8 +344,12 @@ Rules:
   is left out. No writing found / failure → a pool cover, 1st photo still out.
   Emoji are not kept.
 - **Caption chips** (`CaptionChips`, above the paste box): two one-tap copy
-  buttons — "#footballjerseys #football #soccer #worldcup #soccershirt" and
-  "All Available in Bio 🎁🔗" (owner, Dec 2026).
+  buttons — default "#footballjerseys #football #soccer #worldcup #soccershirt"
+  and "All Available in Bio 🎁🔗" (owner, Dec 2026). "Copiar" copies at once;
+  a separate "Mudar" edits the text (`tt.captionChips`, `getCaptionChips` /
+  `saveCaptionChipsAction`). Every copy button uses `tiktok/copy.ts`
+  (`copyText`: hidden textarea + execCommand, then Clipboard API) — **never a
+  prompt dialog**.
 - **Duplicate link** (same TikTok post id in `sourceUrl`): warned, scheduled anyway.
 - **Photo size**: TikTok rejects images over 1080p (`picture_size_check_failed`).
   `saveMedia` fits every photo with `sharp` (portrait inside 1080×1920,
@@ -383,8 +387,8 @@ Rules:
   publishes in the app, as before; a "Ligar a conta do TikTok" link shows when no
   account), nothing is sent to TikTok, "Publicar já" is hidden,
   the setup only needs covers (no account/clock), and each post has
-  **Descarregar pronto** (caption copied; computer → .zip with the photos in
-  order, cover first, + `legenda.txt`; every downloaded image gets a random
+  **Descarregar pronto** (photos only — the caption is NOT copied nor saved,
+  owner Dec 2026; computer → .zip with the photos in order, cover first; every downloaded image gets a random
   name like `gerfoiu.jpg` (`randomName`, also the Saver and `AppKit`); phone → `PhoneFiles`: real download links + "Descarregar
   todos", never the share sheet unless "Guardar na galeria" is tapped — Meta Business
   Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
@@ -470,13 +474,13 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   frame slider or image upload via `/api/admin/instagram/cover`).
 - **Mode** per reel: `auto` (published here) or `app` (status `APP`, "Preparar
   para a app"): the API can't add Instagram's music library, so the owner
-  downloads video + cover (`AppKit`, caption copied) and schedules it in the
+  downloads video + cover (`AppKit`, files only) and schedules it in the
   Instagram app at the slot it still holds. Switchable in the queue.
 - **Metricool / app mode (`ig.via`)**: without a Meta connection (the owner's
   Facebook has an ad restriction, so no business portfolio/token yet) **every
   new post is `APP`**: the tab still builds it (slot, cover, shuffled 1:1
   photos, caption) and the owner downloads it — reels via `AppKit`, carousels
-  via the TikTok tab's `ReadyDownload` (random file names, caption copied) — and
+  via the TikTok tab's `ReadyDownload` (random file names, files only) — and
   schedules it in Metricool (or another Instagram-approved scheduler, or the
   Instagram app). The wizard then sits in a collapsed "Ligar à Meta (opcional)".
   Once connected, Definições → "Como publicar" picks `auto` (store publishes)

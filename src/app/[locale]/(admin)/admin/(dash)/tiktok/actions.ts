@@ -18,6 +18,7 @@ import {
   scheduleCarouselFromLink,
   asImportOptions,
   saveImportPrefs,
+  saveCaptionChips,
   type ImportOptions,
 } from "@/lib/tiktok-carousel";
 
@@ -163,6 +164,13 @@ export type CarouselResult =
 const PASTE_TARGET_KEY = "tt.pasteTarget";
 async function rememberTarget(v: "drafts" | "schedule") {
   await prisma.setting.upsert({ where: { key: PASTE_TARGET_KEY }, create: { key: PASTE_TARGET_KEY, value: v }, update: { value: v } });
+}
+
+/** "Mudar" on a caption chip: save the texts the Copiar buttons copy. */
+export async function saveCaptionChipsAction(texts: string[]) {
+  if (!(await getSession())) return;
+  await saveCaptionChips(Array.isArray(texts) ? texts.map(String) : []);
+  revalidatePath(PATH);
 }
 
 /** "Enviar para o TikTok" on a queued carousel: straight to the TikTok inbox/drafts; the owner publishes it in the app. */

@@ -333,15 +333,14 @@ export function CoverEditor({ postId, videoUrl, offsetMs }: { postId: string; vi
   );
 }
 
-/** "Para a app": hand over video + cover (phone share sheet, else downloads) and copy the caption. */
-export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; coverUrl: string | null; caption: string }) {
+/** "Para a app": hand over video + cover (phone: download links, else downloads). Files only. */
+export function AppKit({ videoUrl, coverUrl }: { videoUrl: string; coverUrl: string | null }) {
   const [state, setState] = useState<string | null>(null);
   const [ready, setReady] = useState<File[] | null>(null);
 
   async function go() {
     setState("A preparar…");
     try {
-      await navigator.clipboard.writeText(caption).catch(() => {});
       const parts: File[] = [];
       const v = await fetch(videoUrl);
       if (!v.ok) throw new Error("fetch");
@@ -364,10 +363,10 @@ export function AppKit({ videoUrl, coverUrl, caption }: { videoUrl: string; cove
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
       }
-      setState("✓ Legenda copiada.");
+      setState("✓ Descarregado.");
     } catch {
       window.open(videoUrl, "_blank", "noopener");
-      setState("Abri o vídeo noutro separador (guarda-o daí). A legenda foi copiada.");
+      setState("Abri o vídeo noutro separador (guarda-o daí).");
     }
   }
 

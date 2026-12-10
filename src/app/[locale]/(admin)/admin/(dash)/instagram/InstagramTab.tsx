@@ -202,7 +202,7 @@ export async function InstagramTab({
               </form>
             )}
             {p.status === "APP" && p.videoUrl && (
-              <AppKit videoUrl={blobViewUrl(p.videoUrl)} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} caption={p.caption} />
+              <AppKit videoUrl={blobViewUrl(p.videoUrl)} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} />
             )}
             {p.status === "APP" && !reel && p.photoIds.length > 0 && (
               <ReadyDownload

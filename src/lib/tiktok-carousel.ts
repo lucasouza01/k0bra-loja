@@ -488,3 +488,23 @@ export async function deleteSlides(ids: string[]) {
   if (!ids.length) return;
   await prisma.tikTokMedia.deleteMany({ where: { id: { in: ids }, kind: "slide" } });
 }
+
+/** The owner's one-tap caption pieces above the paste box (editable, `tt.captionChips`). */
+export const DEFAULT_CAPTION_CHIPS = ["#footballjerseys #football #soccer #worldcup #soccershirt", "All Available in Bio 🎁🔗"];
+const CAPTION_CHIPS_KEY = "tt.captionChips";
+
+export async function getCaptionChips(): Promise<string[]> {
+  const row = await prisma.setting.findUnique({ where: { key: CAPTION_CHIPS_KEY } });
+  try {
+    const v = JSON.parse(row?.value ?? "null");
+    if (Array.isArray(v)) return DEFAULT_CAPTION_CHIPS.map((d, i) => (typeof v[i] === "string" && v[i].trim() ? v[i] : d));
+  } catch {
+    /* defaults */
+  }
+  return DEFAULT_CAPTION_CHIPS;
+}
+
+export async function saveCaptionChips(texts: string[]) {
+  const value = JSON.stringify(DEFAULT_CAPTION_CHIPS.map((d, i) => String(texts[i] ?? "").trim().slice(0, 500) || d));
+  await prisma.setting.upsert({ where: { key: CAPTION_CHIPS_KEY }, create: { key: CAPTION_CHIPS_KEY, value }, update: { value } });
+}

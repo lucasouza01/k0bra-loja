@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { copyText } from "./copy";
 
 /** The post's caption: one line; tap → the whole text + Copiar. */
 export function PostCaption({ caption }: { caption: string }) {
@@ -24,12 +25,9 @@ export function PostCaption({ caption }: { caption: string }) {
         <button
           type="button"
           onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(text);
+            if (await copyText(text)) {
               setCopied(true);
               setTimeout(() => setCopied(false), 2000);
-            } catch {
-              /* no clipboard permission */
             }
           }}
           className="mt-1 h-7 rounded-md border border-line px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink hover:bg-cloud"

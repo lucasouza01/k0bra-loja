@@ -12,6 +12,7 @@ import {
   type CreatorInfo,
 } from "@/lib/tiktok-post";
 import {
+  getCaptionChips,
   getCarouselSettings,
   getImportPrefs,
   importBundledCovers,
@@ -201,6 +202,7 @@ export async function TikTokTab({
   const linked = configured && !!account && !!creator;
   const canSend = configured && !!account; // send to the TikTok inbox (errors show on the post)
   const lastTarget = (await prisma.setting.findUnique({ where: { key: "tt.pasteTarget" } }))?.value;
+  const captionChips = await getCaptionChips();
   // TikTok Studio mode only needs the covers: nothing is sent to TikTok from here.
   const ready = covers.length > 0 && (manualMode || linked);
   const hoursText = auto.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ");
@@ -366,7 +368,7 @@ export async function TikTokTab({
           <p className="mb-3 text-[13px] text-mute">
             Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
           </p>
-          <CaptionChips />
+          <CaptionChips texts={captionChips} />
           <PasteBox
             ready={ready}
             prefs={await getImportPrefs("tt")}
