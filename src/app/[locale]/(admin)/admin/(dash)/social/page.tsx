@@ -54,7 +54,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
       ) : tab === "instagram" ? (
         <InstagramTab searchParams={sp} />
       ) : (
-        <SocialCalendar day={sp.day} edit={sp.edit === "1"} />
+        <SocialCalendar day={sp.day} edit={sp.edit === "1"} filter={sp.f} />
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { makeZip } from "@/lib/zip";
 import { copyText } from "./copy";
+import { sized } from "./sized";
 import {
   addCarouselAction,
   deleteCoverAction,
@@ -510,7 +511,7 @@ export function CoverPool({ covers }: { covers: { id: string; url: string }[] })
         {covers.map((c) => (
           <div key={c.id} className="relative aspect-[3/4] overflow-hidden rounded-md border border-line bg-cloud">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={sized(c.url, 160)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             <form action={deleteCoverAction.bind(null, c.id)} className="absolute right-1 top-1">
               <button
                 type="submit"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sized } from "./sized";
 
 /**
  * A post's thumbnail; tapping it opens every photo of the post full-screen
@@ -26,7 +27,7 @@ export function PostPhotos({ urls, className }: { urls: string[]; className: str
     <>
       <button type="button" onClick={() => setOpen(true)} className="relative shrink-0" aria-label={`Ver as ${urls.length} fotos`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={urls[0]} alt="" loading="lazy" className={className} />
+        <img src={sized(urls[0], 240)} alt="" loading="lazy" decoding="async" className={className} />
         {urls.length > 1 && (
           <span className="absolute right-1 bottom-1 rounded bg-black/70 px-1 font-mono text-[10px] text-white">{urls.length}</span>
         )}
@@ -44,7 +45,7 @@ export function PostPhotos({ urls, className }: { urls: string[]; className: str
               {urls.map((u, i) => (
                 <figure key={u} className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u} alt={i === 0 ? "Capa" : `Foto ${i + 1}`} loading="lazy" className="w-full rounded-md bg-white/5" />
+                  <img src={sized(u, 720)} decoding="async" alt={i === 0 ? "Capa" : `Foto ${i + 1}`} loading="lazy" className="w-full rounded-md bg-white/5" />
                   <figcaption className="absolute top-2 left-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[11px] text-white">
                     {i === 0 ? "Capa" : i + 1}
                   </figcaption>

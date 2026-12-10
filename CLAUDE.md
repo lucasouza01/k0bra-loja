@@ -274,16 +274,32 @@ sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
 their query (OAuth callbacks still land on them). Server actions revalidate
 `/admin/social`.
 
+**Speed** (owner found the admin slow, Dec 2026): `(dash)/loading.tsx` shows a
+skeleton at once on every admin click; the TikTok/Instagram tabs load in ONE
+parallel round (settings in one `findMany`); TikTok account info for display
+is cached 10 min (`getCreatorInfoForDisplay` — publishing still re-reads
+`creator_info`); `importBundledCovers` skips its query once all are claimed;
+lists show photos via `sized(url, w)` (`tiktok/sized.ts` →
+`/api/tiktok/media/<id>.jpg?w=240`, a small JPEG CDN-cached for a year; the
+original without `?w` is never CDN-cached because it can be re-fitted in place).
+
 Layout: the owner tried a window-height bento and a dark dashboard (Dec 2026)
 and asked to go back — the tab is the plain stacked panels (Novo carrossel,
 Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
 
-- **Calendário** (`SocialCalendar.tsx`): one card per network (Instagram,
-  TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
+- **Calendário** (`SocialCalendar.tsx`): the **whole month** (`MonthGrid`,
+  Mon–Sun weeks, ‹ › change month, `?day=YYYY-MM-DD`; each day shows a dot +
+  count per network) and a **filter** (`?f=`): Todos · Por descarregar ·
+  Falta agendar · Agendado · **Postado** (· Falhou when any), with month
+  counts (`bucketOf`: "Postado" = PUBLISHED, or BOOKED whose time has come;
+  "Agendado" = BOOKED still ahead or the store publishes it; EXPORTED/APP/INBOX
+  = falta agendar; SCHEDULED in TikTok Studio mode = por descarregar). Tapping
+  a day lists that day's posts per network with photo (tap → all photos still
+  stored) + first caption line; with a filter only those posts. Beside it, one
+  card per network (Instagram, TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
   Instagram = the earlier of `nextIgSlot("reel")` / `nextIgSlot("carousel")`,
   with the other as "Depois"; TikTok = carrossel at `nextSlot()` (5 a day), plus
-  drafts sent today vs **5/day**), a Mon–Sun week strip (`?day=YYYY-MM-DD`, dot =
-  posts that day), the **daily plan** in the header (Instagram **2 reels + 1
+  drafts sent today vs **5/day**; shown for today/ahead without a filter), the **daily plan** in the header (Instagram **2 reels + 1
   carrossel**, `IG_REELS_PER_DAY` / `IG_CAROUSELS_PER_DAY` cap `ig.reelHours` /
   `ig.carouselHours`; TikTok **5 carrosséis**, `TT_PER_DAY_MAX`) — the counts
   are EXACT: `exactHours` / `parseTtHours` always return 2 + 1 / 5 hours (typed

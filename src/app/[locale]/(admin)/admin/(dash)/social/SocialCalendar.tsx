@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
-import { getCarouselSettings, nextSlot, TT_PER_DAY_MAX } from "@/lib/tiktok-carousel";
+import { getCarouselSettings, mediaUrl, nextSlot, TT_PER_DAY_MAX } from "@/lib/tiktok-carousel";
 import { getIgSettings, IG_CAROUSELS_PER_DAY, IG_REELS_PER_DAY, nextIgSlot } from "@/lib/instagram-post";
 import { getSocialStats, type SocialStats } from "@/lib/social";
 import { cn } from "@/lib/cn";
+import { PostPhotos } from "../tiktok/PostPhotos";
 import { saveSocialStatsAction } from "./actions";
 
 /**
@@ -86,7 +87,45 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
 };
 
-type Post = { id: string; at: Date; kind: Kind; status: string };
+/** What the owner still has to do with a post — the calendar's filter. */
+type Bucket = "todo" | "ready" | "booked" | "posted" | "failed";
+const FILTERS: [Bucket, string][] = [
+  ["todo", "Por descarregar"],
+  ["ready", "Falta agendar"],
+  ["booked", "Agendado"],
+  ["posted", "Postado"],
+  ["failed", "Falhou"],
+];
+const BUCKET_CLS: Record<Bucket, string> = {
+  todo: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
+  ready: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]",
+  booked: "bg-[var(--accent-soft)] text-ink",
+  posted: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]",
+  failed: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]",
+};
+
+/**
+ * "Postado" = published here, or scheduled by the owner (BOOKED) and its time
+ * has come. "Agendado" = BOOKED still ahead, or the store publishes it itself.
+ */
+function bucketOf(status: string, at: Date, now: number, studio: boolean): Bucket {
+  if (status === "PUBLISHED") return "posted";
+  if (status === "FAILED") return "failed";
+  if (status === "BOOKED") return at.getTime() <= now ? "posted" : "booked";
+  if (status === "EXPORTED" || status === "APP" || status === "INBOX") return "ready";
+  if (status === "SCHEDULED" && studio) return "todo";
+  return "booked"; // SCHEDULED (auto) / UPLOADING / PUBLISHING / PROCESSING
+}
+
+type Post = {
+  id: string;
+  at: Date;
+  kind: Kind;
+  status: string;
+  bucket: Bucket;
+};
+/** Extra detail for the picked day's posts: photo(s) still stored + caption. */
+type Detail = { photos: string[]; caption: string };
 type Free = { at: Date; kind: Kind };
 
 function KindIcon({ kind, className }: { kind: Kind; className?: string }) {
@@ -221,7 +260,6 @@ function DaySentence({ label, rows, plan }: { label: string; rows: Row[]; plan: 
 
 function NetCalendar(p: {
   net: Net;
-  days: string[];
   sel: string;
   today: string;
   posts: Post[];
@@ -232,20 +270,31 @@ function NetCalendar(p: {
   after?: Free;
   note: string;
   chips: ReactNode;
+  filter: Bucket | null;
+  details: Map<string, Detail>;
 }) {
-  const { net, days, sel, today } = p;
-  const byDay = (k: string) => p.posts.filter((x) => dayKey(x.at) === k);
-  const dayPosts = byDay(sel);
-  const rows = dayRows(
-    p.slots.filter((f) => dayKey(f.at) === sel),
-    dayPosts,
-    p.soon,
-  );
+  const { net, sel, today, filter } = p;
+  const dayPosts = p.posts.filter((x) => dayKey(x.at) === sel);
+  const rows: Row[] = filter
+    ? dayPosts
+        .filter((x) => x.bucket === filter)
+        .sort((a, b) => a.at.getTime() - b.at.getTime())
+        .map((x) => ({ t: x.at.getTime(), slot: null, post: x, state: "post" }))
+    : dayRows(
+        p.slots.filter((f) => dayKey(f.at) === sel),
+        dayPosts,
+        p.soon,
+      );
   const href = `/admin/social?tab=${NET[net].tab}`;
+  const label = FILTERS.find(([k]) => k === filter)?.[1];
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow">
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: NET[net].color }} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl"
+        style={{ background: NET[net].color }}
+      />
       <div className="relative flex flex-col gap-5">
         <header className="flex flex-wrap items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: NET[net].color }} />
@@ -256,66 +305,66 @@ function NetCalendar(p: {
           {p.chips}
         </header>
 
-        {/* Próximo a agendar */}
-        <div className="rounded-xl border border-line bg-paper/60 p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-faint">Próximo a agendar</p>
-          <div className="mt-2 flex items-center gap-3">
-            <Tile net={net} kind={p.next.kind} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[18px] font-semibold leading-tight text-ink">{KIND_LABEL[p.next.kind][0]}</p>
-              <p className="text-[13px] text-mute">{when(p.next.at, today)}</p>
-            </div>
-            <Link href={href} className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-on-ink hover:bg-ink-2">
-              Agendar
-            </Link>
-          </div>
-          <p className="mt-3 text-[12px] text-faint">
-            {p.after ? `Depois: ${KIND_LABEL[p.after.kind][0].toLowerCase()} · ${when(p.after.at, today)}. ` : ""}
-            {p.note}
-          </p>
-        </div>
-
-        {/* Week strip */}
-        <nav className="grid grid-cols-7 gap-1 rounded-xl bg-cloud/60 p-1" aria-label={`Semana — ${NET[net].name}`}>
-          {days.map((k, i) => {
-            const count = byDay(k).length;
-            const on = k === sel;
-            return (
-              <Link
-                key={k}
-                href={k === today ? "/admin/social" : `/admin/social?day=${k}`}
-                aria-current={on ? "date" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 rounded-lg py-2 text-center", on ? "bg-cloud-2" : "hover:bg-cloud")}
-              >
-                <span className={cn("text-[11px]", on ? "text-ink" : "text-faint")}>{WD_SHORT[i]}</span>
-                <span className={cn("font-mono text-[14px]", on ? "font-semibold text-ink" : k === today ? "text-[var(--accent)]" : "text-mute")}>
-                  {+k.slice(8)}
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: count ? NET[net].color : "transparent" }} />
+        {/* Próximo a agendar — only when looking at today or ahead without a filter (else the day's posts come first) */}
+        {!filter && sel >= today && (
+          <div className="rounded-xl border border-line bg-paper/60 p-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-faint">Próximo a agendar</p>
+            <div className="mt-2 flex items-center gap-3">
+              <Tile net={net} kind={p.next.kind} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[18px] font-semibold leading-tight text-ink">{KIND_LABEL[p.next.kind][0]}</p>
+                <p className="text-[13px] text-mute">{when(p.next.at, today)}</p>
+              </div>
+              <Link href={href} className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-on-ink hover:bg-ink-2">
+                Agendar
               </Link>
-            );
-          })}
-        </nav>
+            </div>
+            <p className="mt-3 text-[12px] text-faint">
+              {p.after ? `Depois: ${KIND_LABEL[p.after.kind][0].toLowerCase()} · ${when(p.after.at, today)}. ` : ""}
+              {p.note}
+            </p>
+          </div>
+        )}
 
-        <DaySentence label={dayName(sel, today)} rows={rows} plan={p.plan} />
+        {filter ? (
+          <p className="text-[22px] font-semibold leading-snug tracking-[-0.01em] text-mute">
+            {dayName(sel, today)} · {label}: <span className="text-ink">{rows.length}</span>
+          </p>
+        ) : (
+          <DaySentence label={dayName(sel, today)} rows={rows} plan={p.plan} />
+        )}
 
         <ul className="flex flex-col gap-1.5">
-          {rows.map((r) =>
-            r.post ? (
-              <li key={r.post.id}>
-                <Link href={href} className="flex items-center gap-3 rounded-xl bg-cloud px-3 py-2.5 hover:bg-cloud-2">
-                  <Tile net={net} kind={r.post.kind} />
-                  <span className="flex-1 text-[14px] text-ink">
-                    {KIND_LABEL[r.post.kind][0]}
-                    {!r.slot && <span className="ml-1.5 text-[12px] text-faint">(extra)</span>}
+          {rows.map((r) => {
+            if (r.post) {
+              const d = p.details.get(r.post.id);
+              const shown =
+                r.post.status === "BOOKED" && r.post.bucket === "posted"
+                  ? { label: "Postado ✓", cls: BUCKET_CLS.posted }
+                  : (STATUS[r.post.status] ?? STATUS.PUBLISHED);
+              const caption = d?.caption.split("\n").find((l) => l.trim()) ?? "";
+              return (
+                <li key={r.post.id} className="flex items-center gap-3 rounded-xl bg-cloud px-3 py-2.5">
+                  {d?.photos.length ? (
+                    <PostPhotos urls={d.photos} className="h-12 w-9 rounded-md bg-cloud-2 object-cover" />
+                  ) : (
+                    <Tile net={net} kind={r.post.kind} />
+                  )}
+                  <Link href={href} className="min-w-0 flex-1 hover:underline">
+                    <span className="block text-[14px] text-ink">
+                      {KIND_LABEL[r.post.kind][0]}
+                      {!r.slot && !filter && <span className="ml-1.5 text-[12px] text-faint">(extra)</span>}
+                    </span>
+                    {caption && <span className="block truncate text-[12px] text-faint">{caption}</span>}
+                  </Link>
+                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", shown.cls)}>
+                    {shown.label}
                   </span>
-                  <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", (STATUS[r.post.status] ?? STATUS.PUBLISHED).cls)}>
-                    {(STATUS[r.post.status] ?? { label: r.post.status }).label}
-                  </span>
-                  <span className="w-12 text-right font-mono text-[13px] text-mute">{timeFmt.format(r.post.at)}</span>
-                </Link>
-              </li>
-            ) : r.state === "free" ? (
+                  <span className="w-12 shrink-0 text-right font-mono text-[13px] text-mute">{timeFmt.format(r.post.at)}</span>
+                </li>
+              );
+            }
+            return r.state === "free" ? (
               <li key={`free-${r.t}-${r.slot!.kind}`}>
                 <Link href={href} className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-3 py-2.5 hover:bg-cloud">
                   <Tile net={net} kind={r.slot!.kind} dim />
@@ -330,11 +379,85 @@ function NetCalendar(p: {
                 <span className="text-[12px] text-faint">passou</span>
                 <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.slot!.at)}</span>
               </li>
-            ),
-          )}
+            );
+          })}
+          {filter && !rows.length && <li className="rounded-xl px-3 py-2.5 text-[14px] text-faint">Nada neste dia.</li>}
         </ul>
       </div>
     </section>
+  );
+}
+
+/**
+ * The whole month (Mon–Sun weeks). Each day shows how many posts each network
+ * has (only the filtered state when a filter is on); tap a day to see them.
+ */
+function MonthGrid(p: {
+  weeks: string[][];
+  month: string;
+  sel: string;
+  today: string;
+  ig: Post[];
+  tt: Post[];
+  filter: Bucket | null;
+  q: (day: string) => string;
+}) {
+  const count = (posts: Post[], k: string) => posts.filter((x) => dayKey(x.at) === k && (!p.filter || x.bucket === p.filter)).length;
+  return (
+    <section className="rounded-2xl border border-line bg-card p-3 admin-shadow sm:p-4" aria-label="Mês">
+      <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[11px] text-faint">
+        {WD_SHORT.map((d, i) => (
+          <span key={i}>{d}</span>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {p.weeks.flat().map((k) => {
+          const inMonth = k.slice(0, 7) === p.month;
+          const on = k === p.sel;
+          const ig = count(p.ig, k);
+          const tt = count(p.tt, k);
+          return (
+            <Link
+              key={k}
+              href={p.q(k)}
+              scroll={false}
+              aria-current={on ? "date" : undefined}
+              aria-label={`${fmtKey(k, { day: "numeric", month: "long" })}: ${ig} Instagram, ${tt} TikTok`}
+              className={cn(
+                "flex min-h-[52px] flex-col rounded-lg p-1.5 transition-colors sm:min-h-[64px]",
+                on ? "bg-ink text-on-ink" : "hover:bg-cloud",
+                !inMonth && !on && "opacity-40",
+              )}
+            >
+              <span className={cn("font-mono text-[13px]", on ? "font-semibold" : k === p.today ? "font-semibold text-[var(--accent)]" : "text-ink")}>
+                {+k.slice(8)}
+              </span>
+              <span className="mt-auto flex flex-wrap gap-1">
+                {ig > 0 && <Count n={ig} color={NET.ig.color} />}
+                {tt > 0 && <Count n={tt} color={NET.tt.color} />}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+      <p className="mt-2 flex gap-3 px-1 text-[11px] text-faint">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full" style={{ background: NET.ig.color }} /> Instagram
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full" style={{ background: NET.tt.color }} /> TikTok
+        </span>
+      </p>
+    </section>
+  );
+}
+
+function Count({ n, color }: { n: number; color: string }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 font-mono text-[10px] leading-none">
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
+      <span className="hidden sm:inline">{n}</span>
+    </span>
   );
 }
 
@@ -377,28 +500,62 @@ function StatsForm({ s }: { s: SocialStats }) {
   );
 }
 
-export async function SocialCalendar({ day, edit }: { day?: string; edit: boolean }) {
+export async function SocialCalendar({ day, edit, filter: f }: { day?: string; edit: boolean; filter?: string }) {
   await ensureSchema();
   const now = new Date();
   const today = dayKey(now);
   const sel = /^\d{4}-\d{2}-\d{2}$/.test(day ?? "") && !Number.isNaN(keyToUtc(day!).getTime()) ? day! : today;
-  const start = mondayOf(sel);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  const from = new Date(keyToUtc(start).getTime() - 36 * 3_600_000);
-  const to = new Date(keyToUtc(days[6]).getTime() + 36 * 3_600_000);
-  const inWeek = { OR: [{ scheduledAt: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }] };
+  const filter = FILTERS.some(([k]) => k === f) ? (f as Bucket) : null;
+  const month = sel.slice(0, 7);
+  const first = `${month}-01`;
+  const last = addDays(addDays(first, 32).slice(0, 8) + "01", -1);
+  const gridStart = mondayOf(first);
+  const gridDays = Array.from({ length: daysBetween(gridStart, addDays(mondayOf(last), 6)) + 1 }, (_, i) => addDays(gridStart, i));
+  const weeks = Array.from({ length: gridDays.length / 7 }, (_, w) => gridDays.slice(w * 7, w * 7 + 7));
+  const from = new Date(keyToUtc(gridDays[0]).getTime() - 36 * 3_600_000);
+  const to = new Date(keyToUtc(gridDays[gridDays.length - 1]).getTime() + 36 * 3_600_000);
+  const inRange = {
+    OR: [{ scheduledAt: { gte: from, lte: to } }, { postedAt: { gte: from, lte: to } }],
+  };
+  const selFrom = new Date(keyToUtc(sel).getTime() - 36 * 3_600_000);
+  const selTo = new Date(keyToUtc(sel).getTime() + 36 * 3_600_000);
+  const inSel = {
+    OR: [{ scheduledAt: { gte: selFrom, lte: selTo } }, { postedAt: { gte: selFrom, lte: selTo } }],
+  };
+  const lite = {
+    id: true,
+    kind: true,
+    status: true,
+    scheduledAt: true,
+    postedAt: true,
+  } as const;
 
-  const [stats, ig, tt, igSet, ttSet, nextReel, nextCarousel, nextTt, draftsToday, ttMode] = await Promise.all([
+  const [stats, ig, tt, igDay, ttDay, igSet, ttSet, nextReel, nextCarousel, nextTt, draftsToday, ttMode] = await Promise.all([
     getSocialStats(),
     prisma.instagramPost.findMany({
-      where: { status: { not: "CANCELLED" }, ...inWeek },
-      select: { id: true, kind: true, status: true, scheduledAt: true, postedAt: true },
-      take: 300,
+      where: { status: { not: "CANCELLED" }, ...inRange },
+      select: lite,
+      take: 2000,
     }),
     prisma.tikTokPost.findMany({
-      where: { status: { not: "CANCELLED" }, ...inWeek },
-      select: { id: true, kind: true, status: true, scheduledAt: true, postedAt: true },
-      take: 300,
+      where: { status: { not: "CANCELLED" }, ...inRange },
+      select: lite,
+      take: 2000,
+    }),
+    // The picked day only: photos + caption for its rows.
+    prisma.instagramPost.findMany({
+      where: { status: { not: "CANCELLED" }, ...inSel },
+      select: {
+        id: true,
+        kind: true,
+        photoIds: true,
+        coverMediaId: true,
+        caption: true,
+      },
+    }),
+    prisma.tikTokPost.findMany({
+      where: { status: { not: "CANCELLED" }, ...inSel },
+      select: { id: true, photoIds: true, caption: true },
     }),
     getIgSettings(),
     getCarouselSettings(),
@@ -406,39 +563,87 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
     nextIgSlot("carousel", now.getTime()),
     nextSlot(now.getTime()),
     prisma.tikTokPost.findMany({
-      where: { status: { in: ["INBOX", "PUBLISHED"] }, postedAt: { gte: new Date(now.getTime() - 36 * 3_600_000) } },
+      where: {
+        status: { in: ["INBOX", "PUBLISHED"] },
+        postedAt: { gte: new Date(now.getTime() - 36 * 3_600_000) },
+      },
       select: { postedAt: true },
     }),
     prisma.setting.findUnique({ where: { key: "tt.mode" } }),
   ]);
   const studio = ttMode?.value === "manual"; // TikTok Studio: the owner downloads and schedules there
+  const nowMs = now.getTime();
 
-  const igPosts: Post[] = ig.map((p) => ({
-    id: p.id,
-    at: p.status === "PUBLISHED" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt,
-    kind: p.kind === "reel" ? "reel" : "carousel",
-    status: p.status,
-  }));
-  const ttPosts: Post[] = tt.map((p) => ({
-    id: p.id,
-    at: p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt,
-    kind: p.kind === "photo" ? "carousel" : "video",
-    status: studio && p.status === "SCHEDULED" ? "TO_DOWNLOAD" : p.status,
-  }));
+  const igPosts: Post[] = ig.map((p) => {
+    const at = p.status === "PUBLISHED" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt;
+    return {
+      id: p.id,
+      at,
+      kind: p.kind === "reel" ? "reel" : "carousel",
+      status: p.status,
+      bucket: bucketOf(p.status, at, nowMs, false),
+    }; // APP = owner schedules it; SCHEDULED = the store publishes
+  });
+  const ttPosts: Post[] = tt.map((p) => {
+    const at = p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt;
+    return {
+      id: p.id,
+      at,
+      kind: p.kind === "photo" ? "carousel" : "video",
+      status: studio && p.status === "SCHEDULED" ? "TO_DOWNLOAD" : p.status,
+      bucket: bucketOf(p.status, at, nowMs, studio),
+    };
+  });
 
-  // Every plan slot of the week (past and future); the day view decides filled / free / passed.
-  const soon = now.getTime() + 5 * 60_000;
-  const igSlots: Free[] = days.flatMap((k) =>
-    [
-      ...igSet.reelHours.map((h) => ({ at: lisbonInstant(k, h), kind: "reel" as Kind })),
-      ...igSet.carouselHours.map((h) => ({ at: lisbonInstant(k, h), kind: "carousel" as Kind })),
-    ].sort((a, b) => a.at.getTime() - b.at.getTime()),
+  // Photos of the picked day that still exist (slides are freed a few days after posting; covers stay).
+  const wanted = [
+    ...igDay.map((p) => (p.kind === "reel" ? (p.coverMediaId ? [p.coverMediaId] : []) : p.photoIds)),
+    ...ttDay.map((p) => p.photoIds),
+  ].flat();
+  const stored = new Set(
+    wanted.length
+      ? (
+          await prisma.tikTokMedia.findMany({
+            where: { id: { in: wanted } },
+            select: { id: true },
+          })
+        ).map((m) => m.id)
+      : [],
   );
+  const details = new Map<string, Detail>();
+  for (const p of igDay) {
+    const ids = p.kind === "reel" ? (p.coverMediaId ? [p.coverMediaId] : []) : p.photoIds;
+    details.set(p.id, {
+      photos: ids.filter((id) => stored.has(id)).map((id) => mediaUrl(id)),
+      caption: p.caption,
+    });
+  }
+  for (const p of ttDay)
+    details.set(p.id, {
+      photos: p.photoIds.filter((id) => stored.has(id)).map((id) => mediaUrl(id)),
+      caption: p.caption,
+    });
+
+  // Plan slots of the picked day (past and future); the day view decides filled / free / passed.
+  const soon = nowMs + 5 * 60_000;
+  const igSlots: Free[] = [
+    ...igSet.reelHours.map((h) => ({
+      at: lisbonInstant(sel, h),
+      kind: "reel" as Kind,
+    })),
+    ...igSet.carouselHours.map((h) => ({
+      at: lisbonInstant(sel, h),
+      kind: "carousel" as Kind,
+    })),
+  ].sort((a, b) => a.at.getTime() - b.at.getTime());
   const igNext = [
     { at: nextReel, kind: "reel" as Kind },
     { at: nextCarousel, kind: "carousel" as Kind },
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
-  const ttSlots: Free[] = days.flatMap((k) => ttSet.hours.map((h) => ({ at: lisbonInstant(k, h), kind: "carousel" as Kind })));
+  const ttSlots: Free[] = ttSet.hours.map((h) => ({
+    at: lisbonInstant(sel, h),
+    kind: "carousel" as Kind,
+  }));
   const ttNext: Free = { at: nextTt, kind: "carousel" };
   const drafts = draftsToday.filter((r) => r.postedAt && dayKey(r.postedAt) === today).length;
 
@@ -447,21 +652,47 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
     updated == null
       ? "Números ainda não atualizados"
       : `Números atualizados ${updated <= 0 ? "hoje" : updated === 1 ? "ontem" : `há ${updated} dias`} (${fmtKey(stats.updatedAt!, { day: "numeric", month: "short", year: "numeric" }).replace(".", "")})`;
-  const followers = (f: number | null, goal: number | null) => (f == null ? null : goal ? `${num(f)} / ${num(goal)} seguidores` : `${num(f)} seguidores`);
-  const month = fmtKey(sel, { month: "long", year: "numeric" });
+  const followers = (f: number | null, goal: number | null) =>
+    f == null ? null : goal ? `${num(f)} / ${num(goal)} seguidores` : `${num(f)} seguidores`;
+  const monthName = fmtKey(sel, { month: "long", year: "numeric" });
+
+  // Links keep the picked filter / day.
+  const q = (d: string, fl: Bucket | null = filter) => {
+    const ps = new URLSearchParams();
+    if (d !== today) ps.set("day", d);
+    if (fl) ps.set("f", fl);
+    const s = ps.toString();
+    return s ? `/admin/social?${s}` : "/admin/social";
+  };
+  const prevMonth = addDays(first, -1).slice(0, 8) + "01";
+  const nextMonth = addDays(last, 1);
+  const inMonth = (x: Post) => x.at >= from && x.at <= to && dayKey(x.at).slice(0, 7) === month;
+  const monthCount = (b: Bucket | null) => [...igPosts, ...ttPosts].filter((x) => inMonth(x) && (!b || x.bucket === b)).length;
+  const pill = (on: boolean) =>
+    cn("rounded-full border px-3 py-1 text-[13px] transition-colors", on ? "border-ink bg-ink text-on-ink" : "border-line text-mute hover:bg-cloud");
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="text-[22px] font-semibold capitalize text-ink">{month.replace(" de ", " ")}</h2>
+        <h2 className="text-[22px] font-semibold capitalize text-ink">{monthName.replace(" de ", " ")}</h2>
         <div className="flex items-center gap-1">
-          <Link href={`/admin/social?day=${addDays(sel, -7)}`} aria-label="Semana anterior" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link
+            href={q(prevMonth)}
+            scroll={false}
+            aria-label="Mês anterior"
+            className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud"
+          >
             ‹
           </Link>
-          <Link href="/admin/social" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link href={q(today)} scroll={false} className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
             Hoje
           </Link>
-          <Link href={`/admin/social?day=${addDays(sel, 7)}`} aria-label="Semana seguinte" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link
+            href={q(nextMonth)}
+            scroll={false}
+            aria-label="Mês seguinte"
+            className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud"
+          >
             ›
           </Link>
         </div>
@@ -475,51 +706,65 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
 
       {edit && <StatsForm s={stats} />}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <NetCalendar
-          net="ig"
-          days={days}
-          sel={sel}
-          today={today}
-          posts={igPosts}
-          slots={igSlots}
-          soon={soon}
-          plan={{ reel: IG_REELS_PER_DAY, carousel: IG_CAROUSELS_PER_DAY }}
-          next={igNext[0]}
-          after={igNext[1]}
-          note="Publica na app do Instagram à hora indicada."
-          chips={
-            <>
-              {followers(stats.igFollowers, stats.igGoal) && <Chip>{followers(stats.igFollowers, stats.igGoal)}</Chip>}
-              {stats.igPosts != null && <Chip>{num(stats.igPosts)} posts</Chip>}
-              {stats.igViews != null && <Chip>{num(stats.igViews)} visualizações</Chip>}
-            </>
-          }
-        />
-        <NetCalendar
-          net="tt"
-          days={days}
-          sel={sel}
-          today={today}
-          posts={ttPosts}
-          slots={ttSlots}
-          soon={soon}
-          plan={{ carousel: TT_PER_DAY_MAX }}
-          next={ttNext}
-          note={
-            studio
-              ? "Prepara aqui, descarrega e agenda no TikTok Studio."
-              : `Rascunhos enviados hoje: ${drafts} de 5.`
-          }
-          chips={
-            <>
-              {followers(stats.ttFollowers, stats.ttGoal) && <Chip>{followers(stats.ttFollowers, stats.ttGoal)}</Chip>}
-              {stats.ttLikes != null && <Chip>{num(stats.ttLikes)} curtidas</Chip>}
-              {stats.ttPosts != null && <Chip>{num(stats.ttPosts)} posts</Chip>}
-              {stats.ttViews != null && <Chip>{num(stats.ttViews)} visualizações (7 dias)</Chip>}
-            </>
-          }
-        />
+      <nav className="flex flex-wrap gap-1.5" aria-label="Filtro">
+        <Link href={q(sel, null)} scroll={false} className={pill(!filter)} aria-current={!filter ? "true" : undefined}>
+          Todos <span className="font-mono text-[11px] opacity-70">{monthCount(null)}</span>
+        </Link>
+        {FILTERS.filter(([k]) => k !== "failed" || monthCount("failed") > 0).map(([k, label]) => (
+          <Link key={k} href={q(sel, k)} scroll={false} className={pill(filter === k)} aria-current={filter === k ? "true" : undefined}>
+            {label} <span className="font-mono text-[11px] opacity-70">{monthCount(k)}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="xl:sticky xl:top-20">
+          <MonthGrid weeks={weeks} month={month} sel={sel} today={today} ig={igPosts} tt={ttPosts} filter={filter} q={(d) => q(d)} />
+        </div>
+        <div className="flex flex-col gap-4">
+          <NetCalendar
+            net="ig"
+            sel={sel}
+            today={today}
+            posts={igPosts}
+            slots={igSlots}
+            soon={soon}
+            plan={{ reel: IG_REELS_PER_DAY, carousel: IG_CAROUSELS_PER_DAY }}
+            next={igNext[0]}
+            after={igNext[1]}
+            note="Publica na app do Instagram à hora indicada."
+            filter={filter}
+            details={details}
+            chips={
+              <>
+                {followers(stats.igFollowers, stats.igGoal) && <Chip>{followers(stats.igFollowers, stats.igGoal)}</Chip>}
+                {stats.igPosts != null && <Chip>{num(stats.igPosts)} posts</Chip>}
+                {stats.igViews != null && <Chip>{num(stats.igViews)} visualizações</Chip>}
+              </>
+            }
+          />
+          <NetCalendar
+            net="tt"
+            sel={sel}
+            today={today}
+            posts={ttPosts}
+            slots={ttSlots}
+            soon={soon}
+            plan={{ carousel: TT_PER_DAY_MAX }}
+            next={ttNext}
+            note={studio ? "Prepara aqui, descarrega e agenda no TikTok Studio." : `Rascunhos enviados hoje: ${drafts} de 5.`}
+            filter={filter}
+            details={details}
+            chips={
+              <>
+                {followers(stats.ttFollowers, stats.ttGoal) && <Chip>{followers(stats.ttFollowers, stats.ttGoal)}</Chip>}
+                {stats.ttLikes != null && <Chip>{num(stats.ttLikes)} curtidas</Chip>}
+                {stats.ttPosts != null && <Chip>{num(stats.ttPosts)} posts</Chip>}
+                {stats.ttViews != null && <Chip>{num(stats.ttViews)} visualizações (7 dias)</Chip>}
+              </>
+            }
+          />
+        </div>
       </div>
     </div>
   );

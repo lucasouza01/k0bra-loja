@@ -264,6 +264,20 @@ export async function getCreatorInfo(): Promise<CreatorInfo> {
   };
 }
 
+let creatorCache: { at: number; value: CreatorInfo } | null = null;
+
+/**
+ * For SHOWING the account in the admin only (name, privacy options): cached
+ * 10 min per instance so the tab doesn't wait for TikTok on every load.
+ * Publishing still calls getCreatorInfo() fresh before every post.
+ */
+export async function getCreatorInfoForDisplay(): Promise<CreatorInfo> {
+  if (creatorCache && Date.now() - creatorCache.at < 10 * 60_000) return creatorCache.value;
+  const value = await getCreatorInfo();
+  creatorCache = { at: Date.now(), value };
+  return value;
+}
+
 // ------------------------------------------------------------ publishing
 
 /** TikTok's answer while the app isn't approved yet: no public Direct Post. */

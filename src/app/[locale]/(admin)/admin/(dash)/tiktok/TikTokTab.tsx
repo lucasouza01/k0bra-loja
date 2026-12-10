@@ -5,7 +5,7 @@ import {
   CRON_SEEN_KEY,
   getAccount,
   INBOX_MODE_KEY,
-  getCreatorInfo,
+  getCreatorInfoForDisplay,
   PRIVACY_LABELS,
   tiktokConfigured,
   tiktokRedirectUri,
@@ -132,26 +132,38 @@ export async function TikTokTab({
   const { error, connected, saved, settings: openSettings, url: saverUrl } = searchParams;
   const configured = tiktokConfigured();
   await ensureSchema();
-  const account = configured ? await getAccount() : null;
-  let creator: CreatorInfo | null = null;
-  let creatorError: string | null = null;
-  if (account) {
-    try {
-      creator = await getCreatorInfo();
-    } catch (e) {
-      creatorError = e instanceof Error ? e.message : String(e);
-    }
-  }
-
   const now = requestTime();
-  await importBundledCovers(); // covers sent in chat (public/tiktok-covers), once each
-  await releaseStaleCleaning().catch(() => {});
-  const [auto, coverRows, slot, end, flags, upcoming, failed, history, inboxPosts] = await Promise.all([
+  // Everything below is independent: one parallel round instead of ~10 waits in a row.
+  const accountP = configured ? getAccount() : Promise.resolve(null);
+  const creatorP = accountP.then(async (acc) => {
+    if (!acc) return { creator: null as CreatorInfo | null, error: null as string | null };
+    try {
+      return { creator: await getCreatorInfoForDisplay(), error: null };
+    } catch (e) {
+      return { creator: null, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+  const prepP = Promise.all([
+    importBundledCovers(), // covers sent in chat (public/tiktok-covers), once each
+    releaseStaleCleaning().catch(() => {}),
+  ]);
+  const [account, { creator, error: creatorError }, , settingRows, captionChips, importPrefs, blobMode] = await Promise.all([
+    accountP,
+    creatorP,
+    prepP,
+    // Read fresh (not the 5-min settings cache): the mode can have just been switched to TikTok Studio.
+    prisma.setting.findMany({ where: { key: { in: ["tt.mode", "tt.pasteTarget", CRON_SEEN_KEY, INBOX_MODE_KEY] } } }),
+    getCaptionChips(),
+    getImportPrefs("tt"),
+    blobAccess().catch(() => "public" as const),
+  ]);
+  const settingOf = (k: string) => settingRows.find((r) => r.key === k)?.value;
+
+  const [auto, coverRows, slot, end, upcoming, failed, history, inboxPosts] = await Promise.all([
     getCarouselSettings(),
     listCovers(),
     nextSlot(now),
     queueEnd(),
-    prisma.setting.findMany({ where: { key: { in: [CRON_SEEN_KEY, INBOX_MODE_KEY] } } }),
     prisma.tikTokPost.findMany({
       where: {
         OR: [
@@ -176,7 +188,7 @@ export async function TikTokTab({
     prisma.tikTokPost.findMany({ where: { status: "INBOX" }, orderBy: { scheduledAt: "desc" }, take: 30 }),
   ]);
   const covers = coverRows.map((c) => ({ id: c.id, url: mediaUrl(c.id, c.mime) }));
-  const flag = (k: string) => Number(flags.find((f) => f.key === k)?.value || 0);
+  const flag = (k: string) => Number(settingOf(k) || 0);
   const cronSeen = flag(CRON_SEEN_KEY);
   const clockOn = cronSeen > 0 && now - cronSeen < 20 * 60_000;
   const inboxMode = flag(INBOX_MODE_KEY) > 0;
@@ -194,15 +206,13 @@ export async function TikTokTab({
     return photos.length ? { id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos } : null;
   };
   const downloadable = upcoming.filter((p) => p.status === "SCHEDULED").map(ready_).filter((r): r is ReadyPost => !!r);
-  // Read fresh (not the 5-min settings cache): the mode can have just been switched to TikTok Studio.
-  const manualMode = (await prisma.setting.findUnique({ where: { key: "tt.mode" } }))?.value === "manual";
+  const manualMode = settingOf("tt.mode") === "manual";
 
   const cronSecret = process.env.CRON_SECRET ?? "";
   const cronUrl = `https://www.k0bra.store/api/cron/tiktok?key=${encodeURIComponent(cronSecret)}`;
   const linked = configured && !!account && !!creator;
   const canSend = configured && !!account; // send to the TikTok inbox (errors show on the post)
-  const lastTarget = (await prisma.setting.findUnique({ where: { key: "tt.pasteTarget" } }))?.value;
-  const captionChips = await getCaptionChips();
+  const lastTarget = settingOf("tt.pasteTarget");
   // TikTok Studio mode only needs the covers: nothing is sent to TikTok from here.
   const ready = covers.length > 0 && (manualMode || linked);
   const hoursText = auto.hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ");
@@ -371,7 +381,7 @@ export async function TikTokTab({
           </p>
           <PasteBox
             ready={ready}
-            prefs={await getImportPrefs("tt")}
+            prefs={importPrefs}
             studio={manualMode}
             canDraft={canSend}
             last={lastTarget === "drafts" || lastTarget === "schedule" ? lastTarget : undefined}
@@ -571,7 +581,7 @@ export async function TikTokTab({
         {/* 5 — Extra tools (collapsed) */}
         {creator && (
           <Fold title="Agendar vídeo manualmente">
-            <ScheduleForm creator={creator} access={await blobAccess().catch(() => "public" as const)} />
+            <ScheduleForm creator={creator} access={blobMode} />
           </Fold>
         )}
         <Fold title="Descarregar fotos de um carrossel" open={!!saverUrl}>

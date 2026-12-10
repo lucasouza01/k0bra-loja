@@ -22,6 +22,7 @@ import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
 import { DeletePost } from "../tiktok/DeletePost";
 import { PostCaption } from "../tiktok/PostCaption";
 import { PostPhotos } from "../tiktok/PostPhotos";
+import { sized } from "../tiktok/sized";
 import { justAdded, newestOnTop } from "@/lib/social";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
@@ -97,14 +98,13 @@ export async function InstagramTab({
   const { error, detail, connected } = searchParams;
   const configured = instagramConfigured();
   await ensureSchema();
-  await importBundledCovers();
-  await squareQueuedIgPhotosOnce().catch(() => {});
   const now = requestTime();
-
-  const status = await instagramStatus();
-  const importPrefs = await getImportPrefs("ig");
-  const access = await blobAccess().catch(() => "public" as const);
-  const [siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
+  // One parallel round (these used to wait for each other).
+  const [, status, importPrefs, access, siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
+    Promise.all([importBundledCovers(), squareQueuedIgPhotosOnce().catch(() => {})]),
+    instagramStatus(),
+    getImportPrefs("ig"),
+    blobAccess().catch(() => "public" as const),
     getSettings(),
     getInstagramAccount(),
     getIgSettings(),
@@ -167,7 +167,7 @@ export async function InstagramTab({
           <PostPhotos urls={p.photoIds.map((id) => mediaUrl(id))} className="h-24 w-[77px] rounded-md bg-cloud object-cover" />
         ) : thumb ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={thumb} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
+          <img src={sized(thumb, 240)} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
         ) : reel && p.videoUrl ? (
           <video
             src={`${blobViewUrl(p.videoUrl)}#t=${(p.thumbOffsetMs ?? 0) / 1000 || 0.1}`}

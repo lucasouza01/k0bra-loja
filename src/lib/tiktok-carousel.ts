@@ -146,12 +146,19 @@ export async function saveMedia(kind: "cover" | "slide", input: Buffer, inputMim
  * (a Setting row per file is claimed first, so it never runs twice — and a
  * cover removed in the admin stays removed). Never throws.
  */
+let coversImported = false; // this instance already saw every bundled cover claimed → skip the query
+
 export async function importBundledCovers(): Promise<number> {
+  if (coversImported) return 0;
   let added = 0;
   try {
     await ensureSchema();
     const keys = BUNDLED_COVERS.map((n) => `tt.cover.${n}`);
     const done = new Set((await prisma.setting.findMany({ where: { key: { in: keys } }, select: { key: true } })).map((r) => r.key));
+    if (done.size === keys.length) {
+      coversImported = true;
+      return 0;
+    }
     for (const name of BUNDLED_COVERS) {
       const key = `tt.cover.${name}`;
       if (done.has(key)) continue;
