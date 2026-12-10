@@ -292,13 +292,15 @@ Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
   `.sx-card` / `.sx-hero` / `.sx-glass` in `globals.css` — ONLY the calendar
   uses them, the TikTok/Instagram tabs keep the plain admin look). Top: the
   orange **Próximo** card (earliest free slot of either network:
-  `nextIgSlot("reel"/"carousel")`, `nextSlot()`; "Depois:" the other) + 4 stat
-  cards with the month counts — **Por descarregar · Falta agendar · Agendado ·
-  Postado** — that ARE the filter (`?f=`, tap again = Todos; "Falhou N" pill in
+  `nextIgSlot("reel"/"carousel")`, `nextSlot()`; "Depois:" the other) + 3 stat
+  cards with the month counts — **Por agendar · Agendado · Postado** — that ARE
+  the filter (`?f=`, tap again = Todos; "Falhou N" pill in
   the header when any). `bucketOf`: "Postado" = PUBLISHED, or BOOKED whose time
   has come; "Agendado" = BOOKED still ahead or the store publishes it;
-  EXPORTED/APP/INBOX = falta agendar; SCHEDULED in TikTok Studio mode = por
-  descarregar (`bucketOf` in `src/lib/social.ts`). Then the **whole month** as a heat grid (`MonthHeat`, ‹ › change
+  **"Por agendar"** = everything the owner still has to schedule: SCHEDULED in
+  TikTok Studio mode, EXPORTED (downloaded), APP, INBOX — "Por descarregar" and
+  "Falta agendar" were merged into this ONE state on the owner's request (Dec
+  2026; `bucketOf` in `src/lib/social.ts`). Then the **whole month** as a heat grid (`MonthHeat`, ‹ › change
   month, `?day=YYYY-MM-DD`; a day is filled with the colour of the state that
   needs the owner most — orange only when all posted; count bottom-right), the
   picked day on an hour axis (`DayLine`, lanes IG/TT, time pills that stack
@@ -417,12 +419,13 @@ Rules:
   Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
   per post, named by its slot time) → the owner uploads in TikTok Studio
   (tiktok.com/tiktokstudio/upload) and schedules at the slot. A download marks
-  the post `EXPORTED` ("Descarregado — falta agendar"); once scheduled in
+  the post `EXPORTED` (badge "Por agendar" + a small "descarregado ✓" — same
+  badge as before the download, owner Dec 2026); once scheduled in
   TikTok Studio the owner taps **✓ Marcar como agendado** → `BOOKED` (green,
   "Desmarcar" undoes → EXPORTED; `markBookedAction`). EXPORTED/BOOKED stay in
   "Próximos posts" until 2 h past their slot and always show the slot time. The
-  calendar shows SCHEDULED as "Por descarregar", EXPORTED/APP as "Falta agendar",
-  BOOKED as "Agendado ✓". Instagram APP posts get the same button (APP → `BOOKED`,
+  calendar and both tabs show SCHEDULED/EXPORTED/APP as "Por agendar", BOOKED as
+  "Agendado ✓" (and "Postado" once its time has come). Instagram APP posts get the same button (APP → `BOOKED`,
   `setIgBooked` / `igBookedAction`); BOOKED holds its slot (`LIVE`) and its files are
   freed 2 days after the slot like APP. The
   tab and calendar read `tt.mode` fresh from the DB (not the 5-min settings
@@ -437,7 +440,7 @@ Rules:
   tap → whole text + Copiar; also on Instagram); failed posts on top with Tentar de novo; posts pasted in the last 30 min sit at the top of "Próximos posts" (newest first, "Novo" badge; `newestOnTop` / `justAdded` in `social.ts`, both tabs), the rest by slot time. Owner wants **little
   text on screen**: short labels, no explanatory paragraphs.
 - **Queue filter** (owner, Dec 2026): "Próximos posts" has pills Todos ·
-  Por descarregar · Falta agendar · Agendado · Postado (· Falhou when any),
+  Por agendar · Agendado · Postado (· Falhou when any),
   each with its count (`?tab=tiktok&f=`). Same states as the calendar:
   `bucketOf` / `ttBucketWhere` / `BUCKETS` in `src/lib/social.ts` (shared, so
   both always agree). A filter lists only those posts (max 100; Postado and

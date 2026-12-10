@@ -162,14 +162,13 @@ function dayRows(slots: Free[], posts: Post[], soon: number): Row[] {
 const B_COLOR: Record<Bucket | "free", string> = {
   posted: "var(--sx-orange)",
   booked: "var(--sx-peach)",
-  ready: "var(--sx-rose)",
   todo: "var(--sx-cream)",
   failed: "#ff7a7a",
   free: "var(--sx-cell)",
 };
 const B_LABEL = Object.fromEntries(FILTERS) as Record<Bucket, string>;
 /** The state that needs the owner most colours a whole day in the month. */
-const URGENCY: Bucket[] = ["failed", "todo", "ready", "booked", "posted"];
+const URGENCY: Bucket[] = ["failed", "todo", "booked", "posted"];
 const darkText = (b: Bucket | "free") => b !== "posted" && b !== "free";
 
 type IconName = "clock" | "download" | "pending" | "check" | "done" | "alert";
@@ -239,7 +238,7 @@ function StatCard(p: {
       scroll={false}
       aria-current={p.on ? "true" : undefined}
       className={cn(
-        "group relative flex min-h-[132px] flex-col overflow-hidden p-4 transition-transform hover:-translate-y-0.5",
+        "group relative flex min-h-[120px] flex-col overflow-hidden p-3 transition-transform hover:-translate-y-0.5 sm:min-h-[132px] sm:p-4",
         p.hero ? "sx-hero" : "sx-card",
         p.on && "ring-2 ring-[var(--sx-orange)] ring-offset-2 ring-offset-[#0b0b0b]",
         p.className,
@@ -250,10 +249,10 @@ function StatCard(p: {
           <Icon name={p.icon} />
         </span>
         {p.badge && (
-          <span className={cn("rounded-full px-2.5 py-0.5 text-[11px]", p.hero ? "sx-glass text-white" : "bg-white/[0.07] text-mute")}>{p.badge}</span>
+          <span className={cn("whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px]", p.hero ? "sx-glass text-white" : "hidden bg-white/[0.07] text-mute sm:inline")}>{p.badge}</span>
         )}
       </div>
-      <p className={cn("mt-auto pt-4 text-[14px]", p.hero ? "text-white/90" : "text-ink")}>{p.label}</p>
+      <p className={cn("mt-auto truncate pt-4 text-[13px] sm:text-[14px]", p.hero ? "text-white/90" : "text-ink")}>{p.label}</p>
       <div className="flex items-end justify-between gap-2">
         <p className={cn("text-[28px] font-semibold leading-tight tracking-[-0.02em]", p.hero ? "text-white" : "text-ink")}>{p.value}</p>
         <span className="pb-2.5">{p.dashes}</span>
@@ -728,8 +727,7 @@ export async function SocialCalendar({ day, edit, filter: f }: { day?: string; e
   const pill = "grid h-8 min-w-8 place-items-center rounded-full bg-white/[0.06] px-3 text-[13px] text-mute transition-colors hover:bg-white/[0.12] hover:text-ink";
 
   const cards: { b: Bucket; icon: IconName }[] = [
-    { b: "todo", icon: "download" },
-    { b: "ready", icon: "pending" },
+    { b: "todo", icon: "pending" },
     { b: "booked", icon: "check" },
     { b: "posted", icon: "done" },
   ];
@@ -759,10 +757,10 @@ export async function SocialCalendar({ day, edit, filter: f }: { day?: string; e
 
       {edit && <StatsForm s={stats} />}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4">
         <StatCard
           hero
-          className="col-span-2 lg:col-span-1"
+          className="col-span-3 lg:col-span-1"
           href={`/admin/social?tab=${NET[n1.net].tab}`}
           icon="clock"
           badge={dayName(dayKey(n1.f.at), today)}

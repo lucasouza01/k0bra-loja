@@ -123,22 +123,21 @@ export function newestOnTop<T extends { createdAt: Date; scheduledAt: Date }>(po
  * owner in TikTok Studio / the Instagram app (BOOKED) and its time has come.
  * "Agendado" = BOOKED still ahead, or the store publishes it itself.
  */
-export type SocialBucket = "todo" | "ready" | "booked" | "posted" | "failed";
+export type SocialBucket = "todo" | "booked" | "posted" | "failed";
 export const BUCKETS: [SocialBucket, string][] = [
-  ["todo", "Por descarregar"],
-  ["ready", "Falta agendar"],
+  ["todo", "Por agendar"], // not downloaded yet OR downloaded and not scheduled — one state (owner, Dec 2026)
   ["booked", "Agendado"],
   ["posted", "Postado"],
   ["failed", "Falhou"],
 ];
 export const isBucket = (v: unknown): v is SocialBucket => BUCKETS.some(([k]) => k === v);
 
-/** `studio` = TikTok Studio mode (SCHEDULED waits for the owner's download); Instagram passes false (its APP = falta agendar). */
+/** `studio` = TikTok Studio mode (SCHEDULED waits for the owner); Instagram passes false (its APP = por agendar). */
 export function bucketOf(status: string, at: Date, now: number, studio: boolean): SocialBucket {
   if (status === "PUBLISHED") return "posted";
   if (status === "FAILED") return "failed";
   if (status === "BOOKED") return at.getTime() <= now ? "posted" : "booked";
-  if (status === "EXPORTED" || status === "APP" || status === "INBOX") return "ready";
+  if (status === "EXPORTED" || status === "APP" || status === "INBOX") return "todo";
   if (status === "SCHEDULED" && studio) return "todo";
   return "booked"; // SCHEDULED (store publishes) / UPLOADING / PUBLISHING / PROCESSING
 }
@@ -148,9 +147,7 @@ export function ttBucketWhere(b: SocialBucket, studio: boolean, now: number) {
   const at = new Date(now);
   switch (b) {
     case "todo":
-      return studio ? { status: "SCHEDULED" } : { id: "__none__" };
-    case "ready":
-      return { status: { in: ["EXPORTED", "INBOX"] } };
+      return { status: { in: studio ? ["SCHEDULED", "EXPORTED", "INBOX"] : ["EXPORTED", "INBOX"] } };
     case "booked":
       return {
         OR: [

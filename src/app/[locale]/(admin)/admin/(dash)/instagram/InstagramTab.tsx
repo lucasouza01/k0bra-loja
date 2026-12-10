@@ -43,7 +43,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   FAILED: { label: "Falhou", cls: "bg-[color:var(--danger-bg)] text-[color:var(--danger-fg)]" },
   CANCELLED: { label: "Cancelado", cls: "bg-cloud text-mute" },
-  APP: { label: "Falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  APP: { label: "Por agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   BOOKED: { label: "Agendado ✓", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
 };
 

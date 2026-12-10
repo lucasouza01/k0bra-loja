@@ -48,7 +48,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   SCHEDULED: { label: "Agendado", cls: "bg-[color:var(--accent-soft)] text-ink" },
   UPLOADING: { label: "A enviar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PROCESSING: { label: "O TikTok está a processar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
-  EXPORTED: { label: "Descarregado — falta agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
+  EXPORTED: { label: "Por agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   BOOKED: { label: "Agendado no TikTok Studio ✓", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
   INBOX: { label: "Na tua caixa do TikTok — falta publicar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" },
   PUBLISHED: { label: "Publicado", cls: "bg-[color:var(--success-bg)] text-[color:var(--success-fg)]" },
@@ -258,7 +258,7 @@ export async function TikTokTab({
   const postRow = (p: (typeof upcoming)[number]) => {
     const s =
       manualMode && p.status === "SCHEDULED"
-        ? { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" }
+        ? { label: "Por agendar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" }
         : (STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" });
     const thumb = p.kind === "photo" ? media.get(p.photoIds[0]) : undefined;
     const late = !manualMode && p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
@@ -279,6 +279,7 @@ export async function TikTokTab({
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[13px] font-semibold text-ink">{lisbon(p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt)}</span>
             <span className={cn("rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
+            {p.status === "EXPORTED" && <span className="text-[12px] text-faint">descarregado ✓</span>}
             {justAdded(p, now) && ["SCHEDULED", "EXPORTED", "BOOKED", "UPLOADING", "PROCESSING"].includes(p.status) && (
               <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-ink">Novo</span>
             )}
@@ -457,7 +458,7 @@ export async function TikTokTab({
           </div>
           <nav className="mb-3 flex flex-wrap gap-1.5" aria-label="Filtro">
             {[[null, "Todos"] as const, ...BUCKETS]
-              .filter(([b]) => !b || (b !== "failed" && (b !== "todo" || manualMode)) || countOf(b) > 0)
+              .filter(([b]) => !b || b !== "failed" || countOf(b) > 0)
               .map(([b, label]) => (
                 <Link
                   key={label}
