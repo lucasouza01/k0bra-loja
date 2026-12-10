@@ -32,10 +32,10 @@ export function CaptionChips({ texts }: { texts: string[] }) {
   }
 
   return (
-    <div className="mb-3 flex flex-col gap-2">
+    <div className="mb-3 grid gap-2 sm:grid-cols-2">
       {items.map((text, i) =>
         editing === i ? (
-          <div key={i} className="flex flex-wrap items-center gap-2">
+          <div key={i} className="flex min-w-0 flex-wrap items-center gap-2">
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -51,7 +51,7 @@ export function CaptionChips({ texts }: { texts: string[] }) {
             </button>
           </div>
         ) : (
-          <div key={i} className="flex items-center gap-3">
+          <div key={i} className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => copy(i)} className={btn + " flex min-w-0 flex-1 items-center text-left"}>
               <span className="mr-2 shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
                 {done === i ? "Copiado ✓" : "Copiar"}
@@ -71,8 +71,8 @@ export function CaptionChips({ texts }: { texts: string[] }) {
           </div>
         ),
       )}
-      {failed !== null && <p className="select-all text-[12px] text-mute">Não copiou — toca e segura: {items[failed]}</p>}
-      {saving && <p className="text-[12px] text-faint">A guardar…</p>}
+      {failed !== null && <p className="select-all sm:col-span-2 text-[12px] text-mute">Não copiou — toca e segura: {items[failed]}</p>}
+      {saving && <p className="sm:col-span-2 text-[12px] text-faint">A guardar…</p>}
     </div>
   );
 }

@@ -27,7 +27,7 @@ import { DeletePost } from "./DeletePost";
 import { PostCaption } from "./PostCaption";
 import { PostPhotos } from "./PostPhotos";
 import { cn } from "@/lib/cn";
-import { Panel } from "../_components/ui";
+import { Panel, SOCIAL_COL, SOCIAL_COL_LEFT, SOCIAL_EXTRA, SOCIAL_GRID } from "../_components/ui";
 import { ScheduleForm } from "./ScheduleForm";
 import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
@@ -329,7 +329,7 @@ export async function TikTokTab({
         </p>
       )}
 
-      <div className="flex max-w-4xl flex-col gap-5">
+      <div className="flex flex-col gap-4">
         {/* 1 — Setup guide, only until everything is ready */}
         {(!ready || (!manualMode && !clockOn)) && (
           <Panel title={ready ? "Falta só um passo" : "Configurar (só uma vez)"}>
@@ -363,11 +363,18 @@ export async function TikTokTab({
           </Panel>
         )}
 
+        <div className={SOCIAL_GRID}>
+        <div className={SOCIAL_COL_LEFT}>
         {/* 2 — The main action */}
-        <Panel title="Novo carrossel">
-          <p className="mb-3 text-[13px] text-mute">
-            Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
-          </p>
+        <Panel
+          title="Novo carrossel"
+          compact
+          right={
+            <span className="text-[12px] text-mute">
+              Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
+            </span>
+          }
+        >
           <CaptionChips texts={captionChips} />
           <PasteBox
             ready={ready}
@@ -404,67 +411,7 @@ export async function TikTokTab({
           )}
         </Panel>
 
-        {/* 3 — Queue */}
-        <Panel
-          title="Próximos posts"
-          right={
-            <form action={refreshQueueAction}>
-              <button type="submit" className={btn}>
-                Verificar agora
-              </button>
-            </form>
-          }
-        >
-          <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-mute">
-            <span>
-              {auto.hours.length} por dia · {hoursText}
-            </span>
-            <span>
-              {end ? (
-                <>
-                  Fila cheia até: <strong className="text-ink">{lisbon(end)}</strong>
-                </>
-              ) : (
-                "Fila vazia"
-              )}
-            </span>
-            {!manualMode && (
-              <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
-                {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
-              </span>
-            )}
-          </div>
-          {downloadable.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
-              <DownloadAll posts={downloadable} markDone={manualMode} />
-            </div>
-          )}
-
-          {inboxPosts.length > 0 && (
-            <div className="mb-3 rounded-lg border border-[color:var(--warning-fg)]/40 px-3">
-              <p className="pt-3 text-[12px] font-semibold text-[color:var(--warning-fg)]">
-                À tua espera no TikTok ({inboxPosts.length}) — abre a app e carrega em Publicar
-              </p>
-              <ul className="divide-y divide-line">{inboxPosts.map(postRow)}</ul>
-            </div>
-          )}
-          {failed.length > 0 && (
-            <ul className="mb-2 divide-y divide-line rounded-lg border border-[color:var(--danger-border)] px-3">{failed.map(postRow)}</ul>
-          )}
-          {upcoming.length === 0 ? (
-            <p className="py-8 text-center text-sm text-faint">Nada agendado. Cola um link acima.</p>
-          ) : (
-            <ul className="divide-y divide-line">{newestOnTop(upcoming, now).map(postRow)}</ul>
-          )}
-
-          {history.length > 0 && (
-            <details className="mt-4 border-t border-line pt-3">
-              <summary className="cursor-pointer text-[12px] text-mute underline">Anteriores ({history.length})</summary>
-              <ul className="divide-y divide-line">{history.map(postRow)}</ul>
-            </details>
-          )}
-        </Panel>
-
+        <div className={SOCIAL_EXTRA}>
         {/* 4 — Settings (collapsed) */}
         <Fold title="Definições" open={!!openSettings || !!saved} id="settings">
           <div className="flex flex-col gap-8">
@@ -581,6 +528,72 @@ export async function TikTokTab({
           </p>
           <TikTokSaver initialUrl={saverUrl} />
         </Fold>
+        </div>
+        </div>
+        <div className={SOCIAL_COL}>
+        {/* 3 — Queue */}
+        <Panel
+          title="Próximos posts"
+          compact
+          right={
+            <form action={refreshQueueAction}>
+              <button type="submit" className={btn}>
+                Verificar agora
+              </button>
+            </form>
+          }
+        >
+          <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-mute">
+            <span>
+              {auto.hours.length} por dia · {hoursText}
+            </span>
+            <span>
+              {end ? (
+                <>
+                  Fila cheia até: <strong className="text-ink">{lisbon(end)}</strong>
+                </>
+              ) : (
+                "Fila vazia"
+              )}
+            </span>
+            {!manualMode && (
+              <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
+                {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
+              </span>
+            )}
+          </div>
+          {downloadable.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
+              <DownloadAll posts={downloadable} markDone={manualMode} />
+            </div>
+          )}
+
+          {inboxPosts.length > 0 && (
+            <div className="mb-3 rounded-lg border border-[color:var(--warning-fg)]/40 px-3">
+              <p className="pt-3 text-[12px] font-semibold text-[color:var(--warning-fg)]">
+                À tua espera no TikTok ({inboxPosts.length}) — abre a app e carrega em Publicar
+              </p>
+              <ul className="divide-y divide-line">{inboxPosts.map(postRow)}</ul>
+            </div>
+          )}
+          {failed.length > 0 && (
+            <ul className="mb-2 divide-y divide-line rounded-lg border border-[color:var(--danger-border)] px-3">{failed.map(postRow)}</ul>
+          )}
+          {upcoming.length === 0 ? (
+            <p className="py-8 text-center text-sm text-faint">Nada agendado. Cola um link acima.</p>
+          ) : (
+            <ul className="divide-y divide-line">{newestOnTop(upcoming, now).map(postRow)}</ul>
+          )}
+
+          {history.length > 0 && (
+            <details className="mt-4 border-t border-line pt-3">
+              <summary className="cursor-pointer text-[12px] text-mute underline">Anteriores ({history.length})</summary>
+              <ul className="divide-y divide-line">{history.map(postRow)}</ul>
+            </details>
+          )}
+        </Panel>
+        </div>
+        </div>
       </div>
     </>
   );

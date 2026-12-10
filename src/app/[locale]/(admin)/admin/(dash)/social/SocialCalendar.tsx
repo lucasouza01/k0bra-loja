@@ -244,7 +244,8 @@ function NetCalendar(p: {
   const href = `/admin/social?tab=${NET[net].tab}`;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow">
+    // xl: as tall as the window, scrolls on its own (half-height window).
+    <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow xl:max-h-[calc(100dvh-11.75rem)] xl:overflow-y-auto xl:overscroll-contain">
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: NET[net].color }} />
       <div className="relative flex flex-col gap-5">
         <header className="flex flex-wrap items-center gap-2">

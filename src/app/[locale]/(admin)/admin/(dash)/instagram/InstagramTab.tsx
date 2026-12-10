@@ -13,7 +13,7 @@ import {
   squareQueuedIgPhotosOnce,
 } from "@/lib/instagram-post";
 import { cn } from "@/lib/cn";
-import { Panel } from "../_components/ui";
+import { Panel, SOCIAL_COL, SOCIAL_COL_LEFT, SOCIAL_EXTRA, SOCIAL_GRID } from "../_components/ui";
 import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
@@ -282,7 +282,7 @@ export async function InstagramTab({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
 
       {error && (
         <p className="rounded-md bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]">
@@ -305,15 +305,9 @@ export async function InstagramTab({
         </p>
       )}
 
-      {ready ? (
-        wizard
-      ) : (
-        <>
-          <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
-        </>
-      )}
-
-      <Panel title="Novo post">
+      <div className={SOCIAL_GRID}>
+      <div className={SOCIAL_COL_LEFT}>
+      <Panel title="Novo post" compact right={<span className="text-[12px] text-mute">Próximo Reel: <strong className="text-ink">{lisbon(reelSlot)}</strong></span>}>
         <div className="flex flex-col gap-3">
           <NewPost
             ready
@@ -329,29 +323,10 @@ export async function InstagramTab({
               </div>
             }
           />
-          <p className="text-[12px] text-faint">
-            Próximo Reel: {lisbon(reelSlot)}
-          </p>
         </div>
       </Panel>
 
-      <Panel title="Próximos posts">
-        <p className="mb-2 text-[13px] text-mute">
-          {upcoming.length
-            ? `${upcoming.length} na fila · cheia até ${lisbon(last!.scheduledAt)}`
-            : "Nada na fila. Junta um vídeo ou um carrossel acima."}
-          {account && ` · Conta @${account.username}`}
-        </p>
-        {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
-        {upcoming.length > 0 && <ul>{newestOnTop(upcoming, now).map(row)}</ul>}
-        {history.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-[13px] text-mute">Publicados / cancelados recentes</summary>
-            <ul className="mt-2">{history.map(row)}</ul>
-          </details>
-        )}
-      </Panel>
-
+      <div className={SOCIAL_EXTRA}>
       <Fold title="Definições">
         <form action={igSaveSettingsAction} className="flex flex-col gap-4">
           {ready ? (
@@ -421,6 +396,34 @@ export async function InstagramTab({
           </div>
         )}
       </Fold>
+      {ready ? (
+        wizard
+      ) : (
+        <>
+          <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
+        </>
+      )}
+      </div>
+      </div>
+      <div className={SOCIAL_COL}>
+      <Panel title="Próximos posts" compact>
+        <p className="mb-2 text-[13px] text-mute">
+          {upcoming.length
+            ? `${upcoming.length} na fila · cheia até ${lisbon(last!.scheduledAt)}`
+            : "Nada na fila. Junta um vídeo ou um carrossel acima."}
+          {account && ` · Conta @${account.username}`}
+        </p>
+        {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
+        {upcoming.length > 0 && <ul>{newestOnTop(upcoming, now).map(row)}</ul>}
+        {history.length > 0 && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-[13px] text-mute">Publicados / cancelados recentes</summary>
+            <ul className="mt-2">{history.map(row)}</ul>
+          </details>
+        )}
+      </Panel>
+      </div>
+      </div>
     </div>
   );
 }

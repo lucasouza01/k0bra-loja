@@ -56,7 +56,7 @@ export function ImportOptionsPicker({
   const replaced = withTextCover && value.textCover;
   const box = "h-4 w-4 shrink-0 accent-[var(--accent)]";
   return (
-    <fieldset className="flex flex-col gap-2 text-[13px] text-mute sm:flex-row sm:gap-6" disabled={disabled}>
+    <fieldset className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-mute" disabled={disabled}>
       <legend className="sr-only">Opções das fotos</legend>
       <label className="flex cursor-pointer items-center gap-2">
         <input
@@ -66,21 +66,21 @@ export function ImportOptionsPicker({
           disabled={replaced}
           onChange={(e) => onChange({ ...value, skipFirst: e.target.checked })}
         />
-        <span className={replaced ? "opacity-50" : undefined}>
-          <span className="text-ink">Apagar a 1.ª foto</span> do TikTok (começa na 2.ª)
+        <span className={replaced ? "text-ink opacity-50" : "text-ink"} title="Começa na 2.ª foto do TikTok">
+          Apagar a 1.ª foto
         </span>
       </label>
       <label className="flex cursor-pointer items-center gap-2">
         <input type="checkbox" className={box} checked={value.shuffle} onChange={(e) => onChange({ ...value, shuffle: e.target.checked })} />
-        <span>
-          <span className="text-ink">Baralhar as fotos</span> (desligado = ordem do TikTok)
+        <span className="text-ink" title="Desligado = ordem do TikTok">
+          Baralhar as fotos
         </span>
       </label>
       {withTextCover && (
         <label className="flex cursor-pointer items-center gap-2">
           <input type="checkbox" className={box} checked={value.textCover} onChange={(e) => onChange({ ...value, textCover: e.target.checked })} />
-          <span>
-            <span className="text-ink">Capa = escrita da 1.ª foto</span> em fundo liso (teste)
+          <span className="text-ink" title="A escrita da 1.ª foto em fundo liso">
+            Capa = escrita da 1.ª foto <span className="text-mute">(teste)</span>
           </span>
         </label>
       )}
@@ -227,6 +227,7 @@ export function PasteBox({
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
         {studio ? (
           <>
@@ -241,6 +242,7 @@ export function PasteBox({
         )}
       </div>
       <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} withTextCover />
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -263,10 +265,10 @@ export function PasteBox({
           placeholder="Cola aqui o link do carrossel do TikTok"
           inputMode="url"
           aria-label="Link do carrossel do TikTok"
-          className={input}
+          className={input + " sm:flex-1"}
           disabled={!ready || busy}
         />
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <button type="button" onClick={pasteFromClipboard} disabled={!ready || busy} className={solid}>
             Colar link
           </button>
