@@ -22,7 +22,7 @@ const iconBtn =
  * phase; the bag shows a static counter of 0. Links collapse into a full-screen
  * menu on mobile. Stays readable while scrolling (opaque paper + bottom border).
  */
-export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
+export function Navbar() {
   const t = useTranslations("nav");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -80,14 +80,6 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="mr-1 hidden h-9 items-center border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-on-ink sm:inline-flex"
-              >
-                {t("admin")}
-              </Link>
-            )}
             <button
               type="button"
               aria-label={t("search")}
@@ -134,7 +126,7 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
         </div>
       )}
 
-      {mobileOpen && <MobileMenu onClose={() => setMobileOpen(false)} isAdmin={isAdmin} />}
+      {mobileOpen && <MobileMenu onClose={() => setMobileOpen(false)} />}
     </header>
   );
 }

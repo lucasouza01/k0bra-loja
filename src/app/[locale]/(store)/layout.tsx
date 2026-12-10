@@ -8,7 +8,6 @@ import { Tracker } from "@/components/analytics/Tracker";
 import { Pixels } from "@/components/analytics/Pixels";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { RefCapture } from "@/components/partner/RefCapture";
-import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { after } from "next/server";
 import { runPaymentRemindersIfDue } from "@/lib/automations";
@@ -24,9 +23,7 @@ import { LanguageHint } from "@/components/layout/LanguageHint";
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("a11y");
-  // Show the Admin link in the nav only when an admin is signed in.
-  const [isAdmin, settings, fx, scratch] = await Promise.all([
-    getSession().then(Boolean),
+  const [settings, fx, scratch] = await Promise.all([
     getSettings(),
     getDisplayCurrency(),
     getScratchOffer(),
@@ -48,7 +45,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       {/* Above everything: the home hero pulls itself up under the navbar. */}
       <LanguageHint />
       <AnnouncementBar />
-      <Navbar isAdmin={isAdmin} />
+      <Navbar />
       {/* Compare-at / SALE marks are hidden unless the owner turns them on (Admin → Storefront). */}
       <main id="main" className="flex-1" data-sale={settings.showSaleMarks === "on" ? "shown" : "hidden"}>
         {children}

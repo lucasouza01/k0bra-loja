@@ -645,9 +645,8 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   read-only). Auth is a single admin identity from env (`ADMIN_EMAIL` /
   `ADMIN_PASSWORD`) with a signed JWT cookie (`jose`, `src/lib/auth.ts`); the
   `(dash)` layout guards every admin page (non-admins — including signed-in
-  customers — are redirected to `/admin/login`). The storefront nav shows an
-  **Admin** link only when an admin session exists (the `(store)` layout reads the
-  admin cookie and passes `isAdmin` to `Navbar`/`MobileMenu`). Storefront marks
+  customers — are redirected to `/admin/login`). The storefront nav has **no Admin link**
+  (removed on the owner's request, Dec 2026) — the admin is reached at `/admin`. Storefront marks
   products **out of stock** (badge on cards, disabled Add-to-Bag on the PDP) when
   `stock <= 0`.
 - **Collections & leagues**: each product carries `collection` (club/nation,
