@@ -7,11 +7,11 @@ import { PhoneFiles, randomName, toJpeg } from "../tiktok/CarouselTools";
 import { addTikTokReelAction, addUploadedReelAction, setCoverOffsetAction, type ReelResult } from "./actions";
 
 const input =
-  "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
+  "h-11 w-full min-w-0 rounded-full border border-white/[0.08] bg-black/40 px-4 text-[14px] text-ink placeholder:text-faint focus:border-[var(--accent)] focus:outline-none";
 const solid =
-  "inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-md bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50";
+  "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-600)] disabled:opacity-50";
 const small =
-  "inline-flex h-8 cursor-pointer items-center rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud disabled:opacity-50";
+  "inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09] disabled:opacity-50";
 
 const MAX_BYTES = 300 * 1024 * 1024; // Instagram's Reels limit
 
@@ -28,14 +28,14 @@ function lisbon(iso: string): string {
 
 function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
-    <div className="flex w-fit flex-wrap gap-1 rounded-lg border border-line p-1" role="group" aria-label={label}>
+    <div className="flex w-fit flex-wrap gap-0.5 rounded-full border border-white/[0.06] bg-black/30 p-1" role="group" aria-label={label}>
       {options.map(([v, text]) => (
         <button
           key={v}
           type="button"
           onClick={() => onChange(v)}
           aria-pressed={value === v}
-          className={"h-9 rounded-md px-3 text-[13px] transition-colors " + (value === v ? "bg-ink text-on-ink" : "text-mute hover:bg-cloud")}
+          className={"h-8 rounded-full px-3 text-[12.5px] transition-colors " + (value === v ? "bg-white/[0.09] text-[var(--sx-orange)] font-medium" : "text-mute hover:text-ink")}
         >
           {text}
         </button>

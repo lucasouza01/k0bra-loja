@@ -19,11 +19,11 @@ import {
 import { igRescheduleAction } from "../instagram/actions";
 
 const input =
-  "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
+  "h-11 w-full min-w-0 rounded-full border border-white/[0.08] bg-black/40 px-4 text-[14px] text-ink placeholder:text-faint focus:border-[var(--accent)] focus:outline-none";
 const solid =
-  "h-12 shrink-0 rounded-md bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50";
+  "h-11 shrink-0 rounded-full bg-[var(--accent)] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-600)] disabled:opacity-50";
 const small =
-  "h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud disabled:opacity-50";
+  "h-8 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09] disabled:opacity-50";
 
 function lisbon(iso: string | Date): string {
   return new Date(iso).toLocaleString("pt-PT", {
@@ -217,8 +217,8 @@ export function PasteBox({
       onClick={() => setTarget(t)}
       aria-pressed={target === t}
       className={
-        "h-9 rounded-md px-3 text-[13px] transition-colors " +
-        (target === t ? "bg-ink text-on-ink" : "text-mute hover:bg-cloud")
+        "h-8 rounded-full px-3 text-[12.5px] transition-colors " +
+        (target === t ? "bg-white/[0.09] text-[var(--sx-orange)] font-medium" : "text-mute hover:text-ink")
       }
     >
       {label}
@@ -264,7 +264,7 @@ export function PasteBox({
         </div>
       </form>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
+      <div className="flex w-fit gap-0.5 rounded-full border border-white/[0.06] bg-black/30 p-1" role="group" aria-label="O que fazer ao colar">
         {studio ? (
           <>
             {seg("schedule", "Preparar para o TikTok Studio")}

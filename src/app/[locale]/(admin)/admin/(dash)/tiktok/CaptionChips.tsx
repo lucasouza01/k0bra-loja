@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { saveCaptionChipsAction } from "./actions";
 import { copyText } from "./copy";
 
-const btn = "h-9 shrink-0 rounded-md border border-line px-3 text-[13px] text-ink transition-colors hover:bg-cloud";
+const btn = "h-9 shrink-0 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 text-[13px] text-ink transition-colors hover:bg-white/[0.09]";
 
 /** The owner's TikTok caption pieces: "Copiar" copies at once; "Mudar" (a separate button) edits the text. */
 export function CaptionChips({ texts }: { texts: string[] }) {
@@ -41,7 +41,7 @@ export function CaptionChips({ texts }: { texts: string[] }) {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && save(i)}
               autoFocus
-              className="h-9 min-w-0 flex-1 rounded-md border border-line bg-card px-3 text-[13px] text-ink"
+              className="h-9 min-w-0 flex-1 rounded-full border border-white/[0.08] bg-black/40 px-3 text-[13px] text-ink"
             />
             <button type="button" onClick={() => save(i)} className={btn}>
               Guardar
@@ -53,7 +53,7 @@ export function CaptionChips({ texts }: { texts: string[] }) {
         ) : (
           <div key={i} className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => copy(i)} className={btn + " flex min-w-0 flex-1 items-center text-left"}>
-              <span className="mr-2 shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
+              <span className="mr-2 shrink-0 text-[11px] font-medium text-[var(--sx-orange)]">
                 {done === i ? "Copiado ✓" : "Copiar"}
               </span>
               <span className="min-w-0 truncate">{text}</span>

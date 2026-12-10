@@ -28,7 +28,27 @@ import { PostCaption } from "./PostCaption";
 import { PostPhotos } from "./PostPhotos";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
-import { BENTO_CENTER, BENTO_EXTRA, BENTO_GRID, BENTO_LEFT, BENTO_RIGHT, Kpi, QueueCard, Tile, TopBar, lisbonDay, slotParts } from "../social/bento";
+import {
+  Card,
+  Chip,
+  DASH,
+  DASH_LEFT,
+  DASH_RIGHT,
+  DASH_ROW,
+  Icon,
+  ORDER,
+  QueueItem,
+  StatCard,
+  StatusBar,
+  TodayLine,
+  TopBar,
+  WeekHeat,
+  lisbonDay,
+  shortWhen,
+  slotParts,
+  type CellState,
+  type DashPost,
+} from "../social/dash";
 import { ScheduleForm } from "./ScheduleForm";
 import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
@@ -65,20 +85,9 @@ const ERRORS: Record<string, string> = {
 };
 
 const btn =
-  "inline-flex h-8 items-center rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud";
+  "inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09]";
 const solid =
   "inline-flex h-10 items-center rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2";
-
-function lisbon(d: Date): string {
-  return d.toLocaleString("pt-PT", {
-    timeZone: "Europe/Lisbon",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 /** Request time (server component; read once per request). */
 function requestTime(): number {
@@ -114,7 +123,7 @@ function Step({ done, n, title, children }: { done: boolean; n: number; title: s
 
 function Fold({ title, open, children, id }: { title: string; open?: boolean; children: ReactNode; id?: string }) {
   return (
-    <details id={id} open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
+    <details id={id} open={open} className="group sx-card">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
         {title}
         <span className="font-mono text-[11px] text-faint transition-transform group-open:rotate-90">›</span>
@@ -289,82 +298,85 @@ export async function TikTokTab({
     );
   };
 
-  // The post shown big in the middle: the one tapped in the queue (?post=), else the one just pasted, else the next one.
+  // The post opened in the queue: the one tapped (?post=), else the one just pasted, else the next one.
   const everyPost = [...failed, ...inboxPosts, ...upcoming, ...history];
   const selected =
-    everyPost.find((p) => p.id === selectedId) ?? newestOnTop(upcoming, now)[0] ?? failed[0] ?? inboxPosts[0] ?? history[0] ?? null;
+    everyPost.find((p) => p.id === selectedId) ?? upcoming.find((p) => isFresh(p)) ?? failed[0] ?? upcoming[0] ?? null;
+  const hrefOf = (id: string) => `/admin/social?tab=tiktok&post=${id}`;
 
-  const detail = (p: (typeof upcoming)[number]) => {
-    const s = statusOf(p);
+  /** Done (agendado / publicado / sai sozinho) · ready (falta agendar / publicar) · todo (por descarregar) · failed. */
+  const stateOf = (p: { status: string }): CellState =>
+    p.status === "FAILED"
+      ? "failed"
+      : p.status === "EXPORTED" || p.status === "INBOX"
+        ? "ready"
+        : p.status === "SCHEDULED" && manualMode
+          ? "todo"
+          : "done";
+
+  /** Opened post: its photos, caption and every action. */
+  const opened = (p: (typeof upcoming)[number]) => {
     const photos = photosOf(p);
     const late = !manualMode && p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
     return (
-      <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
-        <div className="flex shrink-0 gap-2 sm:flex-col">
-          {photos.length ? (
-            <PostPhotos urls={photos} className="h-44 w-[99px] rounded-2xl bg-cloud object-cover lg:h-[min(13rem,calc(100dvh-19rem))] lg:w-auto lg:aspect-[9/16]" />
-          ) : (
-            <div className="flex h-44 w-[99px] items-center justify-center rounded-2xl bg-cloud font-mono text-[10px] text-faint">
-              {p.kind === "photo" ? "—" : "vídeo"}
-            </div>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="text-[22px] font-semibold leading-tight tracking-tight text-ink">{lisbon(whenOf(p))}</p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className={cn("rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
-            {isFresh(p) && <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-ink">Novo</span>}
-            <span className="text-[12px] text-faint">
-              {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"}
-              {!manualMode && ` · ${PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}`}
-            </span>
+      <div className="flex flex-col gap-3">
+        {photos.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-hidden">
+            <PostPhotos urls={photos} className="h-24 w-[54px] rounded-xl bg-cloud object-cover" />
+            {photos.slice(1, 6).map((u) => (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img key={u} src={u} alt="" loading="lazy" className="h-16 w-9 shrink-0 rounded-lg bg-cloud object-cover opacity-80" />
+            ))}
           </div>
-          {late && <p className="text-[12px] text-[color:var(--warning-fg)]">Atrasado — liga o relógio</p>}
-          <PostCaption caption={p.caption ?? ""} />
-          {p.error && p.status !== "PUBLISHED" && <p className="break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
-          <div className="mt-1">{postActions(p)}</div>
-        </div>
+        )}
+        <p className="text-[12px] text-mute">
+          {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"}
+          {!manualMode && ` · ${PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}`}
+        </p>
+        {late && <p className="text-[12px] text-[color:var(--warning-fg)]">Atrasado — liga o relógio</p>}
+        <PostCaption caption={p.caption ?? ""} />
+        {p.error && p.status !== "PUBLISHED" && <p className="break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
+        {postActions(p)}
       </div>
     );
   };
 
-  const card = (p: (typeof upcoming)[number]) => {
-    const s = statusOf(p);
-    return (
-      <QueueCard
-        key={p.id}
-        href={`/admin/social?tab=tiktok&post=${p.id}`}
-        thumb={p.kind === "photo" ? media.get(p.photoIds[0]) : null}
-        when={lisbon(whenOf(p))}
-        label={s.label}
-        cls={s.cls}
-        fresh={isFresh(p)}
-        selected={selected?.id === p.id}
-      />
-    );
-  };
+  const item = (p: (typeof upcoming)[number]) => (
+    <QueueItem
+      key={p.id}
+      href={hrefOf(p.id)}
+      title={shortWhen(whenOf(p))}
+      sub={statusOf(p).label}
+      state={stateOf(p)}
+      fresh={isFresh(p)}
+      selected={selected?.id === p.id}
+      thumb={p.kind === "photo" ? media.get(p.photoIds[0]) : null}
+    >
+      {opened(p)}
+    </QueueItem>
+  );
 
-  // Key numbers for the top bar.
+  // Numbers + the 2-week map.
   const today = lisbonDay(now);
-  const todayCount = [...upcoming, ...inboxPosts, ...history, ...failed].filter(
-    (p) => p.status !== "CANCELLED" && lisbonDay(whenOf(p)) === today,
-  ).length;
-  const toBook = upcoming.filter((p) => p.status === "SCHEDULED" || p.status === "EXPORTED").length;
+  const perDay = auto.hours.length;
+  const weekRows = await prisma.tikTokPost.findMany({
+    where: { status: { not: "CANCELLED" }, scheduledAt: { gte: new Date(now - 8 * 86_400_000), lte: new Date(now + 16 * 86_400_000) } },
+    select: { id: true, status: true, scheduledAt: true, postedAt: true, kind: true },
+  });
+  const dashPosts: DashPost[] = weekRows.map((p) => {
+    const at = p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt;
+    return { id: p.id, at, state: stateOf(p), label: `${p.kind === "photo" ? "Carrossel" : "Vídeo"} · ${slotParts(at, now).time}`, href: hrefOf(p.id) };
+  });
+  const todayCount = dashPosts.filter((p) => lisbonDay(p.at) === today).length;
   const next = slotParts(slot, now);
+  const count = (st: CellState) => upcoming.filter((p) => stateOf(p) === st).length + (st === "ready" ? inboxPosts.length : 0);
+  const pending = manualMode ? count("ready") + count("todo") : inboxPosts.length;
 
   return (
     <>
       <TopBar nav={nav}>
-        <Kpi label="Vaga" sub={next.day} value={next.time} />
-        <Kpi label="Hoje" value={`${todayCount}/${auto.hours.length}`} tone={todayCount >= auto.hours.length ? "ok" : undefined} />
-        <Kpi label="Fila" value={upcoming.length} sub={end ? `até ${slotParts(end, now).day}` : undefined} />
-        {manualMode ? (
-          <Kpi label="Agendar" value={toBook} tone={toBook ? "warn" : "ok"} />
-        ) : (
-          <Kpi label="Na caixa" value={inboxPosts.length} tone={inboxPosts.length ? "warn" : "ok"} />
-        )}
-        {failed.length > 0 && <Kpi label="Falhou" value={failed.length} tone="warn" />}
-        {!manualMode && <Kpi label="Relógio" value={clockOn ? "✓" : "⚠️"} tone={clockOn ? "ok" : "warn"} />}
+        {!manualMode && <Chip tone={clockOn ? "orange" : "warn"}>{clockOn ? "Relógio ligado ✓" : "Relógio desligado"}</Chip>}
+        {account && creator?.username && <Chip>@{creator.username}</Chip>}
       </TopBar>
 
       {error && (
@@ -412,9 +424,30 @@ export async function TikTokTab({
         )}
 
 
-      <div className={BENTO_GRID}>
-        <div className={BENTO_LEFT}>
-          <Tile title="Novo carrossel">
+
+      <div className={DASH}>
+        <div className={DASH_LEFT}>
+          <div className={cn(ORDER.stats, "grid grid-cols-2 gap-3 xl:grid-cols-4")}>
+            <StatCard hero icon={Icon.clock} label="Próxima vaga" value={next.time} badge={next.day} />
+            <StatCard
+              icon={Icon.day}
+              label="Hoje"
+              value={`${todayCount}/${perDay}`}
+              badge={todayCount >= perDay ? "completo ✓" : `faltam ${perDay - todayCount}`}
+              progress={{ done: todayCount, total: perDay }}
+            />
+            <StatCard icon={Icon.stack} label="Na fila" value={upcoming.length} badge={end ? `até ${slotParts(end, now).day}` : "vazia"} />
+            <StatCard
+              icon={Icon.alert}
+              label={manualMode ? "Falta agendar" : "Na caixa"}
+              value={pending}
+              badge={pending ? "a fazer" : "tudo feito"}
+              progress={{ done: Math.max(0, upcoming.length - pending), total: Math.min(6, Math.max(upcoming.length, 1)) }}
+            />
+          </div>
+
+          <div className={DASH_ROW}>
+            <Card title="Novo carrossel" className={ORDER.post}>
           <PasteBox
             ready={ready}
             prefs={await getImportPrefs("tt")}
@@ -451,8 +484,17 @@ export async function TikTokTab({
               </p>
             </div>
           )}
-          </Tile>
-          <div className={BENTO_EXTRA}>
+            </Card>
+            <Card title="Semana" right={<Chip>{perDay} por dia</Chip>} className={ORDER.week}>
+              <WeekHeat hours={auto.hours} posts={dashPosts} now={now} />
+            </Card>
+          </div>
+
+          <Card title="Hoje" right={<span className="text-[12px] text-faint">{hoursText}</span>} className={ORDER.today}>
+            <TodayLine hours={auto.hours} posts={dashPosts} now={now} />
+          </Card>
+
+          <div className={cn(ORDER.extra, "flex flex-col gap-3")}>
         {/* 4 — Settings (collapsed) */}
         <Fold title="Definições" open={!!openSettings || !!saved} id="settings">
           <div className="flex flex-col gap-8">
@@ -572,47 +614,44 @@ export async function TikTokTab({
           </div>
         </div>
 
-        <div className={BENTO_CENTER}>
-          <Tile title={selected && selected.id === selectedId ? "Post" : "Próximo post"} className="lg:min-h-full">
-            {selected ? detail(selected) : <p className="py-10 text-center text-sm text-faint">Nada agendado. Cola um link.</p>}
-          </Tile>
-        </div>
-
-        <div className={BENTO_RIGHT}>
-          <Tile
-            title={`Fila (${upcoming.length})`}
+        <div className={DASH_RIGHT}>
+          <Card
+            title="Fila"
             className="lg:min-h-full"
-            right={
+            right={<span className="text-[24px] font-semibold leading-none tabular-nums text-ink">{upcoming.length + inboxPosts.length}</span>}
+          >
+            <StatusBar
+              parts={[
+                { label: "Agendado", n: count("done"), cls: "bg-[var(--sx-orange)]" },
+                { label: manualMode ? "Falta agendar" : "Na caixa", n: count("ready"), cls: "bg-[var(--sx-rose)]" },
+                { label: "Por descarregar", n: count("todo"), cls: "bg-[var(--sx-cream)]" },
+              ]}
+            />
+            <div className="mt-4 mb-2 flex items-center justify-between gap-2">
+              <span className="text-[14px] font-medium text-ink">Próximos</span>
               <div className="flex items-center gap-1.5">
                 {downloadable.length > 0 && <DownloadAll posts={downloadable} markDone={manualMode} />}
                 <form action={refreshQueueAction}>
-                  <button type="submit" className={btn} title="Verificar agora">
+                  <button type="submit" className={btn} title="Verificar agora" aria-label="Verificar agora">
                     ↻
                   </button>
                 </form>
               </div>
-            }
-          >
-            <p className="mb-2 text-[11px] text-faint">{auto.hours.length} por dia · {hoursText}</p>
-            {failed.length > 0 && <ul className="mb-2 flex flex-col gap-1 rounded-2xl border border-[color:var(--danger-border)] p-1">{failed.map(card)}</ul>}
-            {inboxPosts.length > 0 && (
-              <>
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[color:var(--warning-fg)]">Na tua caixa do TikTok</p>
-                <ul className="mb-2 flex flex-col gap-1">{inboxPosts.map(card)}</ul>
-              </>
-            )}
+            </div>
+            {failed.length > 0 && <ul className="mb-2 flex flex-col gap-1">{failed.map(item)}</ul>}
+            {inboxPosts.length > 0 && <ul className="mb-2 flex flex-col gap-1">{inboxPosts.map(item)}</ul>}
             {upcoming.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-faint">Fila vazia.</p>
+              <p className="py-6 text-center text-[13px] text-faint">Fila vazia. Cola um link.</p>
             ) : (
-              <ul className="flex flex-col gap-1">{newestOnTop(upcoming, now).map(card)}</ul>
+              <ul className="flex flex-col gap-1">{newestOnTop(upcoming, now).map(item)}</ul>
             )}
             {history.length > 0 && (
               <details className="mt-3 border-t border-line pt-2">
                 <summary className="cursor-pointer text-[12px] text-mute">Anteriores ({history.length})</summary>
-                <ul className="mt-1 flex flex-col gap-1">{history.map(card)}</ul>
+                <ul className="mt-1 flex flex-col gap-1">{history.map(item)}</ul>
               </details>
             )}
-          </Tile>
+          </Card>
         </div>
       </div>
     </>

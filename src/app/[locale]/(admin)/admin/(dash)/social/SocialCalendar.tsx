@@ -64,8 +64,8 @@ const num = (v: number) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 type Net = "ig" | "tt";
 type Kind = "reel" | "carousel" | "video";
 const NET = {
-  ig: { name: "Instagram", color: "#e1306c", tile: "bg-[#e1306c]/15 text-[#f06292]", tab: "instagram" },
-  tt: { name: "TikTok", color: "#25c7d4", tile: "bg-[#25c7d4]/15 text-[#25c7d4]", tab: "tiktok" },
+  ig: { name: "Instagram", color: "var(--sx-orange)", tile: "bg-[var(--sx-orange)]/15 text-[var(--sx-orange)]", tab: "instagram" },
+  tt: { name: "TikTok", color: "var(--sx-peach)", tile: "bg-[var(--sx-peach)]/15 text-[var(--sx-peach)]", tab: "tiktok" },
 } as const;
 const KIND_LABEL: Record<Kind, [string, string]> = {
   reel: ["Reel", "reels"],
@@ -109,14 +109,14 @@ function KindIcon({ kind, className }: { kind: Kind; className?: string }) {
 
 function Tile({ net, kind, dim }: { net: Net; kind: Kind; dim?: boolean }) {
   return (
-    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", dim ? "bg-cloud-2 text-faint" : NET[net].tile)}>
+    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-xl", dim ? "bg-white/[0.05] text-faint" : NET[net].tile)}>
       <KindIcon kind={kind} className="h-[18px] w-[18px]" />
     </span>
   );
 }
 
 function Chip({ children }: { children: ReactNode }) {
-  return <span className="rounded-lg bg-cloud px-2.5 py-1 text-[12px] text-mute">{children}</span>;
+  return <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[12px] text-mute">{children}</span>;
 }
 
 type Plan = Partial<Record<Kind, number>>;
@@ -245,8 +245,7 @@ function NetCalendar(p: {
 
   return (
     // xl: as tall as the window, scrolls on its own (half-height window).
-    <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow xl:max-h-[calc(100dvh-9.25rem)] xl:overflow-y-auto xl:overscroll-contain">
-      <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: NET[net].color }} />
+    <section className="sx-card sx-scroll relative overflow-hidden p-5 xl:max-h-[calc(100dvh-10.25rem)] xl:overflow-y-auto xl:overscroll-contain">
       <div className="relative flex flex-col gap-5">
         <header className="flex flex-wrap items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: NET[net].color }} />
@@ -258,26 +257,28 @@ function NetCalendar(p: {
         </header>
 
         {/* Próximo a agendar */}
-        <div className="rounded-xl border border-line bg-paper/60 p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-faint">Próximo a agendar</p>
+        <div className="sx-hero p-4">
+          <p className="text-[12px] font-medium text-white/80">Próximo a agendar</p>
           <div className="mt-2 flex items-center gap-3">
-            <Tile net={net} kind={p.next.kind} />
+            <span className="sx-glass grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white">
+              <KindIcon kind={p.next.kind} className="h-[18px] w-[18px]" />
+            </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[18px] font-semibold leading-tight text-ink">{KIND_LABEL[p.next.kind][0]}</p>
-              <p className="text-[13px] text-mute">{when(p.next.at, today)}</p>
+              <p className="text-[13px] text-white/85">{KIND_LABEL[p.next.kind][0]}</p>
+              <p className="text-[24px] font-semibold leading-tight text-white">{when(p.next.at, today)}</p>
             </div>
-            <Link href={href} className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-on-ink hover:bg-ink-2">
+            <Link href={href} className="shrink-0 rounded-full bg-[#141414] px-4 py-2 text-[13px] font-medium text-white hover:bg-black">
               Agendar
             </Link>
           </div>
-          <p className="mt-3 text-[12px] text-faint">
+          <p className="mt-3 text-[12px] text-white/75">
             {p.after ? `Depois: ${KIND_LABEL[p.after.kind][0].toLowerCase()} · ${when(p.after.at, today)}. ` : ""}
             {p.note}
           </p>
         </div>
 
         {/* Week strip */}
-        <nav className="grid grid-cols-7 gap-1 rounded-xl bg-cloud/60 p-1" aria-label={`Semana — ${NET[net].name}`}>
+        <nav className="grid grid-cols-7 gap-1 rounded-2xl bg-white/[0.03] p-1" aria-label={`Semana — ${NET[net].name}`}>
           {days.map((k, i) => {
             const count = byDay(k).length;
             const on = k === sel;
@@ -286,13 +287,13 @@ function NetCalendar(p: {
                 key={k}
                 href={k === today ? "/admin/social" : `/admin/social?day=${k}`}
                 aria-current={on ? "date" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 rounded-lg py-2 text-center", on ? "bg-cloud-2" : "hover:bg-cloud")}
+                className={cn("flex flex-col items-center gap-0.5 rounded-xl py-2 text-center", on ? "bg-[var(--sx-orange)] text-white" : "hover:bg-white/[0.05]")}
               >
-                <span className={cn("text-[11px]", on ? "text-ink" : "text-faint")}>{WD_SHORT[i]}</span>
-                <span className={cn("font-mono text-[14px]", on ? "font-semibold text-ink" : k === today ? "text-[var(--accent)]" : "text-mute")}>
+                <span className={cn("text-[11px]", on ? "text-white/85" : "text-faint")}>{WD_SHORT[i]}</span>
+                <span className={cn("font-mono text-[14px]", on ? "font-semibold text-white" : k === today ? "text-[var(--sx-orange)]" : "text-mute")}>
                   {+k.slice(8)}
                 </span>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: count ? NET[net].color : "transparent" }} />
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: count ? (on ? "#fff" : NET[net].color) : "transparent" }} />
               </Link>
             );
           })}
@@ -304,13 +305,13 @@ function NetCalendar(p: {
           {rows.map((r) =>
             r.post ? (
               <li key={r.post.id}>
-                <Link href={href} className="flex items-center gap-3 rounded-xl bg-cloud px-3 py-2.5 hover:bg-cloud-2">
+                <Link href={href} className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5 hover:bg-white/[0.07]">
                   <Tile net={net} kind={r.post.kind} />
                   <span className="flex-1 text-[14px] text-ink">
                     {KIND_LABEL[r.post.kind][0]}
                     {!r.slot && <span className="ml-1.5 text-[12px] text-faint">(extra)</span>}
                   </span>
-                  <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]", (STATUS[r.post.status] ?? STATUS.PUBLISHED).cls)}>
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11px]", (STATUS[r.post.status] ?? STATUS.PUBLISHED).cls)}>
                     {(STATUS[r.post.status] ?? { label: r.post.status }).label}
                   </span>
                   <span className="w-12 text-right font-mono text-[13px] text-mute">{timeFmt.format(r.post.at)}</span>
@@ -318,7 +319,7 @@ function NetCalendar(p: {
               </li>
             ) : r.state === "free" ? (
               <li key={`free-${r.t}-${r.slot!.kind}`}>
-                <Link href={href} className="flex items-center gap-3 rounded-xl border border-dashed border-line-strong px-3 py-2.5 hover:bg-cloud">
+                <Link href={href} className="flex items-center gap-3 rounded-2xl border border-dashed border-white/10 px-3 py-2.5 hover:bg-white/[0.04]">
                   <Tile net={net} kind={r.slot!.kind} dim />
                   <span className="flex-1 text-[14px] text-faint">Livre — {KIND_LABEL[r.slot!.kind][0].toLowerCase()}</span>
                   <span className="w-12 text-right font-mono text-[13px] text-faint">{timeFmt.format(r.slot!.at)}</span>
@@ -457,13 +458,13 @@ export async function SocialCalendar({ day, edit, nav }: { day?: string; edit: b
         {nav}
         <h2 className="text-[18px] font-semibold capitalize text-ink lg:ml-auto">{month.replace(" de ", " ")}</h2>
         <div className="flex items-center gap-1">
-          <Link href={`/admin/social?day=${addDays(sel, -7)}`} aria-label="Semana anterior" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link href={`/admin/social?day=${addDays(sel, -7)}`} aria-label="Semana anterior" className="rounded-full bg-white/[0.05] px-3 py-1 text-[13px] text-mute hover:bg-white/[0.09]">
             ‹
           </Link>
-          <Link href="/admin/social" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link href="/admin/social" className="rounded-full bg-white/[0.05] px-3 py-1 text-[13px] text-mute hover:bg-white/[0.09]">
             Hoje
           </Link>
-          <Link href={`/admin/social?day=${addDays(sel, 7)}`} aria-label="Semana seguinte" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
+          <Link href={`/admin/social?day=${addDays(sel, 7)}`} aria-label="Semana seguinte" className="rounded-full bg-white/[0.05] px-3 py-1 text-[13px] text-mute hover:bg-white/[0.09]">
             ›
           </Link>
         </div>

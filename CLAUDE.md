@@ -273,19 +273,26 @@ sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
 `/admin/instagram` and `/admin/tiktok-schedule` pages redirect here keeping
 their query (OAuth callbacks still land on them). Server actions revalidate
 `/admin/social`.
-**Bento dashboard that fits a half-height window** (owner works with two
-windows stacked and gave a bento reference, Dec 2026; `social/bento.tsx`):
-`page.tsx` builds `nav` (title + tabs) and each tab puts it in its `TopBar`
-next to its key numbers (`Kpi`: TikTok Vaga · Hoje x/5 · Fila · Agendar (or
-Na caixa) · Falhou · Relógio; Instagram Reel · Carrossel · Hoje · Fila ·
-Agendar; the calendar puts the month controls there). Then a 3-column grid
-exactly the window's height (`BENTO_GRID`, each column scrolls on its own):
-**left** = new-post `Tile` (link field first, options, caption chips) + the
-folded extras, **centre** = the selected post big with ALL its actions
-(`?post=<id>`; default = the one just pasted, else the next), **right** = the
-queue as compact `QueueCard`s (tap → centre). Phones stack: new post →
-post → queue → extras (`contents` + `order`). Calendar cards are window-tall
-on `xl`. Check with a ~1440×430 viewport: `scrollHeight` must equal the window height.
+**Dark orange dashboard that fits a half-height window** (owner works with two
+windows stacked; Dec 2026 they rejected a light bento and gave a dark
+reference — near-black cards, one orange accent, glossy orange hero card).
+Theme = the `.social-x` scope in `globals.css` (`--sx-orange` `#f26419`,
+`--sx-peach`, `--sx-cream`, `--sx-rose`, `.sx-card`, `.sx-hero`, `.sx-glass`,
+`.sx-scroll`); pieces in `social/dash.tsx`. `page.tsx` builds `nav` (title,
+date chip, pill tabs) and each tab puts it in its `TopBar`. Layout (`DASH`):
+**left** column = 4 `StatCard`s (1st is the orange hero: TikTok Próxima vaga ·
+Hoje x/5 · Na fila · Falta agendar/Na caixa; Instagram Próximo Reel · Próximo
+carrossel · Hoje x/3 · Falta agendar), then "Novo carrossel/post" (link field,
+options, caption chips) beside "Semana" (`WeekHeat`, 14 days × slot hours),
+"Hoje" (`TodayLine`, pills on an hour axis) and the folded extras; **right**
+column = "Fila" with a `StatusBar` (% per state) and the queue as `QueueItem`s
+— tapping one (`?post=<id>`) expands it in place with ALL its actions
+(default = the one just pasted, else the next). The grid is exactly the
+window's height on `lg` and each column scrolls on its own; phones stack
+stats → new post → queue → week → today → extras (`contents` + `order`).
+Calendar: same theme, "Próximo a agendar" as the orange hero, cards
+window-tall on `xl`. Check with a ~1440×430 viewport: `scrollHeight` must equal
+the window height on all three tabs.
 
 - **Calendário** (`SocialCalendar.tsx`): one card per network (Instagram,
   TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
