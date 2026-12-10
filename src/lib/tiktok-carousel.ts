@@ -25,6 +25,10 @@ export const TT_PER_DAY_MAX = 5;
 export const DEFAULT_PRIVACY = "PUBLIC_TO_EVERYONE";
 const MEDIA_BASE = "https://www.k0bra.store/api/tiktok/media";
 const MAX_PHOTOS = 35; // TikTok's limit per photo post
+/** Owner (Dec 2026): a carousel with more than 12 photos (our cover not counted) keeps only 10; the rest are dropped. */
+const BIG_CAROUSEL = 12;
+const BIG_KEEP = 10;
+export const photoCap = (available: number) => (available > BIG_CAROUSEL ? BIG_KEEP : MAX_PHOTOS - 1);
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 export type CarouselSettings = {
@@ -423,7 +427,7 @@ export async function scheduleCarouselFromLink(
   const { picked } =
     skip && post.images.length === 1 && textCover
       ? { picked: [] }
-      : pickImages(post.images, { ...how, skipFirst: skip }, MAX_PHOTOS - 1);
+      : pickImages(post.images, { ...how, skipFirst: skip }, photoCap(post.images.length - (skip ? 1 : 0)));
   const downloaded: { data: Buffer; mime: string }[] = [];
   for (const img of picked) downloaded.push(await downloadTikTokImage(img.url));
 
@@ -454,6 +458,33 @@ export async function firstTikTokPhoto(link: string): Promise<string> {
   const post = await lookupTikTok(link);
   if (post.kind !== "photo" || !post.images.length) throw new Error("Esse link não é um carrossel de fotos (vídeos não dá).");
   return post.images[0].url;
+}
+
+const CAP_KEY = "tt.cap10.2026-12-10";
+let capDone = false;
+/**
+ * One-off (owner, 10 Dec 2026): carousels still waiting (not yet scheduled in
+ * TikTok Studio) with more than 12 photos keep the cover + 10; the extra
+ * photos are deleted. Claimed by a Setting, a no-op afterwards.
+ */
+export async function capQueuedCarouselsOnce(): Promise<void> {
+  if (capDone) return;
+  const claimed = await prisma.setting.createMany({ data: [{ key: CAP_KEY, value: new Date().toISOString() }], skipDuplicates: true });
+  capDone = true;
+  if (!claimed.count) return;
+  const posts = await prisma.tikTokPost.findMany({
+    where: { kind: "photo", status: { in: ["SCHEDULED", "EXPORTED"] } },
+    select: { id: true, photoIds: true },
+  });
+  for (const p of posts) {
+    const [cover, ...slides] = p.photoIds;
+    if (slides.length <= BIG_CAROUSEL) continue;
+    const drop = slides.slice(BIG_KEEP);
+    await prisma.$transaction([
+      prisma.tikTokPost.update({ where: { id: p.id }, data: { photoIds: [cover, ...slides.slice(0, BIG_KEEP)] } }),
+      prisma.tikTokMedia.deleteMany({ where: { id: { in: drop }, kind: "slide" } }),
+    ]);
+  }
 }
 
 /** The number remover was removed (owner, Dec 2026): any post still held by it goes back to the queue. */

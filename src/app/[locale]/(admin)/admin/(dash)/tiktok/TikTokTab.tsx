@@ -13,6 +13,7 @@ import {
   type CreatorInfo,
 } from "@/lib/tiktok-post";
 import {
+  capQueuedCarouselsOnce,
   getCaptionChips,
   getCarouselSettings,
   getImportPrefs,
@@ -148,6 +149,7 @@ export async function TikTokTab({
   const prepP = Promise.all([
     importBundledCovers(), // covers sent in chat (public/tiktok-covers), once each
     releaseStaleCleaning().catch(() => {}),
+    capQueuedCarouselsOnce().catch(() => {}), // one-off: >12 photos → 10
   ]);
   const [account, { creator, error: creatorError }, , settingRows, captionChips, importPrefs, blobMode] = await Promise.all([
     accountP,

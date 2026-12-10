@@ -337,7 +337,11 @@ Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
 **Carousel autopilot** (`src/lib/tiktok-carousel.ts`): pasting a link (or
 "Colar link", which reads the clipboard) starts at once, with **Anular** to take
 it back. `lookupTikTok` → every photo downloaded from the TikTok CDN,
-**shuffled**, a **cover** first (≤35 photos), fixed caption (`tt.caption`;
+**shuffled**, a **cover** first (≤35 photos; a carousel with **more than 12
+photos** — our cover not counted — keeps only **10**, the rest are never
+downloaded: `photoCap`, owner Dec 2026; one-off `capQueuedCarouselsOnce`,
+`tt.cap10.2026-12-10`, trimmed SCHEDULED/EXPORTED ones and deleted the extra
+slides), fixed caption (`tt.caption`;
 first line = title ≤90, whole = description) → `TikTokPost` kind `photo`.
 Rules:
 - **Covers sent in chat** are shipped in `public/tiktok-covers/` and listed in
