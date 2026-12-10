@@ -245,7 +245,7 @@ function NetCalendar(p: {
 
   return (
     // xl: as tall as the window, scrolls on its own (half-height window).
-    <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow xl:max-h-[calc(100dvh-11.75rem)] xl:overflow-y-auto xl:overscroll-contain">
+    <section className="relative overflow-hidden rounded-2xl border border-line bg-card p-5 admin-shadow xl:max-h-[calc(100dvh-9.25rem)] xl:overflow-y-auto xl:overscroll-contain">
       <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: NET[net].color }} />
       <div className="relative flex flex-col gap-5">
         <header className="flex flex-wrap items-center gap-2">
@@ -378,7 +378,7 @@ function StatsForm({ s }: { s: SocialStats }) {
   );
 }
 
-export async function SocialCalendar({ day, edit }: { day?: string; edit: boolean }) {
+export async function SocialCalendar({ day, edit, nav }: { day?: string; edit: boolean; nav: ReactNode }) {
   await ensureSchema();
   const now = new Date();
   const today = dayKey(now);
@@ -452,9 +452,10 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
   const month = fmtKey(sel, { month: "long", year: "numeric" });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="text-[22px] font-semibold capitalize text-ink">{month.replace(" de ", " ")}</h2>
+        {nav}
+        <h2 className="text-[18px] font-semibold capitalize text-ink lg:ml-auto">{month.replace(" de ", " ")}</h2>
         <div className="flex items-center gap-1">
           <Link href={`/admin/social?day=${addDays(sel, -7)}`} aria-label="Semana anterior" className="rounded-full border border-line px-3 py-1 text-[13px] text-mute hover:bg-cloud">
             ‹
@@ -466,7 +467,7 @@ export async function SocialCalendar({ day, edit }: { day?: string; edit: boolea
             ›
           </Link>
         </div>
-        <p className="text-[12px] text-faint sm:ml-auto">
+        <p className="text-[12px] text-faint">
           {updatedText} ·{" "}
           <Link href={`/admin/social?edit=1${sel === today ? "" : `&day=${sel}`}`} className="text-mute underline underline-offset-2 hover:text-ink">
             Atualizar

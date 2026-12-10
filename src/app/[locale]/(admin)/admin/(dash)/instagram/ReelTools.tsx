@@ -210,7 +210,7 @@ function VideoAdder({ ready, canAuto, access }: { ready: boolean; canAuto: boole
                 addLink(text);
               }
             }}
-            placeholder="…ou cola o link de um vídeo do TikTok"
+            placeholder="…ou link do TikTok"
             inputMode="url"
             aria-label="Link de um vídeo do TikTok"
             className={input}

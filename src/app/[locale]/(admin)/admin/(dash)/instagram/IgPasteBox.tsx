@@ -98,7 +98,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
               go(text);
             }
           }}
-          placeholder="Cola aqui o link do carrossel do TikTok"
+          placeholder="Link do carrossel do TikTok"
           inputMode="url"
           aria-label="Link do carrossel do TikTok"
           className={input}

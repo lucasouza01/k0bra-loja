@@ -13,7 +13,7 @@ import {
   squareQueuedIgPhotosOnce,
 } from "@/lib/instagram-post";
 import { cn } from "@/lib/cn";
-import { Panel, SOCIAL_COL, SOCIAL_COL_LEFT, SOCIAL_EXTRA, SOCIAL_GRID } from "../_components/ui";
+import { BENTO_CENTER, BENTO_EXTRA, BENTO_GRID, BENTO_LEFT, BENTO_RIGHT, Kpi, QueueCard, Tile, TopBar, lisbonDay, slotParts } from "../social/bento";
 import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
@@ -91,10 +91,12 @@ type Post = Awaited<ReturnType<typeof prisma.instagramPost.findMany>>[number];
 /** The Instagram part of Admin → Redes sociais (?tab=instagram). */
 export async function InstagramTab({
   searchParams,
+  nav,
 }: {
-  searchParams: { error?: string; detail?: string; connected?: string };
+  searchParams: { error?: string; detail?: string; connected?: string; post?: string };
+  nav: ReactNode;
 }) {
-  const { error, detail, connected } = searchParams;
+  const { error, detail: errorDetail, connected, post: selectedId } = searchParams;
   const configured = instagramConfigured();
   await ensureSchema();
   await importBundledCovers();
@@ -156,31 +158,31 @@ export async function InstagramTab({
     />
   );
 
-  const row = (p: Post) => {
+  const detail = (p: Post) => {
     const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
     const reel = p.kind === "reel";
     const thumb = reel ? (p.coverMediaId ? mediaUrl(p.coverMediaId) : null) : p.photoIds[0] ? mediaUrl(p.photoIds[0]) : null;
     const editable = ["SCHEDULED", "FAILED", "APP"].includes(p.status);
     return (
-      <li key={p.id} className="flex flex-col gap-3 border-b border-line py-4 last:border-0 sm:flex-row sm:items-start">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
         {thumb && !reel ? (
-          <PostPhotos urls={p.photoIds.map((id) => mediaUrl(id))} className="h-24 w-[77px] rounded-md bg-cloud object-cover" />
+          <PostPhotos urls={p.photoIds.map((id) => mediaUrl(id))} className="h-44 w-[99px] lg:h-[min(13rem,calc(100dvh-19rem))] lg:w-auto lg:aspect-[9/16] rounded-2xl bg-cloud object-cover" />
         ) : thumb ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={thumb} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
+          <img src={thumb} alt="" className="h-44 w-[99px] lg:h-[min(13rem,calc(100dvh-19rem))] lg:w-auto lg:aspect-[9/16] shrink-0 rounded-2xl bg-cloud object-cover" loading="lazy" />
         ) : reel && p.videoUrl ? (
           <video
             src={`${blobViewUrl(p.videoUrl)}#t=${(p.thumbOffsetMs ?? 0) / 1000 || 0.1}`}
             muted
             playsInline
             preload="metadata"
-            className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover"
+            className="h-44 w-[99px] lg:h-[min(13rem,calc(100dvh-19rem))] lg:w-auto lg:aspect-[9/16] shrink-0 rounded-2xl bg-cloud object-cover"
           />
         ) : (
-          <div className="h-24 w-[77px] shrink-0 rounded-md bg-cloud" />
+          <div className="h-44 w-[99px] lg:h-[min(13rem,calc(100dvh-19rem))] lg:w-auto lg:aspect-[9/16] shrink-0 rounded-2xl bg-cloud" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-medium text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</p>
+          <p className="text-[22px] font-semibold leading-tight tracking-tight text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-mute">
             <span className="rounded bg-cloud px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink">
               {reel ? "Reel" : "Carrossel"}
@@ -277,17 +279,55 @@ export async function InstagramTab({
           )}
 
         </div>
-      </li>
+      </div>
     );
   };
 
+  const fresh = (p: Post) => justAdded(p, now) && ["SCHEDULED", "APP", "BOOKED", "PUBLISHING", "PROCESSING"].includes(p.status);
+  const thumbOf = (p: Post) => (p.kind === "reel" ? (p.coverMediaId ? mediaUrl(p.coverMediaId) : null) : p.photoIds[0] ? mediaUrl(p.photoIds[0]) : null);
+  const everyPost = [...failed, ...upcoming, ...history];
+  // The post shown big in the middle: the one tapped in the queue (?post=), else the one just pasted, else the next one.
+  const selected = everyPost.find((p) => p.id === selectedId) ?? newestOnTop(upcoming, now)[0] ?? failed[0] ?? history[0] ?? null;
+  const card = (p: Post) => {
+    const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
+    return (
+      <QueueCard
+        key={p.id}
+        href={`/admin/social?tab=instagram&post=${p.id}`}
+        thumb={thumbOf(p)}
+        when={lisbon(p.postedAt ?? p.scheduledAt)}
+        label={s.label}
+        cls={s.cls}
+        fresh={fresh(p)}
+        selected={selected?.id === p.id}
+        sub={p.kind === "reel" ? "Reel" : `Carrossel · ${p.photoIds.length} fotos`}
+      />
+    );
+  };
+  const today = lisbonDay(now);
+  const todayCount = [...upcoming, ...history].filter(
+    (p) => p.status !== "CANCELLED" && lisbonDay(p.postedAt ?? p.scheduledAt) === today,
+  ).length;
+  const perDay = settings.reelHours.length + settings.carouselHours.length;
+  const toBook = upcoming.filter((p) => p.status === "APP").length;
+  const nextReel = slotParts(reelSlot, now);
+  const nextCarousel = slotParts(carouselSlot, now);
+
   return (
-    <div className="flex flex-col gap-4">
+    <>
+      <TopBar nav={nav}>
+        <Kpi label="Reel" sub={nextReel.day} value={nextReel.time} />
+        <Kpi label="Carrossel" sub={nextCarousel.day} value={nextCarousel.time} />
+        <Kpi label="Hoje" value={`${todayCount}/${perDay}`} tone={todayCount >= perDay ? "ok" : undefined} />
+        <Kpi label="Fila" value={upcoming.length} sub={last ? `até ${slotParts(last.scheduledAt, now).day}` : undefined} />
+        <Kpi label="Agendar" value={toBook} tone={toBook ? "warn" : "ok"} />
+        {failed.length > 0 && <Kpi label="Falhou" value={failed.length} tone="warn" />}
+      </TopBar>
 
       {error && (
         <p className="rounded-md bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]">
           {ERRORS[error] ?? `Erro do Instagram: ${error}`}
-          {detail && <span className="mt-1 block opacity-80">{detail}</span>}
+          {errorDetail && <span className="mt-1 block opacity-80">{errorDetail}</span>}
         </p>
       )}
       {connected && account && (
@@ -305,9 +345,10 @@ export async function InstagramTab({
         </p>
       )}
 
-      <div className={SOCIAL_GRID}>
-      <div className={SOCIAL_COL_LEFT}>
-      <Panel title="Novo post" compact right={<span className="text-[12px] text-mute">Próximo Reel: <strong className="text-ink">{lisbon(reelSlot)}</strong></span>}>
+
+      <div className={BENTO_GRID}>
+        <div className={BENTO_LEFT}>
+          <Tile title="Novo post">
         <div className="flex flex-col gap-3">
           <NewPost
             ready
@@ -324,9 +365,8 @@ export async function InstagramTab({
             }
           />
         </div>
-      </Panel>
-
-      <div className={SOCIAL_EXTRA}>
+          </Tile>
+          <div className={BENTO_EXTRA}>
       <Fold title="Definições">
         <form action={igSaveSettingsAction} className="flex flex-col gap-4">
           {ready ? (
@@ -403,27 +443,32 @@ export async function InstagramTab({
           <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
         </>
       )}
+          </div>
+        </div>
+
+        <div className={BENTO_CENTER}>
+          <Tile title={selected && selected.id === selectedId ? "Post" : "Próximo post"} className="lg:min-h-full">
+            {selected ? detail(selected) : <p className="py-10 text-center text-sm text-faint">Nada na fila. Junta um vídeo ou um carrossel.</p>}
+          </Tile>
+        </div>
+
+        <div className={BENTO_RIGHT}>
+          <Tile title={`Fila (${upcoming.length})`} className="lg:min-h-full" right={account ? <span className="text-[11px] text-faint">@{account.username}</span> : undefined}>
+            {failed.length > 0 && <ul className="mb-2 flex flex-col gap-1 rounded-2xl border border-[color:var(--danger-border)] p-1">{failed.map(card)}</ul>}
+            {upcoming.length === 0 ? (
+              <p className="py-6 text-center text-[13px] text-faint">Fila vazia.</p>
+            ) : (
+              <ul className="flex flex-col gap-1">{newestOnTop(upcoming, now).map(card)}</ul>
+            )}
+            {history.length > 0 && (
+              <details className="mt-3 border-t border-line pt-2">
+                <summary className="cursor-pointer text-[12px] text-mute">Publicados / cancelados ({history.length})</summary>
+                <ul className="mt-1 flex flex-col gap-1">{history.map(card)}</ul>
+              </details>
+            )}
+          </Tile>
+        </div>
       </div>
-      </div>
-      <div className={SOCIAL_COL}>
-      <Panel title="Próximos posts" compact>
-        <p className="mb-2 text-[13px] text-mute">
-          {upcoming.length
-            ? `${upcoming.length} na fila · cheia até ${lisbon(last!.scheduledAt)}`
-            : "Nada na fila. Junta um vídeo ou um carrossel acima."}
-          {account && ` · Conta @${account.username}`}
-        </p>
-        {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
-        {upcoming.length > 0 && <ul>{newestOnTop(upcoming, now).map(row)}</ul>}
-        {history.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-[13px] text-mute">Publicados / cancelados recentes</summary>
-            <ul className="mt-2">{history.map(row)}</ul>
-          </details>
-        )}
-      </Panel>
-      </div>
-      </div>
-    </div>
+    </>
   );
 }

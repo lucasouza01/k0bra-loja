@@ -227,22 +227,6 @@ export function PasteBox({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
-        {studio ? (
-          <>
-            {seg("schedule", "Preparar para o TikTok Studio")}
-            {canDraft && seg("drafts", "Enviar para o TikTok")}
-          </>
-        ) : (
-          <>
-            {canDraft && seg("drafts", "Enviar para o TikTok")}
-            {seg("schedule", "Agendar (5 por dia)")}
-          </>
-        )}
-      </div>
-      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} withTextCover />
-      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -262,7 +246,7 @@ export function PasteBox({
               go(text);
             }
           }}
-          placeholder="Cola aqui o link do carrossel do TikTok"
+          placeholder="Link do TikTok"
           inputMode="url"
           aria-label="Link do carrossel do TikTok"
           className={input + " sm:flex-1"}
@@ -279,6 +263,22 @@ export function PasteBox({
           )}
         </div>
       </form>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
+        {studio ? (
+          <>
+            {seg("schedule", "Preparar para o TikTok Studio")}
+            {canDraft && seg("drafts", "Enviar para o TikTok")}
+          </>
+        ) : (
+          <>
+            {canDraft && seg("drafts", "Enviar para o TikTok")}
+            {seg("schedule", "Agendar (5 por dia)")}
+          </>
+        )}
+      </div>
+      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} withTextCover />
+      </div>
 
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">

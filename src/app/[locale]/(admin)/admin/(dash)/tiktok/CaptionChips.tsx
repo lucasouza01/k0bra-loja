@@ -32,7 +32,7 @@ export function CaptionChips({ texts }: { texts: string[] }) {
   }
 
   return (
-    <div className="mb-3 grid gap-2 sm:grid-cols-2">
+    <div className="mb-3 grid gap-2">
       {items.map((text, i) =>
         editing === i ? (
           <div key={i} className="flex min-w-0 flex-wrap items-center gap-2">
@@ -71,8 +71,8 @@ export function CaptionChips({ texts }: { texts: string[] }) {
           </div>
         ),
       )}
-      {failed !== null && <p className="select-all sm:col-span-2 text-[12px] text-mute">Não copiou — toca e segura: {items[failed]}</p>}
-      {saving && <p className="sm:col-span-2 text-[12px] text-faint">A guardar…</p>}
+      {failed !== null && <p className="select-all text-[12px] text-mute">Não copiou — toca e segura: {items[failed]}</p>}
+      {saving && <p className="text-[12px] text-faint">A guardar…</p>}
     </div>
   );
 }

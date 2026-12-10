@@ -178,17 +178,3 @@ export function ModuleScaffold({
     </>
   );
 }
-
-/**
- * Admin → Redes sociais: two columns on wide screens, each as tall as the
- * window and scrolling on its own — so the paste box and the queue are both in
- * view even in a half-height window (owner, Dec 2026).
- */
-const FIT = "lg:max-h-[calc(100dvh-8.75rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-1 lg:pr-1";
-export const SOCIAL_GRID = "flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start";
-/** Left: the "new post" box + the folded extras (on phones its parts flow into the page, queue right after the box). */
-export const SOCIAL_COL_LEFT = `contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4 ${FIT}`;
-/** Right: the queue. */
-export const SOCIAL_COL = `order-1 flex min-w-0 flex-col gap-4 lg:order-none ${FIT}`;
-/** The folded extras in the left column (settings…): after the queue on phones. */
-export const SOCIAL_EXTRA = "order-2 flex min-w-0 flex-col gap-4";

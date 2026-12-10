@@ -273,14 +273,19 @@ sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
 `/admin/instagram` and `/admin/tiktok-schedule` pages redirect here keeping
 their query (OAuth callbacks still land on them). Server actions revalidate
 `/admin/social`.
-**Fits a half-height window** (owner works with two windows stacked, Dec 2026):
-compact header (title + tabs on one row, no `PageHeader`); on `lg` the TikTok
-and Instagram tabs are two columns (`SOCIAL_GRID` in `_components/ui.tsx`):
-left = new-post box + folded extras, right = the queue, each as tall as the
-window and scrolling on its own (`SOCIAL_COL_LEFT` / `SOCIAL_COL`); on phones
-the queue follows the box and the extras go last (`SOCIAL_EXTRA`, `order`).
-Calendar cards do the same on `xl`. `Panel compact` = tighter padding. Check
-with a ~1440×430 viewport: `scrollHeight` must equal the window height.
+**Bento dashboard that fits a half-height window** (owner works with two
+windows stacked and gave a bento reference, Dec 2026; `social/bento.tsx`):
+`page.tsx` builds `nav` (title + tabs) and each tab puts it in its `TopBar`
+next to its key numbers (`Kpi`: TikTok Vaga · Hoje x/5 · Fila · Agendar (or
+Na caixa) · Falhou · Relógio; Instagram Reel · Carrossel · Hoje · Fila ·
+Agendar; the calendar puts the month controls there). Then a 3-column grid
+exactly the window's height (`BENTO_GRID`, each column scrolls on its own):
+**left** = new-post `Tile` (link field first, options, caption chips) + the
+folded extras, **centre** = the selected post big with ALL its actions
+(`?post=<id>`; default = the one just pasted, else the next), **right** = the
+queue as compact `QueueCard`s (tap → centre). Phones stack: new post →
+post → queue → extras (`contents` + `order`). Calendar cards are window-tall
+on `xl`. Check with a ~1440×430 viewport: `scrollHeight` must equal the window height.
 
 - **Calendário** (`SocialCalendar.tsx`): one card per network (Instagram,
   TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
