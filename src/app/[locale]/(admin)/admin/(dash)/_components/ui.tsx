@@ -119,21 +119,18 @@ export function Panel({
   title,
   children,
   right,
-  compact,
 }: {
   title: string;
   children: ReactNode;
   right?: ReactNode;
-  /** Tighter padding (short windows). */
-  compact?: boolean;
 }) {
   return (
     <section className="rounded-2xl border border-line bg-card admin-shadow">
-      <div className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line ${compact ? "px-4 py-2.5" : "px-5 py-4"}`}>
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         {right}
       </div>
-      <div className={compact ? "p-4" : "p-5"}>{children}</div>
+      <div className="p-5">{children}</div>
     </section>
   );
 }

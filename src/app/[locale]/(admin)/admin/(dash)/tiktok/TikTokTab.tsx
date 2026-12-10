@@ -28,27 +28,6 @@ import { PostCaption } from "./PostCaption";
 import { PostPhotos } from "./PostPhotos";
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
-import {
-  Card,
-  Chip,
-  DASH,
-  DASH_LEFT,
-  DASH_RIGHT,
-  DASH_ROW,
-  Icon,
-  ORDER,
-  QueueItem,
-  StatCard,
-  StatusBar,
-  TodayLine,
-  TopBar,
-  WeekHeat,
-  lisbonDay,
-  shortWhen,
-  slotParts,
-  type CellState,
-  type DashPost,
-} from "../social/dash";
 import { ScheduleForm } from "./ScheduleForm";
 import { blobAccess } from "@/lib/blob-access";
 import { TikTokSaver } from "./TikTokSaver";
@@ -85,9 +64,20 @@ const ERRORS: Record<string, string> = {
 };
 
 const btn =
-  "inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09]";
+  "inline-flex h-8 items-center rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud";
 const solid =
   "inline-flex h-10 items-center rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2";
+
+function lisbon(d: Date): string {
+  return d.toLocaleString("pt-PT", {
+    timeZone: "Europe/Lisbon",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 /** Request time (server component; read once per request). */
 function requestTime(): number {
@@ -123,7 +113,7 @@ function Step({ done, n, title, children }: { done: boolean; n: number; title: s
 
 function Fold({ title, open, children, id }: { title: string; open?: boolean; children: ReactNode; id?: string }) {
   return (
-    <details id={id} open={open} className="group sx-card">
+    <details id={id} open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
         {title}
         <span className="font-mono text-[11px] text-faint transition-transform group-open:rotate-90">›</span>
@@ -136,12 +126,10 @@ function Fold({ title, open, children, id }: { title: string; open?: boolean; ch
 /** The TikTok part of Admin → Redes sociais (?tab=tiktok). */
 export async function TikTokTab({
   searchParams,
-  nav,
 }: {
-  searchParams: { error?: string; connected?: string; saved?: string; settings?: string; url?: string; post?: string };
-  nav: ReactNode;
+  searchParams: { error?: string; connected?: string; saved?: string; settings?: string; url?: string };
 }) {
-  const { error, connected, saved, settings: openSettings, url: saverUrl, post: selectedId } = searchParams;
+  const { error, connected, saved, settings: openSettings, url: saverUrl } = searchParams;
   const configured = tiktokConfigured();
   await ensureSchema();
   const account = configured ? await getAccount() : null;
@@ -246,150 +234,103 @@ export async function TikTokTab({
     </ol>
   );
 
-  const statusOf = (p: (typeof upcoming)[number]) =>
-    manualMode && p.status === "SCHEDULED"
-      ? { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" }
-      : (STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" });
-  const whenOf = (p: (typeof upcoming)[number]) => (p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt);
-  const isFresh = (p: (typeof upcoming)[number]) =>
-    justAdded(p, now) && ["SCHEDULED", "EXPORTED", "BOOKED", "UPLOADING", "PROCESSING"].includes(p.status);
-  const photosOf = (p: (typeof upcoming)[number]) => p.photoIds.map((id) => media.get(id)).filter((u): u is string => !!u);
-
-  /** Every action on a post (shown in the big middle tile). */
-  const postActions = (p: (typeof upcoming)[number]) => {
+  const postRow = (p: (typeof upcoming)[number]) => {
+    const s =
+      manualMode && p.status === "SCHEDULED"
+        ? { label: "Por descarregar", cls: "bg-[color:var(--warning-bg)] text-[color:var(--warning-fg)]" }
+        : (STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" });
+    const thumb = p.kind === "photo" ? media.get(p.photoIds[0]) : undefined;
+    const late = !manualMode && p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
     const canBook = p.kind === "photo" && (p.status === "EXPORTED" || (manualMode && p.status === "SCHEDULED"));
     return (
-      <div className="flex flex-wrap items-center gap-2">
-        {((p.status === "SCHEDULED" && !manualMode) || p.status === "FAILED") && (
-          <form action={postNowAction.bind(null, p.id)}>
-            <button type="submit" className={btn}>
-              {p.status === "FAILED" ? "Tentar de novo" : "Publicar já"}
-            </button>
-          </form>
-        )}
-        {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
-          <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
-        )}
-        {canBook && (
-          <form action={markBookedAction.bind(null, p.id, true)}>
-            <button type="submit" className={cn(btn, "border-[color:var(--success-fg)]! text-[color:var(--success-fg)]!")}>
-              ✓ Marcar como agendado
-            </button>
-          </form>
-        )}
-        {p.status === "BOOKED" && (
-          <form action={markBookedAction.bind(null, p.id, false)}>
-            <button type="submit" className={btn}>
-              Desmarcar
-            </button>
-          </form>
-        )}
-        {["SCHEDULED", "EXPORTED", "BOOKED", "FAILED"].includes(p.status) && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
-        {manualMode && canSend && p.kind === "photo" && (p.status === "SCHEDULED" || p.status === "EXPORTED") && <SendToTikTok id={p.id} />}
-        {p.status === "PUBLISHED" && p.postId && account && (
-          <a href={`https://www.tiktok.com/@${creator?.username || "i"}/photo/${p.postId}`} target="_blank" rel="noreferrer" className={btn}>
-            Ver no TikTok
-          </a>
-        )}
-        {!["UPLOADING", "PROCESSING"].includes(p.status) && (
-          <DeletePost action={deleteTikTokPostAction.bind(null, p.id)} className={cn(btn, "text-[color:var(--danger-fg)]")} />
-        )}
-      </div>
-    );
-  };
-
-  // The post opened in the queue: the one tapped (?post=), else the one just pasted, else the next one.
-  const everyPost = [...failed, ...inboxPosts, ...upcoming, ...history];
-  const selected =
-    everyPost.find((p) => p.id === selectedId) ?? upcoming.find((p) => isFresh(p)) ?? failed[0] ?? upcoming[0] ?? null;
-  const hrefOf = (id: string) => `/admin/social?tab=tiktok&post=${id}`;
-
-  /** Done (agendado / publicado / sai sozinho) · ready (falta agendar / publicar) · todo (por descarregar) · failed. */
-  const stateOf = (p: { status: string }): CellState =>
-    p.status === "FAILED"
-      ? "failed"
-      : p.status === "EXPORTED" || p.status === "INBOX"
-        ? "ready"
-        : p.status === "SCHEDULED" && manualMode
-          ? "todo"
-          : "done";
-
-  /** Opened post: its photos, caption and every action. */
-  const opened = (p: (typeof upcoming)[number]) => {
-    const photos = photosOf(p);
-    const late = !manualMode && p.status === "SCHEDULED" && p.scheduledAt.getTime() < now - 10 * 60_000;
-    return (
-      <div className="flex flex-col gap-3">
-        {photos.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-hidden">
-            <PostPhotos urls={photos} className="h-24 w-[54px] rounded-xl bg-cloud object-cover" />
-            {photos.slice(1, 6).map((u) => (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img key={u} src={u} alt="" loading="lazy" className="h-16 w-9 shrink-0 rounded-lg bg-cloud object-cover opacity-80" />
-            ))}
+      <li key={p.id} className="flex gap-3 py-3">
+        {thumb ? (
+          <PostPhotos
+            urls={p.photoIds.map((id) => media.get(id)).filter((u): u is string => !!u)}
+            className="h-20 w-15 rounded border border-line object-cover"
+          />
+        ) : (
+          <div className="flex h-20 w-15 shrink-0 items-center justify-center rounded border border-line bg-cloud font-mono text-[10px] text-faint">
+            {p.kind === "photo" ? "—" : "vídeo"}
           </div>
         )}
-        <p className="text-[12px] text-mute">
-          {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"}
-          {!manualMode && ` · ${PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}`}
-        </p>
-        {late && <p className="text-[12px] text-[color:var(--warning-fg)]">Atrasado — liga o relógio</p>}
-        <PostCaption caption={p.caption ?? ""} />
-        {p.error && p.status !== "PUBLISHED" && <p className="break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
-        {postActions(p)}
-      </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[13px] font-semibold text-ink">{lisbon(p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt)}</span>
+            <span className={cn("rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
+            {justAdded(p, now) && ["SCHEDULED", "EXPORTED", "BOOKED", "UPLOADING", "PROCESSING"].includes(p.status) && (
+              <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-ink">Novo</span>
+            )}
+            {late && <span className="text-[12px] text-[color:var(--warning-fg)]">atrasado — liga o relógio</span>}
+          </div>
+          <p className="mt-0.5 text-[12px] text-faint">
+            {p.kind === "photo" ? `Carrossel · ${p.photoIds.length || "—"} fotos` : "Vídeo"}
+            {!manualMode && ` · ${PRIVACY_LABELS[p.privacyLevel] ?? p.privacyLevel}`}
+          </p>
+          <PostCaption caption={p.caption ?? ""} />
+          {p.error && p.status !== "PUBLISHED" && (
+            <p className="mt-1 break-words text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {((p.status === "SCHEDULED" && !manualMode) || p.status === "FAILED") && (
+              <form action={postNowAction.bind(null, p.id)}>
+                <button type="submit" className={btn}>
+                  {p.status === "FAILED" ? "Tentar de novo" : "Publicar já"}
+                </button>
+              </form>
+            )}
+            {["SCHEDULED", "EXPORTED", "BOOKED", "FAILED"].includes(p.status) && <ChangeTime id={p.id} current={p.scheduledAt.toISOString()} />}
+            {(p.status === "SCHEDULED" || p.status === "EXPORTED" || p.status === "INBOX") && ready_(p) && (
+              <ReadyDownload post={ready_(p)!} markDone={manualMode && p.status !== "INBOX"} />
+            )}
+            {p.kind === "photo" && ["SCHEDULED", "EXPORTED", "BOOKED", "INBOX"].includes(p.status) && <CaptionChips texts={captionChips} />}
+            {manualMode && canSend && p.kind === "photo" && (p.status === "SCHEDULED" || p.status === "EXPORTED") && (
+              <SendToTikTok id={p.id} />
+            )}
+            {canBook && (
+              <form action={markBookedAction.bind(null, p.id, true)}>
+                <button type="submit" className={cn(btn, "border-[color:var(--success-fg)]! text-[color:var(--success-fg)]!")}>
+                  ✓ Marcar como agendado
+                </button>
+              </form>
+            )}
+            {p.status === "BOOKED" && (
+              <form action={markBookedAction.bind(null, p.id, false)}>
+                <button type="submit" className={btn}>
+                  Desmarcar
+                </button>
+              </form>
+            )}
+            {!["UPLOADING", "PROCESSING"].includes(p.status) && (
+              <DeletePost action={deleteTikTokPostAction.bind(null, p.id)} className={cn(btn, "text-[color:var(--danger-fg)]")} />
+            )}
+            {p.status === "PUBLISHED" && p.postId && account && (
+              <a href={`https://www.tiktok.com/@${creator?.username || "i"}/photo/${p.postId}`} target="_blank" rel="noreferrer" className={btn}>
+                Ver no TikTok
+              </a>
+            )}
+          </div>
+
+        </div>
+      </li>
     );
   };
-
-  const item = (p: (typeof upcoming)[number]) => (
-    <QueueItem
-      key={p.id}
-      href={hrefOf(p.id)}
-      title={shortWhen(whenOf(p))}
-      sub={statusOf(p).label}
-      state={stateOf(p)}
-      fresh={isFresh(p)}
-      selected={selected?.id === p.id}
-      thumb={p.kind === "photo" ? media.get(p.photoIds[0]) : null}
-    >
-      {opened(p)}
-    </QueueItem>
-  );
-
-  // Numbers + the 2-week map.
-  const today = lisbonDay(now);
-  const perDay = auto.hours.length;
-  const weekRows = await prisma.tikTokPost.findMany({
-    where: { status: { not: "CANCELLED" }, scheduledAt: { gte: new Date(now - 8 * 86_400_000), lte: new Date(now + 16 * 86_400_000) } },
-    select: { id: true, status: true, scheduledAt: true, postedAt: true, kind: true },
-  });
-  const dashPosts: DashPost[] = weekRows.map((p) => {
-    const at = p.status === "PUBLISHED" || p.status === "INBOX" ? (p.postedAt ?? p.scheduledAt) : p.scheduledAt;
-    return { id: p.id, at, state: stateOf(p), label: `${p.kind === "photo" ? "Carrossel" : "Vídeo"} · ${slotParts(at, now).time}`, href: hrefOf(p.id) };
-  });
-  const todayCount = dashPosts.filter((p) => lisbonDay(p.at) === today).length;
-  const next = slotParts(slot, now);
-  const count = (st: CellState) => upcoming.filter((p) => stateOf(p) === st).length + (st === "ready" ? inboxPosts.length : 0);
-  const pending = manualMode ? count("ready") + count("todo") : inboxPosts.length;
 
   return (
     <>
-      <TopBar nav={nav}>
-        {!manualMode && <Chip tone={clockOn ? "orange" : "warn"}>{clockOn ? "Relógio ligado ✓" : "Relógio desligado"}</Chip>}
-        {account && creator?.username && <Chip>@{creator.username}</Chip>}
-      </TopBar>
 
       {error && (
-        <p className="rounded-lg border border-[color:var(--danger-border)] bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]">
+        <p className="mb-5 rounded-lg border border-[color:var(--danger-border)] bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]">
           {ERRORS[error] ?? `Erro do TikTok: ${error}`}
         </p>
       )}
       {(connected || saved) && (
-        <p className="inline-flex rounded-full bg-[color:var(--success-bg)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--success-fg)]">
+        <p className="mb-5 inline-flex rounded-full bg-[color:var(--success-bg)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--success-fg)]">
           {connected ? "Conta do TikTok ligada ✓" : "Definições guardadas ✓"}
         </p>
       )}
 
+      <div className="flex max-w-4xl flex-col gap-5">
         {/* 1 — Setup guide, only until everything is ready */}
         {(!ready || (!manualMode && !clockOn)) && (
           <Panel title={ready ? "Falta só um passo" : "Configurar (só uma vez)"}>
@@ -423,31 +364,11 @@ export async function TikTokTab({
           </Panel>
         )}
 
-
-
-      <div className={DASH}>
-        <div className={DASH_LEFT}>
-          <div className={cn(ORDER.stats, "grid grid-cols-2 gap-3 xl:grid-cols-4")}>
-            <StatCard hero icon={Icon.clock} label="Próxima vaga" value={next.time} badge={next.day} />
-            <StatCard
-              icon={Icon.day}
-              label="Hoje"
-              value={`${todayCount}/${perDay}`}
-              badge={todayCount >= perDay ? "completo ✓" : `faltam ${perDay - todayCount}`}
-              progress={{ done: todayCount, total: perDay }}
-            />
-            <StatCard icon={Icon.stack} label="Na fila" value={upcoming.length} badge={end ? `até ${slotParts(end, now).day}` : "vazia"} />
-            <StatCard
-              icon={Icon.alert}
-              label={manualMode ? "Falta agendar" : "Na caixa"}
-              value={pending}
-              badge={pending ? "a fazer" : "tudo feito"}
-              progress={{ done: Math.max(0, upcoming.length - pending), total: Math.min(6, Math.max(upcoming.length, 1)) }}
-            />
-          </div>
-
-          <div className={DASH_ROW}>
-            <Card title="Novo carrossel" className={ORDER.post}>
+        {/* 2 — The main action */}
+        <Panel title="Novo carrossel">
+          <p className="mb-3 text-[13px] text-mute">
+            Próxima vaga: <strong className="text-ink">{lisbon(slot)}</strong>
+          </p>
           <PasteBox
             ready={ready}
             prefs={await getImportPrefs("tt")}
@@ -455,9 +376,6 @@ export async function TikTokTab({
             canDraft={canSend}
             last={lastTarget === "drafts" || lastTarget === "schedule" ? lastTarget : undefined}
           />
-          <div className="mt-3">
-            <CaptionChips texts={captionChips} />
-          </div>
           {manualMode && configured && !account && (
             // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a href="/api/tiktok/connect" className="mt-2 inline-block text-[12px] text-mute underline">
@@ -484,17 +402,69 @@ export async function TikTokTab({
               </p>
             </div>
           )}
-            </Card>
-            <Card title="Semana" right={<Chip>{perDay} por dia</Chip>} className={ORDER.week}>
-              <WeekHeat hours={auto.hours} posts={dashPosts} now={now} />
-            </Card>
+        </Panel>
+
+        {/* 3 — Queue */}
+        <Panel
+          title="Próximos posts"
+          right={
+            <form action={refreshQueueAction}>
+              <button type="submit" className={btn}>
+                Verificar agora
+              </button>
+            </form>
+          }
+        >
+          <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-mute">
+            <span>
+              {auto.hours.length} por dia · {hoursText}
+            </span>
+            <span>
+              {end ? (
+                <>
+                  Fila cheia até: <strong className="text-ink">{lisbon(end)}</strong>
+                </>
+              ) : (
+                "Fila vazia"
+              )}
+            </span>
+            {!manualMode && (
+              <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
+                {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
+              </span>
+            )}
           </div>
+          {downloadable.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
+              <DownloadAll posts={downloadable} markDone={manualMode} />
+            </div>
+          )}
 
-          <Card title="Hoje" right={<span className="text-[12px] text-faint">{hoursText}</span>} className={ORDER.today}>
-            <TodayLine hours={auto.hours} posts={dashPosts} now={now} />
-          </Card>
+          {inboxPosts.length > 0 && (
+            <div className="mb-3 rounded-lg border border-[color:var(--warning-fg)]/40 px-3">
+              <p className="pt-3 text-[12px] font-semibold text-[color:var(--warning-fg)]">
+                À tua espera no TikTok ({inboxPosts.length}) — abre a app e carrega em Publicar
+              </p>
+              <ul className="divide-y divide-line">{inboxPosts.map(postRow)}</ul>
+            </div>
+          )}
+          {failed.length > 0 && (
+            <ul className="mb-2 divide-y divide-line rounded-lg border border-[color:var(--danger-border)] px-3">{failed.map(postRow)}</ul>
+          )}
+          {upcoming.length === 0 ? (
+            <p className="py-8 text-center text-sm text-faint">Nada agendado. Cola um link acima.</p>
+          ) : (
+            <ul className="divide-y divide-line">{newestOnTop(upcoming, now).map(postRow)}</ul>
+          )}
 
-          <div className={cn(ORDER.extra, "flex flex-col gap-3")}>
+          {history.length > 0 && (
+            <details className="mt-4 border-t border-line pt-3">
+              <summary className="cursor-pointer text-[12px] text-mute underline">Anteriores ({history.length})</summary>
+              <ul className="divide-y divide-line">{history.map(postRow)}</ul>
+            </details>
+          )}
+        </Panel>
+
         {/* 4 — Settings (collapsed) */}
         <Fold title="Definições" open={!!openSettings || !!saved} id="settings">
           <div className="flex flex-col gap-8">
@@ -611,48 +581,6 @@ export async function TikTokTab({
           </p>
           <TikTokSaver initialUrl={saverUrl} />
         </Fold>
-          </div>
-        </div>
-
-        <div className={DASH_RIGHT}>
-          <Card
-            title="Fila"
-            className="lg:min-h-full"
-            right={<span className="text-[24px] font-semibold leading-none tabular-nums text-ink">{upcoming.length + inboxPosts.length}</span>}
-          >
-            <StatusBar
-              parts={[
-                { label: "Agendado", n: count("done"), cls: "bg-[var(--sx-orange)]" },
-                { label: manualMode ? "Falta agendar" : "Na caixa", n: count("ready"), cls: "bg-[var(--sx-rose)]" },
-                { label: "Por descarregar", n: count("todo"), cls: "bg-[var(--sx-cream)]" },
-              ]}
-            />
-            <div className="mt-4 mb-2 flex items-center justify-between gap-2">
-              <span className="text-[14px] font-medium text-ink">Próximos</span>
-              <div className="flex items-center gap-1.5">
-                {downloadable.length > 0 && <DownloadAll posts={downloadable} markDone={manualMode} />}
-                <form action={refreshQueueAction}>
-                  <button type="submit" className={btn} title="Verificar agora" aria-label="Verificar agora">
-                    ↻
-                  </button>
-                </form>
-              </div>
-            </div>
-            {failed.length > 0 && <ul className="mb-2 flex flex-col gap-1">{failed.map(item)}</ul>}
-            {inboxPosts.length > 0 && <ul className="mb-2 flex flex-col gap-1">{inboxPosts.map(item)}</ul>}
-            {upcoming.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-faint">Fila vazia. Cola um link.</p>
-            ) : (
-              <ul className="flex flex-col gap-1">{newestOnTop(upcoming, now).map(item)}</ul>
-            )}
-            {history.length > 0 && (
-              <details className="mt-3 border-t border-line pt-2">
-                <summary className="cursor-pointer text-[12px] text-mute">Anteriores ({history.length})</summary>
-                <ul className="mt-1 flex flex-col gap-1">{history.map(item)}</ul>
-              </details>
-            )}
-          </Card>
-        </div>
       </div>
     </>
   );

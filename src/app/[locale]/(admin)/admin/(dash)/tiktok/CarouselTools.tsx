@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { makeZip } from "@/lib/zip";
 import { copyText } from "./copy";
@@ -19,11 +19,11 @@ import {
 import { igRescheduleAction } from "../instagram/actions";
 
 const input =
-  "h-11 w-full min-w-0 rounded-full border border-white/[0.08] bg-black/40 px-4 text-[14px] text-ink placeholder:text-faint focus:border-[var(--accent)] focus:outline-none";
+  "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
 const solid =
-  "h-11 shrink-0 rounded-full bg-[var(--accent)] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-600)] disabled:opacity-50";
+  "h-12 shrink-0 rounded-md bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50";
 const small =
-  "h-8 rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09] disabled:opacity-50";
+  "h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud disabled:opacity-50";
 
 function lisbon(iso: string | Date): string {
   return new Date(iso).toLocaleString("pt-PT", {
@@ -56,7 +56,7 @@ export function ImportOptionsPicker({
   const replaced = withTextCover && value.textCover;
   const box = "h-4 w-4 shrink-0 accent-[var(--accent)]";
   return (
-    <fieldset className="flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-mute" disabled={disabled}>
+    <fieldset className="flex flex-col gap-2 text-[13px] text-mute sm:flex-row sm:gap-6" disabled={disabled}>
       <legend className="sr-only">Opções das fotos</legend>
       <label className="flex cursor-pointer items-center gap-2">
         <input
@@ -66,21 +66,21 @@ export function ImportOptionsPicker({
           disabled={replaced}
           onChange={(e) => onChange({ ...value, skipFirst: e.target.checked })}
         />
-        <span className={replaced ? "text-ink opacity-50" : "text-ink"} title="Começa na 2.ª foto do TikTok">
-          Apagar a 1.ª foto
+        <span className={replaced ? "opacity-50" : undefined}>
+          <span className="text-ink">Apagar a 1.ª foto</span> do TikTok (começa na 2.ª)
         </span>
       </label>
       <label className="flex cursor-pointer items-center gap-2">
         <input type="checkbox" className={box} checked={value.shuffle} onChange={(e) => onChange({ ...value, shuffle: e.target.checked })} />
-        <span className="text-ink" title="Desligado = ordem do TikTok">
-          Baralhar as fotos
+        <span>
+          <span className="text-ink">Baralhar as fotos</span> (desligado = ordem do TikTok)
         </span>
       </label>
       {withTextCover && (
         <label className="flex cursor-pointer items-center gap-2">
           <input type="checkbox" className={box} checked={value.textCover} onChange={(e) => onChange({ ...value, textCover: e.target.checked })} />
-          <span className="text-ink" title="A escrita da 1.ª foto em fundo liso">
-            Capa = escrita da 1.ª foto <span className="text-mute">(teste)</span>
+          <span>
+            <span className="text-ink">Capa = escrita da 1.ª foto</span> em fundo liso (teste)
           </span>
         </label>
       )}
@@ -217,8 +217,8 @@ export function PasteBox({
       onClick={() => setTarget(t)}
       aria-pressed={target === t}
       className={
-        "h-8 rounded-full px-3 text-[12.5px] transition-colors " +
-        (target === t ? "bg-white/[0.09] text-[var(--sx-orange)] font-medium" : "text-mute hover:text-ink")
+        "h-9 rounded-md px-3 text-[13px] transition-colors " +
+        (target === t ? "bg-ink text-on-ink" : "text-mute hover:bg-cloud")
       }
     >
       {label}
@@ -227,6 +227,20 @@ export function PasteBox({
 
   return (
     <div className="flex flex-col gap-3">
+      <div className="flex w-fit gap-1 rounded-lg border border-line p-1" role="group" aria-label="O que fazer ao colar">
+        {studio ? (
+          <>
+            {seg("schedule", "Preparar para o TikTok Studio")}
+            {canDraft && seg("drafts", "Enviar para o TikTok")}
+          </>
+        ) : (
+          <>
+            {canDraft && seg("drafts", "Enviar para o TikTok")}
+            {seg("schedule", "Agendar (5 por dia)")}
+          </>
+        )}
+      </div>
+      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} withTextCover />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -246,13 +260,13 @@ export function PasteBox({
               go(text);
             }
           }}
-          placeholder="Link do TikTok"
+          placeholder="Cola aqui o link do carrossel do TikTok"
           inputMode="url"
           aria-label="Link do carrossel do TikTok"
-          className={input + " sm:flex-1"}
+          className={input}
           disabled={!ready || busy}
         />
-        <div className="flex shrink-0 gap-2">
+        <div className="flex gap-2">
           <button type="button" onClick={pasteFromClipboard} disabled={!ready || busy} className={solid}>
             Colar link
           </button>
@@ -263,22 +277,6 @@ export function PasteBox({
           )}
         </div>
       </form>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-      <div className="flex w-fit gap-0.5 rounded-full border border-white/[0.06] bg-black/30 p-1" role="group" aria-label="O que fazer ao colar">
-        {studio ? (
-          <>
-            {seg("schedule", "Preparar para o TikTok Studio")}
-            {canDraft && seg("drafts", "Enviar para o TikTok")}
-          </>
-        ) : (
-          <>
-            {canDraft && seg("drafts", "Enviar para o TikTok")}
-            {seg("schedule", "Agendar (5 por dia)")}
-          </>
-        )}
-      </div>
-      <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} withTextCover />
-      </div>
 
       {busy && !res && (
         <p className="flex items-center gap-2 text-[13px] text-mute" aria-live="polite">
@@ -594,7 +592,7 @@ function downloadOne(f: File) {
  * opens the phone menu only on request (Meta Business Suite reads from the gallery —
  * it is not offered as a share target).
  */
-export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => void }) {
+export function PhoneFiles({ files, onClose, auto }: { files: File[]; onClose: () => void; auto?: boolean }) {
   const [urls] = useState(() => files.map((f) => URL.createObjectURL(f)));
   const [note, setNote] = useState<string | null>(null);
   const media = files.filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/")); // no .txt → "Guardar imagens" shows
@@ -606,6 +604,15 @@ export function PhoneFiles({ files, onClose }: { files: File[]; onClose: () => v
     files.forEach((f, i) => setTimeout(() => downloadOne(f), i * 700)); // one by one, in order
     setNote("Se o telemóvel perguntar, confirma cada um.");
   }
+
+  // "Descarregar pronto" starts the downloads at once; the links stay as a fallback.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!auto || started.current) return;
+    started.current = true;
+    all();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function gallery() {
     try {
@@ -681,7 +688,7 @@ export function ReadyDownload({ post, markDone }: { post: ReadyPost; markDone: b
     }
   }
 
-  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} />;
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto />;
   return (
     <>
       <button type="button" onClick={go} disabled={busy} className={small}>

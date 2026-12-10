@@ -216,65 +216,6 @@ body {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px -16px rgba(0, 0, 0, 0.6);
 }
 
-/*
- * Admin → Redes sociais dashboard (owner's dark reference, Dec 2026): near-black
- * surfaces, warm orange accent, peach / cream / rose for the other states.
- * Scoped to `.social-x`, so the rest of the admin keeps its skin.
- */
-.social-x {
-  --color-card: #161616;
-  --color-cloud: #1f1f1f;
-  --color-cloud-2: #292929;
-  --color-line: #262626;
-  --color-line-strong: #383838;
-  --color-ink: #f4f1ec;
-  --color-ink-2: #ffffff;
-  --color-fg: #f4f1ec;
-  --color-mute: #a19d97;
-  --color-faint: #6e6a65;
-  --color-on-ink: #111111;
-  --accent: #f26419;
-  --accent-600: #d9530d;
-  --accent-soft: rgba(242, 100, 25, 0.16);
-  --sx-orange: #f26419;
-  --sx-peach: #f7b39b;
-  --sx-cream: #fbe6cf;
-  --sx-rose: #e8a3a6;
-  --sx-cell: #232323;
-  --success-bg: rgba(242, 100, 25, 0.16);
-  --success-fg: #ff8a4c;
-  --warning-bg: rgba(247, 179, 155, 0.14);
-  --warning-fg: #f7b39b;
-  --danger-bg: rgba(255, 92, 92, 0.14);
-  --danger-fg: #ff7a7a;
-  --danger-border: rgba(255, 92, 92, 0.35);
-}
-/* A card: dark surface with a faint light from the top-left, like the reference. */
-.sx-card {
-  border-radius: 22px;
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.045), transparent 55%),
-    var(--color-card);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.8);
-}
-/* The hero stat card: glossy orange. */
-.sx-hero {
-  border-radius: 22px;
-  background:
-    radial-gradient(70% 80% at 85% 10%, rgba(255, 214, 170, 0.55), transparent 60%),
-    radial-gradient(90% 120% at 10% 100%, #8f2a04 0%, transparent 60%),
-    linear-gradient(140deg, #ff9a52 0%, #f26419 40%, #b83a06 100%);
-  color: #fff;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 20px 40px -20px rgba(242, 100, 25, 0.6);
-}
-.sx-glass {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
 /* Visible, consistent focus ring for keyboard users. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
@@ -289,10 +230,4 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Thin, quiet scrollbars inside the social dashboard columns. */
-.sx-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }

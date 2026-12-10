@@ -273,26 +273,10 @@ sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
 `/admin/instagram` and `/admin/tiktok-schedule` pages redirect here keeping
 their query (OAuth callbacks still land on them). Server actions revalidate
 `/admin/social`.
-**Dark orange dashboard that fits a half-height window** (owner works with two
-windows stacked; Dec 2026 they rejected a light bento and gave a dark
-reference — near-black cards, one orange accent, glossy orange hero card).
-Theme = the `.social-x` scope in `globals.css` (`--sx-orange` `#f26419`,
-`--sx-peach`, `--sx-cream`, `--sx-rose`, `.sx-card`, `.sx-hero`, `.sx-glass`,
-`.sx-scroll`); pieces in `social/dash.tsx`. `page.tsx` builds `nav` (title,
-date chip, pill tabs) and each tab puts it in its `TopBar`. Layout (`DASH`):
-**left** column = 4 `StatCard`s (1st is the orange hero: TikTok Próxima vaga ·
-Hoje x/5 · Na fila · Falta agendar/Na caixa; Instagram Próximo Reel · Próximo
-carrossel · Hoje x/3 · Falta agendar), then "Novo carrossel/post" (link field,
-options, caption chips) beside "Semana" (`WeekHeat`, 14 days × slot hours),
-"Hoje" (`TodayLine`, pills on an hour axis) and the folded extras; **right**
-column = "Fila" with a `StatusBar` (% per state) and the queue as `QueueItem`s
-— tapping one (`?post=<id>`) expands it in place with ALL its actions
-(default = the one just pasted, else the next). The grid is exactly the
-window's height on `lg` and each column scrolls on its own; phones stack
-stats → new post → queue → week → today → extras (`contents` + `order`).
-Calendar: same theme, "Próximo a agendar" as the orange hero, cards
-window-tall on `xl`. Check with a ~1440×430 viewport: `scrollHeight` must equal
-the window height on all three tabs.
+
+Layout: the owner tried a window-height bento and a dark dashboard (Dec 2026)
+and asked to go back — the tab is the plain stacked panels (Novo carrossel,
+Próximos posts…), page scrolls normally. Don't redo the dashboard unasked.
 
 - **Calendário** (`SocialCalendar.tsx`): one card per network (Instagram,
   TikTok), dark/glow style. Each card: **Próximo a agendar** (format + time:
@@ -363,10 +347,10 @@ Rules:
   IS the cover (`textCoverId` in `scheduleCarouselFromLink`) and the 1st photo
   is left out. No writing found / failure → a pool cover, 1st photo still out.
   Emoji are not kept.
-- **Caption chips** (`CaptionChips`, above the paste box): two one-tap copy
-  buttons — default "#footballjerseys #football #soccer #worldcup #soccershirt"
-  and "All Available in Bio 🎁🔗" (owner, Dec 2026). "Copiar" copies at once;
-  a separate "Mudar" edits the text (`tt.captionChips`, `getCaptionChips` /
+- **Caption chips** (`CaptionChips`, in each queued carousel's action row next to
+  "Descarregar pronto"; owner Dec 2026): two one-tap copy buttons — default "#footballjerseys #football #soccer #worldcup #soccershirt"
+  and "All Available in Bio 🎁🔗" (owner, Dec 2026). "Copiar …" copies at once;
+  a separate "Mudar" edits both texts (`tt.captionChips`, `getCaptionChips` /
   `saveCaptionChipsAction`). Every copy button uses `tiktok/copy.ts`
   (`copyText`: hidden textarea + execCommand, then Clipboard API) — **never a
   prompt dialog**.
@@ -409,7 +393,7 @@ Rules:
   the setup only needs covers (no account/clock), and each post has
   **Descarregar pronto** (photos only — the caption is NOT copied nor saved,
   owner Dec 2026; computer → .zip with the photos in order, cover first; every downloaded image gets a random
-  name like `gerfoiu.jpg` (`randomName`, also the Saver and `AppKit`); phone → `PhoneFiles`: real download links + "Descarregar
+  name like `gerfoiu.jpg` (`randomName`, also the Saver and `AppKit`); phone → `PhoneFiles` starts the downloads at once (`auto`, owner Dec 2026), with real download links + "Descarregar
   todos", never the share sheet unless "Guardar na galeria" is tapped — Meta Business
   Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
   per post, named by its slot time) → the owner uploads in TikTok Studio

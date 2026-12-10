@@ -13,27 +13,7 @@ import {
   squareQueuedIgPhotosOnce,
 } from "@/lib/instagram-post";
 import { cn } from "@/lib/cn";
-import {
-  Card,
-  Chip,
-  DASH,
-  DASH_LEFT,
-  DASH_RIGHT,
-  DASH_ROW,
-  Icon,
-  ORDER,
-  QueueItem,
-  StatCard,
-  StatusBar,
-  TodayLine,
-  TopBar,
-  WeekHeat,
-  lisbonDay,
-  shortWhen,
-  slotParts,
-  type CellState,
-  type DashPost,
-} from "../social/dash";
+import { Panel } from "../_components/ui";
 import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
@@ -74,7 +54,7 @@ const ERRORS: Record<string, string> = {
 };
 
 const btn =
-  "inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09]";
+  "inline-flex h-8 items-center rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud";
 const solid =
   "inline-flex h-10 items-center rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2";
 
@@ -96,7 +76,7 @@ function requestTime(): number {
 
 function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
-    <details open={open} className="group sx-card">
+    <details open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
         {title}
         <span className="font-mono text-[11px] text-faint transition-transform group-open:rotate-90">›</span>
@@ -111,12 +91,10 @@ type Post = Awaited<ReturnType<typeof prisma.instagramPost.findMany>>[number];
 /** The Instagram part of Admin → Redes sociais (?tab=instagram). */
 export async function InstagramTab({
   searchParams,
-  nav,
 }: {
-  searchParams: { error?: string; detail?: string; connected?: string; post?: string };
-  nav: ReactNode;
+  searchParams: { error?: string; detail?: string; connected?: string };
 }) {
-  const { error, detail: errorDetail, connected, post: selectedId } = searchParams;
+  const { error, detail, connected } = searchParams;
   const configured = instagramConfigured();
   await ensureSchema();
   await importBundledCovers();
@@ -178,34 +156,40 @@ export async function InstagramTab({
     />
   );
 
-  const detail = (p: Post) => {
+  const row = (p: Post) => {
+    const s = STATUS[p.status] ?? { label: p.status, cls: "bg-cloud text-mute" };
     const reel = p.kind === "reel";
     const thumb = reel ? (p.coverMediaId ? mediaUrl(p.coverMediaId) : null) : p.photoIds[0] ? mediaUrl(p.photoIds[0]) : null;
     const editable = ["SCHEDULED", "FAILED", "APP"].includes(p.status);
     return (
-      <div className="flex min-w-0 items-start gap-3">
+      <li key={p.id} className="flex flex-col gap-3 border-b border-line py-4 last:border-0 sm:flex-row sm:items-start">
         {thumb && !reel ? (
-          <PostPhotos urls={p.photoIds.map((id) => mediaUrl(id))} className="h-24 w-[54px] rounded-xl bg-cloud object-cover" />
+          <PostPhotos urls={p.photoIds.map((id) => mediaUrl(id))} className="h-24 w-[77px] rounded-md bg-cloud object-cover" />
         ) : thumb ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={thumb} alt="" className="h-24 w-[54px] shrink-0 rounded-xl bg-cloud object-cover" loading="lazy" />
+          <img src={thumb} alt="" className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover" loading="lazy" />
         ) : reel && p.videoUrl ? (
           <video
             src={`${blobViewUrl(p.videoUrl)}#t=${(p.thumbOffsetMs ?? 0) / 1000 || 0.1}`}
             muted
             playsInline
             preload="metadata"
-            className="h-24 w-[54px] shrink-0 rounded-xl bg-cloud object-cover"
+            className="h-24 w-[77px] shrink-0 rounded-md bg-cloud object-cover"
           />
         ) : (
-          <div className="h-24 w-[54px] shrink-0 rounded-xl bg-cloud" />
+          <div className="h-24 w-[77px] shrink-0 rounded-md bg-cloud" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 text-[12px] text-mute">
-            <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] text-ink">
+          <p className="text-[14px] font-medium text-ink">{lisbon(p.postedAt ?? p.scheduledAt)}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-mute">
+            <span className="rounded bg-cloud px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink">
               {reel ? "Reel" : "Carrossel"}
             </span>
-                        {!reel && `${p.photoIds.length || "—"} fotos`}
+            <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]", s.cls)}>{s.label}</span>
+            {justAdded(p, now) && ["SCHEDULED", "APP", "BOOKED", "PUBLISHING", "PROCESSING"].includes(p.status) && (
+              <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-ink">Novo</span>
+            )}
+            {!reel && `${p.photoIds.length || "—"} fotos`}
           </p>
           <PostCaption caption={p.caption ?? ""} />
           {p.error && p.status !== "PUBLISHED" && <p className="mt-1 text-[12px] text-[color:var(--danger-fg)]">{p.error}</p>}
@@ -293,62 +277,17 @@ export async function InstagramTab({
           )}
 
         </div>
-      </div>
+      </li>
     );
   };
 
-  const fresh = (p: Post) => justAdded(p, now) && ["SCHEDULED", "APP", "BOOKED", "PUBLISHING", "PROCESSING"].includes(p.status);
-  const thumbOf = (p: Post) => (p.kind === "reel" ? (p.coverMediaId ? mediaUrl(p.coverMediaId) : null) : p.photoIds[0] ? mediaUrl(p.photoIds[0]) : null);
-  const everyPost = [...failed, ...upcoming, ...history];
-  // The post opened in the queue: the one tapped (?post=), else the one just pasted, else the next one.
-  const selected = everyPost.find((p) => p.id === selectedId) ?? upcoming.find(fresh) ?? failed[0] ?? upcoming[0] ?? null;
-  const hrefOf = (id: string) => `/admin/social?tab=instagram&post=${id}`;
-  /** Done (agendado / publicado / sai sozinho) · ready (falta agendar na app) · failed. */
-  const stateOf = (p: { status: string }): CellState =>
-    p.status === "FAILED" ? "failed" : p.status === "APP" ? "ready" : "done";
-  const item = (p: Post) => (
-    <QueueItem
-      key={p.id}
-      href={hrefOf(p.id)}
-      title={shortWhen(p.postedAt ?? p.scheduledAt)}
-      sub={`${p.kind === "reel" ? "Reel" : "Carrossel"} · ${(STATUS[p.status] ?? { label: p.status }).label}`}
-      state={stateOf(p)}
-      fresh={fresh(p)}
-      selected={selected?.id === p.id}
-      thumb={thumbOf(p)}
-    >
-      {detail(p)}
-    </QueueItem>
-  );
-
-  const today = lisbonDay(now);
-  const hours = [...settings.reelHours, ...settings.carouselHours].sort((a, b) => a - b);
-  const perDay = hours.length;
-  const weekRows = await prisma.instagramPost.findMany({
-    where: { status: { not: "CANCELLED" }, scheduledAt: { gte: new Date(now - 8 * 86_400_000), lte: new Date(now + 16 * 86_400_000) } },
-    select: { id: true, status: true, scheduledAt: true, postedAt: true, kind: true },
-  });
-  const dashPosts: DashPost[] = weekRows.map((p) => {
-    const at = p.postedAt ?? p.scheduledAt;
-    return { id: p.id, at, state: stateOf(p), label: `${p.kind === "reel" ? "Reel" : "Carrossel"} · ${slotParts(at, now).time}`, href: hrefOf(p.id) };
-  });
-  const todayCount = dashPosts.filter((p) => lisbonDay(p.at) === today).length;
-  const toBook = upcoming.filter((p) => p.status === "APP").length;
-  const nextReel = slotParts(reelSlot, now);
-  const nextCarousel = slotParts(carouselSlot, now);
-  const count = (st: CellState) => upcoming.filter((p) => stateOf(p) === st).length;
-
   return (
-    <>
-      <TopBar nav={nav}>
-        <Chip tone={ready ? "orange" : undefined}>{ready ? "Publica sozinho" : "Publicas na app"}</Chip>
-        {account && <Chip>@{account.username}</Chip>}
-      </TopBar>
+    <div className="flex flex-col gap-6">
 
       {error && (
         <p className="rounded-md bg-[color:var(--danger-bg)] px-4 py-3 text-[13px] text-[color:var(--danger-fg)]">
           {ERRORS[error] ?? `Erro do Instagram: ${error}`}
-          {errorDetail && <span className="mt-1 block opacity-80">{errorDetail}</span>}
+          {detail && <span className="mt-1 block opacity-80">{detail}</span>}
         </p>
       )}
       {connected && account && (
@@ -366,31 +305,15 @@ export async function InstagramTab({
         </p>
       )}
 
+      {ready ? (
+        wizard
+      ) : (
+        <>
+          <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
+        </>
+      )}
 
-
-      <div className={DASH}>
-        <div className={DASH_LEFT}>
-          <div className={cn(ORDER.stats, "grid grid-cols-2 gap-3 xl:grid-cols-4")}>
-            <StatCard hero icon={Icon.film} label="Próximo Reel" value={nextReel.time} badge={nextReel.day} />
-            <StatCard icon={Icon.stack} label="Próximo carrossel" value={nextCarousel.time} badge={nextCarousel.day} />
-            <StatCard
-              icon={Icon.day}
-              label="Hoje"
-              value={`${todayCount}/${perDay}`}
-              badge={todayCount >= perDay ? "completo ✓" : `faltam ${perDay - todayCount}`}
-              progress={{ done: todayCount, total: perDay }}
-            />
-            <StatCard
-              icon={Icon.alert}
-              label="Falta agendar"
-              value={toBook}
-              badge={last ? `fila até ${slotParts(last.scheduledAt, now).day}` : "fila vazia"}
-              progress={{ done: Math.max(0, upcoming.length - toBook), total: Math.min(6, Math.max(upcoming.length, 1)) }}
-            />
-          </div>
-
-          <div className={DASH_ROW}>
-            <Card title="Novo post" className={ORDER.post}>
+      <Panel title="Novo post">
         <div className="flex flex-col gap-3">
           <NewPost
             ready
@@ -406,22 +329,29 @@ export async function InstagramTab({
               </div>
             }
           />
+          <p className="text-[12px] text-faint">
+            Próximo Reel: {lisbon(reelSlot)}
+          </p>
         </div>
-            </Card>
-            <Card title="Semana" right={<Chip>{settings.reelHours.length} reels + {settings.carouselHours.length} carrossel</Chip>} className={ORDER.week}>
-              <WeekHeat hours={hours} posts={dashPosts} now={now} />
-            </Card>
-          </div>
+      </Panel>
 
-          <Card
-            title="Hoje"
-            right={<span className="text-[12px] text-faint">{hours.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ")}</span>}
-            className={ORDER.today}
-          >
-            <TodayLine hours={hours} posts={dashPosts} now={now} />
-          </Card>
+      <Panel title="Próximos posts">
+        <p className="mb-2 text-[13px] text-mute">
+          {upcoming.length
+            ? `${upcoming.length} na fila · cheia até ${lisbon(last!.scheduledAt)}`
+            : "Nada na fila. Junta um vídeo ou um carrossel acima."}
+          {account && ` · Conta @${account.username}`}
+        </p>
+        {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
+        {upcoming.length > 0 && <ul>{newestOnTop(upcoming, now).map(row)}</ul>}
+        {history.length > 0 && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-[13px] text-mute">Publicados / cancelados recentes</summary>
+            <ul className="mt-2">{history.map(row)}</ul>
+          </details>
+        )}
+      </Panel>
 
-          <div className={cn(ORDER.extra, "flex flex-col gap-3")}>
       <Fold title="Definições">
         <form action={igSaveSettingsAction} className="flex flex-col gap-4">
           {ready ? (
@@ -491,44 +421,6 @@ export async function InstagramTab({
           </div>
         )}
       </Fold>
-      {ready ? (
-        wizard
-      ) : (
-        <>
-          <Fold title="Ligar à Meta (opcional — para a loja publicar sozinha)">{wizard}</Fold>
-        </>
-      )}
-          </div>
-        </div>
-
-        <div className={DASH_RIGHT}>
-          <Card
-            title="Fila"
-            className="lg:min-h-full"
-            right={<span className="text-[24px] font-semibold leading-none tabular-nums text-ink">{upcoming.length}</span>}
-          >
-            <StatusBar
-              parts={[
-                { label: "Agendado", n: count("done"), cls: "bg-[var(--sx-orange)]" },
-                { label: "Falta agendar", n: count("ready"), cls: "bg-[var(--sx-rose)]" },
-              ]}
-            />
-            <p className="mt-4 mb-2 text-[14px] font-medium text-ink">Próximos</p>
-            {failed.length > 0 && <ul className="mb-2 flex flex-col gap-1">{failed.map(item)}</ul>}
-            {upcoming.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-faint">Fila vazia. Junta um vídeo ou um carrossel.</p>
-            ) : (
-              <ul className="flex flex-col gap-1">{newestOnTop(upcoming, now).map(item)}</ul>
-            )}
-            {history.length > 0 && (
-              <details className="mt-3 border-t border-line pt-2">
-                <summary className="cursor-pointer text-[12px] text-mute">Publicados / cancelados ({history.length})</summary>
-                <ul className="mt-1 flex flex-col gap-1">{history.map(item)}</ul>
-              </details>
-            )}
-          </Card>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

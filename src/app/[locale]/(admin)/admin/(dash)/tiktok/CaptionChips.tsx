@@ -4,15 +4,17 @@ import { useState, useTransition } from "react";
 import { saveCaptionChipsAction } from "./actions";
 import { copyText } from "./copy";
 
-const btn = "h-9 shrink-0 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 text-[13px] text-ink transition-colors hover:bg-white/[0.09]";
+const btn =
+  "h-8 shrink-0 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud";
+const chip = "h-8 max-w-[15rem] shrink-0 truncate rounded-md border border-line px-3 text-[12px] text-ink transition-colors hover:bg-cloud";
 
-/** The owner's TikTok caption pieces: "Copiar" copies at once; "Mudar" (a separate button) edits the text. */
+/** The owner's caption pieces, next to each post's Descarregar: "Copiar" copies at once; "Mudar" edits the texts. */
 export function CaptionChips({ texts }: { texts: string[] }) {
   const [items, setItems] = useState(texts);
   const [done, setDone] = useState<number | null>(null);
   const [failed, setFailed] = useState<number | null>(null);
-  const [editing, setEditing] = useState<number | null>(null);
-  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<string[]>(texts);
   const [saving, start] = useTransition();
 
   async function copy(i: number) {
@@ -24,55 +26,56 @@ export function CaptionChips({ texts }: { texts: string[] }) {
     }
   }
 
-  function save(i: number) {
-    const next = items.map((t, j) => (j === i ? draft.trim() || t : t));
+  function save() {
+    const next = items.map((t, j) => draft[j]?.trim() || t);
     setItems(next);
-    setEditing(null);
+    setEditing(false);
     start(() => saveCaptionChipsAction(next));
   }
 
+  if (editing)
+    return (
+      <div className="flex w-full flex-col gap-2">
+        {draft.map((t, i) => (
+          <input
+            key={i}
+            value={t}
+            onChange={(e) => setDraft((d) => d.map((x, j) => (j === i ? e.target.value : x)))}
+            onKeyDown={(e) => e.key === "Enter" && save()}
+            autoFocus={i === 0}
+            className="h-9 w-full min-w-0 rounded-md border border-line bg-card px-3 text-[13px] text-ink"
+          />
+        ))}
+        <div className="flex gap-2">
+          <button type="button" onClick={save} className={btn}>
+            Guardar
+          </button>
+          <button type="button" onClick={() => setEditing(false)} className={btn}>
+            Cancelar
+          </button>
+        </div>
+      </div>
+    );
+
   return (
-    <div className="mb-3 grid gap-2">
-      {items.map((text, i) =>
-        editing === i ? (
-          <div key={i} className="flex min-w-0 flex-wrap items-center gap-2">
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && save(i)}
-              autoFocus
-              className="h-9 min-w-0 flex-1 rounded-full border border-white/[0.08] bg-black/40 px-3 text-[13px] text-ink"
-            />
-            <button type="button" onClick={() => save(i)} className={btn}>
-              Guardar
-            </button>
-            <button type="button" onClick={() => setEditing(null)} className={btn}>
-              Cancelar
-            </button>
-          </div>
-        ) : (
-          <div key={i} className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={() => copy(i)} className={btn + " flex min-w-0 flex-1 items-center text-left"}>
-              <span className="mr-2 shrink-0 text-[11px] font-medium text-[var(--sx-orange)]">
-                {done === i ? "Copiado ✓" : "Copiar"}
-              </span>
-              <span className="min-w-0 truncate">{text}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(text);
-                setEditing(i);
-              }}
-              className="h-9 shrink-0 px-2 text-[12px] text-mute underline underline-offset-2 hover:text-ink"
-            >
-              Mudar
-            </button>
-          </div>
-        ),
-      )}
-      {failed !== null && <p className="select-all text-[12px] text-mute">Não copiou — toca e segura: {items[failed]}</p>}
-      {saving && <p className="text-[12px] text-faint">A guardar…</p>}
-    </div>
+    <>
+      {items.map((text, i) => (
+        <button key={i} type="button" onClick={() => copy(i)} title={text} className={chip}>
+          {done === i ? "Copiado ✓" : `Copiar ${text}`}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => {
+          setDraft(items);
+          setEditing(true);
+        }}
+        className="h-8 shrink-0 px-1 text-[12px] text-mute underline underline-offset-2 hover:text-ink"
+      >
+        Mudar
+      </button>
+      {failed !== null && <p className="w-full select-all text-[12px] text-mute">Não copiou — toca e segura: {items[failed]}</p>}
+      {saving && <p className="w-full text-[12px] text-faint">A guardar…</p>}
+    </>
   );
 }

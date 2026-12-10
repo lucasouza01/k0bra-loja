@@ -6,11 +6,11 @@ import { addIgCarouselAction, undoIgCarouselAction, type IgResult } from "./acti
 import { describePrefs, ImportOptionsPicker, type ImportPrefs } from "../tiktok/CarouselTools";
 
 const input =
-  "h-11 w-full min-w-0 rounded-full border border-white/[0.08] bg-black/40 px-4 text-[14px] text-ink placeholder:text-faint focus:border-[var(--accent)] focus:outline-none";
+  "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
 const solid =
-  "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[var(--accent-600)] disabled:opacity-50";
+  "h-12 shrink-0 rounded-md bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:bg-ink-2 disabled:opacity-50";
 const small =
-  "inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3 text-[12px] text-ink transition-colors hover:bg-white/[0.09] disabled:opacity-50";
+  "h-8 rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud disabled:opacity-50";
 
 function lisbon(iso: string): string {
   return new Date(iso).toLocaleString("pt-PT", {
@@ -98,7 +98,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
               go(text);
             }
           }}
-          placeholder="Link do carrossel do TikTok"
+          placeholder="Cola aqui o link do carrossel do TikTok"
           inputMode="url"
           aria-label="Link do carrossel do TikTok"
           className={input}
