@@ -40,12 +40,12 @@ export function Hero({
         <div className={cn("grid h-[72vh] sm:h-[86vh]", two ? "grid-cols-5" : "grid-cols-1")}>
           <div className={cn("relative overflow-hidden", two && "col-span-3")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={a} alt="" className="h-full w-full object-cover" />
+            <img src={a} alt="" fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
           </div>
           {two && (
             <div className="relative col-span-2 overflow-hidden border-l border-line-dark">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={b ?? ""} alt="" className="h-full w-full object-cover" />
+              <img src={b ?? ""} alt="" decoding="async" className="h-full w-full object-cover" />
             </div>
           )}
         </div>
@@ -66,13 +66,24 @@ export function Hero({
                 <br />
                 of the game.
               </h1>
-              <Link
-                href="/jerseys"
-                className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
-              >
-                {t("ctaPrimary")}
-                <span aria-hidden>→</span>
-              </Link>
+              <p className="mt-3 max-w-md text-[13px] leading-relaxed text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] sm:text-sm">
+                {t("supporting")}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link
+                  href="/retro"
+                  className="inline-flex h-11 items-center gap-2 bg-white px-5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-black transition-colors hover:bg-white/85"
+                >
+                  {t("ctaSecondary")}
+                  <span aria-hidden>→</span>
+                </Link>
+                <Link
+                  href="/jerseys"
+                  className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
+                >
+                  {t("ctaPrimary")}
+                </Link>
+              </div>
             </div>
           </Container>
         </div>
@@ -94,15 +105,16 @@ export function Hero({
               <br />
               game.
             </h1>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-on-ink-mute">{t("supporting")}</p>
             <div className="mt-9 flex flex-wrap items-center gap-6">
-              <Button href="/jerseys" size="lg" variant="onDark">
-                {t("ctaPrimary")}
+              <Button href="/retro" size="lg" variant="onDark">
+                {t("ctaSecondary")}
               </Button>
               <Link
-                href="/retro"
+                href="/jerseys"
                 className="font-mono text-sm uppercase tracking-[0.14em] text-on-ink underline underline-offset-[6px] decoration-1 transition-all hover:decoration-2"
               >
-                {t("ctaSecondary")}
+                {t("ctaPrimary")}
               </Link>
             </div>
           </div>

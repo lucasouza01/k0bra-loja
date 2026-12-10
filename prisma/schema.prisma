@@ -87,6 +87,7 @@ model Review {
   title       String?
   text        String
   imageUrl    String? // managed photo for the review card (falls back to the product image)
+  orderNumber String? // set when a customer wrote it from the signed link in the review email
   active      Boolean  @default(true)
   order       Int      @default(0)
   createdAt   DateTime @default(now())
@@ -111,6 +112,7 @@ model Order {
   city           String
   postal         String
   country        String
+  phone          String? // optional, for the carrier
   deliveryMethod String      @default("standard")
   status         String      @default("PENDING") // see ORDER_STATUSES
   trackingCode   String?

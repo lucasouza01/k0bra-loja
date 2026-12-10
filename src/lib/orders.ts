@@ -28,6 +28,8 @@ export type NewOrderInput = {
   city: string;
   postal: string;
   country: string;
+  /** Optional phone number for the carrier. */
+  phone?: string | null;
   deliveryMethod: string;
   /** Storefront language at checkout — used for the customer's order emails. */
   locale?: string;
@@ -72,6 +74,7 @@ export async function createOrder(input: NewOrderInput): Promise<{ orderNumber: 
           city: input.city,
           postal: input.postal,
           country: input.country,
+          phone: input.phone?.trim().slice(0, 40) || null,
           deliveryMethod: input.deliveryMethod,
           locale: input.locale || "en",
           subtotalEur: subtotal,

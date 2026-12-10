@@ -3,13 +3,14 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { GroupCard } from "@/components/collections/GroupCard";
 import { listCollections, listLeagues } from "@/lib/collections";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "collections" });
-  return { title: t("title") };
+  return { title: t("title"), alternates: alternatesFor(locale, "/collections") };
 }
 
 export default async function CollectionsIndexPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -14,6 +14,12 @@ import { PromoPopup } from "@/components/marketing/PromoPopup";
 import { getHomeData } from "@/lib/home";
 import { getReviews } from "@/lib/reviews";
 import { getSetting, getSettings } from "@/lib/settings";
+import { alternatesFor } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return { alternates: alternatesFor(locale, "/") };
+}
 
 // Products come from the database, so render on request.
 export const dynamic = "force-dynamic";
@@ -46,8 +52,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <FeaturedTabs
         tabs={[
-          { key: "classic", href: "/clubs", items: d.featured.classic },
+          // Retro first: most real orders are pre-2010 shirts.
           { key: "retro", href: "/retro", items: d.featured.retro },
+          { key: "classic", href: "/clubs", items: d.featured.classic },
           { key: "national", href: "/nations", items: d.featured.national },
           { key: "windbreakers", href: "/windbreakers", items: d.featured.windbreakers },
         ]}

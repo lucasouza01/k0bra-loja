@@ -121,6 +121,11 @@ body {
 }
 
 /* Horizontal product rails: scroll without a visible scrollbar. */
+/* Compare-at price, SALE tag and "−%" — hidden unless Admin → Storefront turns them on. */
+[data-sale="hidden"] .sale-ui {
+  display: none !important;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

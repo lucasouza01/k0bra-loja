@@ -10,6 +10,8 @@ import { salesByProduct } from "@/lib/sales";
 import { famousFirst, teamName, teamsOf, type TeamChip } from "@/lib/ranking";
 import { TeamRail } from "@/components/collections/TeamRail";
 import { getCategoryBySlug, LISTING_TO_CATEGORY } from "@/lib/categories";
+import { alternatesFor } from "@/lib/seo";
+import { imgProps } from "@/lib/img";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +26,11 @@ export async function generateMetadata({
   const { locale, listing } = await params;
   if (!VALID.has(listing)) return {};
   const t = await getTranslations({ locale, namespace: "listings" });
-  return { title: t(`${listing}.title`) };
+  return {
+    title: t(`${listing}.title`),
+    description: t.has(`${listing}.lead`) ? t(`${listing}.lead`) : undefined,
+    alternates: alternatesFor(locale, `/${listing}`),
+  };
 }
 
 function ListingView({
@@ -56,7 +62,7 @@ function ListingView({
         {bannerUrl && (
           <div className="mb-10 aspect-[16/6] w-full overflow-hidden border border-line bg-cloud">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={bannerUrl} alt={t(`${slug}.title`)} className="h-full w-full object-cover" />
+            <img {...imgProps(bannerUrl, "100vw", [720, 1080, 1600])} alt={t(`${slug}.title`)} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
           </div>
         )}
         <p className="eyebrow mb-4 text-mute">{tc("eyebrow")}</p>

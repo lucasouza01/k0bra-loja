@@ -34,7 +34,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
             {t("outOfStock")}
           </span>
         ) : onSale ? (
-          <span className="absolute left-3 top-3 bg-black/55 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+          <span className="sale-ui absolute left-3 top-3 bg-black/55 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur-sm">
             {t("sale")}
           </span>
         ) : null}
@@ -45,7 +45,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
             {jersey.team}
           </h3>
           <span className="mt-1 flex items-baseline justify-center gap-2 font-mono text-[12px] text-white/90">
-            {onSale && <span className="text-white/55 line-through">{formatPrice(jersey.priceEur)}</span>}
+            {onSale && <span className="sale-ui text-white/55 line-through">{formatPrice(jersey.priceEur)}</span>}
             <span>{formatPrice(effectivePrice(jersey))}</span>
             <ApproxPrice eur={effectivePrice(jersey)} className="text-white/60" />
           </span>

@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
+import { imgProps } from "@/lib/img";
 
 /**
  * Brand story section. When story images are set in the admin it shows an
@@ -52,12 +53,12 @@ export function OurStory({
           <div className="relative mx-auto w-full max-w-sm pr-10 pt-10 lg:mx-0">
             <div className="overflow-hidden rounded-2xl border border-line bg-cloud">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={imageUrl ?? ""} alt="" className="aspect-[4/5] w-full object-cover" />
+              <img {...imgProps(imageUrl ?? "", "(min-width: 1024px) 30vw, 50vw")} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
             </div>
             {image2Url && (
               <div className="absolute right-0 top-0 w-1/2 overflow-hidden rounded-2xl border border-line bg-cloud shadow-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image2Url} alt="" className="aspect-[4/5] w-full object-cover" />
+                <img {...imgProps(image2Url, "(min-width: 1024px) 30vw, 50vw")} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
               </div>
             )}
           </div>

@@ -30,7 +30,7 @@ export function Footer({
             <Wordmark tone="light" />
             <p className="mt-3 text-[13px] leading-relaxed text-on-ink-mute">
               {/* Brand line — intentionally English in every locale. */}
-              Original football jerseys, designed in-house for the love of the game.
+              Football shirts from every era, picked for the love of the game.
             </p>
           </div>
 
@@ -92,7 +92,7 @@ export function Footer({
       {logoGifUrl ? (
         <div className="flex items-center justify-center border-t border-line-dark py-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logoGifUrl} alt="K0bra" className="h-40 w-40 object-contain sm:h-56 sm:w-56" />
+          <img src={logoGifUrl} alt="K0bra" loading="lazy" decoding="async" className="h-40 w-40 object-contain sm:h-56 sm:w-56" />
         </div>
       ) : (
         <div className="overflow-hidden border-t border-line-dark" aria-hidden>

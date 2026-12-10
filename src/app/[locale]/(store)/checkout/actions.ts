@@ -28,6 +28,8 @@ export type PlaceOrderInput = {
   city: string;
   postal: string;
   country: string;
+  /** Optional phone number for the carrier. */
+  phone?: string;
   deliveryMethod: string;
   /** Optional promo code; re-validated and re-priced server-side below. */
   promoCode?: string;
@@ -151,6 +153,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     city: input.city.trim(),
     postal: input.postal.trim(),
     country: input.country.trim(),
+    phone: typeof input.phone === "string" ? input.phone.replace(/[^\d+()\s-]/g, "").trim().slice(0, 40) : null,
     deliveryMethod: input.deliveryMethod,
     locale: await getLocale().catch(() => "en"),
     discountCode: rule?.code ?? null,

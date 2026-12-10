@@ -5,10 +5,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
+import { FreeShipBar } from "@/components/cart/FreeShipBar";
+import { BagSuggestions } from "@/components/cart/BagSuggestions";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
-import { cartDiscount, cartSubtotal, cartTotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
-import { formatPrice } from "@/data/catalog";
+import { cartDiscount, cartItemCount, cartSubtotal, cartTotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
+import { formatPrice, promoFreeShipping } from "@/data/catalog";
 import { ApproxPrice } from "@/components/currency/CurrencyProvider";
 import { cn } from "@/lib/cn";
 
@@ -80,7 +82,8 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
+            <div className="flex-1 overflow-y-auto">
+            <ul className="divide-y divide-line px-5">
               {lines.map((line) => (
                 <li key={line.lineId} className="flex gap-4 py-5">
                   <div className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-cloud">
@@ -89,6 +92,7 @@ export function CartDrawer() {
                       colorway={line.number ? { ...line.colorway, number: line.number } : line.colorway}
                       title={line.team}
                       seed={line.lineId}
+                      sizes="80px"
                       className="h-full w-full p-2"
                     />
                   </div>
@@ -145,8 +149,15 @@ export function CartDrawer() {
                 </li>
               ))}
             </ul>
+            <BagSuggestions
+              productId={lines[lines.length - 1].productId}
+              size={lines[lines.length - 1].size}
+              inBag={lines.map((l) => l.productId)}
+            />
+            </div>
 
             <div className="border-t border-line px-5 py-5">
+              <FreeShipBar subtotal={subtotal} free={promoFreeShipping(promo, subtotal, cartItemCount(state))} className="mb-4" />
               <PromoForm compact />
               <div className="mt-4 flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-mute">{t("subtotal")}</span>

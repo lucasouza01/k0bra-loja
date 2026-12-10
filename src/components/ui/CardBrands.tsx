@@ -7,11 +7,11 @@ import { cn } from "@/lib/cn";
  * indicate which methods the store accepts.
  */
 
-const tile = "inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded border border-line bg-white px-1.5";
+const tile = "inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded border border-[#e2e0d8] bg-white px-1.5";
 
 function Visa() {
   return (
-    <span className="inline-flex h-6 w-9 shrink-0 items-center justify-center rounded border border-line bg-white">
+    <span className="inline-flex h-6 w-9 shrink-0 items-center justify-center rounded border border-[#e2e0d8] bg-white">
       <span className="text-[9px] font-extrabold italic tracking-tight text-[#1a1f71]">VISA</span>
     </span>
   );
@@ -19,7 +19,7 @@ function Visa() {
 
 function TwoCircles({ a, b }: { a: string; b: string }) {
   return (
-    <span className="inline-flex h-6 w-9 shrink-0 items-center justify-center rounded border border-line bg-white">
+    <span className="inline-flex h-6 w-9 shrink-0 items-center justify-center rounded border border-[#e2e0d8] bg-white">
       <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden>
         <circle cx="8.5" cy="7" r="5.2" fill={a} />
         <circle cx="13.5" cy="7" r="5.2" fill={b} fillOpacity="0.85" />
@@ -48,8 +48,8 @@ function ApplePay() {
 function GooglePay() {
   return (
     <span className={tile}>
-      <GoogleIcon width={11} height={11} className="text-ink" />
-      <span className="text-[9px] font-semibold text-ink">Pay</span>
+      <GoogleIcon width={11} height={11} className="text-[#141414]" />
+      <span className="text-[9px] font-semibold text-[#141414]">Pay</span>
     </span>
   );
 }
@@ -66,7 +66,7 @@ function RevolutPay() {
 function PayByBank() {
   return (
     <span className={tile}>
-      <span className="text-[9px] font-semibold text-ink">Pay by Bank</span>
+      <span className="text-[9px] font-semibold text-[#141414]">Pay by Bank</span>
     </span>
   );
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "K0bra — Maillots de Football, Faits pour le Jeu",
-    "description": "K0bra crée des maillots de football originaux — maillots de club, maillots de sélection, classiques rétro et vêtements d'entraînement. Faits par amour du jeu, expédiés dans le monde entier."
+    "description": "Classiques rétro, maillots de clubs et de sélections, et vestes. Livraison offerte dès 90 €, expédition dans le monde entier, retours sous 30 jours."
   },
   "a11y": {
     "skip": "Aller au contenu"
@@ -24,7 +24,8 @@
       "national": "Sélections",
       "retro": "Rétro",
       "collections": "Maillots",
-      "windbreakers": "Coupe-vents"
+      "windbreakers": "Coupe-vents",
+      "specials": "Éditions Spéciales"
     },
     "admin": "Admin"
   },
@@ -34,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "Nouvelle saison · Mondial",
-    "supporting": "Maillots de club, maillots de sélection et classiques rétro — conçus en interne et faits pour être portés, pas encadrés.",
+    "supporting": "Classiques rétro, maillots de clubs et de sélections. Livraison offerte dès 90 € · expédition dans le monde entier.",
     "ctaPrimary": "Voir les Maillots",
     "ctaSecondary": "Découvrir le Rétro"
   },
@@ -79,7 +80,7 @@
   "brand": {
     "eyebrow": "Notre histoire",
     "statement": "Chaque maillot est une histoire. Nous dessinons des maillots pour les supporters qui vivent le jeu — sur le terrain, dans les tribunes, et partout entre les deux.",
-    "body": "K0bra crée des maillots de football originaux en interne. Pas de vrais clubs, pas de copies — juste des designs honnêtes, des tissus de qualité et un amour du jeu présent dans chaque couture."
+    "body": "K0bra est une boutique en ligne indépendante de maillots de football — classiques rétro, maillots de clubs et de sélections, choisis pour les supporters et les collectionneurs, à prix justes."
   },
   "product": {
     "new": "Nouveau",
@@ -164,7 +165,7 @@
     },
     "about": {
       "title": "À Propos de K0bra",
-      "lead": "L'histoire de K0bra et des maillots de football originaux que nous concevons en interne."
+      "lead": "L'histoire de K0bra, une boutique indépendante de maillots de football."
     }
   },
   "listings": {
@@ -182,7 +183,7 @@
     },
     "national-teams": {
       "title": "Sélections",
-      "lead": "Maillots internationaux de nos sélections de football originales."
+      "lead": "Maillots de sélections — tenues actuelles et classiques rétro."
     },
     "retro": {
       "title": "Maillots Rétro",
@@ -238,7 +239,10 @@
     "note": "Livraison calculée au paiement.",
     "checkout": "Paiement",
     "personalization": "Personnalisation",
-    "total": "Total"
+    "total": "Total",
+    "freeShipLeft": "Plus que {amount} pour la livraison offerte",
+    "freeShipDone": "Votre commande est livrée gratuitement",
+    "suggestTitle": "Complétez le look"
   },
   "pdp": {
     "home": "Accueil",
@@ -267,7 +271,9 @@
     "preview": "Aperçu",
     "inclPersonalization": "incl. personnalisation {amount}",
     "kit": "Maillot",
-    "youSave": "Vous économisez {amount}"
+    "youSave": "Vous économisez {amount}",
+    "sizeHelp": "Un doute sur la taille ? Écrivez-nous sur",
+    "chooseSize": "Choisir la taille"
   },
   "patch": {
     "none": "Sans Badges",
@@ -310,7 +316,7 @@
       },
       "tracking": {
         "q": "Comment suivre ma commande ?",
-        "a": "Lorsqu'une commande est expédiée, le suivi est disponible sur la page Suivre la Commande. Les détails apparaissent une fois l'intégration du transporteur connectée."
+        "a": "Dès l'expédition de votre commande, nous vous envoyons par e-mail le numéro de suivi et le transporteur pour la suivre."
       }
     }
   },
@@ -333,17 +339,19 @@
       "city": "Ville",
       "postal": "Code postal",
       "country": "Pays",
-      "name": "Nom complet"
+      "name": "Nom complet",
+      "phone": "Téléphone (facultatif, pour le transporteur)",
+      "countryPick": "Choisissez votre pays"
     },
     "delivery": "Mode de livraison",
     "deliveryOptions": {
       "standard": {
         "name": "Standard",
-        "note": "Tarifs affichés une fois le transporteur connecté"
+        "note": "Préparée en 1 à 3 jours ouvrés · généralement 2 à 4 semaines"
       },
       "express": {
         "name": "Express",
-        "note": "Tarifs affichés une fois le transporteur connecté"
+        "note": "Expédiée le jour ouvré même"
       }
     },
     "rateTbd": "—",
@@ -388,7 +396,7 @@
     "continuePayment": "Continuer vers le paiement",
     "step1Hint": "Complétez vos informations, puis passez au paiement.",
     "quantityLine": "Quantité",
-    "freeReturns": "Retours gratuits sous 30 jours",
+    "freeReturns": "Retours sous 30 jours",
     "learnMore": "En savoir plus",
     "cardDetails": "Détails de la carte",
     "cardDetailsHint": "Numéro de carte, date d’expiration (MM/AA) et CVV — les 3 chiffres au dos de votre carte.",
@@ -468,10 +476,10 @@
     "ourStory": {
       "eyebrow": "Notre histoire",
       "title": "Fait par amour du jeu",
-      "body": "K0bra est une boutique indépendante de maillots de football — clubs, sélections et les pièces rétro qui ont marqué les époques. Design original, prix honnêtes, sans bruit.",
+      "body": "K0bra est une boutique indépendante de maillots de football — clubs, sélections et pièces rétro qui ont marqué leur époque. Des prix honnêtes, sans bruit.",
       "cta": "À propos"
     },
-    "marquee": "Voir la collection · Retours gratuits sous 30 jours · Fait par amour du jeu",
+    "marquee": "Livraison offerte dès 90 € · Expédition dans le monde entier · Retours sous 30 jours · Fait pour l'amour du jeu",
     "bestSellers": {
       "eyebrow": "Les plus prisés",
       "title": "Meilleures Ventes",
@@ -716,7 +724,8 @@
     "review": {
       "subject": "Que pensez-vous de votre commande {order} ?",
       "heading": "Donnez-nous votre avis",
-      "body": "Vous avez votre commande depuis quelques jours. Nous aimerions votre avis sincère — répondez à cet e-mail avec votre avis (une photo est la bienvenue). Avec votre accord, nous pourrions le mettre en avant dans la boutique."
+      "body": "Vous avez reçu votre commande il y a quelques jours. Alors, ces maillots ? Appuyez sur le bouton ci-dessous pour laisser un court avis (une minute suffit) — ou répondez simplement à cet e-mail.",
+      "cta": "Laisser un avis"
     },
     "winback": {
       "subject": "Cela fait un moment",
@@ -885,5 +894,35 @@
     "apply": "Ajouter à mon panier",
     "applied": "Ajouté au panier ✓",
     "close": "Fermer"
+  },
+  "seo": {
+    "teamTitle": "Maillots {name}",
+    "teamDescription": "{count, plural, one {# maillot} other {# maillots}} {name} — classiques rétro et tenues récentes. Livraison offerte dès 90 €, expédition dans le monde entier, retours sous 30 jours.",
+    "leagueTitle": "Maillots de {name}",
+    "leagueDescription": "Maillots des clubs de {name} — classiques rétro et tenues récentes. Livraison offerte dès 90 €, expédition dans le monde entier."
+  },
+  "reviewForm": {
+    "title": "Laisser un avis",
+    "lead": "Alors, ce maillot ? Votre avis sincère aide d'autres supporters à choisir. Une minute suffit.",
+    "product": "Maillot",
+    "rating": "Votre note",
+    "stars": "{n, plural, one {# étoile} other {# étoiles}}",
+    "text": "Votre avis",
+    "textPlaceholder": "Taille, qualité, livraison — ce que vous diriez à un ami.",
+    "name": "Nom affiché",
+    "nameHint": "Affiché avec votre avis. Votre e-mail n'est jamais affiché.",
+    "consent": "K0bra peut publier cet avis dans la boutique avec le nom ci-dessus.",
+    "submit": "Envoyer l'avis",
+    "sending": "Envoi…",
+    "thanks": "Merci ! Nous lisons chaque avis avant qu'il n'apparaisse dans la boutique.",
+    "thanksMore": "Merci ! Vous pouvez aussi noter l'autre maillot de cette commande.",
+    "already": "Merci — nous avons déjà votre avis pour cette commande.",
+    "errors": {
+      "rating": "Choisissez une note de 1 à 5 étoiles.",
+      "short": "Écrivez au moins quelques mots (10 caractères).",
+      "consent": "Cochez la case pour que nous puissions publier votre avis.",
+      "limit": "Nous avons déjà votre avis pour ce maillot.",
+      "generic": "Une erreur s'est produite. Réessayez."
+    }
   }
 }

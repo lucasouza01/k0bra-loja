@@ -3,7 +3,10 @@
  * the locale-aware listing path.
  */
 export const NAV_LINKS = [
-  { key: "collections", slug: "collections" },
+  { key: "retro", slug: "retro" },
+  { key: "national", slug: "nations" },
+  { key: "clubs", slug: "clubs" },
+  { key: "specials", slug: "specials" },
   { key: "windbreakers", slug: "windbreakers" },
 ] as const;
 

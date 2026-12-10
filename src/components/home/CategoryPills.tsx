@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { getActiveProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
+import { imgProps } from "@/lib/img";
 
 type Col = { href: string; key: string; setting: string; sample: (title: string, category: string) => boolean; fallback?: string };
 
@@ -55,8 +56,10 @@ export async function CategoryPills() {
               {c.image && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={c.image}
+                  {...imgProps(c.image, "(min-width: 1024px) 25vw, 50vw")}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
               )}

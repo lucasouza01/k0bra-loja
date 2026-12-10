@@ -29,7 +29,7 @@ export const CLUB_LEAGUE: Record<string, string> = {
   tottenham: "Premier League", newcastle: "Premier League", "aston villa": "Premier League", "west ham": "Premier League",
   everton: "Premier League", leeds: "Premier League", leicester: "Premier League",
   "bayern munich": "Bundesliga", bayern: "Bundesliga", "borussia dortmund": "Bundesliga", dortmund: "Bundesliga",
-  "bayer leverkusen": "Bundesliga", "rb leipzig": "Bundesliga", schalke: "Bundesliga",
+  "bayer leverkusen": "Bundesliga", "rb leipzig": "Bundesliga", schalke: "Bundesliga", hamburg: "Bundesliga", wolfsburg: "Bundesliga",
   psg: "Ligue 1", "paris saint-germain": "Ligue 1", "paris saint germain": "Ligue 1", marseille: "Ligue 1",
   monaco: "Ligue 1", lyon: "Ligue 1", lille: "Ligue 1",
   ajax: "Eredivisie", psv: "Eredivisie", feyenoord: "Eredivisie",

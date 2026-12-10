@@ -3,13 +3,14 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { GroupCard } from "@/components/collections/GroupCard";
 import { listNationsByRegion } from "@/lib/collections";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "browse" });
-  return { title: t("nations") };
+  return { title: t("nations"), alternates: alternatesFor(locale, "/national-teams") };
 }
 
 /** Nations funnel: national teams grouped by region/continent. */

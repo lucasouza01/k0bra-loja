@@ -5,6 +5,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { archivo, inter, jetbrainsMono, playfair, handwriting, propaganda, engravier, universalSerif } from "@/lib/fonts";
+import { SITE_ORIGIN as SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 type LayoutParams = { params: Promise<{ locale: string }> };
@@ -13,7 +14,6 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://k0bra.store").replace(/\/$/, "");
 
 export async function generateMetadata({ params }: LayoutParams): Promise<Metadata> {
   const { locale } = await params;

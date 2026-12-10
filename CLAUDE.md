@@ -86,8 +86,10 @@ imagery is either the store's own uploads or the generated graphic.
   The storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
 - **i18n**: `en` (default, unprefixed), `pt`, `es`, `fr`; detection in
   `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.ts`.
-- Nav: **New Arrivals · Jerseys · Collections · Clubs · National Teams · Retro**; right side
-  Search / Account / Bag (live count, opens the cart drawer).
+- Nav (`NAV_LINKS`, Dec 2026 audit): **Retro · National Teams (/nations) · Clubs ·
+  Special Editions · Windbreakers**; right side Search / Account / Bag (live
+  count, opens the cart drawer). Home "Featured now" opens on the Retro tab
+  (most real orders are pre-2010 shirts); hero CTA → /retro + a value line.
 - Mobile-first, semantic HTML, keyboard-accessible, AA contrast, reduced-motion
   respected, no horizontal overflow.
 
@@ -256,6 +258,53 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   `ANTHROPIC_API_KEY` everything falls back to rules + the saved answers (no
   "AI" label either way, per the owner). Americas pages are scored lower, not
   excluded.
+
+## Dec 2026 audit fixes (owner approved "faça todas as correções")
+
+- **Images**: `/api/img?w=<240|360|480|720|1080|1600>&u=<url>` resizes the
+  store's own Shopify CDN photos (prefix `RESIZABLE_PREFIX` in `src/lib/img.ts`
+  only — not an open proxy) to WebP with sharp, CDN-cached a year; on failure
+  302 to the original. `imgProps(url, sizes)` gives src/srcSet/sizes; used by
+  `ProductImage` (prop `sizes`, `eager`), the PDP gallery and the home/listing
+  banners. Other hosts pass through unchanged.
+- **PDP (mobile)**: shorter top, sticky "Choose size / Add to Bag" bar
+  (IntersectionObserver on the buy buttons), size help → WhatsApp, national
+  shirts imported as "club" show the national category (`isCountry`).
+- **Descriptions**: `src/data/product-copy.ts` (server-only, EN+PT by slug,
+  written in the audit) is shown when the DB description is empty or the seed
+  placeholder "<title> football shirt."; an admin description always wins.
+- **Title typos**: one-off `fixCatalogTitlesOnce` (`src/lib/catalog-fixes.ts`,
+  `catalog.titlefix.2026-12-10`, run via `after()` in the store layout) fixes 11
+  titles (Athetic → Athletic, Hamburgo, Rome → Roma, Villareal, Wolfsburgo,
+  double spaces) only where the title is still the old one. Slugs unchanged.
+- **SEO**: `src/lib/seo.ts` — `SITE_ORIGIN` (www; a bare `k0bra.store`
+  SITE_URL is promoted), `alternatesFor(locale, path)` (canonical + hreflang)
+  on home, listings, team/league pages and the PDP; PDP meta description +
+  Product JSON-LD (price = effective price, availability from stock). Sitemap
+  lists every locale as alternates + teams/leagues; robots `Host` on www.
+- **Sale marks**: the permanent €80 → €45 "SALE / −44%" is hidden by default
+  (`.sale-ui` + `<main data-sale>`; Admin → Storefront → "Preços riscados /
+  SALE", Setting `showSaleMarks`). Display only — prices never change.
+- **Bag/checkout**: `FreeShipBar` ("Add €X more for free shipping", same rule
+  as `shippingCentsFor`, respects free-ship codes) in the drawer and checkout;
+  `BagSuggestions` ("Complete the look": 3 picks from `recommendAction`, one
+  tap adds the same size). Checkout: country is a select (`CountrySelect`,
+  pre-picked from the IP country), optional phone → `Order.phone` (admin order
+  detail shows it). Delivery notes match the shipping policy (1–3 business days
+  + usually 2–4 weeks; Express same business day); `DeliveryTimeline` uses
+  +1…3 / +14…28 days. "Free returns" → "30-day returns" (the policy has no free
+  returns). No "designed in-house" / "original design" claims anywhere.
+- **Reviews from customers**: the review-request email has a signed link
+  (`src/lib/review-link.ts`, HMAC like `pay-link.ts`) → `/review/<order>?t=`
+  (noindex, robots-disallowed; SHIPPED/DELIVERED orders only; one review per
+  product per order). Saved **hidden** with `Review.orderNumber`; the owner
+  publishes it in Admin → Reviews ("Cliente · <order>" badge). Never edited.
+- **Scratch popup** waits for the cookie choice, 2+ page views and never opens
+  on a product page. **Language hint**: on the English store a browser in
+  pt/es/fr gets one dismissible bar (copy in the target language,
+  `LanguageHint`) — never an automatic switch.
+- Owner actions left: replace the hotlinked Pinterest hero image with an own
+  photo; try a "3 for €120" Discount code (`minItems` 3) if wanted.
 
 ## Admin is never translated
 

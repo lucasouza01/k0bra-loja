@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "K0bra — Camisolas de Futebol, Feitas para o Jogo",
-    "description": "A K0bra cria camisolas de futebol originais — equipamentos de clube, camisolas de seleção, clássicos retro e vestuário de treino. Feitas pelo amor ao jogo, com envio para todo o mundo."
+    "description": "Clássicos retro, camisolas de clubes e de seleções, e casacos. Envio grátis acima de €90, entrega em todo o mundo, devoluções em 30 dias."
   },
   "a11y": {
     "skip": "Saltar para o conteúdo"
@@ -24,7 +24,8 @@
       "national": "Seleções",
       "retro": "Retro",
       "collections": "Camisolas",
-      "windbreakers": "Corta-ventos"
+      "windbreakers": "Corta-ventos",
+      "specials": "Edições Especiais"
     },
     "admin": "Admin"
   },
@@ -34,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "Nova temporada · Mundial",
-    "supporting": "Equipamentos de clube, camisolas de seleção e clássicos retro — desenhados internamente e feitos para vestir, não para emoldurar.",
+    "supporting": "Clássicos retro, camisolas de clubes e de seleções. Envio grátis acima de €90 · entrega em todo o mundo.",
     "ctaPrimary": "Comprar Camisolas",
     "ctaSecondary": "Descobrir Retro"
   },
@@ -79,7 +80,7 @@
   "brand": {
     "eyebrow": "A nossa história",
     "statement": "Cada camisola é uma história. Desenhamos camisolas para os adeptos que vivem o jogo — no relvado, nas bancadas e em tudo o que está pelo meio.",
-    "body": "A K0bra cria camisolas de futebol originais internamente. Sem clubes reais, sem cópias — apenas designs honestos, tecidos de qualidade e um amor pelo jogo presente em cada ponto."
+    "body": "A K0bra é uma loja online independente de camisolas de futebol — clássicos retro, camisolas de clubes e de seleções, escolhidas para adeptos e colecionadores, a preços justos."
   },
   "product": {
     "new": "Novo",
@@ -164,7 +165,7 @@
     },
     "about": {
       "title": "Sobre a K0bra",
-      "lead": "A história por trás da K0bra e das camisolas de futebol originais que desenhamos internamente."
+      "lead": "A história da K0bra, uma loja independente de camisolas de futebol."
     }
   },
   "listings": {
@@ -182,7 +183,7 @@
     },
     "national-teams": {
       "title": "Seleções",
-      "lead": "Camisolas internacionais das nossas seleções de futebol originais."
+      "lead": "Camisolas de seleções — equipamentos atuais e clássicos retro."
     },
     "retro": {
       "title": "Camisolas Retro",
@@ -238,7 +239,10 @@
     "note": "Envio calculado no checkout.",
     "checkout": "Finalizar compra",
     "personalization": "Personalização",
-    "total": "Total"
+    "total": "Total",
+    "freeShipLeft": "Faltam {amount} para teres envio grátis",
+    "freeShipDone": "A tua encomenda tem envio grátis",
+    "suggestTitle": "Completa o look"
   },
   "pdp": {
     "home": "Início",
@@ -267,7 +271,9 @@
     "preview": "Pré-visualização",
     "inclPersonalization": "inclui personalização de {amount}",
     "kit": "Equipamento",
-    "youSave": "Poupas {amount}"
+    "youSave": "Poupas {amount}",
+    "sizeHelp": "Dúvidas no tamanho? Fala connosco no",
+    "chooseSize": "Escolhe o tamanho"
   },
   "patch": {
     "none": "Sem Emblemas",
@@ -310,7 +316,7 @@
       },
       "tracking": {
         "q": "Como acompanho a minha encomenda?",
-        "a": "Quando uma encomenda é enviada, o acompanhamento fica disponível na página Seguir Encomenda. Os detalhes aparecem quando a integração com a transportadora estiver ativa."
+        "a": "Quando a tua encomenda é expedida, enviamos-te por e-mail o código de seguimento e a transportadora para a acompanhares."
       }
     }
   },
@@ -333,17 +339,19 @@
       "city": "Cidade",
       "postal": "Código postal",
       "country": "País",
-      "name": "Nome completo"
+      "name": "Nome completo",
+      "phone": "Telemóvel (opcional, para a transportadora)",
+      "countryPick": "Escolhe o teu país"
     },
     "delivery": "Método de entrega",
     "deliveryOptions": {
       "standard": {
         "name": "Padrão",
-        "note": "Tarifas mostradas quando a transportadora estiver ligada"
+        "note": "Preparada em 1–3 dias úteis · normalmente 2–4 semanas"
       },
       "express": {
         "name": "Expresso",
-        "note": "Tarifas mostradas quando a transportadora estiver ligada"
+        "note": "Expedida no próprio dia útil"
       }
     },
     "rateTbd": "—",
@@ -388,7 +396,7 @@
     "continuePayment": "Continuar para pagamento",
     "step1Hint": "Preenche os teus dados e continua para o pagamento.",
     "quantityLine": "Quantidade",
-    "freeReturns": "Devoluções grátis em 30 dias",
+    "freeReturns": "Devoluções em 30 dias",
     "learnMore": "Saber mais",
     "cardDetails": "Dados do cartão",
     "cardDetailsHint": "Número do cartão, validade (MM/AA) e CVV — os 3 dígitos no verso do cartão.",
@@ -468,10 +476,10 @@
     "ourStory": {
       "eyebrow": "A nossa história",
       "title": "Feito pelo amor ao jogo",
-      "body": "A K0bra é uma loja independente de camisolas de futebol — clubes, seleções e as peças retro que marcaram épocas. Design original, preços honestos, sem ruído.",
+      "body": "A K0bra é uma loja independente de camisolas de futebol — clubes, seleções e as peças retro que marcaram épocas. Preços honestos, sem ruído.",
       "cta": "Sobre nós"
     },
-    "marquee": "Vê a coleção · Devoluções grátis em 30 dias · Feito pelo amor ao jogo",
+    "marquee": "Envio grátis acima de €90 · Entrega em todo o mundo · Devoluções em 30 dias · Feito pelo amor ao jogo",
     "bestSellers": {
       "eyebrow": "Mais procurados",
       "title": "Mais Vendidos",
@@ -716,7 +724,8 @@
     "review": {
       "subject": "O que achaste da encomenda {order}?",
       "heading": "Diz-nos o que achaste",
-      "body": "Já tens a tua encomenda há alguns dias. Gostávamos de saber a tua opinião sincera — responde a este email com a tua avaliação (uma foto é muito bem-vinda). Com a tua autorização, podemos destacá-la na loja."
+      "body": "Já tens a tua encomenda há uns dias. Que tal as camisolas? Toca no botão abaixo para deixares uma avaliação curta (demora um minuto) — ou simplesmente responde a este e-mail.",
+      "cta": "Deixar avaliação"
     },
     "winback": {
       "subject": "Já lá vai algum tempo",
@@ -885,5 +894,35 @@
     "apply": "Juntar ao meu saco",
     "applied": "Juntado ao saco ✓",
     "close": "Fechar"
+  },
+  "seo": {
+    "teamTitle": "Camisolas do {name}",
+    "teamDescription": "{count, plural, one {# camisola} other {# camisolas}} do {name} — clássicos retro e equipamentos recentes. Envio grátis acima de €90, entrega em todo o mundo, devoluções em 30 dias.",
+    "leagueTitle": "Camisolas da {name}",
+    "leagueDescription": "Camisolas dos clubes da {name} — clássicos retro e equipamentos recentes. Envio grátis acima de €90, entrega em todo o mundo."
+  },
+  "reviewForm": {
+    "title": "Deixa a tua avaliação",
+    "lead": "Que tal a camisola? A tua opinião sincera ajuda outros adeptos a escolher. Demora um minuto.",
+    "product": "Camisola",
+    "rating": "A tua nota",
+    "stars": "{n, plural, one {# estrela} other {# estrelas}}",
+    "text": "A tua avaliação",
+    "textPlaceholder": "Tamanho, qualidade, entrega — o que dirias a um amigo.",
+    "name": "Nome a mostrar",
+    "nameHint": "Aparece com a tua avaliação. O teu e-mail nunca é mostrado.",
+    "consent": "A K0bra pode publicar esta avaliação na loja com o nome acima.",
+    "submit": "Enviar avaliação",
+    "sending": "A enviar…",
+    "thanks": "Obrigado! Lemos todas as avaliações antes de aparecerem na loja.",
+    "thanksMore": "Obrigado! Também podes avaliar a outra camisola desta encomenda.",
+    "already": "Obrigado — já temos a tua avaliação desta encomenda.",
+    "errors": {
+      "rating": "Escolhe uma nota de 1 a 5 estrelas.",
+      "short": "Escreve pelo menos algumas palavras (10 caracteres).",
+      "consent": "Marca a caixa para podermos publicar a tua avaliação.",
+      "limit": "Já temos a tua avaliação desta camisola.",
+      "generic": "Algo correu mal. Tenta de novo."
+    }
   }
 }

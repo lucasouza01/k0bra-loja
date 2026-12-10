@@ -7,15 +7,15 @@ import { cn } from "@/lib/cn";
 
 const STAGES = [
   { key: "ordered", icon: CheckIcon, range: [0, 0] as const },
-  { key: "ready", icon: BoxIcon, range: [0, 2] as const },
-  { key: "delivered", icon: TruckIcon, range: [7, 15] as const },
+  { key: "ready", icon: BoxIcon, range: [1, 3] as const },
+  { key: "delivered", icon: TruckIcon, range: [14, 28] as const },
 ];
 
 /**
  * Estimated delivery timeline, computed from today:
  *  - Ordered: today
- *  - Order ready: today … +2 days
- *  - Delivered: +7 … +15 days
+ *  - Order ready: +1 … +3 days (shipping policy: processed in 1–3 business days)
+ *  - Delivered: +14 … +28 days (shipping policy: typically 2–4 weeks)
  * Dates are computed client-side (after mount) to avoid SSR/timezone hydration
  * mismatches. These are ESTIMATES — clearly labelled, never a guaranteed date
  * or a real carrier confirmation (there is no shipping integration).

@@ -113,6 +113,7 @@ export async function createReview(input: {
   title?: string | null;
   text: string;
   imageUrl?: string | null;
+  orderNumber?: string | null;
   active: boolean;
 }) {
   await ensureReviews();
@@ -126,6 +127,7 @@ export async function createReview(input: {
       title: input.title?.trim() || null,
       text: input.text.trim(),
       imageUrl: input.imageUrl?.trim() || null,
+      orderNumber: input.orderNumber ?? null,
       active: input.active,
       order: (last._max.order ?? 0) + 1,
     },

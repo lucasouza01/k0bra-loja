@@ -3,13 +3,14 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { GroupCard } from "@/components/collections/GroupCard";
 import { listClubLeagues } from "@/lib/collections";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "browse" });
-  return { title: t("clubs") };
+  return { title: t("clubs"), alternates: alternatesFor(locale, "/clubs") };
 }
 
 /** Clubs funnel — step 1: pick a league. */

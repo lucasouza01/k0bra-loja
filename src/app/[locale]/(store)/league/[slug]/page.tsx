@@ -4,8 +4,21 @@ import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { GroupCard } from "@/components/collections/GroupCard";
 import { clubsInLeague } from "@/lib/collections";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale, slug } = await params;
+  const { name, clubs } = await clubsInLeague(slug);
+  if (clubs.length === 0) return {};
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return {
+    title: t("leagueTitle", { name }),
+    description: t("leagueDescription", { name }),
+    alternates: alternatesFor(locale, `/league/${slug}`),
+  };
+}
 
 /** Clubs funnel — step 2: the clubs inside a league. Each → the club's shirts. */
 export default async function LeaguePage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

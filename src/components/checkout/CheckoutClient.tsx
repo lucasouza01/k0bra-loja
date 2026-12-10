@@ -14,12 +14,16 @@ import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice, remove
 import { shippingCentsFor, formatCents, promoFreeShipping } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
-import { ApproxPrice, ChargedInEurNote } from "@/components/currency/CurrencyProvider";
+import { ApproxPrice, ChargedInEurNote, useDisplayCurrency } from "@/components/currency/CurrencyProvider";
+import { FreeShipBar } from "@/components/cart/FreeShipBar";
+import { CountrySelect } from "./CountrySelect";
 
 // Minimum viable details to ship an order.
-const FIELDS = ["name", "email", "address", "city", "postal", "country"] as const;
+const FIELDS = ["name", "email", "phone", "address", "city", "postal", "country"] as const;
 type Field = (typeof FIELDS)[number];
-const emptyForm: Record<Field, string> = { name: "", email: "", address: "", city: "", postal: "", country: "" };
+/** Phone is optional (only for the carrier). */
+const REQUIRED = FIELDS.filter((f) => f !== "phone");
+const emptyForm: Record<Field, string> = { name: "", email: "", phone: "", address: "", city: "", postal: "", country: "" };
 
 const inputCls =
   "h-12 w-full rounded-xl border border-line bg-paper px-4 text-sm text-ink transition-colors placeholder:text-faint focus:border-ink focus:bg-card focus:outline-none";
@@ -146,7 +150,22 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const shipping = shippingCentsFor(delivery, subtotal, promoShipFree) / 100; // euros
   const total = cartTotal(state) + shipping; // subtotal − discount + shipping
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
-  const missing = FIELDS.filter((f) => !form[f].trim());
+  const missing = REQUIRED.filter((f) => !(form[f] ?? "").trim());
+  // Pre-pick the visitor's country (from their IP) — they can change it.
+  const visitorCountry = useDisplayCurrency().country;
+  useEffect(() => {
+    if (!visitorCountry) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm((s) => {
+      if (s.country) return s;
+      try {
+        const name = new Intl.DisplayNames(["en"], { type: "region" }).of(visitorCountry);
+        return name ? { ...s, country: name } : s;
+      } catch {
+        return s;
+      }
+    });
+  }, [visitorCountry]);
 
   // Keep the stable refs in sync (updated after render, not during).
   useEffect(() => {
@@ -171,6 +190,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
       city: form.city,
       postal: form.postal,
       country: form.country,
+      phone: form.phone,
       deliveryMethod: delivery,
       promoCode: promo?.code,
       items: lines.map((l) => ({
@@ -521,15 +541,26 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
               <h2 className="text-sm font-semibold text-ink">{t("steps.details")}</h2>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {FIELDS.map((f) => (
-                  <label key={f} className={cn("flex flex-col gap-1.5", (f === "name" || f === "address" || f === "email") && "sm:col-span-2")}>
+                  <label key={f} className={cn("flex flex-col gap-1.5", (f === "name" || f === "address") && "sm:col-span-2")}>
                     <span className="text-[12px] font-medium text-mute">{t(`fields.${f}`)}</span>
-                    <input
-                      type={f === "email" ? "email" : "text"}
-                      value={form[f]}
-                      onChange={(e) => setForm((s) => ({ ...s, [f]: e.target.value }))}
-                      autoComplete={f === "email" ? "email" : f === "name" ? "name" : f === "postal" ? "postal-code" : f === "country" ? "country-name" : f === "city" ? "address-level2" : "street-address"}
-                      className={inputCls}
-                    />
+                    {f === "country" ? (
+                      <CountrySelect
+                        value={form.country}
+                        onChange={(v) => setForm((s) => ({ ...s, country: v }))}
+                        firstCode={visitorCountry}
+                        placeholder={t("fields.countryPick")}
+                        className={inputCls}
+                      />
+                    ) : (
+                      <input
+                        type={f === "email" ? "email" : f === "phone" ? "tel" : "text"}
+                        inputMode={f === "phone" ? "tel" : undefined}
+                        value={form[f] ?? ""}
+                        onChange={(e) => setForm((s) => ({ ...s, [f]: e.target.value }))}
+                        autoComplete={f === "email" ? "email" : f === "phone" ? "tel" : f === "name" ? "name" : f === "postal" ? "postal-code" : f === "city" ? "address-level2" : "street-address"}
+                        className={inputCls}
+                      />
+                    )}
                   </label>
                 ))}
               </div>
@@ -553,6 +584,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                 <p className="text-mute">{form.address}</p>
                 <p className="text-mute">{form.postal} {form.city}, {form.country}</p>
                 <p className="text-mute">{form.email}</p>
+                {form.phone?.trim() && <p className="text-mute">{form.phone}</p>}
                 <p className="mt-1 text-faint">{t(`deliveryOptions.${delivery}.name`)}</p>
               </div>
               <button type="button" onClick={backToDetails} className="shrink-0 text-[12px] font-medium text-mute underline underline-offset-4 hover:text-ink">
@@ -641,8 +673,10 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
           </div>
         )}
 
+        <FreeShipBar subtotal={subtotal} free={promoShipFree} className="mt-7" />
+
         {/* Totals */}
-        <dl className="mt-7 space-y-2.5 border-t border-line pt-6 text-sm">
+        <dl className="mt-5 space-y-2.5 border-t border-line pt-6 text-sm">
           <div className="flex items-center justify-between"><dt className="text-mute">{t("quantityLine")}</dt><dd className="font-mono text-ink">{String(itemCount).padStart(2, "0")}</dd></div>
           <div className="flex items-center justify-between"><dt className="text-mute">{t("subtotal")}</dt><dd><Money value={subtotal} className="text-[15px]" /></dd></div>
           {discount > 0 && promo && (

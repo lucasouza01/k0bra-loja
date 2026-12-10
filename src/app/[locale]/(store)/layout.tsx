@@ -18,6 +18,8 @@ import { getDisplayCurrency } from "@/lib/currency-rates";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 import { ScratchPopup } from "@/components/marketing/ScratchPopup";
 import { getScratchOffer } from "@/lib/scratch";
+import { fixCatalogTitlesOnce } from "@/lib/catalog-fixes";
+import { LanguageHint } from "@/components/layout/LanguageHint";
 
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
@@ -34,6 +36,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   after(runPaymentRemindersIfDue);
   after(runTikTokIfDue); // scheduled TikTok posts (throttled to ~1/min)
   after(runInstagramIfDue);
+  after(fixCatalogTitlesOnce); // one-off typo fix (claimed; no-op afterwards)
   return (
     <CurrencyProvider value={{ currency: fx.currency, rate: fx.rate, country: fx.country }}>
       <a
@@ -42,9 +45,12 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       >
         {t("skip")}
       </a>
+      {/* Above everything: the home hero pulls itself up under the navbar. */}
+      <LanguageHint />
       <AnnouncementBar />
       <Navbar isAdmin={isAdmin} />
-      <main id="main" className="flex-1">
+      {/* Compare-at / SALE marks are hidden unless the owner turns them on (Admin → Storefront). */}
+      <main id="main" className="flex-1" data-sale={settings.showSaleMarks === "on" ? "shown" : "hidden"}>
         {children}
       </main>
       <Footer

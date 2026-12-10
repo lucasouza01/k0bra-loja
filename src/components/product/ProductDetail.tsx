@@ -1,7 +1,7 @@
 "use client";
 
 import { ApproxPrice } from "@/components/currency/CurrencyProvider";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
@@ -28,6 +28,8 @@ import {
 } from "@/data/catalog";
 import { patchesFor } from "@/data/patches";
 import { cn } from "@/lib/cn";
+import { imgProps } from "@/lib/img";
+import { deriveCollection, isCountry } from "@/lib/taxonomy";
 
 type View = "front" | "back" | "detail";
 const VIEWS: View[] = ["front", "back", "detail"];
@@ -50,6 +52,19 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const [imgIndex, setImgIndex] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
   const [error, setError] = useState(false);
+  // Mobile: a slim "Add to bag" bar whenever the main button is off screen.
+  const buyRef = useRef<HTMLDivElement>(null);
+  const sizeRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  // National-team shirts imported as "club" still show the right category.
+  const category = jersey.category === "club" && isCountry(jersey.collection?.trim() || deriveCollection(jersey.title)) ? "national" : jersey.category;
 
   const photos = galleryImages(jersey);
   const activePhoto = photos[Math.min(imgIndex, Math.max(0, photos.length - 1))];
@@ -79,6 +94,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   function ensureSize() {
     if (!size) {
       setError(true);
+      sizeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
     return true;
@@ -90,23 +106,29 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   }
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+    <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-14">
       {/* Gallery — stays in view on desktop while the buy box scrolls */}
       <div className="lg:sticky lg:top-24 lg:self-start">
         <nav aria-label="Breadcrumb" className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
           <Link href="/" className="hover:text-ink">{t("home")}</Link>
           <span className="px-2">/</span>
-          <Link href={`/${CAT_SLUG[jersey.category]}`} className="hover:text-ink">{tcat(jersey.category)}</Link>
+          <Link href={`/${CAT_SLUG[category]}`} className="hover:text-ink">{tcat(category)}</Link>
         </nav>
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden border border-line bg-cloud">
+        <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden border border-line bg-cloud sm:aspect-square">
           {onSale && (
-            <div className="absolute left-3 top-3 z-10">
+            <div className="sale-ui absolute left-3 top-3 z-10">
               <Badge tone="solid">{tprod("sale")} −{salePercent(jersey)}%</Badge>
             </div>
           )}
           {activePhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={activePhoto} alt={jersey.title} className="h-full w-full object-contain p-6" />
+            <img
+              {...imgProps(activePhoto, "(min-width: 1024px) 45vw, 100vw", [480, 720, 1080, 1600])}
+              alt={jersey.title}
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-contain p-3 sm:p-6"
+            />
           ) : view === "detail" ? (
             <div
               className="h-full w-full"
@@ -126,7 +148,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {photos.length > 1 ? (
           /* Real photo gallery: a thumbnail per image. */
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto">
             {photos.map((src, i) => (
               <button
                 key={src}
@@ -135,12 +157,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                 aria-label={`${jersey.title} ${i + 1}`}
                 aria-pressed={i === imgIndex}
                 className={cn(
-                  "flex h-20 w-20 items-center justify-center overflow-hidden border bg-cloud transition-colors",
+                  "flex h-16 w-16 shrink-0 items-center sm:h-20 sm:w-20 justify-center overflow-hidden border bg-cloud transition-colors",
                   i === imgIndex ? "border-ink" : "border-line hover:border-line-strong",
                 )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" className="h-full w-full object-contain p-1" />
+                <img {...imgProps(src, "80px", [240])} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain p-1" />
               </button>
             ))}
           </div>
@@ -155,7 +177,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                 aria-label={t(`views.${v}`)}
                 aria-pressed={view === v}
                 className={cn(
-                  "flex h-20 w-20 items-center justify-center overflow-hidden border bg-cloud transition-colors",
+                  "flex h-16 w-16 shrink-0 items-center sm:h-20 sm:w-20 justify-center overflow-hidden border bg-cloud transition-colors",
                   view === v ? "border-ink" : "border-line hover:border-line-strong",
                 )}
               >
@@ -179,14 +201,14 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
           {!hasKits && <>{tkit(jersey.kit)} · </>}
           {jersey.season ? <>{jersey.season} · </> : null}
-          {tcat(jersey.category)}
+          {tcat(category)}
         </p>
         <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
-          {onSale && <span className="text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
+          {onSale && <span className="sale-ui text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
           <span className={cn(onSale && "font-bold", "text-ink")}>{formatPrice(unitPrice)}</span>
           <ApproxPrice eur={unitPrice} className="text-sm" />
           {onSale && (
-            <span className="rounded bg-ink px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-on-ink">
+            <span className="sale-ui rounded bg-ink px-2 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-on-ink">
               −{salePercent(jersey)}%
             </span>
           )}
@@ -222,7 +244,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         )}
 
         {/* Size */}
-        <div className="mt-8">
+        <div className="mt-8 scroll-mt-24" ref={sizeRef}>
           <div className="mb-3 flex items-center justify-between">
             <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("size")}</span>
             <button type="button" onClick={() => setGuideOpen(true)} className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 hover:text-ink">
@@ -255,6 +277,12 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             })}
           </div>
           {error && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t("selectSize")}</p>}
+          <p className="mt-3 text-[13px] text-mute">
+            {t("sizeHelp")}{" "}
+            <a href="https://wa.me/351923539458" target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2">
+              WhatsApp
+            </a>
+          </p>
         </div>
 
         {/* Patch — real, year-gated options for this shirt (league / trophy). */}
@@ -318,6 +346,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         </div>
 
         {/* Actions */}
+        <div ref={buyRef}>
         {outOfStock ? (
           <div className="mt-8 flex h-16 w-full items-center justify-center rounded-full bg-cloud px-8 text-base font-medium text-mute">
             {t("outOfStock")}
@@ -331,6 +360,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             <CartIcon width={20} height={20} /> {t("addToCart")}
           </button>
         )}
+        </div>
 
         {/* Accepted card brands */}
         <CardBrands className="mt-4" />
@@ -343,6 +373,34 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
       </div>
 
       <SizeGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+
+      {/* Mobile: slim buy bar while the main button is off screen */}
+      {!outOfStock && (
+        <div
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-paper/95 px-4 pt-3 backdrop-blur transition-transform duration-200 motion-reduce:transition-none lg:hidden",
+            showBar ? "translate-y-0" : "pointer-events-none translate-y-full",
+          )}
+          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+          aria-hidden={!showBar}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold text-ink">{jersey.team}</p>
+            <p className="font-mono text-[13px] text-ink">
+              {formatPrice(unitPrice)}
+              {size && <span className="text-mute"> · {size}</span>}
+            </p>
+          </div>
+          <button
+            type="button"
+            tabIndex={showBar ? 0 : -1}
+            onClick={onAdd}
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-on-ink"
+          >
+            <CartIcon width={18} height={18} /> {size ? t("addToCart") : t("chooseSize")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

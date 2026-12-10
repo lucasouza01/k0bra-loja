@@ -171,6 +171,7 @@ export default async function OrderDetailPage({
                 Save customer
               </button>
               <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Delivery: {order.deliveryMethod}</p>
+              {order.phone && <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">Phone: {order.phone}</p>}
             </form>
           </div>
         </div>

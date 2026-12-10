@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "K0bra — Football Jerseys, Built for the Game",
-    "description": "K0bra designs original football jerseys — club kits, national team shirts, retro classics and training wear. Built for the love of the game, shipped worldwide."
+    "description": "Retro classics, club kits and national-team football shirts, plus jackets. Free shipping over €90, worldwide delivery, 30-day returns."
   },
   "a11y": {
     "skip": "Skip to content"
@@ -24,7 +24,8 @@
       "national": "National Teams",
       "retro": "Retro",
       "collections": "Jerseys",
-      "windbreakers": "Windbreakers"
+      "windbreakers": "Windbreakers",
+      "specials": "Special Editions"
     },
     "admin": "Admin"
   },
@@ -34,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "New season · Worldwide",
-    "supporting": "Original club kits, national shirts and retro classics — designed in-house and made to be worn, not framed.",
+    "supporting": "Retro classics, club kits and national-team shirts. Free shipping over €90 · worldwide delivery.",
     "ctaPrimary": "Shop Jerseys",
     "ctaSecondary": "Discover Retro"
   },
@@ -79,7 +80,7 @@
   "brand": {
     "eyebrow": "Our story",
     "statement": "Every shirt is a story. We design jerseys for the fans who live the game — on the pitch, in the stands, and everywhere in between.",
-    "body": "K0bra builds original football jerseys in-house. No real clubs, no copies — just honest designs, quality fabrics, and a love for the game that runs through every stitch."
+    "body": "K0bra is an independent online store for football shirts — retro classics, club kits and national-team shirts, picked for fans and collectors at fair prices."
   },
   "product": {
     "new": "New",
@@ -164,7 +165,7 @@
     },
     "about": {
       "title": "About K0bra",
-      "lead": "The story behind K0bra and the original football jerseys we design in-house."
+      "lead": "The story behind K0bra, an independent football-shirt store."
     }
   },
   "listings": {
@@ -182,7 +183,7 @@
     },
     "national-teams": {
       "title": "National Teams",
-      "lead": "International shirts for our original football nations."
+      "lead": "National-team shirts — current kits and retro classics."
     },
     "retro": {
       "title": "Retro Jerseys",
@@ -238,7 +239,10 @@
     "note": "Shipping calculated at checkout.",
     "checkout": "Checkout",
     "personalization": "Personalization",
-    "total": "Total"
+    "total": "Total",
+    "freeShipLeft": "Add {amount} more for free shipping",
+    "freeShipDone": "Your order ships free",
+    "suggestTitle": "Complete the look"
   },
   "pdp": {
     "home": "Home",
@@ -267,7 +271,9 @@
     "preview": "Preview",
     "inclPersonalization": "incl. {amount} personalization",
     "kit": "Kit",
-    "youSave": "You save {amount}"
+    "youSave": "You save {amount}",
+    "sizeHelp": "Unsure of your size? Message us on",
+    "chooseSize": "Choose size"
   },
   "patch": {
     "none": "No Patches",
@@ -310,7 +316,7 @@
       },
       "tracking": {
         "q": "How do I track my order?",
-        "a": "When an order ships, tracking is available on the Track Order page. Tracking details appear once carrier integration is connected."
+        "a": "When your order ships, we email you the tracking code and the carrier so you can follow it."
       }
     }
   },
@@ -333,17 +339,19 @@
       "city": "City",
       "postal": "Postal code",
       "country": "Country",
-      "name": "Full name"
+      "name": "Full name",
+      "phone": "Phone (optional, for the carrier)",
+      "countryPick": "Select your country"
     },
     "delivery": "Delivery method",
     "deliveryOptions": {
       "standard": {
         "name": "Standard",
-        "note": "Rates shown when carrier is connected"
+        "note": "Prepared in 1–3 business days · usually 2–4 weeks"
       },
       "express": {
         "name": "Express",
-        "note": "Rates shown when carrier is connected"
+        "note": "Dispatched the same business day"
       }
     },
     "rateTbd": "—",
@@ -388,7 +396,7 @@
     "continuePayment": "Continue to payment",
     "step1Hint": "Complete your details, then continue to payment.",
     "quantityLine": "Quantity",
-    "freeReturns": "Free returns within 30 days",
+    "freeReturns": "30-day returns",
     "learnMore": "Learn more",
     "cardDetails": "Card details",
     "cardDetailsHint": "Card number, expiry date (MM/YY) and CVV — the 3 digits on the back of your card.",
@@ -468,10 +476,10 @@
     "ourStory": {
       "eyebrow": "Our story",
       "title": "Built for the love of the game",
-      "body": "K0bra is an independent football-shirt store — clubs, nations and the retro pieces that defined eras. Original design, honest pricing, no noise.",
+      "body": "K0bra is an independent football-shirt store — clubs, nations and the retro pieces that defined eras. Honest pricing, no noise.",
       "cta": "About us"
     },
-    "marquee": "Shop the collection · Free returns within 30 days · Built for the love of the game",
+    "marquee": "Free shipping over €90 · Worldwide delivery · 30-day returns · Built for the love of the game",
     "bestSellers": {
       "eyebrow": "Most wanted",
       "title": "Best Sellers",
@@ -716,7 +724,8 @@
     "review": {
       "subject": "How is your order {order}?",
       "heading": "Tell us what you think",
-      "body": "You have had your order for a few days now. We would love your honest feedback — just reply to this email with your review (a photo is very welcome). With your permission we may feature it in the store."
+      "body": "You have had your order for a few days now. How are the shirts? Tap the button below to leave a short review (it takes a minute) — or simply reply to this email.",
+      "cta": "Write a review"
     },
     "winback": {
       "subject": "It has been a while",
@@ -885,5 +894,35 @@
     "apply": "Add to my bag",
     "applied": "Added to your bag ✓",
     "close": "Close"
+  },
+  "seo": {
+    "teamTitle": "{name} football shirts",
+    "teamDescription": "{count, plural, one {# {name} shirt} other {# {name} shirts}} — retro classics and recent kits. Free shipping over €90, worldwide delivery, 30-day returns.",
+    "leagueTitle": "{name} football shirts",
+    "leagueDescription": "Shirts from {name} clubs — retro classics and recent kits. Free shipping over €90, worldwide delivery."
+  },
+  "reviewForm": {
+    "title": "Write a review",
+    "lead": "How is the shirt? Your honest opinion helps other fans choose. It takes a minute.",
+    "product": "Shirt",
+    "rating": "Your rating",
+    "stars": "{n, plural, one {# star} other {# stars}}",
+    "text": "Your review",
+    "textPlaceholder": "Fit, quality, delivery — whatever you'd tell a friend.",
+    "name": "Name shown",
+    "nameHint": "Shown with your review. Your email is never shown.",
+    "consent": "K0bra may publish this review in the store with the name above.",
+    "submit": "Send review",
+    "sending": "Sending…",
+    "thanks": "Thank you! We read every review before it appears in the store.",
+    "thanksMore": "Thank you! You can review the other shirt from this order too.",
+    "already": "Thank you — we already have your review for this order.",
+    "errors": {
+      "rating": "Pick a rating from 1 to 5 stars.",
+      "short": "Write at least a few words (10 characters).",
+      "consent": "Tick the box so we may publish your review.",
+      "limit": "We already have your review for this shirt.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

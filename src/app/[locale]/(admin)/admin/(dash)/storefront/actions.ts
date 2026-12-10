@@ -68,3 +68,13 @@ export async function updateScratchAction(formData: FormData) {
   revalidatePath("/", "layout");
   redirect("/admin/storefront?ok=scratch");
 }
+
+export async function updatePriceDisplayAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  // Compare-at price / SALE marks on the storefront (display only — no price changes).
+  const showSaleMarks = formData.get("showSaleMarks") === "on" ? "on" : "off";
+  await setSettings({ showSaleMarks });
+  revalidatePath("/admin/storefront");
+  revalidatePath("/", "layout");
+  redirect("/admin/storefront?ok=prices");
+}

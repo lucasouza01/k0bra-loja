@@ -9,8 +9,10 @@ import { applyPromo } from "@/cart/store";
 import { claimScratchAction } from "@/app/[locale]/(store)/scratch-action";
 import type { ScratchOffer } from "@/lib/scratch";
 import { cn } from "@/lib/cn";
+import { getConsent } from "@/lib/consent";
 
 const KEY = "k0bra.scratch";
+const VIEWS_KEY = "k0bra.views";
 const DAY = 86_400_000;
 type Step = "scratch" | "email" | "code";
 
@@ -33,7 +35,8 @@ function writeState(v: { claimed?: boolean; dismissedAt?: number }) {
  * Scratch-card welcome popup: scratch (finger / mouse, or a "reveal" button for
  * keyboard & screen-reader users) → the offer → email (+ optional, unticked
  * marketing consent) → the code, with Copy and Apply-to-bag. Same offer for
- * everyone; never framed as luck. Shown once, after a few seconds, never on
+ * everyone; never framed as luck. Shown once, from the 2nd page of a visit and
+ * after the cookie choice (never over the cookie banner or a product page), never on
  * checkout / account / partner pages or when the bag already has a code;
  * closing it hides it for 7 days, claiming it hides it for good.
  */
@@ -55,13 +58,36 @@ export function ScratchPopup({ offer }: { offer: ScratchOffer }) {
 
   const blockedPage = /\/(checkout|account|partner|admin|pay)(\/|$)/.test(pathname);
 
+  // Count page views this visit, and wait for the cookie choice: the offer
+  // never opens on top of the cookie banner or a product the visitor is reading.
+  const [views, setViews] = useState(0);
+  const [consentChosen, setConsentChosen] = useState(false);
   useEffect(() => {
-    if (blockedPage || promo) return;
+    let n = 1;
+    try {
+      n = Number(sessionStorage.getItem(VIEWS_KEY) || 0) + 1;
+      sessionStorage.setItem(VIEWS_KEY, String(n));
+    } catch {
+      /* private mode: stays 1 */
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setViews(n);
+  }, [pathname]);
+  useEffect(() => {
+    const check = () => setConsentChosen(getConsent() !== null);
+    check();
+    window.addEventListener("k0bra:consent-changed", check);
+    return () => window.removeEventListener("k0bra:consent-changed", check);
+  }, []);
+  const productPage = /\/product\//.test(pathname);
+
+  useEffect(() => {
+    if (blockedPage || productPage || promo || !consentChosen || views < 2) return;
     const s = readState();
     if (s.claimed || (s.dismissedAt && Date.now() - s.dismissedAt < 7 * DAY)) return;
-    const id = setTimeout(() => setOpen(true), 5000);
+    const id = setTimeout(() => setOpen(true), 6000);
     return () => clearTimeout(id);
-  }, [blockedPage, promo]);
+  }, [blockedPage, productPage, promo, consentChosen, views]);
 
   const close = useCallback(() => {
     setOpen(false);

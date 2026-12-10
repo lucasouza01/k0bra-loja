@@ -12,7 +12,8 @@ export function AnnouncementBar() {
   // One group repeats the message so even a wide group exceeds the viewport;
   // the whole group is then duplicated for the seamless -50% → 0 loop.
   const group = Array.from({ length: 6 }, (_, i) => (
-    <span key={i} className="px-8 whitespace-nowrap">
+    // Screen readers get the message once; the visual repeats are hidden.
+    <span key={i} className="px-8 whitespace-nowrap" aria-hidden={i > 0 || undefined}>
       {message}
     </span>
   ));

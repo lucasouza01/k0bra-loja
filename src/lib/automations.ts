@@ -1,5 +1,6 @@
 import "server-only";
 import { payLink } from "./pay-link";
+import { reviewLink } from "./review-link";
 import { bust, TAGS } from "./cache";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Prisma, type Order, type OrderItem } from "@prisma/client";
@@ -265,6 +266,8 @@ async function sendOrderEmail(
     order: await toEmailOrder(o),
     hideTotals: kind === "shipped" || kind === "delivered" || kind === "review-request",
     coupon,
+    // Review request: a signed link to a short form (saved hidden until the owner publishes it).
+    cta: kind === "review-request" ? { label: t("review.cta"), href: reviewLink(o.orderNumber, locale) } : undefined,
   });
   return dispatch(kind, o.orderNumber, o.email, t(`${ns}.subject`, { order: o.orderNumber }), body);
 }

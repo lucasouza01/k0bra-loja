@@ -4,7 +4,7 @@ import { listCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
-import { updateMediaAction, updatePromoAction, updateHomeMediaAction, updateScratchAction } from "./actions";
+import { updateMediaAction, updatePromoAction, updateHomeMediaAction, updateScratchAction, updatePriceDisplayAction } from "./actions";
 import { DEFAULT_SCRATCH_CODE, listLeads } from "@/lib/scratch";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export default async function StorefrontPage({
     <>
       <PageHeader module={mod} />
 
-      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch") && (
+      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch" || ok === "prices") && (
         <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>
       )}
 
@@ -155,6 +155,34 @@ export default async function StorefrontPage({
               className="mt-5 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
             >
               Save homepage media
+            </button>
+          </form>
+        </Panel>
+      </div>
+
+      {/* Price display: compare-at / SALE marks */}
+      <div className="mt-6">
+        <Panel title="Preços riscados / SALE">
+          <p className="mb-4 max-w-2xl text-[12px] leading-relaxed text-faint">
+            Desligado (recomendado): a loja mostra só o preço que se paga (€45), sem €80 riscado, &ldquo;SALE&rdquo; nem
+            &ldquo;−44%&rdquo;. Um desconto que nunca acaba não é um desconto — e na UE o preço riscado tem de ser o mais
+            baixo dos últimos 30 dias. Liga só numa promoção real e temporária. Não muda nenhum preço.
+          </p>
+          <form action={updatePriceDisplayAction} className="max-w-md">
+            <label className="flex items-center gap-2.5">
+              <input
+                name="showSaleMarks"
+                type="checkbox"
+                defaultChecked={settings.showSaleMarks === "on"}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+              <span className="text-[13px] text-ink">Mostrar preço riscado e SALE</span>
+            </label>
+            <button
+              type="submit"
+              className="mt-5 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
+            >
+              Guardar
             </button>
           </form>
         </Panel>

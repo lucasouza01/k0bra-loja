@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "K0bra — Camisetas de Fútbol, Hechas para el Juego",
-    "description": "K0bra crea camisetas de fútbol originales — equipaciones de club, camisetas de selección, clásicos retro y ropa de entrenamiento. Hechas por amor al juego, con envío a todo el mundo."
+    "description": "Clásicos retro, camisetas de clubes y de selecciones, y chaquetas. Envío gratis a partir de 90 €, entrega en todo el mundo, devoluciones en 30 días."
   },
   "a11y": {
     "skip": "Saltar al contenido"
@@ -24,7 +24,8 @@
       "national": "Selecciones",
       "retro": "Retro",
       "collections": "Camisetas",
-      "windbreakers": "Cortavientos"
+      "windbreakers": "Cortavientos",
+      "specials": "Ediciones Especiales"
     },
     "admin": "Admin"
   },
@@ -34,7 +35,7 @@
   },
   "hero": {
     "eyebrow": "Nueva temporada · Mundial",
-    "supporting": "Equipaciones de club, camisetas de selección y clásicos retro — diseñados internamente y hechos para vestir, no para enmarcar.",
+    "supporting": "Clásicos retro, camisetas de clubes y de selecciones. Envío gratis a partir de 90 € · entrega en todo el mundo.",
     "ctaPrimary": "Comprar Camisetas",
     "ctaSecondary": "Descubrir Retro"
   },
@@ -79,7 +80,7 @@
   "brand": {
     "eyebrow": "Nuestra historia",
     "statement": "Cada camiseta es una historia. Diseñamos camisetas para los aficionados que viven el juego — en el campo, en la grada y en todo lo que hay en medio.",
-    "body": "K0bra crea camisetas de fútbol originales de forma interna. Sin clubes reales, sin copias — solo diseños honestos, tejidos de calidad y un amor por el juego presente en cada puntada."
+    "body": "K0bra es una tienda online independiente de camisetas de fútbol — clásicos retro, camisetas de clubes y de selecciones, elegidas para aficionados y coleccionistas, a precios justos."
   },
   "product": {
     "new": "Nuevo",
@@ -164,7 +165,7 @@
     },
     "about": {
       "title": "Sobre K0bra",
-      "lead": "La historia detrás de K0bra y las camisetas de fútbol originales que diseñamos internamente."
+      "lead": "La historia de K0bra, una tienda independiente de camisetas de fútbol."
     }
   },
   "listings": {
@@ -182,7 +183,7 @@
     },
     "national-teams": {
       "title": "Selecciones",
-      "lead": "Camisetas internacionales de nuestras selecciones de fútbol originales."
+      "lead": "Camisetas de selecciones — equipaciones actuales y clásicos retro."
     },
     "retro": {
       "title": "Camisetas Retro",
@@ -238,7 +239,10 @@
     "note": "Envío calculado en el pago.",
     "checkout": "Finalizar compra",
     "personalization": "Personalización",
-    "total": "Total"
+    "total": "Total",
+    "freeShipLeft": "Te faltan {amount} para el envío gratis",
+    "freeShipDone": "Tu pedido tiene envío gratis",
+    "suggestTitle": "Completa el look"
   },
   "pdp": {
     "home": "Inicio",
@@ -267,7 +271,9 @@
     "preview": "Vista previa",
     "inclPersonalization": "incl. personalización de {amount}",
     "kit": "Equipación",
-    "youSave": "Ahorras {amount}"
+    "youSave": "Ahorras {amount}",
+    "sizeHelp": "¿Dudas con la talla? Escríbenos por",
+    "chooseSize": "Elige la talla"
   },
   "patch": {
     "none": "Sin Parches",
@@ -310,7 +316,7 @@
       },
       "tracking": {
         "q": "¿Cómo sigo mi pedido?",
-        "a": "Cuando un pedido se envía, el seguimiento está disponible en la página Seguir Pedido. Los detalles aparecen cuando la integración con el transportista esté conectada."
+        "a": "Cuando tu pedido sale, te enviamos por e-mail el código de seguimiento y la empresa de transporte para que puedas seguirlo."
       }
     }
   },
@@ -333,17 +339,19 @@
       "city": "Ciudad",
       "postal": "Código postal",
       "country": "País",
-      "name": "Nombre completo"
+      "name": "Nombre completo",
+      "phone": "Teléfono (opcional, para el transportista)",
+      "countryPick": "Elige tu país"
     },
     "delivery": "Método de entrega",
     "deliveryOptions": {
       "standard": {
         "name": "Estándar",
-        "note": "Tarifas mostradas cuando el transportista esté conectado"
+        "note": "Preparado en 1–3 días hábiles · normalmente 2–4 semanas"
       },
       "express": {
         "name": "Exprés",
-        "note": "Tarifas mostradas cuando el transportista esté conectado"
+        "note": "Enviado el mismo día hábil"
       }
     },
     "rateTbd": "—",
@@ -388,7 +396,7 @@
     "continuePayment": "Continuar al pago",
     "step1Hint": "Completa tus datos y continúa al pago.",
     "quantityLine": "Cantidad",
-    "freeReturns": "Devoluciones gratis en 30 días",
+    "freeReturns": "Devoluciones en 30 días",
     "learnMore": "Saber más",
     "cardDetails": "Datos de la tarjeta",
     "cardDetailsHint": "Número de tarjeta, caducidad (MM/AA) y CVV — los 3 dígitos del reverso de la tarjeta.",
@@ -468,10 +476,10 @@
     "ourStory": {
       "eyebrow": "Nuestra historia",
       "title": "Hecho por amor al juego",
-      "body": "K0bra es una tienda independiente de camisetas de fútbol — clubes, selecciones y las piezas retro que marcaron épocas. Diseño original, precios honestos, sin ruido.",
+      "body": "K0bra es una tienda independiente de camisetas de fútbol — clubes, selecciones y las piezas retro que marcaron épocas. Precios honestos, sin ruido.",
       "cta": "Sobre nosotros"
     },
-    "marquee": "Ver la colección · Devoluciones gratis en 30 días · Hecho por amor al juego",
+    "marquee": "Envío gratis a partir de 90 € · Entrega en todo el mundo · Devoluciones en 30 días · Hecho por amor al juego",
     "bestSellers": {
       "eyebrow": "Lo más buscado",
       "title": "Más Vendidos",
@@ -716,7 +724,8 @@
     "review": {
       "subject": "¿Qué tal tu pedido {order}?",
       "heading": "Cuéntanos qué te parece",
-      "body": "Ya tienes tu pedido desde hace unos días. Nos encantaría tu opinión sincera — responde a este correo con tu reseña (una foto es muy bienvenida). Con tu permiso, podríamos destacarla en la tienda."
+      "body": "Ya tienes tu pedido desde hace unos días. ¿Qué tal las camisetas? Pulsa el botón de abajo para dejar una opinión breve (solo un minuto) — o simplemente responde a este e-mail.",
+      "cta": "Dejar opinión"
     },
     "winback": {
       "subject": "Ha pasado un tiempo",
@@ -885,5 +894,35 @@
     "apply": "Añadir a mi bolsa",
     "applied": "Añadido a tu bolsa ✓",
     "close": "Cerrar"
+  },
+  "seo": {
+    "teamTitle": "Camisetas de {name}",
+    "teamDescription": "{count, plural, one {# camiseta} other {# camisetas}} de {name} — clásicos retro y equipaciones recientes. Envío gratis a partir de 90 €, entrega en todo el mundo, devoluciones en 30 días.",
+    "leagueTitle": "Camisetas de la {name}",
+    "leagueDescription": "Camisetas de los clubes de la {name} — clásicos retro y equipaciones recientes. Envío gratis a partir de 90 €, entrega en todo el mundo."
+  },
+  "reviewForm": {
+    "title": "Deja tu opinión",
+    "lead": "¿Qué tal la camiseta? Tu opinión sincera ayuda a otros aficionados a elegir. Solo un minuto.",
+    "product": "Camiseta",
+    "rating": "Tu valoración",
+    "stars": "{n, plural, one {# estrella} other {# estrellas}}",
+    "text": "Tu opinión",
+    "textPlaceholder": "Talla, calidad, entrega — lo que le dirías a un amigo.",
+    "name": "Nombre visible",
+    "nameHint": "Aparece con tu opinión. Tu e-mail nunca se muestra.",
+    "consent": "K0bra puede publicar esta opinión en la tienda con el nombre de arriba.",
+    "submit": "Enviar opinión",
+    "sending": "Enviando…",
+    "thanks": "¡Gracias! Leemos todas las opiniones antes de que aparezcan en la tienda.",
+    "thanksMore": "¡Gracias! También puedes valorar la otra camiseta de este pedido.",
+    "already": "Gracias — ya tenemos tu opinión de este pedido.",
+    "errors": {
+      "rating": "Elige una valoración de 1 a 5 estrellas.",
+      "short": "Escribe al menos unas palabras (10 caracteres).",
+      "consent": "Marca la casilla para que podamos publicar tu opinión.",
+      "limit": "Ya tenemos tu opinión de esta camiseta.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
   }
 }

@@ -6,10 +6,23 @@ import { JerseyCard } from "@/components/ui/JerseyCard";
 import { Pager } from "@/components/collections/Pager";
 import { productsInCollection } from "@/lib/collections";
 import { TeamRail } from "@/components/collections/TeamRail";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 20;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale, slug } = await params;
+  const { name, items } = await productsInCollection(slug);
+  if (items.length === 0) return {};
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return {
+    title: t("teamTitle", { name }),
+    description: t("teamDescription", { name, count: items.length }),
+    alternates: alternatesFor(locale, `/collection/${slug}`),
+  };
+}
 
 export default async function CollectionPage({
   params,

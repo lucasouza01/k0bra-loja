@@ -37,11 +37,11 @@ export function CookieBanner() {
     <div
       role="dialog"
       aria-label={t("label")}
-      className="band fixed inset-x-0 bottom-0 z-[60] border-t border-white/10"
-      style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom, 0px))" }}
+      className="band fixed inset-x-0 bottom-0 z-[60] border-t border-white/15 bg-ink shadow-[0_-8px_24px_rgba(0,0,0,0.35)]"
+      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="max-w-2xl text-[13px] leading-relaxed text-on-ink-mute">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="max-w-2xl text-[12px] leading-snug text-on-ink-mute sm:text-[13px] sm:leading-relaxed">
           {t("text")}{" "}
           <Link href="/cookies" className="whitespace-nowrap text-on-ink underline underline-offset-2">
             {t("learnMore")}
@@ -52,14 +52,14 @@ export function CookieBanner() {
           <button
             type="button"
             onClick={() => choose("essential")}
-            className="h-10 border border-white/25 px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:bg-white/10"
+            className="h-10 flex-1 border border-white/25 px-4 sm:flex-none font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:bg-white/10"
           >
             {t("essential")}
           </button>
           <button
             type="button"
             onClick={() => choose("all")}
-            className="h-10 bg-on-ink px-5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-opacity hover:opacity-90"
+            className="h-10 flex-1 bg-on-ink px-5 sm:flex-none font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition-opacity hover:opacity-90"
           >
             {t("accept")}
           </button>

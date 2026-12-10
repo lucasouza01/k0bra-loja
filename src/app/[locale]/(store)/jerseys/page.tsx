@@ -2,13 +2,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { getSettings } from "@/lib/settings";
+import { imgProps } from "@/lib/img";
+import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "browse" });
-  return { title: t("title") };
+  return { title: t("title"), alternates: alternatesFor(locale, "/jerseys") };
 }
 
 /**
@@ -41,8 +43,9 @@ export default async function JerseysBrowsePage({ params }: { params: Promise<{ 
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={tile.image}
+                {...imgProps(tile.image, "(min-width: 640px) 50vw, 100vw")}
                 alt=""
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20" aria-hidden />

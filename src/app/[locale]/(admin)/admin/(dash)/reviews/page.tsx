@@ -131,6 +131,9 @@ export default async function ReviewsPage({
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-[12px] text-ink">{"★".repeat(r.rating)}<span className="text-line">{"★".repeat(5 - r.rating)}</span></span>
                         <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-faint">{r.author}</span>
+                        {r.orderNumber && (
+                          <span className="rounded bg-cloud px-1.5 py-0.5 font-mono text-[10px] text-mute">Cliente · {r.orderNumber}</span>
+                        )}
                       </div>
                       {r.title && <p className="mt-1 text-sm font-semibold text-ink">{r.title}</p>}
                       <p className="mt-0.5 line-clamp-2 text-sm text-mute">{r.text}</p>
