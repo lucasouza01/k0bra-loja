@@ -125,7 +125,12 @@
       "track": "Track Order",
       "recent": "Recently ordered"
     },
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "cta": {
+      "title": "Find your next shirt.",
+      "body": "Classic and current shirts from every era.",
+      "button": "Shop now"
+    }
   },
   "pages": {
     "groups": {
@@ -318,7 +323,8 @@
         "q": "How do I track my order?",
         "a": "When your order ships, we email you the tracking code and the carrier so you can follow it."
       }
-    }
+    },
+    "seeAll": "All questions"
   },
   "related": {
     "eyebrow": "More to explore",

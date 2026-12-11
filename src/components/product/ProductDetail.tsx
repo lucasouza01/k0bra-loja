@@ -59,8 +59,16 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   useEffect(() => {
     const el = buyRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting));
+    // Hidden while the buy buttons OR the footer are on screen (so the bar
+    // never covers the footer's last lines).
+    const seen = new Map<Element, boolean>();
+    const foot = document.querySelector("footer");
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) seen.set(e.target, e.isIntersecting);
+      setShowBar(![...seen.values()].some(Boolean));
+    });
     io.observe(el);
+    if (foot) io.observe(foot);
     return () => io.disconnect();
   }, []);
   // National-team shirts imported as "club" still show the right category.
@@ -218,7 +226,8 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             </span>
           )}
         </p>
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-mute">{jersey.description}</p>
+        {/* The description is not shown on the page (owner, Dec 2026); it still
+            feeds the meta description and the Product JSON-LD. */}
 
         {/* Kit (derived from the number of photos; jumps the gallery) */}
         {hasKits && (

@@ -8,6 +8,9 @@ export const FAQ_KEYS = [
   "tracking",
 ] as const;
 
+/** The short list shown on the product page (the full list is on /faq). */
+export const PDP_FAQ = ["sizeGuide", "shipping", "returns", "payment", "tracking"] as const;
+
 /**
  * Size guide — illustrative measurements in centimetres (flat garment). This is
  * a guide, not a guarantee of fit. Chest = half-chest across; Length = HPS to hem.

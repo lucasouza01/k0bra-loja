@@ -125,7 +125,12 @@
       "track": "Seguir Encomenda",
       "recent": "Encomendas recentes"
     },
-    "rights": "Todos os direitos reservados."
+    "rights": "Todos os direitos reservados.",
+    "cta": {
+      "title": "Encontra a tua próxima camisola.",
+      "body": "Camisolas clássicas e atuais de todas as épocas.",
+      "button": "Ver loja"
+    }
   },
   "pages": {
     "groups": {
@@ -318,7 +323,8 @@
         "q": "Como acompanho a minha encomenda?",
         "a": "Quando a tua encomenda é expedida, enviamos-te por e-mail o código de seguimento e a transportadora para a acompanhares."
       }
-    }
+    },
+    "seeAll": "Todas as perguntas"
   },
   "related": {
     "eyebrow": "Mais para explorar",

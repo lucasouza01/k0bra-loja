@@ -4,6 +4,8 @@ import { Container } from "@/components/ui/Container";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { RecommendedForYou } from "@/components/product/RecommendedForYou";
+import { Link } from "@/i18n/navigation";
+import { PDP_FAQ } from "@/lib/faq";
 import { ReviewSection } from "@/components/reviews/ReviewSection";
 import { getProductBySlug } from "@/lib/products";
 import { getReviewsForProduct } from "@/lib/reviews";
@@ -100,6 +102,23 @@ export default async function ProductPage({
         </Container>
       </section>
 
+      {/* Order (owner, Dec 2026): product → recommendations → short FAQ → reviews → footer. */}
+      <RecommendedForYou productId={jersey.id} />
+
+      <section className="py-10">
+        <Container>
+          <div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12">
+            <div>
+              <h2 className="display text-2xl text-ink sm:text-3xl">{t("title")}</h2>
+              <Link href="/faq" className="mt-3 inline-block font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline-offset-4 hover:text-ink hover:underline">
+                {t("seeAll")}
+              </Link>
+            </div>
+            <FaqAccordion keys={PDP_FAQ} compact />
+          </div>
+        </Container>
+      </section>
+
       {reviews.own.length + reviews.others.length > 0 && (
         <section className="border-t border-line py-12">
           <Container>
@@ -107,16 +126,6 @@ export default async function ProductPage({
           </Container>
         </section>
       )}
-
-      <section className="py-12">
-        <Container className="max-w-3xl">
-          <h2 className="display mb-2 text-3xl text-ink sm:text-4xl">{t("title")}</h2>
-          <FaqAccordion />
-        </Container>
-      </section>
-
-      {/* Product recommendations (smart engine + optional Claude re-rank) — the single section at the base of the PDP */}
-      <RecommendedForYou productId={jersey.id} />
     </>
   );
 }

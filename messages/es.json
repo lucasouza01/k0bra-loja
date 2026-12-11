@@ -125,7 +125,12 @@
       "track": "Seguir Pedido",
       "recent": "Pedidos recientes"
     },
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "cta": {
+      "title": "Encuentra tu próxima camiseta.",
+      "body": "Camisetas clásicas y actuales de todas las épocas.",
+      "button": "Ver tienda"
+    }
   },
   "pages": {
     "groups": {
@@ -318,7 +323,8 @@
         "q": "¿Cómo sigo mi pedido?",
         "a": "Cuando tu pedido sale, te enviamos por e-mail el código de seguimiento y la empresa de transporte para que puedas seguirlo."
       }
-    }
+    },
+    "seeAll": "Todas las preguntas"
   },
   "related": {
     "eyebrow": "Más para explorar",

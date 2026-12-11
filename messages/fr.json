@@ -125,7 +125,12 @@
       "track": "Suivre la Commande",
       "recent": "Commandes récentes"
     },
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "cta": {
+      "title": "Trouve ton prochain maillot.",
+      "body": "Maillots classiques et actuels de toutes les époques.",
+      "button": "Voir la boutique"
+    }
   },
   "pages": {
     "groups": {
@@ -318,7 +323,8 @@
         "q": "Comment suivre ma commande ?",
         "a": "Dès l'expédition de votre commande, nous vous envoyons par e-mail le numéro de suivi et le transporteur pour la suivre."
       }
-    }
+    },
+    "seeAll": "Toutes les questions"
   },
   "related": {
     "eyebrow": "À découvrir",

@@ -76,7 +76,7 @@ imagery is either the store's own uploads or the generated graphic.
 - **Reusable UI** in `src/components/ui`: `Button`, `JerseyCard`, `JerseyGraphic`,
   `SectionHeader`, `Badge`, `Container`, `Icons`.
 - **Layout** in `src/components/layout` (Navbar, MobileMenu, AnnouncementBar,
-  minimal Footer, Wordmark, LocaleSwitcher). **Home** is composed in
+  Footer (CTA card + inner links card), Wordmark, LocaleSwitcher). **Home** is composed in
   `[locale]/(store)/page.tsx` from real catalogue data via `src/lib/home.ts`
   (`getHomeData`): Hero → modern classics (`ProductRail`) → `TeamCrests` (real
   featured clubs/nations) → `NationsRail` (16 nations) → retro rail → mid
@@ -329,6 +329,16 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   as "own" when any of them is this product. The PDP uses
   `getReviewsForProduct` → `{own, others}`: own first, summary counts only
   own ("Reviews of this shirt"). Hidden when there are no published reviews.
+- **PDP order** (owner, Dec 2026): product info (the **description is not
+  shown**; it still feeds the meta description + JSON-LD) → Recommended for
+  You → short FAQ (`PDP_FAQ`, 5 questions, `FaqAccordion compact`, all closed,
+  "All questions" → /faq) → reviews → footer. The mobile sticky buy bar also
+  hides while the footer is on screen.
+- **Footer** (owner's reference image, Dec 2026): a charcoal card floating on
+  the page — centred CTA (spinning-logo GIF if set, else the wordmark;
+  `footer.cta` title/body/button → /retro) — with a darker inner card: brand
+  line + company line on the left, Shop / Support / Legal columns, then ©,
+  currency and language. The old oversized "K0BRA" band is gone.
 - **Scratch popup** waits for the cookie choice, 2+ page views and never opens
   on a product page. **Language hint**: on the English store a browser in
   pt/es/fr gets one dismissible bar (copy in the target language,
