@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- /api/instagram/connect is an OAuth redirect route, not a page */
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
 import { CRON_SEEN_KEY } from "@/lib/tiktok-post";
-import { getImportPrefs, importBundledCovers, mediaUrl } from "@/lib/tiktok-carousel";
+import { getCaptionChips, getImportPrefs, importBundledCovers, listCovers, mediaUrl } from "@/lib/tiktok-carousel";
 import {
   getIgSettings,
   getInstagramAccount,
@@ -18,12 +19,14 @@ import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AppKit, CoverEditor, NewPost } from "./ReelTools";
-import { ChangeTime, ReadyDownload } from "../tiktok/CarouselTools";
+import { ChangeTime, CoverPool, DownloadAll, ReadyDownload, type ReadyPost } from "../tiktok/CarouselTools";
+import { CaptionChips, CaptionChipsEdit } from "../tiktok/CaptionChips";
+import { TikTokSaver } from "../tiktok/TikTokSaver";
 import { DeletePost } from "../tiktok/DeletePost";
 import { PostCaption } from "../tiktok/PostCaption";
 import { PostPhotos } from "../tiktok/PostPhotos";
 import { sized } from "../tiktok/sized";
-import { justAdded, newestOnTop } from "@/lib/social";
+import { BUCKETS, igBucketWhere, isBucket, justAdded, newestOnTop, type SocialBucket } from "@/lib/social";
 import { blobAccess, blobViewUrl } from "@/lib/blob-access";
 import {
   setCaptionAction,
@@ -31,6 +34,7 @@ import {
   igBookedAction,
   igDisconnectAction,
   igPublishNowAction,
+  igRefreshAction,
   igRemoveAction,
   igSaveSettingsAction,
 } from "./actions";
@@ -75,9 +79,9 @@ function requestTime(): number {
   return Date.now();
 }
 
-function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
+function Fold({ title, open, children, id }: { title: string; open?: boolean; children: ReactNode; id?: string }) {
   return (
-    <details open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
+    <details id={id} open={open} className="group rounded-2xl border border-line bg-card admin-shadow">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-ink">
         {title}
         <span className="font-mono text-[11px] text-faint transition-transform group-open:rotate-90">›</span>
@@ -93,14 +97,15 @@ type Post = Awaited<ReturnType<typeof prisma.instagramPost.findMany>>[number];
 export async function InstagramTab({
   searchParams,
 }: {
-  searchParams: { error?: string; detail?: string; connected?: string };
+  searchParams: { error?: string; detail?: string; connected?: string; f?: string; url?: string; settings?: string };
 }) {
-  const { error, detail, connected } = searchParams;
+  const { error, detail, connected, url: saverUrl, settings: openSettings } = searchParams;
+  const filter = isBucket(searchParams.f) ? searchParams.f : null; // queue filter (?f=), same states as the calendar
   const configured = instagramConfigured();
   await ensureSchema();
   const now = requestTime();
   // One parallel round (these used to wait for each other).
-  const [, status, importPrefs, access, siteSettings, account, settings, coverCount, cronRow, upcoming, failed, history] = await Promise.all([
+  const [, status, importPrefs, access, siteSettings, account, settings, coverRows, cronRow, upcoming, failed, history, captionChips, bucketCounts, filtered] = await Promise.all([
     Promise.all([importBundledCovers(), squareQueuedIgPhotosOnce().catch(() => {})]),
     instagramStatus(),
     getImportPrefs("ig"),
@@ -108,7 +113,7 @@ export async function InstagramTab({
     getSettings(),
     getInstagramAccount(),
     getIgSettings(),
-    prisma.tikTokMedia.count({ where: { kind: "cover" } }),
+    listCovers(), // the shared TikTok cover pool
     prisma.setting.findUnique({ where: { key: CRON_SEEN_KEY } }),
     prisma.instagramPost.findMany({
       where: {
@@ -131,7 +136,19 @@ export async function InstagramTab({
       orderBy: { updatedAt: "desc" },
       take: 10,
     }),
+    getCaptionChips(), // the same # / 🎁 copy buttons as the TikTok tab
+    Promise.all(BUCKETS.map(([b]) => prisma.instagramPost.count({ where: igBucketWhere(b, now) }))),
+    filter
+      ? prisma.instagramPost.findMany({
+          where: igBucketWhere(filter, now),
+          orderBy: { scheduledAt: filter === "posted" || filter === "failed" ? "desc" : "asc" },
+          take: 100,
+        })
+      : Promise.resolve([] as Post[]),
   ]);
+  const covers = coverRows.map((c) => ({ id: c.id, url: mediaUrl(c.id, c.mime) }));
+  const coverCount = covers.length;
+  const countOf = (b: SocialBucket) => bucketCounts[BUCKETS.findIndex(([k]) => k === b)];
   const [reelSlot, carouselSlot] = await Promise.all([
     nextIgSlot("reel", now, settings.reelHours),
     nextIgSlot("carousel", now, settings.carouselHours),
@@ -145,6 +162,13 @@ export async function InstagramTab({
   const canAuto = ready && settings.via !== "app";
   const carouselReady = coverCount > 0;
   const last = upcoming.at(-1);
+  const hm = (hs: number[]) => hs.map((h) => `${String(h).padStart(2, "0")}:00`).join(" · ");
+  // Carousels waiting for the owner (APP) — "Descarregar todos", like the TikTok tab.
+  const readyOf = (p: Post): ReadyPost | null =>
+    p.kind !== "reel" && p.status === "APP" && p.photoIds.length
+      ? { id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos: p.photoIds.map((id) => mediaUrl(id)) }
+      : null;
+  const downloadable = (filter ? filtered : upcoming).map(readyOf).filter((r): r is ReadyPost => !!r);
 
   const wizard = (
     <SetupWizard
@@ -241,6 +265,7 @@ export async function InstagramTab({
                 </button>
               </form>
             )}
+            {["SCHEDULED", "APP", "BOOKED"].includes(p.status) && <CaptionChips texts={captionChips} />}
             {p.status !== "PUBLISHING" && (
               <DeletePost action={igRemoveAction.bind(null, p.id)} className={cn(btn, "text-[color:var(--danger-fg)]")} />
             )}
@@ -324,7 +349,13 @@ export async function InstagramTab({
                 <IgPasteBox ready={carouselReady} prefs={importPrefs} />
                 {carouselReady && <p className="text-[12px] text-faint">Próxima vaga: {lisbon(carouselSlot)}</p>}
                 {!carouselReady && (
-                  <p className="text-[12px] text-faint">Faltam as capas — adiciona-as na aba TikTok → Definições → Capas.</p>
+                  <p className="text-[12px] text-faint">
+                    Faltam as capas — adiciona-as em{" "}
+                    <a href="?tab=instagram&settings=1#settings" className="underline">
+                      Definições → Capas
+                    </a>
+                    .
+                  </p>
                 )}
               </div>
             }
@@ -335,24 +366,88 @@ export async function InstagramTab({
         </div>
       </Panel>
 
-      <Panel title="Próximos posts">
-        <p className="mb-2 text-[13px] text-mute">
-          {upcoming.length
-            ? `${upcoming.length} na fila · cheia até ${lisbon(last!.scheduledAt)}`
-            : "Nada na fila. Junta um vídeo ou um carrossel acima."}
-          {account && ` · Conta @${account.username}`}
-        </p>
-        {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
-        {upcoming.length > 0 && <ul>{newestOnTop(upcoming, now).map(row)}</ul>}
-        {history.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-[13px] text-mute">Publicados / cancelados recentes</summary>
-            <ul className="mt-2">{history.map(row)}</ul>
-          </details>
+      <Panel
+        title="Próximos posts"
+        right={
+          <form action={igRefreshAction}>
+            <button type="submit" className={btn}>
+              Verificar agora
+            </button>
+          </form>
+        }
+      >
+        <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-mute">
+          <span>
+            Reels {hm(settings.reelHours)} · Carrossel {hm(settings.carouselHours)}
+          </span>
+          <span>
+            {last ? (
+              <>
+                Fila cheia até: <strong className="text-ink">{lisbon(last.scheduledAt)}</strong>
+              </>
+            ) : (
+              "Fila vazia"
+            )}
+          </span>
+          {canAuto && (
+            <span className={clockOn ? "text-[color:var(--success-fg)]" : "text-[color:var(--warning-fg)]"}>
+              {clockOn ? "Relógio ligado ✓" : "⚠️ Relógio não configurado"}
+            </span>
+          )}
+          {account && <span>Conta @{account.username}</span>}
+        </div>
+        <nav className="mb-3 flex flex-wrap gap-1.5" aria-label="Filtro">
+          {[[null, "Todos"] as const, ...BUCKETS]
+            .filter(([b]) => !b || b !== "failed" || countOf(b) > 0)
+            .map(([b, label]) => (
+              <Link
+                key={label}
+                href={b ? `/admin/social?tab=instagram&f=${b}` : "/admin/social?tab=instagram"}
+                scroll={false}
+                aria-current={filter === b ? "true" : undefined}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-[13px] transition-colors",
+                  filter === b ? "border-ink bg-ink text-on-ink" : "border-line text-mute hover:bg-cloud hover:text-ink",
+                )}
+              >
+                {label}
+                {b && <span className="ml-1.5 font-mono text-[11px] opacity-70">{countOf(b)}</span>}
+              </Link>
+            ))}
+        </nav>
+        {downloadable.length > 0 && (!filter || filter === "todo") && (
+          <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
+            <DownloadAll posts={downloadable} markDone={false} />
+          </div>
+        )}
+        {filter ? (
+          filtered.length === 0 ? (
+            <p className="py-8 text-center text-sm text-faint">Nenhum post &quot;{BUCKETS.find(([k]) => k === filter)![1].toLowerCase()}&quot;.</p>
+          ) : (
+            <>
+              <ul>{filtered.map(row)}</ul>
+              {filtered.length === 100 && <p className="pt-2 text-[12px] text-faint">Mostra os 100 primeiros.</p>}
+            </>
+          )
+        ) : (
+          <>
+            {failed.length > 0 && <ul className="mb-4 rounded-md border border-[color:var(--danger-bg)] px-3">{failed.map(row)}</ul>}
+            {upcoming.length > 0 ? (
+              <ul>{newestOnTop(upcoming, now).map(row)}</ul>
+            ) : (
+              <p className="py-8 text-center text-sm text-faint">Nada na fila. Junta um vídeo ou um carrossel acima.</p>
+            )}
+            {history.length > 0 && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-[13px] text-mute">Anteriores ({history.length})</summary>
+                <ul className="mt-2">{history.map(row)}</ul>
+              </details>
+            )}
+          </>
         )}
       </Panel>
 
-      <Fold title="Definições">
+      <Fold title="Definições" open={!!openSettings} id="settings">
         <form action={igSaveSettingsAction} className="flex flex-col gap-4">
           {ready ? (
             <fieldset className="flex flex-col gap-2 text-[13px] text-mute">
@@ -403,6 +498,13 @@ export async function InstagramTab({
             </button>
           </div>
         </form>
+        <div className="mt-8 flex flex-col gap-8 border-t border-line pt-6">
+          <CaptionChipsEdit texts={captionChips} />
+          <div>
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Capas (as mesmas do TikTok)</p>
+            <CoverPool covers={covers} />
+          </div>
+        </div>
         {account && status.tokenMode && (
           <p className="mt-6 border-t border-line pt-4 text-[13px] text-mute">
             Conta ligada: <span className="text-ink">@{account.username}</span> (chave na Vercel, não expira). Para desligar, apaga{" "}
@@ -420,6 +522,14 @@ export async function InstagramTab({
             </form>
           </div>
         )}
+      </Fold>
+
+      <Fold title="Descarregar fotos de um carrossel" open={!!saverUrl}>
+        <p className="mb-4 text-[12px] leading-relaxed text-faint">
+          Só para guardar as fotos no telemóvel/computador (não agenda nada). No telemóvel, &ldquo;Guardar tudo&rdquo; abre o menu de
+          partilha → &ldquo;Guardar imagens&rdquo;; no computador descarrega um .zip.
+        </p>
+        <TikTokSaver initialUrl={saverUrl} />
       </Fold>
     </div>
   );

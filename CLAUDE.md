@@ -607,6 +607,16 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   Queue actions: Publicar já, Tentar de novo, Passar para a app / Publicar
   sozinho, **Apagar** (every post except while publishing), Mudar capa, Mudar
   legenda, Ver no Instagram.
+- **Same options as the TikTok tab** (owner, Dec 2026): "Próximos posts" has
+  "Verificar agora" (`igRefreshAction`), the hours / "Fila cheia até" / clock
+  line, filter pills Todos · Por agendar · Agendado · Postado (· Falhou) via
+  `?tab=instagram&f=` (`igBucketWhere` in `social.ts`: APP = Por agendar),
+  "Descarregar todos" (APP carousels, `markDone={false}`), caption chips (#/🎁)
+  on each post, "Anteriores (N)". Definições (`?settings=1`) adds "Botões de
+  copiar" (`CaptionChipsEdit`, shared `tt.captionChips`) and the shared cover
+  pool (`CoverPool`); a "Descarregar fotos de um carrossel" fold has the Saver.
+  Still TikTok-only: account connection, privacy/music, TikTok Studio / Enviar
+  para o TikTok.
 - **Clock**: the same `/api/cron/tiktok` call runs `runDueInstagramPosts`
   too; also `after(runInstagramIfDue)` in the store/admin layouts
   (`job.instagram.lastRun` lock).

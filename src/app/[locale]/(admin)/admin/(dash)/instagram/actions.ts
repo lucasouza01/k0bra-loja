@@ -18,6 +18,7 @@ import {
   setReelMode,
   setIgBooked,
   rescheduleIgPost,
+  runDueInstagramPosts,
   type IgMode,
 } from "@/lib/instagram-post";
 
@@ -62,6 +63,13 @@ export async function undoIgCarouselAction(id: string): Promise<{ ok: boolean }>
 export async function igPublishNowAction(id: string) {
   await guard();
   await publishInstagramNow(id);
+  revalidatePath(PATH);
+}
+
+/** "Verificar agora": run the due Instagram posts at once (same as the clock). */
+export async function igRefreshAction() {
+  await guard();
+  await runDueInstagramPosts();
   revalidatePath(PATH);
 }
 

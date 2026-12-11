@@ -161,3 +161,18 @@ export function ttBucketWhere(b: SocialBucket, studio: boolean, now: number) {
       return { status: "FAILED" };
   }
 }
+
+/** The same buckets as an InstagramPost query (bucketOf with studio = false: APP = por agendar). */
+export function igBucketWhere(b: SocialBucket, now: number) {
+  const at = new Date(now);
+  switch (b) {
+    case "todo":
+      return { status: "APP" };
+    case "booked":
+      return { OR: [{ status: "BOOKED", scheduledAt: { gt: at } }, { status: { in: ["SCHEDULED", "PUBLISHING", "PROCESSING"] } }] };
+    case "posted":
+      return { OR: [{ status: "PUBLISHED" }, { status: "BOOKED", scheduledAt: { lte: at } }] };
+    case "failed":
+      return { status: "FAILED" };
+  }
+}
