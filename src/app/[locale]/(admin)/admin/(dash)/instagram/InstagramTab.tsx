@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/cn";
 import { Panel } from "../_components/ui";
 import { IgPasteBox } from "./IgPasteBox";
+import { CarouselCoverEditor } from "./CarouselCover";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
 import { AllReels, AppKit, CoverEditor, NewPost } from "./ReelTools";
@@ -280,6 +281,16 @@ export async function InstagramTab({
               </a>
             )}
           </div>
+          {!reel && editable && p.photoIds.length > 0 && (
+            <details className="mt-2">
+              <summary className="cursor-pointer text-[12px] text-mute">Mudar capa</summary>
+              <CarouselCoverEditor
+                postId={p.id}
+                covers={covers}
+                photos={p.photoIds.slice(1).map((id) => ({ id, url: mediaUrl(id) }))}
+              />
+            </details>
+          )}
           {reel && editable && p.videoUrl && (
             <details className="mt-2">
               <summary className="cursor-pointer text-[12px] text-mute">Mudar capa</summary>
@@ -351,7 +362,7 @@ export async function InstagramTab({
             access={access}
             carousel={
               <div className="flex flex-col gap-3">
-                <IgPasteBox ready={carouselReady} prefs={importPrefs} />
+                <IgPasteBox ready={carouselReady} prefs={importPrefs} covers={covers} />
                 {carouselReady && <p className="text-[12px] text-faint">Próxima vaga: {lisbon(carouselSlot)}</p>}
                 {!carouselReady && (
                   <p className="text-[12px] text-faint">

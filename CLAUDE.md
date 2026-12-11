@@ -596,6 +596,15 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   `squareQueuedIgPhotosOnce` (`ig.square.2026-12-09`) squared the photos of
   carousels already waiting (new media ids). Caption `ig.caption`, slot
   `ig.carouselHours` (default `17`, max 1 a day).
+- **Pick the carousel cover** (owner, Dec 2026): the paste box has a "Capa" row
+  (`CoverChoice` in `instagram/CarouselCover.tsx`: "Auto" = usual rotation, or a
+  pool cover → `scheduleInstagramFromLink(link, how, coverId)`); queued
+  carousels (SCHEDULED/FAILED/APP) have "Mudar capa" (`CarouselCoverEditor` →
+  `setCarouselCover`): a pool cover, one of the carousel's own photos (moved to
+  the front) or an uploaded image (`/api/admin/instagram/cover` with
+  `target=carousel`, squared like the rest). `coverId` non-null (pool id or
+  `"upload"`) means photoIds[0] is a cover we made and is deleted on change;
+  null means it is a real photo and stays in the carousel. Max 10 kept.
 - **Login — unified login (what Meta offers new apps)**: the owner links a
   business portfolio, creates a configuration (system-user token, never
   expires, the store's Instagram account as asset, `instagram_basic` +

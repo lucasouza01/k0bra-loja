@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addIgCarouselAction, undoIgCarouselAction, type IgResult } from "./actions";
 import { describePrefs, ImportOptionsPicker, type ImportPrefs } from "../tiktok/CarouselTools";
+import { CoverChoice, type Pic } from "./CarouselCover";
 
 const input =
   "h-12 w-full min-w-0 rounded-md border border-line bg-paper px-3 text-[15px] text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
@@ -26,7 +27,8 @@ function lisbon(iso: string): string {
 const looksLikeLink = (v: string) => /(https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.[a-z]{2,}\/\S*/i.test(v);
 
 /** Paste a link (TikTok carousel, Pinterest, shop, marketplace…) → scheduled on Instagram in the next free slot. */
-export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs: ImportPrefs }) {
+export function IgPasteBox({ ready, prefs: initialPrefs, covers = [] }: { ready: boolean; prefs: ImportPrefs; covers?: Pic[] }) {
+  const [coverId, setCoverId] = useState<string | null>(null); // null = the usual rotation
   const router = useRouter();
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +44,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
     setRes(null);
     setUndone(false);
     try {
-      const r = await addIgCarouselAction(v, prefs);
+      const r = await addIgCarouselAction(v, prefs, coverId);
       setRes(r);
       if (r.ok) {
         setLink("");
@@ -79,6 +81,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
   return (
     <div className="flex flex-col gap-3">
       <ImportOptionsPicker value={prefs} onChange={setPrefs} disabled={busy} />
+      <CoverChoice covers={covers} value={coverId} onChange={setCoverId} disabled={busy} />
       <form
         onSubmit={(e) => {
           e.preventDefault();

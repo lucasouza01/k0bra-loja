@@ -13,6 +13,7 @@ import {
   publishInstagramNow,
   saveIgSettings,
   scheduleInstagramFromLink,
+  setCarouselCover,
   setPostCaption,
   setReelCoverOffset,
   setReelMode,
@@ -32,12 +33,12 @@ export type IgResult =
   | { ok: true; postId: string; scheduledAt: string; mode: IgMode; photos: number; left: number; duplicateOf: string | null }
   | { ok: false; error: string };
 
-export async function addIgCarouselAction(link: string, options?: ImportOptions): Promise<IgResult> {
+export async function addIgCarouselAction(link: string, options?: ImportOptions, coverId?: string | null): Promise<IgResult> {
   try {
     await guard();
     const how = asImportOptions(options);
     await saveImportPrefs("ig", how);
-    const r = await scheduleInstagramFromLink(String(link ?? "").trim(), how);
+    const r = await scheduleInstagramFromLink(String(link ?? "").trim(), how, typeof coverId === "string" ? coverId : null);
     revalidatePath(PATH);
     return {
       ok: true,
@@ -214,4 +215,17 @@ export async function igSetupBackAction(step: string) {
   const done = (await setupDone()).filter((k) => k !== step);
   await setSettings({ [SETUP_KEY]: done.join(",") });
   revalidatePath(PATH);
+}
+
+/** "Mudar capa" of a queued carousel: a pool cover or one of its own photos. */
+export async function setCarouselCoverAction(postId: string, pick: { poolId: string } | { photoId: string }): Promise<{ ok: boolean; error?: string }> {
+  try {
+    await guard();
+    const p = "poolId" in pick ? { poolId: String(pick.poolId) } : { photoId: String(pick.photoId) };
+    await setCarouselCover(String(postId), p);
+    revalidatePath(PATH);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
 }

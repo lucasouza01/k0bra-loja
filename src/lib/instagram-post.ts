@@ -568,11 +568,19 @@ async function webPhotos(link: string, how: ImportOptions) {
 }
 
 /** A link (TikTok carousel, Pinterest, shop, marketplace…) → cover + up to 9 1:1 photos → scheduled Instagram post. */
-export async function scheduleInstagramFromLink(link: string, options?: Partial<ImportOptions>): Promise<IgScheduled> {
+export async function scheduleInstagramFromLink(
+  link: string,
+  options?: Partial<ImportOptions>,
+  coverId?: string | null,
+): Promise<IgScheduled> {
   const how = asImportOptions(options);
   await ensureSchema();
   const settings = await getIgSettings();
-  const cover = await pickIgCover();
+  // The owner's pick from the cover pool, else the usual rotation.
+  const chosen = coverId
+    ? await prisma.tikTokMedia.findFirst({ where: { id: coverId, kind: "cover" }, select: { id: true } })
+    : null;
+  const cover = chosen ?? (await pickIgCover());
   if (!cover) throw new Error("Ainda não há capas. Adiciona-as na aba TikTok → Definições → Capas (são as mesmas).");
 
   const host = firstLink(link).hostname.toLowerCase();
@@ -598,6 +606,48 @@ export async function scheduleInstagramFromLink(link: string, options?: Partial<
     },
   });
   return { postId: row.id, scheduledAt, mode, photos: ids.length, left, duplicateOf: dup };
+}
+
+/** Marks an uploaded (not pool) cover in `coverId`; any non-null coverId = photoIds[0] is a cover we made. */
+const UPLOADED_COVER = "upload";
+
+export type CarouselCoverPick = { poolId: string } | { photoId: string } | { image: Buffer };
+
+/**
+ * "Mudar capa" of a queued carousel: a cover from the pool, one of the carousel's
+ * own photos (moved to the front), or an uploaded image (squared like the rest).
+ */
+export async function setCarouselCover(postId: string, pick: CarouselCoverPick) {
+  const p = await prisma.instagramPost.findUnique({ where: { id: postId } });
+  if (!p || p.kind !== "carousel" || !["SCHEDULED", "FAILED", "APP"].includes(p.status)) {
+    throw new Error("Este post já não pode ser mudado.");
+  }
+  // photoIds[0] is a cover we made (pool / upload) → it goes away; else it is a real photo → it stays.
+  const madeCover = p.coverId ? p.photoIds[0] : null;
+  const photos = madeCover ? p.photoIds.slice(1) : [...p.photoIds];
+  let ids: string[];
+  let coverId: string | null;
+  if ("photoId" in pick) {
+    if (!photos.includes(pick.photoId)) throw new Error("Essa foto não é deste carrossel.");
+    ids = [pick.photoId, ...photos.filter((id) => id !== pick.photoId)];
+    coverId = null;
+  } else {
+    let data: Buffer;
+    if ("poolId" in pick) {
+      const row = await prisma.tikTokMedia.findFirst({ where: { id: pick.poolId, kind: "cover" }, select: { data: true } });
+      if (!row) throw new Error("Essa capa já não existe.");
+      data = Buffer.from(row.data);
+      coverId = pick.poolId;
+    } else {
+      data = pick.image;
+      coverId = UPLOADED_COVER;
+    }
+    ids = [await saveIgPhoto(data), ...photos];
+  }
+  const dropped = ids.slice(IG_MAX_PHOTOS); // Instagram takes 10 at most
+  ids = ids.slice(0, IG_MAX_PHOTOS);
+  await prisma.instagramPost.update({ where: { id: postId }, data: { photoIds: ids, coverId } });
+  await deleteIgPhotos([...(madeCover ? [madeCover] : []), ...dropped]);
 }
 
 async function deleteIgPhotos(ids: string[]) {
