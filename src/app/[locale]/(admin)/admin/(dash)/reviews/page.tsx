@@ -4,7 +4,7 @@ import { getActiveProducts } from "@/lib/products";
 import { cn } from "@/lib/cn";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel, StatTile } from "../_components/ui";
-import { createReviewAction, deleteReviewAction, toggleReviewAction } from "./actions";
+import { createReviewAction, deleteReviewAction, toggleReviewAction, updateReviewAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Reviews" };
@@ -19,9 +19,9 @@ function norm(s: string): string {
 export default async function ReviewsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; edit?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, edit } = await searchParams;
   const mod = moduleBySlug("reviews")!;
   const [reviews, products] = await Promise.all([listReviews(), getActiveProducts()]);
 
@@ -95,7 +95,7 @@ export default async function ReviewsPage({
                 className={cn(input, "h-auto resize-y py-2 leading-relaxed")}
               />
             </label>
-            {error && (
+            {error && !edit && (
               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--danger-fg)]">
                 Fill in product, author, rating and text.
               </p>
@@ -172,6 +172,73 @@ export default async function ReviewsPage({
                         </button>
                       </form>
                     </div>
+                    <details className="group basis-full" open={edit === r.id}>
+                      <summary className="inline-flex h-8 cursor-pointer list-none items-center rounded-md border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink hover:bg-cloud">
+                        <span className="group-open:hidden">Editar</span>
+                        <span className="hidden group-open:inline">Fechar</span>
+                      </summary>
+                      <form action={updateReviewAction.bind(null, r.id)} className="mt-3 grid gap-3 rounded-md border border-line p-3 sm:grid-cols-2">
+                        <label className="flex flex-col gap-1.5">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Produto</span>
+                          <input name="productName" required defaultValue={r.productName} className={input} />
+                        </label>
+                        {r.orderNumber ? (
+                          <>
+                            <input type="hidden" name="author" value={r.author} />
+                            <input type="hidden" name="rating" value={r.rating} />
+                            <input type="hidden" name="title" value={r.title ?? ""} />
+                            <input type="hidden" name="text" value={r.text} />
+                            <p className="self-end text-[12px] text-faint">
+                              Escrita pelo cliente: o texto, o nome e as estrelas não mudam. Podes mudar o produto e a foto.
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="grid grid-cols-2 gap-3">
+                              <label className="flex flex-col gap-1.5">
+                                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Autor</span>
+                                <input name="author" required defaultValue={r.author} className={input} />
+                              </label>
+                              <label className="flex flex-col gap-1.5">
+                                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Estrelas</span>
+                                <select name="rating" className={input} defaultValue={String(r.rating)}>
+                                  {[5, 4, 3, 2, 1].map((n) => (
+                                    <option key={n} value={n}>{n} ★</option>
+                                  ))}
+                                </select>
+                              </label>
+                            </div>
+                            <label className="flex flex-col gap-1.5 sm:col-span-2">
+                              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Título</span>
+                              <input name="title" defaultValue={r.title ?? ""} className={input} />
+                            </label>
+                            <label className="flex flex-col gap-1.5 sm:col-span-2">
+                              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Texto</span>
+                              <textarea
+                                name="text"
+                                required
+                                rows={3}
+                                defaultValue={r.text}
+                                className={cn(input, "h-auto resize-y py-2 leading-relaxed")}
+                              />
+                            </label>
+                          </>
+                        )}
+                        <div className="flex flex-col gap-1.5 sm:col-span-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Foto</span>
+                          <ImageField name="imageUrl" defaultValue={r.imageUrl} />
+                        </div>
+                        {error && edit === r.id && (
+                          <p className="text-[12px] text-[color:var(--danger-fg)] sm:col-span-2">Preenche produto, autor e texto.</p>
+                        )}
+                        <button
+                          type="submit"
+                          className="h-9 rounded-md bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink hover:bg-ink-2 sm:col-span-2 sm:justify-self-start"
+                        >
+                          Guardar
+                        </button>
+                      </form>
+                    </details>
                   </li>
                 );
               })}

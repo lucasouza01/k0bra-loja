@@ -304,7 +304,9 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   (`src/lib/review-link.ts`, HMAC like `pay-link.ts`) → `/review/<order>?t=`
   (noindex, robots-disallowed; SHIPPED/DELIVERED orders only; one review per
   product per order). Saved **hidden** with `Review.orderNumber`; the owner
-  publishes it in Admin → Reviews ("Cliente · <order>" badge). Never edited.
+  publishes it in Admin → Reviews ("Cliente · <order>" badge). "Editar" on
+  each review (`updateReview`): the owner's own reviews change fully; a
+  customer's keeps their text, name and stars — only product + photo change.
 - **Scratch popup** waits for the cookie choice, 2+ page views and never opens
   on a product page. **Language hint**: on the English store a browser in
   pt/es/fr gets one dismissible bar (copy in the target language,

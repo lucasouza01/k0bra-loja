@@ -134,6 +134,32 @@ export async function createReview(input: {
   });
 }
 
+/**
+ * Edit a review. A review a customer wrote (orderNumber set) keeps their own
+ * words, author and stars — only the product it's matched to and the photo
+ * can change.
+ */
+export async function updateReview(
+  id: string,
+  input: { productName: string; author: string; rating: number; title?: string | null; text: string; imageUrl?: string | null },
+) {
+  await ensureReviews();
+  const current = await prisma.review.findUnique({ where: { id }, select: { orderNumber: true } });
+  if (!current) return null;
+  const base = { productName: input.productName.trim(), imageUrl: input.imageUrl?.trim() || null };
+  if (current.orderNumber) return prisma.review.update({ where: { id }, data: base });
+  return prisma.review.update({
+    where: { id },
+    data: {
+      ...base,
+      author: input.author.trim(),
+      rating: Math.max(1, Math.min(5, Math.round(input.rating))),
+      title: input.title?.trim() || null,
+      text: input.text.trim(),
+    },
+  });
+}
+
 export async function setReviewActive(id: string, active: boolean) {
   await ensureReviews();
   return prisma.review.update({ where: { id }, data: { active } });
