@@ -503,7 +503,7 @@
     "name": "Nombre completo",
     "passwordHint": "Al menos 8 caracteres.",
     "pleaseWait": "Espera…",
-    "privacyNote": "Solo usamos tus datos para gestionar tus pedidos. Esta tienda no procesa pagos.",
+    "privacyNote": "Solo usamos tus datos para gestionar tus pedidos.",
     "welcome": "Hola, {name}",
     "signOut": "Cerrar sesión",
     "accountDetails": "Datos de la cuenta",
@@ -527,7 +527,12 @@
     },
     "marketingOptIn": "Quiero recibir correos sobre novedades y ofertas (opcional).",
     "showPassword": "Mostrar contraseña",
-    "hidePassword": "Ocultar contraseña"
+    "hidePassword": "Ocultar contraseña",
+    "signInLead": "Introduce tus datos para entrar.",
+    "signUpLead": "Crea tu cuenta para seguir tus pedidos.",
+    "emailPlaceholder": "Tu email",
+    "noAccount": "¿No tienes cuenta?",
+    "haveAccount": "¿Ya tienes cuenta?"
   },
   "recent": {
     "eyebrow": "De la tienda",

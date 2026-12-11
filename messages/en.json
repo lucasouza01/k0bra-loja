@@ -503,7 +503,7 @@
     "name": "Full name",
     "passwordHint": "At least 8 characters.",
     "pleaseWait": "Please wait…",
-    "privacyNote": "We only use your details to manage your orders. No payment is processed in this store.",
+    "privacyNote": "We only use your details to manage your orders.",
     "welcome": "Hi, {name}",
     "signOut": "Sign out",
     "accountDetails": "Account details",
@@ -527,7 +527,12 @@
     },
     "marketingOptIn": "Email me about new drops and offers (optional).",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "signInLead": "Enter your details to sign in.",
+    "signUpLead": "Create your account to follow your orders.",
+    "emailPlaceholder": "Your email address",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?"
   },
   "recent": {
     "eyebrow": "From the shop",

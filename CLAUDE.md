@@ -164,7 +164,10 @@ payments. Mock data must stay labelled as such. Validate configs/prices/
 inventory server-side if/when real functionality is added.
 
 **Customer accounts** (storefront): sign up / sign in at `/account/login`
-(`AccountPortal` toggles the two forms); the dashboard at `/account` shows the
+(`AccountPortal`, owner's reference image Dec 2026: one frosted-glass card
+centred under a soft light beam — wordmark, title + one line, filled fields
+with placeholders (sr-only labels), light button, "No account? Create
+account" switch; no Google sign-in or "forgot password" since neither exists); the dashboard at `/account` shows the
 customer's details + **their own order history**. Auth is a signed HttpOnly JWT
 cookie (`k0bra_session`, `jose`, `src/lib/user-auth.ts`), separate from the admin
 cookie; passwords are scrypt-hashed (Node `crypto`, no deps) in `src/lib/users.ts`
