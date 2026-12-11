@@ -788,6 +788,9 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   302-redirects to a short-lived presigned blob URL (falls back to streaming),
   and `fetchBlob()` reads server-side with the token. Use these for any new
   blob read/write; product image uploads return the signed link.
+  The key is read as `BLOB_READ_WRITE_TOKEN`; a store connected with another
+  prefix (`<X>_READ_WRITE_TOKEN`) is aliased to it at start
+  (`src/lib/blob-token.ts`, `src/instrumentation.ts`).
 - **Tracking pixels** (`src/lib/pixels.ts`, `Pixels` in the store layout):
   Meta / Google / TikTok via `NEXT_PUBLIC_*` IDs, plus **Metricool** (image
   pixel `tracker.metricool.com/c3po.jpg?hash=…`, one hit per page view incl.
