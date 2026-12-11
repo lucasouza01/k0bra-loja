@@ -578,16 +578,23 @@
     "addMoreForDiscount": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer ce code"
   },
   "reviews": {
-    "eyebrow": "Ce que disent les clients",
+    "eyebrow": "Ce que disent nos clients",
     "title": "Avis clients",
     "count": "{count, plural, one {# avis} other {# avis}}",
-    "note": "L’image de chaque avis est la propre photo produit de la boutique ou le graphique généré — jamais une photo tierce ou de stock.",
     "addToBag": "Ajouter au panier",
     "added": "Ajouté ✓",
     "outOfStock": "Épuisé",
     "prev": "Avis précédents",
     "next": "Plus d’avis",
-    "viewProduct": "Voir le produit"
+    "viewProduct": "Voir le produit",
+    "titleProduct": "Avis sur ce maillot",
+    "verified": "Achat vérifié",
+    "readMore": "Lire la suite",
+    "readLess": "Réduire",
+    "reviewed": "A noté",
+    "add": "Ajouter",
+    "photoBy": "Photo de {author}",
+    "ratingOf": "{rating} sur 5 étoiles"
   },
   "search": {
     "title": "Rechercher",

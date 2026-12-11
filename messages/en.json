@@ -581,13 +581,20 @@
     "eyebrow": "What customers say",
     "title": "Customer reviews",
     "count": "{count, plural, one {# review} other {# reviews}}",
-    "note": "Imagery shown for each review is the store’s own product photo or the generated graphic — not a third-party or stock photo.",
     "addToBag": "Add to bag",
     "added": "Added ✓",
     "outOfStock": "Out of stock",
     "prev": "Previous reviews",
     "next": "More reviews",
-    "viewProduct": "View product"
+    "viewProduct": "View product",
+    "titleProduct": "Reviews of this shirt",
+    "verified": "Verified purchase",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "reviewed": "Reviewed",
+    "add": "Add",
+    "photoBy": "Photo by {author}",
+    "ratingOf": "{rating} out of 5 stars"
   },
   "search": {
     "title": "Search",

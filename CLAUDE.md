@@ -310,6 +310,16 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   publishes it in Admin → Reviews ("Cliente · <order>" badge). "Editar" on
   each review (`updateReview`): the owner's own reviews change fully; a
   customer's keeps their text, name and stars — only product + photo change.
+- **Reviews section** (rebuilt Dec 2026, home + PDP + /recent):
+  `ReviewSection` (server: eyebrow, title, average + count) → `ReviewRail`
+  (client: swipeable cards, arrows on desktop; each card = customer photo,
+  else the reviewed shirt's photo, stars, "Verified purchase" only when the
+  review came from an order link, text with Read more, author · month, the
+  shirt + quick Add). EVERY published review shows: `matcher()` in
+  `src/lib/reviews.ts` finds the product (exact title/team → slug → closest
+  title containing the name); no match = card without link. The PDP uses
+  `getReviewsForProduct` → `{own, others}`: own first, summary counts only
+  own ("Reviews of this shirt"). Hidden when there are no published reviews.
 - **Scratch popup** waits for the cookie choice, 2+ page views and never opens
   on a product page. **Language hint**: on the English store a browser in
   pt/es/fr gets one dismissible bar (copy in the target language,

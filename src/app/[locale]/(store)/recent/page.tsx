@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { RecentOrderCard } from "@/components/recent/RecentOrderCard";
-import { ReviewGallery } from "@/components/reviews/ReviewGallery";
+import { ReviewSection } from "@/components/reviews/ReviewSection";
 import { getRecentOrders } from "@/lib/recent";
 import { getReviews } from "@/lib/reviews";
 
@@ -29,7 +29,7 @@ export default async function RecentPage({ params }: { params: Promise<{ locale:
         {/* Customer reviews gallery — above the completed-orders section. */}
         {reviews.length > 0 && (
           <div className="mt-12">
-            <ReviewGallery reviews={reviews} />
+            <ReviewSection reviews={reviews} />
           </div>
         )}
 

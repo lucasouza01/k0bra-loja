@@ -5,7 +5,7 @@ import { ensureSchema } from "./db-bootstrap";
 import { getActiveProducts } from "./products";
 import { getSetting, setSettings } from "./settings";
 import { REVIEWS as SEED_REVIEWS } from "@/data/reviews";
-import type { Jersey } from "@/data/catalog";
+import { toSlug, type Jersey } from "@/data/catalog";
 
 /** Normalise a product name for matching: lowercase, strip accents, collapse spaces. */
 function norm(s: string): string {
@@ -17,7 +17,9 @@ function norm(s: string): string {
     .trim();
 }
 
-export type ReviewView = Review & { product: Jersey };
+/** A published review, with the catalogue product it talks about when one is
+ * found (null: the review still shows, just without a link / quick add). */
+export type ReviewView = Review & { product: Jersey | null };
 
 let readyPromise: Promise<void> | null = null;
 /** Ensure the table exists and, once, remove the old placeholder/example
@@ -45,52 +47,63 @@ async function ensureReviews() {
 }
 
 /**
- * Published reviews matched (by normalised name) to a live catalogue product,
- * so each card can show the product's own photo/graphic and link to it. Reviews
- * that are inactive, or whose product is no longer in the catalogue, are not
- * shown — nothing is shown for a product we don't actually sell.
+ * Find the product a review talks about: exact title/team, then the slug, then
+ * the closest title that contains the typed name (or is contained by it).
  */
-export async function getReviews(limit = 12): Promise<ReviewView[]> {
+export function matcher(products: Jersey[]) {
+  const exact = new Map<string, Jersey>();
+  const bySlug = new Map<string, Jersey>();
+  for (const p of products) {
+    for (const k of [norm(p.title), norm(p.team)]) if (!exact.has(k)) exact.set(k, p);
+    bySlug.set(p.slug, p);
+  }
+  const titles = products.map((p) => ({ p, t: norm(p.title) }));
+  return (name: string): Jersey | null => {
+    const n = norm(name);
+    if (!n) return null;
+    const hit = exact.get(n) ?? bySlug.get(toSlug(name)) ?? bySlug.get(name.trim().split("/").pop() ?? "");
+    if (hit) return hit;
+    if (n.length < 4) return null;
+    let best: { p: Jersey; d: number } | null = null;
+    for (const { p, t } of titles) {
+      if (t.includes(n) || n.includes(t)) {
+        const d = Math.abs(t.length - n.length);
+        if (!best || d < best.d) best = { p, d };
+      }
+    }
+    return best?.p ?? null;
+  };
+}
+
+async function published(): Promise<ReviewView[]> {
   await ensureReviews();
   const [rows, products] = await Promise.all([
     prisma.review.findMany({ where: { active: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }] }),
     getActiveProducts(),
   ]);
+  const find = matcher(products);
+  return rows.map((r) => ({ ...r, product: find(r.productName) }));
+}
 
-  const byName = new Map<string, Jersey>();
-  for (const p of products) {
-    const key = norm(p.title);
-    if (!byName.has(key)) byName.set(key, p);
-    const tkey = norm(p.team);
-    if (!byName.has(tkey)) byName.set(tkey, p);
-  }
-
-  const out: ReviewView[] = [];
-  for (const r of rows) {
-    const product = byName.get(norm(r.productName));
-    if (product) out.push({ ...r, product });
-    if (out.length >= limit) break;
-  }
-  return out;
+/** Published reviews (newest first by the admin order). Every published review
+ * shows — matched to a product when its name is found. */
+export async function getReviews(limit = 12): Promise<ReviewView[]> {
+  return (await published()).slice(0, limit);
 }
 
 /**
- * Published reviews for a single product (matched by normalised name to the
- * product's title or team). Used on the product detail page.
+ * Reviews for the product page: this product's own reviews (same product, or
+ * the same team) first, then the store's other reviews to fill the rail.
  */
-export async function getReviewsForProduct(product: Jersey, limit = 12): Promise<ReviewView[]> {
-  await ensureReviews();
-  const rows = await prisma.review.findMany({
-    where: { active: true },
-    orderBy: [{ order: "asc" }, { createdAt: "desc" }],
-  });
-  const keys = new Set([norm(product.title), norm(product.team)]);
-  const out: ReviewView[] = [];
-  for (const r of rows) {
-    if (keys.has(norm(r.productName))) out.push({ ...r, product });
-    if (out.length >= limit) break;
-  }
-  return out;
+export async function getReviewsForProduct(
+  product: Jersey,
+  limit = 12,
+): Promise<{ own: ReviewView[]; others: ReviewView[] }> {
+  const all = await published();
+  const team = norm(product.team);
+  const own = all.filter((r) => r.product?.id === product.id || norm(r.productName) === team);
+  const others = all.filter((r) => !own.includes(r));
+  return { own: own.slice(0, limit), others: others.slice(0, Math.max(0, limit - own.length)) };
 }
 
 /** Average rating across the shown reviews, rounded to one decimal (0 when none). */

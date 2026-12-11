@@ -9,7 +9,7 @@ import { RecentlyShipped } from "@/components/home/RecentlyShipped";
 import { FeatureBlock } from "@/components/home/FeatureBlock";
 import { OurStory } from "@/components/home/OurStory";
 import { Container } from "@/components/ui/Container";
-import { ReviewGallery } from "@/components/reviews/ReviewGallery";
+import { ReviewSection } from "@/components/reviews/ReviewSection";
 import { PromoPopup } from "@/components/marketing/PromoPopup";
 import { getHomeData } from "@/lib/home";
 import { getReviews } from "@/lib/reviews";
@@ -102,7 +102,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {reviews.length > 0 && (
         <section className="border-t border-line py-16">
           <Container>
-            <ReviewGallery reviews={reviews} />
+            <ReviewSection reviews={reviews} />
           </Container>
         </section>
       )}

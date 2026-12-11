@@ -1,5 +1,5 @@
 import { moduleBySlug } from "@/lib/admin-nav";
-import { listReviews } from "@/lib/reviews";
+import { listReviews, matcher } from "@/lib/reviews";
 import { getActiveProducts } from "@/lib/products";
 import { cn } from "@/lib/cn";
 import { ImageField } from "@/components/admin/ImageField";
@@ -12,10 +12,6 @@ export const metadata = { title: "Admin — Reviews" };
 const input =
   "h-9 w-full rounded-md border border-line bg-paper px-2 text-sm text-ink focus:border-[var(--accent)] focus:bg-card focus:outline-none";
 
-function norm(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
-}
-
 export default async function ReviewsPage({
   searchParams,
 }: {
@@ -25,16 +21,11 @@ export default async function ReviewsPage({
   const mod = moduleBySlug("reviews")!;
   const [reviews, products] = await Promise.all([listReviews(), getActiveProducts()]);
 
-  // Which product names resolve to a live catalogue product (so they show).
-  const names = new Set<string>();
-  for (const p of products) {
-    names.add(norm(p.title));
-    names.add(norm(p.team));
-  }
-  const isMatched = (productName: string) => names.has(norm(productName));
+  // Same matching as the store: a found product gets a link + quick add.
+  const find = matcher(products);
+  const isMatched = (productName: string) => !!find(productName);
 
   const active = reviews.filter((r) => r.active).length;
-  const shown = reviews.filter((r) => r.active && isMatched(r.productName)).length;
 
   return (
     <>
@@ -43,14 +34,12 @@ export default async function ReviewsPage({
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         <StatTile label="Reviews" value={reviews.length} />
         <StatTile label="Published" value={active} />
-        <StatTile label="Shown on store" value={shown} sub="published & matched to a product" />
+        <StatTile label="Com produto" value={reviews.filter((r) => r.active && isMatched(r.productName)).length} sub="publicadas com link do produto" />
       </div>
 
       <p className="mb-5 max-w-2xl text-[12px] leading-relaxed text-faint">
-        Reviews appear in the gallery on the storefront&rsquo;s Recently-ordered page, above the
-        completed orders. A review shows only when it is <span className="text-ink">published</span>{" "}
-        and its <span className="text-ink">product name</span> matches a live catalogue product (the
-        card uses that product&rsquo;s own photo). Keep reviews honest — publish only genuine ones.
+        As publicadas aparecem na home, na página do produto e em Recentes. Sem produto encontrado
+        aparecem na mesma, sem link.
       </p>
 
       <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
@@ -140,7 +129,7 @@ export default async function ReviewsPage({
                         <span className="font-mono text-[11px] text-ink">{r.productName}</span>
                         {!matched && (
                           <span className="rounded-full bg-[color:var(--warning-bg)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--warning-fg)]">
-                            No product match
+                            Sem link de produto
                           </span>
                         )}
                       </p>

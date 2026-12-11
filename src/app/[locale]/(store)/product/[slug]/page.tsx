@@ -4,9 +4,9 @@ import { Container } from "@/components/ui/Container";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { RecommendedForYou } from "@/components/product/RecommendedForYou";
-import { ReviewGallery } from "@/components/reviews/ReviewGallery";
+import { ReviewSection } from "@/components/reviews/ReviewSection";
 import { getProductBySlug } from "@/lib/products";
-import { getReviews } from "@/lib/reviews";
+import { getReviewsForProduct } from "@/lib/reviews";
 import { productCopy } from "@/data/product-copy";
 import { effectivePrice, galleryImages, type Jersey } from "@/data/catalog";
 import { SITE_ORIGIN, alternatesFor, localePath, metaDescription } from "@/lib/seo";
@@ -64,7 +64,7 @@ export default async function ProductPage({
   if (!jersey) notFound();
 
   const t = await getTranslations({ locale, namespace: "faq" });
-  const reviews = await getReviews();
+  const reviews = await getReviewsForProduct(jersey);
   const description = describe(jersey, locale);
 
   // Product structured data — only facts the store states on the page.
@@ -100,10 +100,10 @@ export default async function ProductPage({
         </Container>
       </section>
 
-      {reviews.length > 0 && (
+      {reviews.own.length + reviews.others.length > 0 && (
         <section className="border-t border-line py-12">
           <Container>
-            <ReviewGallery reviews={reviews} />
+            <ReviewSection own={reviews.own} reviews={reviews.others} />
           </Container>
         </section>
       )}
