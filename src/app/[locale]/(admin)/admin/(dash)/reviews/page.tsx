@@ -1,5 +1,6 @@
 import { moduleBySlug } from "@/lib/admin-nav";
-import { listReviews, matcher } from "@/lib/reviews";
+import { listReviews, matcher, reviewNames } from "@/lib/reviews";
+import { ProductNamesField } from "@/components/admin/ProductNamesField";
 import { getActiveProducts } from "@/lib/products";
 import { cn } from "@/lib/cn";
 import { ImageField } from "@/components/admin/ImageField";
@@ -30,11 +31,16 @@ export default async function ReviewsPage({
   return (
     <>
       <PageHeader module={mod} />
+      <datalist id="review-products">
+        {[...new Set(products.map((p) => p.title))].map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         <StatTile label="Reviews" value={reviews.length} />
         <StatTile label="Published" value={active} />
-        <StatTile label="Com produto" value={reviews.filter((r) => r.active && isMatched(r.productName)).length} sub="publicadas com link do produto" />
+        <StatTile label="Com produto" value={reviews.filter((r) => r.active && reviewNames(r).some(isMatched)).length} sub="publicadas com link do produto" />
       </div>
 
       <p className="mb-5 max-w-2xl text-[12px] leading-relaxed text-faint">
@@ -46,10 +52,10 @@ export default async function ReviewsPage({
         {/* Create */}
         <Panel title="New review">
           <form action={createReviewAction} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Product name</span>
-              <input name="productName" placeholder="Napoli 98/99" className={input} />
-            </label>
+            <div className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Produtos</span>
+              <ProductNamesField listId="review-products" className={input} />
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Author</span>
@@ -104,7 +110,7 @@ export default async function ReviewsPage({
           ) : (
             <ul className="divide-y divide-line">
               {reviews.map((r) => {
-                const matched = isMatched(r.productName);
+                const names = reviewNames(r);
                 return (
                   <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
                     {r.imageUrl && (
@@ -126,12 +132,16 @@ export default async function ReviewsPage({
                       {r.title && <p className="mt-1 text-sm font-semibold text-ink">{r.title}</p>}
                       <p className="mt-0.5 line-clamp-2 text-sm text-mute">{r.text}</p>
                       <p className="mt-1.5 flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] text-ink">{r.productName}</span>
-                        {!matched && (
-                          <span className="rounded-full bg-[color:var(--warning-bg)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--warning-fg)]">
-                            Sem link de produto
+                        {names.map((n) => (
+                          <span key={n} className="inline-flex items-center gap-1.5">
+                            <span className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink">{n}</span>
+                            {!isMatched(n) && (
+                              <span className="rounded-full bg-[color:var(--warning-bg)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--warning-fg)]">
+                                Sem link
+                              </span>
+                            )}
                           </span>
-                        )}
+                        ))}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -166,10 +176,10 @@ export default async function ReviewsPage({
                         <span className="hidden group-open:inline">Fechar</span>
                       </summary>
                       <form action={updateReviewAction.bind(null, r.id)} className="mt-3 grid gap-3 rounded-md border border-line p-3 sm:grid-cols-2">
-                        <label className="flex flex-col gap-1.5">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Produto</span>
-                          <input name="productName" defaultValue={r.productName} className={input} />
-                        </label>
+                        <div className="flex flex-col gap-1.5">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Produtos</span>
+                          <ProductNamesField listId="review-products" defaultValues={names} className={input} />
+                        </div>
                         {r.orderNumber ? (
                           <>
                             <input type="hidden" name="author" value={r.author} />
@@ -177,7 +187,7 @@ export default async function ReviewsPage({
                             <input type="hidden" name="title" value={r.title ?? ""} />
                             <input type="hidden" name="text" value={r.text} />
                             <p className="self-end text-[12px] text-faint">
-                              Escrita pelo cliente: o texto, o nome e as estrelas não mudam. Podes mudar o produto e a foto.
+                              Escrita pelo cliente: o texto, o nome e as estrelas não mudam. Podes mudar os produtos e a foto.
                             </p>
                           </>
                         ) : (

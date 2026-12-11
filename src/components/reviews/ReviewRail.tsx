@@ -18,8 +18,8 @@ export type ReviewCard = {
   title: string | null;
   text: string;
   photo: string | null; // the review's own photo
-  productName: string;
-  product: Jersey | null;
+  products: Jersey[]; // shirts found in the catalogue (first = the main one)
+  unmatched: string[]; // names typed in the admin that match no product
   verified: boolean; // written from the signed link of a real order
   date: string; // ISO
 };
@@ -44,18 +44,9 @@ export function Stars({ rating, size = 14 }: { rating: number; size?: number }) 
 function Card({ r, locale }: { r: ReviewCard; locale: string }) {
   const t = useTranslations("reviews");
   const [open, setOpen] = useState(false);
-  const [added, setAdded] = useState(false);
   const long = r.text.length > LONG;
-  const p = r.product;
-  const out = !p || p.stock <= 0;
+  const p = r.products[0] ?? null;
   const when = new Date(r.date).toLocaleDateString(locale, { month: "short", year: "numeric" });
-
-  function add() {
-    if (!p) return;
-    addToCart({ jersey: p, size: defaultSize(p), patch: "none", quantity: 1, imageUrl: galleryImages(p)[0] ?? p.imageUrl ?? null });
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1600);
-  }
 
   return (
     <li className="relative flex w-[82%] shrink-0 snap-start flex-col border border-line bg-card sm:w-[320px] lg:w-[340px]">
@@ -121,48 +112,65 @@ function Card({ r, locale }: { r: ReviewCard; locale: string }) {
         </p>
 
         <div className="mt-auto pt-5">
-          <div className="flex items-center gap-3 border-t border-line pt-4">
-            {p ? (
-              <>
-                <Link href={`/product/${p.slug}`} className="flex min-w-0 flex-1 items-center gap-3 hover:opacity-80">
-                  <span className="block h-12 w-12 shrink-0 overflow-hidden bg-cloud">
-                    <ProductImage
-                      imageUrl={p.imageUrl}
-                      colorway={p.colorway}
-                      title={p.title}
-                      seed={`review-${r.id}`}
-                      sizes="48px"
-                      className="h-full w-full p-1"
-                      imgClassName="h-full w-full object-cover"
-                    />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-faint">{t("reviewed")}</span>
-                    <span className="block truncate text-[13px] text-ink">{p.title}</span>
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={add}
-                  disabled={out}
-                  aria-label={`${t("addToBag")} — ${p.title}`}
-                  className={cn(
-                    "inline-flex h-9 shrink-0 items-center justify-center px-3 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors",
-                    out ? "cursor-not-allowed border border-line text-faint" : "bg-ink text-on-ink hover:opacity-85",
-                  )}
-                >
-                  {out ? t("outOfStock") : added ? t("added") : t("add")}
-                </button>
-              </>
-            ) : (
-              <span className="min-w-0">
-                <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-faint">{t("reviewed")}</span>
-                <span className="block truncate text-[13px] text-ink">{r.productName}</span>
-              </span>
-            )}
-          </div>
+          <p className="border-t border-line pt-4 font-mono text-[9px] uppercase tracking-[0.12em] text-faint">
+            {t("reviewed")}
+          </p>
+          <ul className="mt-2 flex flex-col gap-2">
+            {r.products.map((j) => (
+              <ShirtRow key={j.id} j={j} seed={`review-${r.id}-${j.id}`} />
+            ))}
+            {r.unmatched.map((n) => (
+              <li key={n} className="truncate text-[13px] text-ink">
+                {n}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+    </li>
+  );
+}
+
+/** One reviewed shirt: thumbnail + name (links to it) and a quick add. */
+function ShirtRow({ j, seed }: { j: Jersey; seed: string }) {
+  const t = useTranslations("reviews");
+  const [added, setAdded] = useState(false);
+  const out = j.stock <= 0;
+
+  function add() {
+    addToCart({ jersey: j, size: defaultSize(j), patch: "none", quantity: 1, imageUrl: galleryImages(j)[0] ?? j.imageUrl ?? null });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+  }
+
+  return (
+    <li className="flex items-center gap-3">
+      <Link href={`/product/${j.slug}`} className="flex min-w-0 flex-1 items-center gap-3 hover:opacity-80">
+        <span className="block h-11 w-11 shrink-0 overflow-hidden bg-cloud">
+          <ProductImage
+            imageUrl={j.imageUrl}
+            colorway={j.colorway}
+            title={j.title}
+            seed={seed}
+            sizes="44px"
+            className="h-full w-full p-1"
+            imgClassName="h-full w-full object-cover"
+          />
+        </span>
+        <span className="min-w-0 truncate text-[13px] text-ink">{j.title}</span>
+      </Link>
+      <button
+        type="button"
+        onClick={add}
+        disabled={out}
+        aria-label={`${t("addToBag")} — ${j.title}`}
+        className={cn(
+          "inline-flex h-9 shrink-0 items-center justify-center px-3 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors",
+          out ? "cursor-not-allowed border border-line text-faint" : "bg-ink text-on-ink hover:opacity-85",
+        )}
+      >
+        {out ? t("outOfStock") : added ? t("added") : t("add")}
+      </button>
     </li>
   );
 }

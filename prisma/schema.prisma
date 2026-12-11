@@ -88,6 +88,7 @@ model Review {
   text        String
   imageUrl    String? // managed photo for the review card (falls back to the product image)
   orderNumber String? // set when a customer wrote it from the signed link in the review email
+  moreProducts String[] @default([]) // extra product names (a review can be about several shirts)
   active      Boolean  @default(true)
   order       Int      @default(0)
   createdAt   DateTime @default(now())

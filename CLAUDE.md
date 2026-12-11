@@ -317,7 +317,11 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   review came from an order link, text with Read more, author · month, the
   shirt + quick Add). EVERY published review shows: `matcher()` in
   `src/lib/reviews.ts` finds the product (exact title/team → slug → closest
-  title containing the name); no match = card without link. The PDP uses
+  title containing the name); no match = card without link. A review can
+  name **several shirts** (`Review.moreProducts` + `productName` = first;
+  admin `ProductNamesField` "+ Produto", catalogue suggestions via a
+  datalist, max 8): the card lists each with its own Add; the PDP counts it
+  as "own" when any of them is this product. The PDP uses
   `getReviewsForProduct` → `{own, others}`: own first, summary counts only
   own ("Reviews of this shirt"). Hidden when there are no published reviews.
 - **Scratch popup** waits for the cookie choice, 2+ page views and never opens

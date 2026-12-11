@@ -17,9 +17,26 @@ function norm(s: string): string {
     .trim();
 }
 
-/** A published review, with the catalogue product it talks about when one is
- * found (null: the review still shows, just without a link / quick add). */
-export type ReviewView = Review & { product: Jersey | null };
+/** A published review, with the catalogue products it talks about (a review
+ * can name several shirts). `product` is the first one found; names that match
+ * nothing still show, just without a link / quick add. */
+export type ReviewView = Review & { product: Jersey | null; products: Jersey[]; names: string[]; unmatched: string[] };
+
+/** Every product name a review was given (first + extras), trimmed, no repeats. */
+export function reviewNames(r: { productName: string; moreProducts?: string[] | null }): string[] {
+  const out: string[] = [];
+  for (const n of [r.productName, ...(r.moreProducts ?? [])]) {
+    const t = (n ?? "").trim();
+    if (t && !out.some((o) => norm(o) === norm(t))) out.push(t);
+  }
+  return out;
+}
+
+/** Clean a list of typed names: trimmed, blanks and repeats dropped, max 8. */
+function cleanNames(names: string[]): { productName: string; moreProducts: string[] } {
+  const list = reviewNames({ productName: "", moreProducts: names }).slice(0, 8);
+  return { productName: list[0] ?? "", moreProducts: list.slice(1) };
+}
 
 let readyPromise: Promise<void> | null = null;
 /** Ensure the table exists and, once, remove the old placeholder/example
@@ -82,7 +99,17 @@ async function published(): Promise<ReviewView[]> {
     getActiveProducts(),
   ]);
   const find = matcher(products);
-  return rows.map((r) => ({ ...r, product: find(r.productName) }));
+  return rows.map((r) => {
+    const names = reviewNames(r);
+    const found: Jersey[] = [];
+    const unmatched: string[] = [];
+    for (const n of names) {
+      const p = find(n);
+      if (!p) unmatched.push(n);
+      else if (!found.some((f) => f.id === p.id)) found.push(p);
+    }
+    return { ...r, names, unmatched, products: found, product: found[0] ?? null };
+  });
 }
 
 /** Published reviews (newest first by the admin order). Every published review
@@ -101,7 +128,7 @@ export async function getReviewsForProduct(
 ): Promise<{ own: ReviewView[]; others: ReviewView[] }> {
   const all = await published();
   const team = norm(product.team);
-  const own = all.filter((r) => r.product?.id === product.id || norm(r.productName) === team);
+  const own = all.filter((r) => r.products.some((p) => p.id === product.id) || r.names.some((n) => norm(n) === team));
   const others = all.filter((r) => !own.includes(r));
   return { own: own.slice(0, limit), others: others.slice(0, Math.max(0, limit - own.length)) };
 }
@@ -120,7 +147,8 @@ export async function listReviews(): Promise<Review[]> {
 }
 
 export async function createReview(input: {
-  productName: string;
+  productName?: string;
+  productNames?: string[];
   author: string;
   rating: number;
   title?: string | null;
@@ -134,7 +162,7 @@ export async function createReview(input: {
   const last = await prisma.review.aggregate({ _max: { order: true } });
   return prisma.review.create({
     data: {
-      productName: input.productName.trim(),
+      ...cleanNames(input.productNames ?? [input.productName ?? ""]),
       author: input.author.trim(),
       rating,
       title: input.title?.trim() || null,
@@ -154,12 +182,12 @@ export async function createReview(input: {
  */
 export async function updateReview(
   id: string,
-  input: { productName: string; author: string; rating: number; title?: string | null; text: string; imageUrl?: string | null },
+  input: { productNames: string[]; author: string; rating: number; title?: string | null; text: string; imageUrl?: string | null },
 ) {
   await ensureReviews();
   const current = await prisma.review.findUnique({ where: { id }, select: { orderNumber: true } });
   if (!current) return null;
-  const base = { productName: input.productName.trim(), imageUrl: input.imageUrl?.trim() || null };
+  const base = { ...cleanNames(input.productNames), imageUrl: input.imageUrl?.trim() || null };
   if (current.orderNumber) return prisma.review.update({ where: { id }, data: base });
   return prisma.review.update({
     where: { id },

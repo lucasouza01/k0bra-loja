@@ -10,8 +10,8 @@ function toCard(r: ReviewView): ReviewCard {
     title: r.title,
     text: r.text,
     photo: r.imageUrl || null,
-    productName: r.productName,
-    product: r.product,
+    products: r.products,
+    unmatched: r.unmatched,
     verified: !!r.orderNumber,
     date: r.createdAt.toISOString(),
   };
