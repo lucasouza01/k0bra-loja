@@ -39,8 +39,6 @@ export function CodePicker({ handleField = "handle", nameField = "name", initial
       <div className="flex gap-2">
         <input
           name="code"
-          required
-          minLength={4}
           maxLength={16}
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}

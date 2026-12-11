@@ -101,7 +101,7 @@ export async function clearDemoOrdersAction() {
 export async function saveOrderCustomerAction(id: string, formData: FormData) {
   if (!(await getSession())) redirect("/admin/login");
   const str = (k: string) => String(formData.get(k) ?? "").trim();
-  // Required fields: if any is blank, don't overwrite — just reload the page.
+  // Nothing is mandatory: blanks are saved as blank.
   const fields = {
     firstName: str("firstName"),
     lastName: str("lastName"),
@@ -111,9 +111,6 @@ export async function saveOrderCustomerAction(id: string, formData: FormData) {
     city: str("city"),
     country: str("country"),
   };
-  if (Object.values(fields).some((v) => v === "")) {
-    redirect(`/admin/orders/${id}?customer=missing`);
-  }
   await updateOrderCustomer(id, fields);
   revalidatePath(`/admin/orders/${id}`);
   revalidatePath("/admin/orders");

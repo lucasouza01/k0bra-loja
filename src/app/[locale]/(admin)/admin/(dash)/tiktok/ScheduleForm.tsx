@@ -103,7 +103,7 @@ export function ScheduleForm({ creator, access = "public" }: { creator: Creator;
         allowStitch,
         brandOrganic: disclose && brandOrganic,
         brandContent: disclose && brandContent,
-        scheduledAt: new Date(when).toISOString(),
+        scheduledAt: (when && !Number.isNaN(new Date(when).getTime()) ? new Date(when) : new Date(Date.now() + 10 * 60_000)).toISOString(),
       });
       if (!res.ok) {
         setError(res.error);
@@ -292,7 +292,7 @@ export function ScheduleForm({ creator, access = "public" }: { creator: Creator;
       {/* When */}
       <label className="flex flex-col gap-2">
         <span className={label}>Publicar em (a tua hora local)</span>
-        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required className={`${input} h-10`} />
+        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className={`${input} h-10`} />
       </label>
 
       {/* Consent (TikTok rule) */}

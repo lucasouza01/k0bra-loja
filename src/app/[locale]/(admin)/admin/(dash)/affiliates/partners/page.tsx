@@ -42,7 +42,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           <form action={createAffiliateAction} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
               <span className={label}>Instagram handle</span>
-              <input name="handle" required placeholder="@page.edits" className={input} />
+              <input name="handle" placeholder="@page.edits" className={input} />
             </label>
             <label className="flex flex-col gap-1.5">
               <span className={label}>Display name (optional)</span>

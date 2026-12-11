@@ -317,6 +317,17 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - Owner actions left: replace the hotlinked Pinterest hero image with an own
   photo; try a "3 for €120" Discount code (`minItems` 3) if wanted.
 
+## Admin: no mandatory fields (owner, Dec 2026)
+
+No admin form blocks on a blank field (no HTML `required`, no "X is required"
+server errors). Blanks get defaults server-side: product → title/team "Sem
+título" (then saved as **draft**), slug from the title + 4 random chars, price
+45, all sizes, stock 0; review → author "Cliente", 5 stars (a fully empty form
+is ignored); category → "Nova categoria"; discount → code `K0BRA` + 4 chars,
+value 10 (%) unless free shipping; partner code → from the handle; order
+customer fields save as typed. Still needed: the admin login, a partner's
+@handle, and TikTok's privacy choice (TikTok requires the user to pick it).
+
 ## Admin is never translated
 
 `src/app/[locale]/(admin)/admin/layout.tsx` wraps login + dashboard in

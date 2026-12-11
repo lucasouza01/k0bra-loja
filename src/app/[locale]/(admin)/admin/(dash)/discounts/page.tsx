@@ -102,7 +102,6 @@ export default async function DiscountsPage({
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Code</span>
                 <input
                   name="code"
-                  required
                   defaultValue={editing.code}
                   readOnly={editingIsPartner}
                   className={cn(input, "uppercase", editingIsPartner && "opacity-60")}
@@ -175,7 +174,7 @@ export default async function DiscountsPage({
           <form action={createDiscountAction} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Code</span>
-              <input name="code" required placeholder="WELCOME10" className={cn(input, "uppercase")} />
+              <input name="code" placeholder="WELCOME10" className={cn(input, "uppercase")} />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5">

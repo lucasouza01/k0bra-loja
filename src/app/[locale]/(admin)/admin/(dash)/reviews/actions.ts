@@ -14,10 +14,18 @@ export async function createReviewAction(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const imageUrl = String(formData.get("imageUrl") ?? "").trim();
   const rating = Math.round(Number(formData.get("rating")));
-  if (!productName || !author || !text || !Number.isFinite(rating)) {
-    redirect("/admin/reviews?error=invalid");
-  }
-  await createReview({ productName, author, rating, title, text, imageUrl, active: true });
+  // Nothing is mandatory: blank author → "Cliente", blank stars → 5. Only a
+  // completely empty form is ignored.
+  if (!productName && !text && !title && !imageUrl) redirect("/admin/reviews");
+  await createReview({
+    productName,
+    author: author || "Cliente",
+    rating: Number.isFinite(rating) && rating > 0 ? rating : 5,
+    title,
+    text,
+    imageUrl,
+    active: true,
+  });
   revalidatePath("/admin/reviews");
   revalidatePath("/recent");
   redirect("/admin/reviews");
@@ -32,10 +40,14 @@ export async function updateReviewAction(id: string, formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const imageUrl = String(formData.get("imageUrl") ?? "").trim();
   const rating = Math.round(Number(formData.get("rating")));
-  if (!productName || !author || !text || !Number.isFinite(rating)) {
-    redirect(`/admin/reviews?error=invalid&edit=${id}`);
-  }
-  await updateReview(id, { productName, author, rating, title, text, imageUrl });
+  await updateReview(id, {
+    productName,
+    author: author || "Cliente",
+    rating: Number.isFinite(rating) && rating > 0 ? rating : 5,
+    title,
+    text,
+    imageUrl,
+  });
   revalidatePath("/admin/reviews");
   revalidatePath("/recent");
   redirect("/admin/reviews");

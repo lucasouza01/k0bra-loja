@@ -214,9 +214,14 @@ export async function createAffiliate(input: {
   prospectId?: string | null;
 }): Promise<Affiliate> {
   await ensureSchema();
-  const code = normCode(input.code);
-  if (code.length < 4 || code.length > 16) throw new AffiliateError("CODE_LENGTH");
   const handle = input.handle.trim().replace(/^@/, "").toLowerCase();
+  // A blank code is made from the handle (owner: no admin field is mandatory).
+  let code = normCode(input.code);
+  if (!code) {
+    code = normCode(handle).slice(0, 12);
+    if (code.length < 4) code = (code + Math.random().toString(36).slice(2, 8)).toUpperCase().slice(0, 8);
+  }
+  if (code.length < 4 || code.length > 16) throw new AffiliateError("CODE_LENGTH");
   if (!handle) throw new AffiliateError("HANDLE");
   const locale = ["en", "pt", "es", "fr"].includes(input.locale ?? "") ? input.locale! : "en";
   try {

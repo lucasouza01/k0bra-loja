@@ -64,7 +64,7 @@ export default async function CategoriesPage({
         <form action={createCategoryAction} className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1">
             <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Name *</span>
-            <input name="label" required placeholder="Women's" className={`${field} w-48`} />
+            <input name="label" placeholder="Women's" className={`${field} w-48`} />
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-faint">Slug (optional)</span>

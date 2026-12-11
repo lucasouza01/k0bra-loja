@@ -138,7 +138,6 @@ export default async function CrmPage({
                 <span className={label}>@handles or profile links</span>
                 <textarea
                   name="handles"
-                  required
                   rows={4}
                   placeholder={"@page.edits\ninstagram.com/another_page"}
                   className="w-full rounded-md border border-line bg-paper p-2 text-sm text-ink focus:border-[var(--accent)] focus:outline-none"

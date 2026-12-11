@@ -22,9 +22,10 @@ function slugify(s: string): string {
 }
 
 function parse(formData: FormData): CategoryInput | null {
-  const label = String(formData.get("label") ?? "").trim();
-  const slug = slugify(String(formData.get("slug") ?? "") || label);
-  if (!label || !slug) return null;
+  const label = String(formData.get("label") ?? "").trim() || "Nova categoria";
+  const slug =
+    slugify(String(formData.get("slug") ?? "") || String(formData.get("label") ?? "")) ||
+    `categoria-${Math.random().toString(36).slice(2, 6)}`;
   const homeRaw = String(formData.get("homeSection") ?? "").trim();
   const homeSection = HOME_SECTION_IDS.includes(homeRaw) ? homeRaw : null;
   return {

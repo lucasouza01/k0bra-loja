@@ -62,13 +62,13 @@ export function ProductForm({
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={`${label} sm:col-span-2`}>Title
-          <input name="title" defaultValue={product?.title} required className={field} />
+          <input name="title" defaultValue={product?.title} className={field} />
         </label>
         <label className={label}>Slug (URL)
-          <input name="slug" defaultValue={product?.slug} required placeholder="team-home-2526" className={field} />
+          <input name="slug" defaultValue={product?.slug} placeholder="team-home-2526" className={field} />
         </label>
         <label className={label}>Team / Nation
-          <input name="team" defaultValue={product?.team} required className={field} />
+          <input name="team" defaultValue={product?.team} className={field} />
         </label>
         <label className={label}>Category
           <select name="category" defaultValue={product?.category ?? cats[0]?.slug ?? "club"} className={field}>
@@ -76,10 +76,10 @@ export function ProductForm({
           </select>
         </label>
         <label className={label}>Season
-          <input name="season" defaultValue={product?.season} required placeholder="25/26" className={field} />
+          <input name="season" defaultValue={product?.season} placeholder="25/26" className={field} />
         </label>
         <label className={label}>Price (EUR)
-          <input name="priceEur" type="number" min="0" defaultValue={product?.priceEur ?? 90} required className={field} />
+          <input name="priceEur" type="number" min="0" defaultValue={product?.priceEur ?? 90} className={field} />
         </label>
         <label className={label}>Sale price (EUR) — optional
           <input

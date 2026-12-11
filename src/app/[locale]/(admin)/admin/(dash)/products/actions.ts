@@ -24,11 +24,14 @@ async function guard() {
   if (!(await getSession())) redirect("/admin/login");
 }
 
+const toSlugSafe = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "produto";
+
 function parse(formData: FormData): { input?: ProductInput; error?: string } {
   const get = (k: string) => String(formData.get(k) ?? "").trim();
-  const slug = get("slug");
-  const title = get("title");
-  const team = get("team");
+  let slug = get("slug");
+  let title = get("title");
+  let team = get("team");
   const description = get("description");
   const category = get("category") as CategoryId;
   // Extra categories (checkboxes named "categories"); drop the primary to avoid
@@ -38,20 +41,20 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   );
   const kit = (get("kit") || "home") as Kit;
   const season = get("season");
-  const priceEur = Math.round(Number(formData.get("priceEur")));
+  let priceEur = Math.round(Number(formData.get("priceEur")));
   const saleRaw = String(formData.get("salePriceEur") ?? "").trim();
   const salePriceEur = saleRaw === "" ? null : Math.round(Number(saleRaw));
   const costRaw = String(formData.get("costEur") ?? "").trim();
   const costEur = costRaw === "" ? null : Math.round(Number(costRaw));
   const sku = get("sku") || null;
   const statusRaw = get("status");
-  const status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
+  let status = (PRODUCT_STATUSES as string[]).includes(statusRaw) ? (statusRaw as ProductStatus) : "active";
   const collection = get("collection") || null;
   const league = get("league") || null;
   const images = formData.getAll("images").map((v) => String(v).trim()).filter(Boolean);
   const imageUrl = images[0] ?? null; // primary = first gallery image
   const isNew = formData.get("isNew") === "on";
-  const sizes = formData.getAll("sizes").map(String);
+  let sizes = formData.getAll("sizes").map(String);
 
   // Per-size stock: inputs named stock_<SIZE>. Only count available sizes; the
   // total `stock` is their sum. Falls back to a single `stock` field if none.
@@ -69,7 +72,7 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
       }
     }
   }
-  const stock = hasPerSize ? perSizeTotal : Math.round(Number(formData.get("stock")));
+  let stock = hasPerSize ? perSizeTotal : Math.round(Number(formData.get("stock")));
   const colorway = {
     primary: get("primary"),
     secondary: get("secondary"),
@@ -78,8 +81,13 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
     pattern: get("pattern") as Pattern,
   };
 
-  if (!slug || !title || !team || !season) return { error: "Slug, title, team and season are required." };
-  if (!Number.isFinite(priceEur) || priceEur < 0) return { error: "Price must be a positive number." };
+  // Nothing is mandatory (owner, Dec 2026): blanks get sensible defaults.
+  // Untitled → saved as a draft, so a half-filled product never shows in the store.
+  if (!title && !team) status = "draft";
+  if (!title) title = team || "Sem título";
+  if (!team) team = title;
+  if (!slug) slug = `${toSlugSafe(title)}-${Math.random().toString(36).slice(2, 6)}`;
+  if (String(formData.get("priceEur") ?? "").trim() === "" || !Number.isFinite(priceEur) || priceEur < 0) priceEur = 45;
   if (salePriceEur !== null && (!Number.isFinite(salePriceEur) || salePriceEur < 0)) {
     return { error: "Sale price must be a positive number (or blank)." };
   }
@@ -89,8 +97,8 @@ function parse(formData: FormData): { input?: ProductInput; error?: string } {
   if (costEur !== null && (!Number.isFinite(costEur) || costEur < 0)) {
     return { error: "Cost price must be a positive number (or blank)." };
   }
-  if (!Number.isFinite(stock) || stock < 0) return { error: "Stock must be zero or more." };
-  if (sizes.length === 0) return { error: "Select at least one size." };
+  if (!Number.isFinite(stock) || stock < 0) stock = 0;
+  if (sizes.length === 0) sizes = [...SIZES];
 
   return {
     input: {

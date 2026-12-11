@@ -70,7 +70,7 @@ export default async function RepliesPage() {
         </Panel>
         <Panel title="New saved answer">
           <form action={saveReplyAction.bind(null, null)} className="flex flex-col gap-3">
-            <input name="question" required placeholder="Question" className={input} />
+            <input name="question" placeholder="Question" className={input} />
             {REPLY_LOCALES.map((l) => (
               <label key={l} className="flex flex-col gap-1">
                 <span className={label}>{LOCALE_NAME[l]}</span>

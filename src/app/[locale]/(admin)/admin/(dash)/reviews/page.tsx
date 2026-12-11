@@ -59,12 +59,12 @@ export default async function ReviewsPage({
           <form action={createReviewAction} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Product name</span>
-              <input name="productName" required placeholder="Napoli 98/99" className={input} />
+              <input name="productName" placeholder="Napoli 98/99" className={input} />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Author</span>
-                <input name="author" required placeholder="M. R." className={input} />
+                <input name="author" placeholder="M. R." className={input} />
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Rating</span>
@@ -89,7 +89,6 @@ export default async function ReviewsPage({
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Review text</span>
               <textarea
                 name="text"
-                required
                 rows={4}
                 placeholder="What the customer said…"
                 className={cn(input, "h-auto resize-y py-2 leading-relaxed")}
@@ -180,7 +179,7 @@ export default async function ReviewsPage({
                       <form action={updateReviewAction.bind(null, r.id)} className="mt-3 grid gap-3 rounded-md border border-line p-3 sm:grid-cols-2">
                         <label className="flex flex-col gap-1.5">
                           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Produto</span>
-                          <input name="productName" required defaultValue={r.productName} className={input} />
+                          <input name="productName" defaultValue={r.productName} className={input} />
                         </label>
                         {r.orderNumber ? (
                           <>
@@ -197,7 +196,7 @@ export default async function ReviewsPage({
                             <div className="grid grid-cols-2 gap-3">
                               <label className="flex flex-col gap-1.5">
                                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Autor</span>
-                                <input name="author" required defaultValue={r.author} className={input} />
+                                <input name="author" defaultValue={r.author} className={input} />
                               </label>
                               <label className="flex flex-col gap-1.5">
                                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Estrelas</span>
@@ -216,7 +215,6 @@ export default async function ReviewsPage({
                               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-faint">Texto</span>
                               <textarea
                                 name="text"
-                                required
                                 rows={3}
                                 defaultValue={r.text}
                                 className={cn(input, "h-auto resize-y py-2 leading-relaxed")}

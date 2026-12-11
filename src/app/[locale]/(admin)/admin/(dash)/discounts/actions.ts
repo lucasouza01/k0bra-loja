@@ -9,14 +9,13 @@ import { Prisma } from "@prisma/client";
 /** Create a new promo code from the admin form. */
 export async function createDiscountAction(formData: FormData) {
   if (!(await getSession())) redirect("/admin/login");
-  const code = String(formData.get("code") ?? "").trim();
+  // Nothing is mandatory: a blank code is generated.
+  const code = String(formData.get("code") ?? "").trim() || `K0BRA${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const type = String(formData.get("type") ?? "percentage");
-  const value = Math.round(Number(formData.get("value")));
+  const rawValue = Math.round(Number(formData.get("value")));
   const freeShipping = formData.get("freeShipping") === "on";
-  // A free-shipping-only code can have a 0 money value; otherwise value must be > 0.
-  if (!code || !Number.isFinite(value) || (value <= 0 && !freeShipping)) {
-    redirect("/admin/discounts?error=invalid");
-  }
+  // Blank value: 10 (%) — unless it's a free-shipping code, then just free shipping.
+  const value = Number.isFinite(rawValue) && rawValue > 0 ? rawValue : freeShipping ? 0 : 10;
   // Optional conditions. Empty inputs → no condition (null).
   const num = (k: string) => {
     const n = Number(formData.get(k));
@@ -57,11 +56,12 @@ export async function createDiscountAction(formData: FormData) {
 export async function updateDiscountAction(id: string, formData: FormData) {
   if (!(await getSession())) redirect("/admin/login");
   const back = `/admin/discounts?edit=${encodeURIComponent(id)}`;
-  const code = String(formData.get("code") ?? "").trim();
+  const code = String(formData.get("code") ?? "").trim() || `K0BRA${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const type = String(formData.get("type") ?? "percentage");
-  const value = Math.round(Number(formData.get("value")));
+  const rawValue = Math.round(Number(formData.get("value")));
   const freeShipping = formData.get("freeShipping") === "on";
-  if (!code || !Number.isFinite(value) || (value <= 0 && !freeShipping)) redirect(`${back}&error=invalid`);
+  // Blank value: 10 (%) — unless it's a free-shipping code, then just free shipping.
+  const value = Number.isFinite(rawValue) && rawValue > 0 ? rawValue : freeShipping ? 0 : 10;
   const num = (k: string) => {
     const n = Number(formData.get(k));
     return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
