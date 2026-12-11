@@ -8,10 +8,14 @@ import { copyText } from "./copy";
 export const chipIcon = (t: string) => (t.includes("🎁") ? "🎁" : t.trim().startsWith("#") ? "#" : [...t.trim()][0] || "?");
 
 const chip =
-  "inline-flex h-8 w-10 shrink-0 items-center justify-center rounded-md border border-line text-[15px] font-semibold text-ink transition-colors hover:bg-cloud active:scale-95";
+  "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-line text-[15px] font-semibold text-ink transition-colors hover:bg-cloud active:scale-95";
 
-/** Next to each post's Descarregar: one tap copies the text (only the icon shows). Editing lives in Definições. */
-export function CaptionChips({ texts }: { texts: string[] }) {
+/** Next to each post's Descarregar: one tap copies the text (only the icon shows). Editing lives in Definições.
+ *  `joined` (Instagram: one caption field): ONE button copying every text together, the 🎁 line first. */
+export function CaptionChips({ texts: raw, joined = false }: { texts: string[]; joined?: boolean }) {
+  const texts = joined
+    ? [[...raw].sort((a, b) => Number(b.includes("🎁")) - Number(a.includes("🎁"))).join("\n\n")]
+    : raw;
   const [done, setDone] = useState<number | null>(null);
   const [failed, setFailed] = useState<number | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -33,8 +37,8 @@ export function CaptionChips({ texts }: { texts: string[] }) {
     <>
       <span className="flex shrink-0 gap-2">
         {texts.map((text, i) => (
-          <button key={i} type="button" onClick={() => copy(i)} title={`Copiar: ${text}`} aria-label={`Copiar: ${text}`} className={chip}>
-            {done === i ? "✓" : chipIcon(text)}
+          <button key={i} type="button" onClick={() => copy(i)} title={`Copiar: ${text}`} aria-label={`Copiar: ${text}`} className={joined ? `${chip} px-2.5` : `${chip} w-10`}>
+            {done === i ? "✓" : joined ? raw.map(chipIcon).join("") : chipIcon(text)}
           </button>
         ))}
       </span>

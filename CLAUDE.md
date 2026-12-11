@@ -611,8 +611,9 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   "Verificar agora" (`igRefreshAction`), the hours / "Fila cheia até" / clock
   line, filter pills Todos · Por agendar · Agendado · Postado (· Falhou) via
   `?tab=instagram&f=` (`igBucketWhere` in `social.ts`: APP = Por agendar),
-  "Descarregar todos" (APP carousels, `markDone={false}`), caption chips (#/🎁)
-  on each post, "Anteriores (N)". Definições (`?settings=1`) adds "Botões de
+  "Descarregar todos" (APP carousels, `markDone={false}`), ONE caption chip
+  "#🎁" on each post (`CaptionChips joined`: Instagram has one caption field, so
+  it copies the 🎁 line + a blank line + the hashtags together, owner Dec 2026), "Anteriores (N)". Definições (`?settings=1`) adds "Botões de
   copiar" (`CaptionChipsEdit`, shared `tt.captionChips`) and the shared cover
   pool (`CoverPool`); a "Descarregar fotos de um carrossel" fold has the Saver.
   Still TikTok-only: account connection, privacy/music, TikTok Studio / Enviar

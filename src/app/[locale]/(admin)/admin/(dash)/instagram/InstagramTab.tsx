@@ -265,7 +265,7 @@ export async function InstagramTab({
                 </button>
               </form>
             )}
-            {["SCHEDULED", "APP", "BOOKED"].includes(p.status) && <CaptionChips texts={captionChips} />}
+            {["SCHEDULED", "APP", "BOOKED"].includes(p.status) && <CaptionChips texts={captionChips} joined />}
             {p.status !== "PUBLISHING" && (
               <DeletePost action={igRemoveAction.bind(null, p.id)} className={cn(btn, "text-[color:var(--danger-fg)]")} />
             )}
