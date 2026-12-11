@@ -54,6 +54,12 @@ Images are added by URL or uploaded to **Vercel Blob** (`/api/admin/upload`,
 needs `BLOB_READ_WRITE_TOKEN`; falls back to URL-paste when absent) via
 `ImageGalleryField`. The PDP shows switchable thumbnails when there are 2+
 photos. `galleryImages()` in `catalog.ts` resolves the list.
+The single-image `ImageField` (reviews, categories, storefront) shrinks a
+photo over 4 MB (or not JPEG/PNG/WebP) in the browser before upload — Vercel
+refuses bodies over ~4.5 MB — and takes a **page link** too (TikTok carousel,
+shop, Pinterest…): "Buscar fotos" → thumbnails → the picked one is saved to
+Blob (`image-link-actions.ts`, `src/lib/link-photos.ts`, same safe fetchers
+as the Instagram import). A page link is never submitted as the image.
 `src/components/ui/ProductImage.tsx`
 renders the photo when present and otherwise falls back to the parametric SVG
 `JerseyGraphic.tsx` (drawn from the `colorway`: `primary`, `secondary`,

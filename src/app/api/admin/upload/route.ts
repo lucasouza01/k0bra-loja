@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "File upload isn't set up yet. Add a Vercel Blob store (Vercel → Storage → Create → Blob) and redeploy, or paste an image URL above.",
+          "O envio de ficheiros não está ligado (Vercel → Storage → Blob). Cola um link da imagem.",
       },
       { status: 501 },
     );
@@ -30,13 +30,13 @@ export async function POST(req: Request) {
   const form = await req.formData();
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: "No file received." }, { status: 400 });
+    return NextResponse.json({ error: "Não chegou nenhum ficheiro." }, { status: 400 });
   }
   if (!file.type.startsWith("image/")) {
-    return NextResponse.json({ error: "Please choose an image file." }, { status: 400 });
+    return NextResponse.json({ error: "Escolhe um ficheiro de imagem." }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "Image is too large (max 8 MB)." }, { status: 400 });
+    return NextResponse.json({ error: "Imagem grande demais (máx. 8 MB)." }, { status: 400 });
   }
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80) || "image";
@@ -46,6 +46,6 @@ export async function POST(req: Request) {
     const blob = await putBlob(key, file, { addRandomSuffix: true });
     return NextResponse.json({ url: blobViewUrl(blob.url) });
   } catch {
-    return NextResponse.json({ error: "Upload failed. Try again, or paste an image URL." }, { status: 500 });
+    return NextResponse.json({ error: "Falhou o envio. Tenta de novo ou cola um link." }, { status: 500 });
   }
 }
