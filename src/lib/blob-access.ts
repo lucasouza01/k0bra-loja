@@ -2,6 +2,9 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { del, issueSignedToken, presignUrl, put } from "@vercel/blob";
 import { getSettings, setSettings } from "./settings";
+import { ensureBlobToken } from "./blob-token";
+
+ensureBlobToken();
 
 /**
  * Vercel Blob stores are either PUBLIC (anyone with the URL can read) or

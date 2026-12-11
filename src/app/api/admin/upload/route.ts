@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { blobViewUrl, putBlob } from "@/lib/blob-access";
 import { getSession } from "@/lib/auth";
+import { ensureBlobToken } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,11 +18,12 @@ export async function POST(req: Request) {
   if (!(await getSession())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  ensureBlobToken();
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return NextResponse.json(
       {
         error:
-          "O envio de ficheiros não está ligado (Vercel → Storage → Blob). Cola um link da imagem.",
+          "Falta a chave do Blob na Vercel (Settings → Environment Variables → BLOB_READ_WRITE_TOKEN, depois Redeploy). Até lá, cola um link da imagem.",
       },
       { status: 501 },
     );
