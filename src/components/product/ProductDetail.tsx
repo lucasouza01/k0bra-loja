@@ -372,7 +372,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         </div>
 
         {/* Accepted card brands */}
-        <CardBrands className="mt-4" />
+        <CardBrands className="mt-4 justify-center" />
 
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
           {jersey.stock > 0 ? t("inStock") : t("outOfStock")}
