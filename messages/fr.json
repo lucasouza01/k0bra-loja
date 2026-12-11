@@ -434,7 +434,9 @@
     "count": "{count} maillots",
     "empty": "Rien ici pour l’instant.",
     "viewAll": "Voir la collection",
-    "pageOf": "Page {current} sur {total}"
+    "pageOf": "Page {current} sur {total}",
+    "showing": "{shown} sur {total} affichés",
+    "loadMore": "Afficher plus"
   },
   "home": {
     "modernClassics": {

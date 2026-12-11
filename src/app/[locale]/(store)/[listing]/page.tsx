@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
-import { Pager } from "@/components/collections/Pager";
+import { LoadMore } from "@/components/collections/LoadMore";
 import { LISTING_SLUGS, toSlug, type Jersey } from "@/data/catalog";
 import { getProductsForListing } from "@/lib/products";
 import { salesByProduct } from "@/lib/sales";
@@ -16,7 +16,7 @@ import { imgProps } from "@/lib/img";
 export const dynamic = "force-dynamic";
 
 const VALID = new Set<string>(LISTING_SLUGS);
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 
 export async function generateMetadata({
   params,
@@ -39,6 +39,7 @@ function ListingView({
   bannerUrl,
   current,
   total,
+  count,
   basePath,
   teams,
   team,
@@ -48,6 +49,8 @@ function ListingView({
   bannerUrl?: string | null;
   current: number;
   total: number;
+  /** All products in the listing (after the team filter). */
+  count: number;
   basePath: string;
   teams: TeamChip[];
   team: TeamChip | null;
@@ -89,11 +92,12 @@ function ListingView({
                 <JerseyCard key={jersey.id} jersey={jersey} />
               ))}
             </div>
-            <Pager
+            <LoadMore
               basePath={basePath}
               current={current}
               total={total}
-              label={tcoll("pageOf", { current, total })}
+              label={tcoll("showing", { shown: products.length, total: count })}
+              more={tcoll("loadMore")}
               query={team ? `team=${encodeURIComponent(team.slug)}` : undefined}
             />
           </>
@@ -129,7 +133,7 @@ export default async function ListingPage({
 
   const totalPages = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, Number(page) || 1), totalPages);
-  const pageItems = products.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const pageItems = products.slice(0, current * PAGE_SIZE);
 
   return (
     <ListingView
@@ -138,6 +142,7 @@ export default async function ListingPage({
       bannerUrl={category?.imageUrl}
       current={current}
       total={totalPages}
+      count={products.length}
       basePath={`/${listing}`}
       teams={teams}
       team={team}

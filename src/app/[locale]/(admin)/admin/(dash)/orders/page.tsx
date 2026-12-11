@@ -9,12 +9,23 @@ import { OrderStatusSelect } from "../_components/OrderStatusSelect";
 import { generateDemoOrdersAction, clearDemoOrdersAction } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin — Orders" };
+export const metadata = { title: "Admin — Encomendas" };
+
+/** Quick filters on the paid-orders tab (?f=). */
+const FILTERS = [
+  { key: "", label: "Todas" },
+  { key: "tofulfil", label: "Por enviar", statuses: ["PAID", "PROCESSING"] },
+  { key: "shipped", label: "Enviadas", statuses: ["SHIPPED"] },
+  { key: "delivered", label: "Entregues", statuses: ["DELIVERED"] },
+  { key: "closed", label: "Canceladas / reembolsadas", statuses: ["CANCELLED", "REFUNDED"] },
+] as const;
+
+const dateFmt = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", timeZone: "Europe/Lisbon" });
 
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; demo?: string; view?: string }>;
+  searchParams: Promise<{ q?: string; demo?: string; view?: string; f?: string }>;
 }) {
   const sp = await searchParams;
   const unpaidView = sp.view === "unpaid";
@@ -43,21 +54,30 @@ export default async function AdminOrdersPage({
 
   const demoMsg =
     sp.demo === "added"
-      ? "Sample (demo) orders added."
+      ? "Encomendas de demonstração adicionadas."
       : sp.demo === "cleared"
-        ? "Demo orders removed."
+        ? "Encomendas de demonstração removidas."
         : sp.demo === "noproducts"
-          ? "Add some products first."
+          ? "Adiciona primeiro alguns produtos."
           : null;
   const q = (sp.q ?? "").trim();
   const query = q.toLowerCase();
+  const filter = unpaidView ? undefined : FILTERS.find((x) => x.key === (sp.f ?? ""));
+  const statuses: readonly string[] | undefined = filter && "statuses" in filter ? filter.statuses : undefined;
+  const scoped = statuses ? all.filter((o) => statuses.includes(o.status)) : all;
+  const countFor = (st?: readonly string[]) => (st ? paidOrders.filter((o) => st.includes(o.status)).length : paidOrders.length);
   const orders = query
-    ? all.filter((o) =>
+    ? scoped.filter((o) =>
         [o.orderNumber, o.firstName, o.lastName, `${o.firstName} ${o.lastName}`, o.email, o.country].some((v) =>
           (v ?? "").toLowerCase().includes(query),
         ),
       )
-    : all;
+    : scoped;
+  const reminderText = (o: (typeof orders)[number]) => {
+    if (o.status === "CANCELLED") return "Cancelado";
+    const rem = reminders.get(o.orderNumber);
+    return rem ? `${rem.sent} de 3 lembretes${rem.skipped ? ` · ${rem.skipped} por enviar (sem email)` : ""}` : "Sem lembretes ainda";
+  };
 
   return (
     <>
@@ -70,7 +90,7 @@ export default async function AdminOrdersPage({
                 type="submit"
                 className="h-9 rounded-full border border-line px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-cloud"
               >
-                + Demo orders
+                + Demo
               </button>
             </form>
             <form action={clearDemoOrdersAction}>
@@ -78,7 +98,7 @@ export default async function AdminOrdersPage({
                 type="submit"
                 className="h-9 rounded-full border border-dashed border-line-strong px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-mute transition-colors hover:border-[color:var(--danger-fg)] hover:text-[color:var(--danger-fg)]"
               >
-                Clear demo
+                Limpar demo
               </button>
             </form>
           </div>
@@ -86,15 +106,11 @@ export default async function AdminOrdersPage({
       />
 
       {demoMsg && <p className="mb-5 font-mono text-[12px] text-ink">{demoMsg}</p>}
-      <p className="mb-5 -mt-2 text-[12px] leading-relaxed text-faint">
-        &quot;+ Demo orders&quot; inserts clearly-labelled sample orders (order #DEMO-…) so the dashboard has data to show —
-        they are not real sales. Use &quot;Clear demo&quot; to remove them before going live.
-      </p>
 
       <div className="mb-5 flex gap-1 border-b border-line">
         {[
-          { href: "/admin/orders", label: `Orders (${paidOrders.length})`, on: !unpaidView },
-          { href: "/admin/orders?view=unpaid", label: `Unpaid (${unpaidOrders.filter((o) => o.status === "PENDING").length})`, on: unpaidView },
+          { href: "/admin/orders", label: `Encomendas (${paidOrders.length})`, on: !unpaidView },
+          { href: "/admin/orders?view=unpaid", label: `Por pagar (${unpaidOrders.filter((o) => o.status === "PENDING").length})`, on: unpaidView },
         ].map((tab) => (
           <Link
             key={tab.href}
@@ -111,58 +127,111 @@ export default async function AdminOrdersPage({
 
       {unpaidView && (
         <p className="mb-5 max-w-3xl text-[12px] leading-relaxed text-faint">
-          Checkouts where the customer reached payment but didn&rsquo;t pay. They are <span className="text-ink">not orders</span>{" "}
-          and don&rsquo;t count anywhere in the dashboard. Each one automatically gets up to 3 payment-reminder emails
-          (~1 h, 24 h and 72 h — the last one takes shipping off) with a direct link to pay that order. When it&rsquo;s
-          paid, it moves to Orders on its own.
+          Checkouts sem pagamento — não contam como encomendas. Cada um recebe até 3 lembretes (~1 h, 24 h, 72 h; o último
+          tira os portes). Quando é pago passa sozinho para Encomendas.
         </p>
+      )}
+
+      {!unpaidView && (
+        <div className="no-scrollbar -mx-1 mb-5 flex gap-2 overflow-x-auto px-1">
+          {FILTERS.map((x) => {
+            const on = (sp.f ?? "") === x.key;
+            const n = countFor("statuses" in x ? x.statuses : undefined);
+            return (
+              <Link
+                key={x.key}
+                href={x.key ? `/admin/orders?f=${x.key}` : "/admin/orders"}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
+                  on ? "border-ink bg-ink text-on-ink" : "border-line text-mute hover:border-line-strong hover:text-ink",
+                )}
+              >
+                {x.label} <span className="tabular-nums opacity-70">{n}</span>
+              </Link>
+            );
+          })}
+        </div>
       )}
 
       <form method="get" className="mb-5 flex flex-wrap items-center gap-2">
         {unpaidView && <input type="hidden" name="view" value="unpaid" />}
+        {!unpaidView && sp.f && <input type="hidden" name="f" value={sp.f} />}
         <input
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Search order #, customer, email…"
+          placeholder="N.º, cliente, email…"
           className="h-10 w-full max-w-sm rounded-full border border-line-strong bg-card px-4 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-ink"
         />
         <button
           type="submit"
           className="h-10 rounded-full bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.12em] text-on-ink transition-colors hover:bg-ink-2"
         >
-          Search
+          Procurar
         </button>
         {q && (
-          <Link href={unpaidView ? "/admin/orders?view=unpaid" : "/admin/orders"} className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink">
-            Clear
+          <Link href={unpaidView ? "/admin/orders?view=unpaid" : sp.f ? `/admin/orders?f=${sp.f}` : "/admin/orders"} className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute hover:text-ink">
+            Limpar
           </Link>
         )}
       </form>
 
       <p className="mb-6 text-sm text-mute">
         {q
-          ? `${orders.length} result${orders.length === 1 ? "" : "s"} for “${q}”`
+          ? `${orders.length} resultado${orders.length === 1 ? "" : "s"} para “${q}”`
           : unpaidView
-            ? `${all.length} unpaid checkout${all.length === 1 ? "" : "s"} · not counted as orders.`
-            : `${all.length} orders · only paid orders appear here; status updates automatically once Revolut confirms payment.`}
+            ? `${all.length} checkout${all.length === 1 ? "" : "s"} por pagar`
+            : `${orders.length} encomenda${orders.length === 1 ? "" : "s"} · o estado muda sozinho quando o Revolut confirma o pagamento`}
       </p>
 
       {orders.length === 0 ? (
         <p className="border border-line bg-cloud p-8 text-center font-mono text-sm uppercase tracking-[0.12em] text-mute">
-          {q ? "No orders match your search." : unpaidView ? "No unpaid checkouts." : "No orders yet."}
+          {q ? "Nenhuma encomenda encontrada." : unpaidView ? "Sem checkouts por pagar." : statuses ? "Nenhuma encomenda neste estado." : "Ainda sem encomendas."}
         </p>
       ) : (
-        <div className="overflow-x-auto border border-line">
+        <>
+        {/* Phones: one card per order (number, customer, total, status, date). */}
+        <ul className="space-y-3 sm:hidden">
+          {orders.map((o) => (
+            <li key={o.id} className="rounded-2xl border border-line bg-card p-4 admin-shadow">
+              <div className="flex items-start justify-between gap-3">
+                <Link href={`/admin/orders/${o.id}`} className="min-w-0">
+                  <span className="block font-mono text-[13px] text-ink underline-offset-4 hover:underline">{o.orderNumber}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-mute">
+                    {o.firstName} {o.lastName}
+                  </span>
+                </Link>
+                <span className="shrink-0 text-right">
+                  <span className="block font-mono text-[14px] text-ink">{formatPrice(orderTotalEur(o))}</span>
+                  <span className="block font-mono text-[11px] text-faint">
+                    {dateFmt.format(new Date(o.createdAt))} · {o.items.reduce((n, i) => n + i.quantity, 0)} un.
+                  </span>
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                {unpaidView ? (
+                  <span className="font-mono text-[11px] text-mute">{reminderText(o)}</span>
+                ) : (
+                  <OrderStatusSelect id={o.id} status={o.status} />
+                )}
+                <Link href={`/admin/orders/${o.id}`} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4">
+                  Abrir
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto border border-line sm:block">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-line bg-cloud text-left font-mono text-[11px] uppercase tracking-[0.1em] text-mute">
-                <th className="px-4 py-3 font-medium">Order</th>
-                <th className="px-4 py-3 font-medium">Customer</th>
-                <th className="px-4 py-3 font-medium">Items</th>
-                <th className="px-4 py-3 font-medium">{unpaidView ? "Unpaid total" : "Paid total"}</th>
-                <th className="px-4 py-3 font-medium">{unpaidView ? "Reminders" : "Status"}</th>
-                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">Encomenda</th>
+                <th className="px-4 py-3 font-medium">Cliente</th>
+                <th className="px-4 py-3 font-medium">Artigos</th>
+                <th className="px-4 py-3 font-medium">{unpaidView ? "Total por pagar" : "Total pago"}</th>
+                <th className="px-4 py-3 font-medium">{unpaidView ? "Lembretes" : "Estado"}</th>
+                <th className="px-4 py-3 font-medium">Data</th>
                 <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
@@ -184,24 +253,15 @@ export default async function AdminOrdersPage({
                   </td>
                   <td className="px-4 py-3">
                     {unpaidView ? (
-                      (() => {
-                        const rem = reminders.get(o.orderNumber);
-                        if (o.status === "CANCELLED")
-                          return <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-faint">Cancelled</span>;
-                        return (
-                          <span className="font-mono text-[11px] text-mute">
-                            {rem ? `${rem.sent} of 3 sent${rem.skipped ? ` · ${rem.skipped} not sent (no email provider)` : ""}` : "none yet"}
-                          </span>
-                        );
-                      })()
+                      <span className="font-mono text-[11px] text-mute">{reminderText(o)}</span>
                     ) : (
                       <OrderStatusSelect id={o.id} status={o.status} />
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-faint">{new Date(o.createdAt).toISOString().slice(0, 10)}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-faint">{dateFmt.format(new Date(o.createdAt))}</td>
                   <td className="px-4 py-3 text-right">
                     <Link href={`/admin/orders/${o.id}`} className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink underline underline-offset-4 hover:text-mute">
-                      View
+                      Abrir
                     </Link>
                   </td>
                 </tr>
@@ -209,6 +269,7 @@ export default async function AdminOrdersPage({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );

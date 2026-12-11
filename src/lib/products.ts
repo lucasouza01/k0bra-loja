@@ -353,3 +353,9 @@ export async function countOutOfStock() {
   await ensureSeeded();
   return prisma.product.count({ where: { stock: { lte: 0 } } });
 }
+
+/** Products with no photo at all (same rule as the admin "No photos" filter) — they fall back to the drawn shirt. */
+export async function countWithoutPhoto() {
+  await ensureSeeded();
+  return prisma.product.count({ where: { images: { isEmpty: true }, OR: [{ imageUrl: null }, { imageUrl: "" }] } });
+}

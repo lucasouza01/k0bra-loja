@@ -36,6 +36,11 @@ export async function getHomeData(): Promise<HomeData> {
     getHomeSectionCategories(),
   ]);
   const sold = (p: Jersey) => sales.get(p.id) ?? 0;
+  // A shirt shown only as the generated graphic (no real photo yet) never
+  // leads a rail: stable re-order, photo-less items go last, so a rail is
+  // never emptied because of it.
+  const noPhoto = (p: Jersey) => Number(!p.imageUrl);
+  const photosFirst = (arr: Jersey[]): Jersey[] => [...arr].sort((a, b) => noPhoto(a) - noPhoto(b));
 
   // Products the admin pinned to a homepage rail (any category mapped to it),
   // most-sold first then most recent. Empty when nothing is pinned → the rail
@@ -45,7 +50,7 @@ export async function getHomeData(): Promise<HomeData> {
     if (!slugs || slugs.length === 0) return [];
     return all
       .filter((p) => slugs.some((s) => inCategory(p, s)))
-      .sort((a, b) => sold(b) - sold(a) || year(b.title) - year(a.title));
+      .sort((a, b) => noPhoto(a) - noPhoto(b) || sold(b) - sold(a) || year(b.title) - year(a.title));
   };
 
   // "Best sellers": admin picks a category if any, else real units sold first.
@@ -62,7 +67,7 @@ export async function getHomeData(): Promise<HomeData> {
           ...withSales,
           ...all
             .filter((p) => sold(p) === 0)
-            .sort((a, b) => Number(b.isNew) - Number(a.isNew) || year(b.title) - year(a.title)),
+            .sort((a, b) => noPhoto(a) - noPhoto(b) || Number(b.isNew) - Number(a.isNew) || year(b.title) - year(a.title)),
         ].slice(0, 8);
 
   const retroAll = all.filter((p) => p.category === "retro");
@@ -82,6 +87,7 @@ export async function getHomeData(): Promise<HomeData> {
   const fame = (p: Jersey): number => (isNat(p) ? nationRank(collectionOf(p)) : clubRank(collectionOf(p)));
   const isGk = (p: Jersey) => /goal ?keeper|\bgk\b/i.test(p.title);
   const byFame = (a: Jersey, b: Jersey) =>
+    noPhoto(a) - noPhoto(b) ||
     iconic(a) - iconic(b) ||
     Number(isGk(a)) - Number(isGk(b)) ||
     fame(a) - fame(b) ||
@@ -119,7 +125,7 @@ export async function getHomeData(): Promise<HomeData> {
     ? pinned("modernClassics").slice(0, 12)
     : retroAll
         .filter((p) => year(p.title) >= 2000)
-        .sort((a, b) => year(b.title) - year(a.title))
+        .sort((a, b) => noPhoto(a) - noPhoto(b) || year(b.title) - year(a.title))
         .slice(0, 8);
 
   // Best-selling retro: admin picks if any, else real units sold first, then
@@ -129,6 +135,7 @@ export async function getHomeData(): Promise<HomeData> {
     : [...retroAll]
         .sort(
           (a, b) =>
+            noPhoto(a) - noPhoto(b) ||
             sold(b) - sold(a) ||
             clubRank(collectionOf(a)) - clubRank(collectionOf(b)) ||
             year(b.title) - year(a.title),
@@ -137,10 +144,10 @@ export async function getHomeData(): Promise<HomeData> {
 
   const specials = pinned("specials").length
     ? pinned("specials").slice(0, 12)
-    : all.filter((p) => /\bspecial\b/i.test(p.title)).slice(0, 8);
+    : photosFirst(all.filter((p) => /\bspecial\b/i.test(p.title))).slice(0, 8);
   const windbreakers = pinned("windbreakers").length
     ? pinned("windbreakers").slice(0, 12)
-    : all.filter(isOuterwear).slice(0, 8);
+    : photosFirst(all.filter(isOuterwear)).slice(0, 8);
 
   // Clubs and nations, most famous first (teamsOf), each with the photo of its
   // most iconic SHIRT (famousFirst order; jackets don't make good covers).

@@ -17,6 +17,17 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/** Portuguese labels shown in the admin (the stored value stays the English key). */
+export const STATUS_PT: Record<string, string> = {
+  PENDING: "Por pagar",
+  PAID: "Paga",
+  PROCESSING: "A preparar",
+  SHIPPED: "Enviada",
+  DELIVERED: "Entregue",
+  CANCELLED: "Cancelada",
+  REFUNDED: "Reembolsada",
+};
+
 const TONE: Record<string, string> = {
   PENDING: "border border-line-strong text-ink",
   PAID: "border border-line-strong text-ink",
@@ -35,7 +46,7 @@ export function OrderStatusTag({ status }: { status: string }) {
         TONE[status] ?? "border border-line text-mute",
       )}
     >
-      {status}
+      {STATUS_PT[status] ?? status}
     </span>
   );
 }

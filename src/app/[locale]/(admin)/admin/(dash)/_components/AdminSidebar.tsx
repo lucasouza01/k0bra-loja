@@ -15,10 +15,10 @@ const PINNED = ["", "products", "orders", "customers", "affiliates", "social", "
 
 /** The rest, lightly grouped so the collapsed panel is still scannable. */
 const MORE_GROUPS: { label: string; slugs: string[] }[] = [
-  { label: "Catalog", slugs: ["categories", "inventory", "discounts", "storefront", "reviews"] },
-  { label: "Operations", slugs: ["shipping", "payments", "support", "logs", "security"] },
-  { label: "Growth", slugs: ["marketing", "automations", "agents"] },
-  { label: "System", slugs: ["api", "code", "settings"] },
+  { label: "Catálogo", slugs: ["categories", "inventory", "discounts", "storefront", "reviews"] },
+  { label: "Operações", slugs: ["shipping", "payments", "support", "logs", "security"] },
+  { label: "Crescimento", slugs: ["marketing", "automations", "agents"] },
+  { label: "Sistema", slugs: ["api", "code", "settings"] },
 ];
 
 /** True when `href` is the active module for the current path (locale-agnostic). */
@@ -73,7 +73,7 @@ export function AdminSidebar({ email }: { email: string }) {
                 <circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none" />
               </svg>
             </span>
-            More
+            Mais
           </span>
           <svg
             width="14"
@@ -157,7 +157,7 @@ export function AdminSidebar({ email }: { email: string }) {
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-ink">K0bra</span>
-            <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-faint">Admin console</span>
+            <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-faint">Painel</span>
           </span>
         </div>
 
@@ -183,7 +183,7 @@ export function AdminSidebar({ email }: { email: string }) {
       {open && (
         <button
           type="button"
-          aria-label="Close menu"
+          aria-label="Fechar menu"
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-30 bg-black/50 lg:hidden"
         />

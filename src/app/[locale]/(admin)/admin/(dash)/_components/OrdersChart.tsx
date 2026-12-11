@@ -31,15 +31,15 @@ export function OrdersChart({ data }: { data: DayPoint[] }) {
   if (totalOrders === 0) {
     return (
       <div className="flex h-[240px] flex-col items-center justify-center gap-1 text-center">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-faint">No orders in the last {n} days</p>
-        <p className="text-[12px] text-faint">Revenue over time will appear here once orders are paid.</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-faint">Sem encomendas nos últimos {n} dias</p>
+        <p className="text-[12px] text-faint">A receita aparece aqui quando houver encomendas pagas.</p>
       </div>
     );
   }
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-[240px] w-full" preserveAspectRatio="none" role="img" aria-label="Revenue received per day">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-[240px] w-full" preserveAspectRatio="none" role="img" aria-label="Receita recebida por dia">
         <defs>
           <linearGradient id="oc-area" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
@@ -74,7 +74,7 @@ export function OrdersChart({ data }: { data: DayPoint[] }) {
               fill="var(--accent)"
               opacity={0.12}
             >
-              <title>{`${d.label}: ${d.orders} order${d.orders === 1 ? "" : "s"} · ${formatPrice(d.valueEur)}`}</title>
+              <title>{`${d.label}: ${d.orders} encomenda${d.orders === 1 ? "" : "s"} · ${formatPrice(d.valueEur)}`}</title>
             </rect>
           );
         })}

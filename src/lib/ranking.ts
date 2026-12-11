@@ -59,7 +59,10 @@ export function famousFirst(products: Jersey[], sales?: Map<string, number>): Je
     seen.set(k.team, n + 1);
     return { p: k.p, order, bucket: Math.floor(n / 2) };
   });
-  return withBucket.sort((a, b) => a.bucket - b.bucket || a.order - b.order).map((x) => x.p);
+  // Shirts still shown as the generated graphic (no real photo) go last, so a
+  // listing never opens on one; order among each group is kept.
+  const ranked = withBucket.sort((a, b) => a.bucket - b.bucket || a.order - b.order).map((x) => x.p);
+  return [...ranked.filter((p) => !!p.imageUrl), ...ranked.filter((p) => !p.imageUrl)];
 }
 
 export type TeamChip = { name: string; slug: string; count: number; sample: Jersey };

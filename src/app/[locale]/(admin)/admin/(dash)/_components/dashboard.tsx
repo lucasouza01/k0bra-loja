@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { STATUS_PT } from "./order-status";
 
 /**
  * Overview-only dashboard widgets — a small, glance-first visual vocabulary
@@ -126,7 +127,7 @@ export function ActivityHeatmap({ data, columns = 10 }: { data: { label: string;
         return (
           <div
             key={`${d.label}-${i}`}
-            title={`${d.label}: ${d.value} order${d.value === 1 ? "" : "s"}`}
+            title={`${d.label}: ${d.value} encomenda${d.value === 1 ? "" : "s"}`}
             className={cn(
               "aspect-square rounded-md",
               empty ? "border border-dashed border-line-strong" : undefined,
@@ -148,14 +149,14 @@ export function StatusSplit({ counts }: { counts: { status: string; count: numbe
     <div>
       <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-cloud-2">
         {nonZero.map((c) => (
-          <div key={c.status} className={c.cls} style={{ width: `${(c.count / total) * 100}%` }} title={`${c.status}: ${c.count}`} />
+          <div key={c.status} className={c.cls} style={{ width: `${(c.count / total) * 100}%` }} title={`${STATUS_PT[c.status] ?? c.status}: ${c.count}`} />
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
         {counts.map((c) => (
           <span key={c.status} className="flex items-center gap-1.5 text-[12px] text-mute">
             <span className={cn("h-2 w-2 rounded-full", c.cls)} aria-hidden />
-            {c.status} <span className="font-mono text-ink">{c.count}</span>
+            {STATUS_PT[c.status] ?? c.status} <span className="font-mono text-ink">{c.count}</span>
           </span>
         ))}
       </div>

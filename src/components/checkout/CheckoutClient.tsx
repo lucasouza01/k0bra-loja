@@ -522,7 +522,7 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold text-ink">{line.team}</p>
+                <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{line.team}</p>
                 <p className="mt-0.5 text-[13px] text-mute">
                   {line.size} · {tkit(line.kitChoice ?? line.kit)}
                   {(line.name || line.number) && ` · ${[line.name, line.number].filter(Boolean).join(" ")}`}

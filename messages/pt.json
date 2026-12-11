@@ -434,7 +434,9 @@
     "count": "{count} camisolas",
     "empty": "Ainda não há nada aqui.",
     "viewAll": "Ver coleção",
-    "pageOf": "Página {current} de {total}"
+    "pageOf": "Página {current} de {total}",
+    "showing": "A mostrar {shown} de {total}",
+    "loadMore": "Mostrar mais"
   },
   "home": {
     "modernClassics": {

@@ -141,6 +141,12 @@ export function averageRating(reviews: ReviewView[]): number {
 
 // ---- Admin management ----
 
+/** Customer reviews (from the signed link in the review email) still waiting to be published. */
+export async function countReviewsToPublish(): Promise<number> {
+  await ensureReviews();
+  return prisma.review.count({ where: { active: false, orderNumber: { not: null } } });
+}
+
 export async function listReviews(): Promise<Review[]> {
   await ensureReviews();
   return prisma.review.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] });

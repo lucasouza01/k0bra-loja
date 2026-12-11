@@ -3,14 +3,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
 import { JerseyCard } from "@/components/ui/JerseyCard";
-import { Pager } from "@/components/collections/Pager";
+import { LoadMore } from "@/components/collections/LoadMore";
 import { productsInCollection } from "@/lib/collections";
 import { TeamRail } from "@/components/collections/TeamRail";
 import { alternatesFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
@@ -41,7 +41,7 @@ export default async function CollectionPage({
 
   const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, Number(page) || 1), totalPages);
-  const pageItems = items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const pageItems = items.slice(0, current * PAGE_SIZE);
 
   return (
     <section className="py-16">
@@ -65,7 +65,13 @@ export default async function CollectionPage({
           ))}
         </div>
 
-        <Pager basePath={`/collection/${slug}`} current={current} total={totalPages} label={t("pageOf", { current, total: totalPages })} />
+        <LoadMore
+          basePath={`/collection/${slug}`}
+          current={current}
+          total={totalPages}
+          label={t("showing", { shown: pageItems.length, total: items.length })}
+          more={t("loadMore")}
+        />
       </Container>
     </section>
   );

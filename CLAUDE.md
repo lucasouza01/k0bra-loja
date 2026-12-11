@@ -354,6 +354,35 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - Owner actions left: replace the hotlinked Pinterest hero image with an own
   photo; try a "3 for €120" Discount code (`minItems` 3) if wanted.
 
+## Dec 2026 improvement pass (owner away: "trabalho real", 11 Dec 2026)
+
+- **Photo-less products last**: `famousFirst` puts products without a photo
+  after all photographed ones; every home rail in `getHomeData` sorts them
+  last too (`noPhoto` / `photosFirst`), so a drawn shirt never leads a rail.
+- **Listings "Mostrar mais"**: `[listing]` and `/collection/[slug]` show 24 per
+  step; `?page=n` is cumulative (first n×24) and `LoadMore`
+  (`src/components/collections/LoadMore.tsx`, replaces the old `Pager`) shows
+  "A mostrar X de Y" + a link to page n+1 with `scroll={false}` (no client JS).
+  Copy: `collections.showing` / `collections.loadMore`.
+- **Admin in Portuguese**: module titles/blurbs and status labels
+  (`admin-nav.ts`), sidebar groups, topbar ("Sair"), Overview, Orders and the
+  Products list. Order statuses show via `STATUS_PT` (`order-status.tsx`) —
+  the stored value stays the English key. Other module pages are still English.
+- **Overview**: "Hoje" row (encomendas/receita vs ontem, checkouts por pagar
+  hoje, por enviar) → hero + **Por fazer** checklist (por enviar, por pagar,
+  avaliações de clientes por publicar `countReviewsToPublish`, sem stock, stock
+  baixo, produtos sem foto `countWithoutPhoto` → `/admin/products?photos=0`;
+  0 = ✓) → all-time totals. The old second row of tiles (duplicates of the
+  checklist) was removed.
+- **Orders**: quick filters `?f=` tofulfil · shipped · delivered · closed (with
+  counts; the bell links to `?f=tofulfil`); on phones each order is a card
+  (number, customer, total, date, units, status select, Abrir).
+- **Products list**: 60 per page (`PER_PAGE`, `?page=`, keeps `q` / `photos`);
+  Category/Kit/Season/Photos/Status columns hide on small screens.
+- Checkout summary: item name wraps (2 lines) instead of being cut.
+- Testing note: Playwright screenshots inject `caret-color: transparent` into
+  inputs, which shows as a hydration warning on /admin/inventory — not a bug.
+
 ## Admin: no mandatory fields (owner, Dec 2026)
 
 No admin form blocks on a blank field (no HTML `required`, no "X is required"

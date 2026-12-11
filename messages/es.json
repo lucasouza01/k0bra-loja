@@ -434,7 +434,9 @@
     "count": "{count} camisetas",
     "empty": "Aún no hay nada aquí.",
     "viewAll": "Ver colección",
-    "pageOf": "Página {current} de {total}"
+    "pageOf": "Página {current} de {total}",
+    "showing": "Mostrando {shown} de {total}",
+    "loadMore": "Mostrar más"
   },
   "home": {
     "modernClassics": {

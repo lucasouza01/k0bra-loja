@@ -70,6 +70,8 @@ export type OverviewStats = {
   unpaidCount: number;
   /** What those unpaid checkouts would be worth if paid. */
   unpaidValueEur: number;
+  /** Unpaid checkouts started today (UTC day, = Lisbon in winter). */
+  unpaidToday: number;
   unitsSold: number;
   statusCounts: { status: string; count: number }[];
   recent: OrderWithItems[];
@@ -98,6 +100,7 @@ export async function getOverviewStats(): Promise<OverviewStats> {
     pending,
     unpaidCount: unpaid.length,
     unpaidValueEur: cents(unpaid.reduce((s, o) => s + paidOf(o), 0)),
+    unpaidToday: unpaid.filter((o) => o.createdAt.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10)).length,
     unitsSold,
     statusCounts: [...byStatus.entries()].map(([status, count]) => ({ status, count })),
     recent: real.slice(0, 6),
@@ -162,7 +165,7 @@ export async function getOrdersTimeseries(days = 14): Promise<DayPoint[]> {
     const b = buckets.get(key) ?? { orders: 0, valueEur: 0 };
     out.push({
       date: key,
-      label: d.toLocaleDateString("en", { day: "numeric", month: "short" }),
+      label: d.toLocaleDateString("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" }),
       orders: b.orders,
       valueEur: cents(b.valueEur),
     });
