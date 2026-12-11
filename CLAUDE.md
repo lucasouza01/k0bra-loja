@@ -473,7 +473,7 @@ Rules:
   owner Dec 2026; computer → .zip with the photos in order, cover first; every downloaded image gets a random
   name like `gerfoiu.jpg` (`randomName`, also the Saver and `AppKit`); phone → `PhoneFiles` starts the downloads at once (`auto`, owner Dec 2026), with real download links + "Descarregar
   todos", never the share sheet unless "Guardar na galeria" is tapped — Meta Business
-  Suite is not a share target, it picks from the gallery; `AppKit` reels the same) + **Descarregar todos** (one folder
+  Suite is not a share target, it picks from the gallery; `AppKit` reels the same: the video is saved as a random `xxxxxxx.mp4`, downloads start at once on phone and computer) + **Descarregar todos** (one folder
   per post, named by its slot time) → the owner uploads in TikTok Studio
   (tiktok.com/tiktokstudio/upload) and schedules at the slot. A download marks
   the post `EXPORTED` (badge "Por agendar" + a small "descarregado ✓" — same

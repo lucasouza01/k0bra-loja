@@ -344,13 +344,13 @@ export function AppKit({ videoUrl, coverUrl }: { videoUrl: string; coverUrl: str
       const parts: File[] = [];
       const v = await fetch(videoUrl);
       if (!v.ok) throw new Error("fetch");
-      parts.push(new File([await v.blob()], "reel.mp4", { type: "video/mp4" }));
+      parts.push(new File([await v.blob()], randomName("mp4"), { type: "video/mp4" }));
       if (coverUrl) {
         const c = await fetch(coverUrl);
         if (c.ok) parts.push(new File([await c.blob()], randomName("jpg"), { type: "image/jpeg" }));
       }
       if (matchMedia("(pointer: coarse)").matches) {
-        setReady(parts); // phone: real download links (+ optional gallery)
+        setReady(parts); // phone: downloads start at once (+ links / gallery as fallback)
         setState(null);
         return;
       }
@@ -370,7 +370,7 @@ export function AppKit({ videoUrl, coverUrl }: { videoUrl: string; coverUrl: str
     }
   }
 
-  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} />;
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto />;
   return (
     <div className="flex flex-col gap-1">
       <button type="button" onClick={go} className={small}>
