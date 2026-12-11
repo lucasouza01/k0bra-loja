@@ -76,7 +76,7 @@ imagery is either the store's own uploads or the generated graphic.
 - **Reusable UI** in `src/components/ui`: `Button`, `JerseyCard`, `JerseyGraphic`,
   `SectionHeader`, `Badge`, `Container`, `Icons`.
 - **Layout** in `src/components/layout` (Navbar, MobileMenu, AnnouncementBar,
-  Footer (CTA card + inner links card), Wordmark, LocaleSwitcher). **Home** is composed in
+  Footer (card + inner links card), Wordmark, LocaleSwitcher). **Home** is composed in
   `[locale]/(store)/page.tsx` from real catalogue data via `src/lib/home.ts`
   (`getHomeData`): Hero → modern classics (`ProductRail`) → `TeamCrests` (real
   featured clubs/nations) → `NationsRail` (16 nations) → retro rail → mid
@@ -338,10 +338,10 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   "All questions" → /faq) → reviews → footer. The mobile sticky buy bar also
   hides while the footer is on screen.
 - **Footer** (owner's reference image, Dec 2026): a charcoal card floating on
-  the page — centred CTA (spinning-logo GIF if set, else the wordmark;
-  `footer.cta` title/body/button → /retro) — with a darker inner card: brand
-  line + company line on the left, Shop / Support / Legal columns, then ©,
-  currency and language. The old oversized "K0BRA" band is gone.
+  the page with a darker inner card: logo (spinning-logo GIF if set, else the
+  wordmark) + brand line on the left, Shop / Support / Legal columns, then ©,
+  company line, currency and language. No CTA block (owner removed it) and no
+  oversized "K0BRA" band.
 - **Scratch popup** waits for the cookie choice, 2+ page views and never opens
   on a product page. **Language hint**: on the English store a browser in
   pt/es/fr gets one dismissible bar (copy in the target language,
