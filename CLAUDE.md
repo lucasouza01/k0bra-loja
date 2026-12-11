@@ -336,7 +336,12 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   shown**; it still feeds the meta description + JSON-LD) → Recommended for
   You → short FAQ (`PDP_FAQ`, 5 questions, `FaqAccordion compact`, all closed,
   "All questions" → /faq) → reviews → footer. The mobile sticky buy bar also
-  hides while the footer is on screen.
+  hides while the footer is on screen. Buy box kept calm (owner, Dec 2026):
+  on phones the photo is a full-bleed square (`object-cover`); under the
+  title only season (if not already in it) · category — no kit word (it read
+  like a breadcrumb); small muted labels, sentence-case option buttons, sizes
+  in a 5-column grid, name & number behind "Personalise · +€3" (opens the two
+  fields), a 56 px Add to Bag; payment icons centred.
 - **Footer** (owner's reference image, Dec 2026): a charcoal card floating on
   the page with a darker inner card: logo (spinning-logo GIF if set, else the
   wordmark) + brand line on the left, Shop / Support / Legal columns, then ©,

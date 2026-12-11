@@ -8,7 +8,7 @@ import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { DeliveryTimeline } from "./DeliveryTimeline";
-import { CartIcon } from "@/components/ui/Icons";
+import { CartIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { addToCart } from "@/cart/store";
 import {
@@ -56,6 +56,8 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   const buyRef = useRef<HTMLDivElement>(null);
   const sizeRef = useRef<HTMLDivElement>(null);
   const [showBar, setShowBar] = useState(false);
+  // Name & number sit behind "Personalise · +€3" to keep the buy box calm.
+  const [personalOpen, setPersonalOpen] = useState(false);
   useEffect(() => {
     const el = buyRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -122,7 +124,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
           <span className="px-2">/</span>
           <Link href={`/${CAT_SLUG[category]}`} className="hover:text-ink">{tcat(category)}</Link>
         </nav>
-        <div className="relative flex aspect-[5/4] items-center justify-center overflow-hidden border border-line bg-cloud sm:aspect-square">
+        <div className="relative -mx-4 flex aspect-square items-center justify-center overflow-hidden border-y border-line bg-cloud sm:mx-0 sm:border">
           {onSale && (
             <div className="sale-ui absolute left-3 top-3 z-10">
               <Badge tone="solid">{tprod("sale")} −{salePercent(jersey)}%</Badge>
@@ -135,7 +137,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
               alt={jersey.title}
               fetchPriority="high"
               decoding="async"
-              className="h-full w-full object-contain p-3 sm:p-6"
+              className="h-full w-full object-cover sm:object-contain sm:p-6"
             />
           ) : view === "detail" ? (
             <div
@@ -206,12 +208,11 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
       {/* Buy box */}
       <div>
         <h1 className="display text-4xl text-ink sm:text-5xl">{jersey.team}</h1>
-        <p className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-mute">
-          {!hasKits && <>{tkit(jersey.kit)} · </>}
-          {jersey.season ? <>{jersey.season} · </> : null}
+        <p className="mt-2 text-[13px] text-mute">
+          {jersey.season && !jersey.team.includes(jersey.season) ? <>{jersey.season} · </> : null}
           {tcat(category)}
         </p>
-        <p className="mt-5 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
+        <p className="mt-4 flex flex-wrap items-baseline gap-3 font-mono text-2xl">
           {onSale && <span className="sale-ui text-xl text-faint line-through">{formatPrice(jersey.priceEur)}</span>}
           <span className={cn(onSale && "font-bold", "text-ink")}>{formatPrice(unitPrice)}</span>
           <ApproxPrice eur={unitPrice} className="text-sm" />
@@ -231,8 +232,8 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
 
         {/* Kit (derived from the number of photos; jumps the gallery) */}
         {hasKits && (
-          <div className="mt-8">
-            <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("kit")}</span>
+          <div className="mt-7">
+            <span className="mb-2.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-mute">{t("kit")}</span>
             <div className="flex flex-wrap gap-2">
               {kitKeys.map((k, i) => (
                 <button
@@ -241,7 +242,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                   aria-pressed={activeKit === i}
                   onClick={() => setImgIndex(i * 2)}
                   className={cn(
-                    "h-11 border px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors",
+                    "h-10 border px-4 text-[13px] transition-colors",
                     activeKit === i ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink hover:bg-cloud",
                   )}
                 >
@@ -253,14 +254,14 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         )}
 
         {/* Size */}
-        <div className="mt-8 scroll-mt-24" ref={sizeRef}>
-          <div className="mb-3 flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("size")}</span>
-            <button type="button" onClick={() => setGuideOpen(true)} className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 hover:text-ink">
+        <div className="mt-7 scroll-mt-24" ref={sizeRef}>
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-mute">{t("size")}</span>
+            <button type="button" onClick={() => setGuideOpen(true)} className="text-[12px] text-mute underline underline-offset-4 hover:text-ink">
               {t("sizeGuide")}
             </button>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap">
             {jersey.sizes.map((s) => {
               const out = !sizeInStock(jersey, s);
               return (
@@ -272,7 +273,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                   title={out ? t("outOfStock") : undefined}
                   onClick={() => { setSize(s); setError(false); }}
                   className={cn(
-                    "h-11 min-w-12 border px-3 font-mono text-sm transition-colors",
+                    "h-11 min-w-0 border px-2 font-mono text-sm transition-colors sm:min-w-12 sm:px-3",
                     out
                       ? "cursor-not-allowed border-line text-faint line-through opacity-50"
                       : size === s
@@ -286,9 +287,9 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
             })}
           </div>
           {error && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#b4231f]">{t("selectSize")}</p>}
-          <p className="mt-3 text-[13px] text-mute">
+          <p className="mt-2.5 text-[12px] text-faint">
             {t("sizeHelp")}{" "}
-            <a href="https://wa.me/351923539458" target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-2">
+            <a href="https://wa.me/351923539458" target="_blank" rel="noopener noreferrer" className="text-mute underline underline-offset-2 hover:text-ink">
               WhatsApp
             </a>
           </p>
@@ -297,7 +298,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         {/* Patch — real, year-gated options for this shirt (league / trophy). */}
         {patchOptions.length > 1 && (
           <div className="mt-6">
-            <span className="mb-3 block font-mono text-xs uppercase tracking-[0.14em] text-ink">{t("patch")}</span>
+            <span className="mb-2.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-mute">{t("patch")}</span>
             <div className="flex flex-wrap gap-2">
               {patchOptions.map((p) => (
                 <button
@@ -306,7 +307,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
                   aria-pressed={patch === p.id}
                   onClick={() => setPatch(p.id)}
                   className={cn(
-                    "h-11 border px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors",
+                    "h-10 border px-4 text-[13px] transition-colors",
                     patch === p.id ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink hover:bg-cloud",
                   )}
                 >
@@ -318,11 +319,23 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         )}
 
         {/* Personalization */}
-        <div className="mt-6">
-          <div className="flex gap-3">
+        <div className="mt-6 border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={() => setPersonalOpen((o) => !o)}
+            aria-expanded={personalOpen}
+            className="flex w-full items-center justify-between text-left"
+          >
+            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-mute">
+              {t("personalize")} <span className="normal-case tracking-normal text-faint">· +{formatPrice(PERSONALIZATION_EUR)}</span>
+            </span>
+            {personalOpen ? <MinusIcon width={15} height={15} className="text-mute" /> : <PlusIcon width={15} height={15} className="text-mute" />}
+          </button>
+          {personalOpen && (
+          <div className="mt-3 flex gap-3">
             <label className="flex flex-1 flex-col gap-1.5">
               <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
-                {t("shirtName")} <span className="text-faint">· + {formatPrice(PERSONALIZATION_EUR)}</span>
+                {t("shirtName")}
               </span>
               <input
                 type="text"
@@ -345,6 +358,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
               />
             </label>
           </div>
+          )}
           {personalized && (
             <p className="mt-3 inline-flex items-center gap-2 border border-line bg-cloud px-3 py-2 font-mono text-[12px] uppercase tracking-[0.14em] text-ink">
               <span className="text-faint">{t("preview")}:</span>
@@ -357,14 +371,14 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         {/* Actions */}
         <div ref={buyRef}>
         {outOfStock ? (
-          <div className="mt-8 flex h-16 w-full items-center justify-center rounded-full bg-cloud px-8 text-base font-medium text-mute">
+          <div className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-cloud px-8 text-[15px] font-medium text-mute">
             {t("outOfStock")}
           </div>
         ) : (
           <button
             type="button"
             onClick={onAdd}
-            className="mt-8 inline-flex h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-base font-semibold text-on-ink shadow-[0_16px_38px_-14px_rgba(0,0,0,0.55)] transition-colors hover:bg-ink-2"
+            className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-[15px] font-semibold text-on-ink transition-colors hover:bg-ink-2"
           >
             <CartIcon width={20} height={20} /> {t("addToCart")}
           </button>
