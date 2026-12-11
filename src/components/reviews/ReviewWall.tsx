@@ -53,27 +53,27 @@ function Avatar({ r }: { r: ReviewCard }) {
 function Card({ r }: { r: ReviewCard }) {
   const t = useTranslations("reviews");
   return (
-    <li className="mb-4 break-inside-avoid rounded-2xl border border-line bg-card p-6">
-      <Stars rating={r.rating} />
+    <li className="rounded-2xl border border-line bg-card p-3.5 sm:p-6">
+      <Stars rating={r.rating} size={12} />
       <span className="sr-only">{t("ratingOf", { rating: r.rating })}</span>
-      {r.title && <p className="mt-4 text-[15px] font-semibold leading-snug text-ink">{r.title}</p>}
-      <p className={cn("text-[15px] leading-relaxed text-ink/90", r.title ? "mt-1.5" : "mt-4")}>{r.text}</p>
+      {r.title && <p className="mt-3 text-[13px] font-semibold leading-snug text-ink sm:mt-4 sm:text-[15px]">{r.title}</p>}
+      <p className={cn("break-words text-[13px] leading-relaxed text-ink/90 sm:text-[15px]", r.title ? "mt-1.5" : "mt-3 sm:mt-4")}>{r.text}</p>
 
       {r.photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          {...imgProps(r.photo, "(min-width: 1024px) 380px, (min-width: 640px) 45vw, 90vw")}
+          {...imgProps(r.photo, "(min-width: 1024px) 380px, 45vw")}
           alt={t("photoBy", { author: r.author })}
           loading="lazy"
-          className="mt-4 max-h-80 w-full rounded-xl bg-cloud object-cover"
+          className="mt-3 max-h-56 w-full rounded-xl bg-cloud object-cover sm:mt-4 sm:max-h-80"
         />
       )}
 
-      <div className="mt-5 flex items-center gap-2.5">
+      <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:mt-5">
         <Avatar r={r} />
-        <span className="text-[13px] font-medium text-ink">{r.author}</span>
+        <span className="min-w-0 break-words text-[12px] font-medium text-ink sm:text-[13px]">{r.author}</span>
         {r.verified && (
-          <span className="inline-flex items-center gap-1 text-[11px] text-faint">
+          <span className="inline-flex items-center gap-1 text-[10px] text-faint sm:text-[11px]">
             <CheckIcon width={11} height={11} aria-hidden />
             {t("verified")}
           </span>
@@ -81,7 +81,7 @@ function Card({ r }: { r: ReviewCard }) {
       </div>
 
       {(r.products.length > 0 || r.unmatched.length > 0) && (
-        <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-faint">
+        <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 break-words font-mono text-[9px] uppercase tracking-[0.08em] text-faint sm:text-[10px] sm:tracking-[0.1em]">
           {r.products.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} className="underline-offset-4 hover:text-ink hover:underline">
               {p.title} →
@@ -96,13 +96,54 @@ function Card({ r }: { r: ReviewCard }) {
   );
 }
 
+/** Rough height of a card, to balance the columns. */
+function weight(r: ReviewCard): number {
+  return 120 + r.text.length + (r.title ? 30 : 0) + (r.photo ? 260 : 0) + (r.products.length + r.unmatched.length) * 20;
+}
+
+/** Split the reviews into `n` columns, each card to the shortest column (order kept per column). */
+function split(reviews: ReviewCard[], n: number): ReviewCard[][] {
+  const cols: ReviewCard[][] = Array.from({ length: n }, () => []);
+  const h = new Array(n).fill(0);
+  for (const r of reviews) {
+    const i = h.indexOf(Math.min(...h));
+    cols[i].push(r);
+    h[i] += weight(r);
+  }
+  return cols;
+}
+
+/** Columns side by side, staggered like the owner's reference: with 2 columns
+ * the 2nd starts lower; with 3 the middle one starts higher. */
+function Columns({ reviews, n, className }: { reviews: ReviewCard[]; n: 2 | 3; className: string }) {
+  return (
+    <div className={cn("items-start gap-3 sm:gap-4", className)}>
+      {split(reviews, n).map((col, i) => (
+        <ul
+          key={i}
+          className={cn(
+            "flex min-w-0 flex-1 flex-col gap-3 sm:gap-4",
+            n === 2 && i === 1 && "pt-10",
+            n === 3 && i !== 1 && "pt-12",
+          )}
+        >
+          {col.map((r) => (
+            <Card key={r.id} r={r} />
+          ))}
+        </ul>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Reviews as a masonry wall (1 / 2 / 3 columns). Long walls start collapsed
- * with a soft fade at the bottom and a "See more" button.
+ * Reviews as a staggered masonry wall: 2 columns on phones and tablets, 3 on
+ * desktop (both rendered, one hidden by CSS — no layout jump). Long walls
+ * start collapsed with a soft fade at the bottom and a "See all" button.
  */
 export function ReviewWall({ reviews }: { reviews: ReviewCard[] }) {
   const t = useTranslations("reviews");
-  const ref = useRef<HTMLUListElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [tall, setTall] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -117,20 +158,29 @@ export function ReviewWall({ reviews }: { reviews: ReviewCard[] }) {
   }, []);
 
   const collapsed = tall && !open;
+  const many = reviews.length > 1;
 
   return (
     <div>
-      {/* The height limit sits on this box, not on the columns, so the
-          columns never re-flow when the wall collapses. */}
+      {/* The height limit sits on this box, not on the columns. */}
       <div
         className={cn(collapsed && "overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]")}
         style={collapsed ? { maxHeight: COLLAPSED } : undefined}
       >
-        <ul ref={ref} className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-          {reviews.map((r) => (
-            <Card key={r.id} r={r} />
-          ))}
-        </ul>
+        <div ref={ref}>
+          {many ? (
+            <>
+              <Columns reviews={reviews} n={2} className="flex lg:hidden" />
+              <Columns reviews={reviews} n={reviews.length > 2 ? 3 : 2} className="hidden lg:flex" />
+            </>
+          ) : (
+            <ul className="mx-auto max-w-md">
+              {reviews.map((r) => (
+                <Card key={r.id} r={r} />
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
       {tall && (
         <div className="mt-6 flex justify-center">

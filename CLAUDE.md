@@ -312,12 +312,15 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   customer's keeps their text, name and stars — only product + photo change.
 - **Reviews section** (rebuilt Dec 2026, home + PDP + /recent):
   `ReviewSection` (server: eyebrow, title, average + count) → `ReviewWall`
-  (client, owner's reference image Dec 2026: masonry 1/2/3 columns of cards —
+  (client, owner's reference image Dec 2026: staggered masonry — 2 columns on
+  phones/tablets (2nd starts lower), 3 on desktop (middle starts higher);
+  explicit columns filled shortest-first (`split`), both layouts rendered and
+  one hidden by CSS; compact cards on phones. Cards —
   stars, title, full text, the customer photo when there is one, small round
   avatar (review photo → shirt photo → initial) + name, "Verified purchase"
   only when the review came from an order link, links to the shirts. A wall
   taller than 640 px starts collapsed with a bottom fade + "See all reviews
-  (N)"; the height limit sits on a wrapper so the columns never re-flow). EVERY published review shows: `matcher()` in
+  (N)"; the height limit sits on a wrapper). EVERY published review shows: `matcher()` in
   `src/lib/reviews.ts` finds the product (exact title/team → slug → closest
   title containing the name); no match = card without link. A review can
   name **several shirts** (`Review.moreProducts` + `productName` = first;
