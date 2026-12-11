@@ -15,7 +15,7 @@ const PINNED = ["", "products", "orders", "customers", "affiliates", "social", "
 
 /** The rest, lightly grouped so the collapsed panel is still scannable. */
 const MORE_GROUPS: { label: string; slugs: string[] }[] = [
-  { label: "Catálogo", slugs: ["categories", "inventory", "discounts", "storefront", "reviews"] },
+  { label: "Catálogo", slugs: ["categories", "inventory", "discounts", "storefront", "reviews", "kore"] },
   { label: "Operações", slugs: ["shipping", "payments", "support", "logs", "security"] },
   { label: "Crescimento", slugs: ["marketing", "automations", "agents"] },
   { label: "Sistema", slugs: ["api", "code", "settings"] },

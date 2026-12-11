@@ -383,6 +383,20 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - Testing note: Playwright screenshots inject `caret-color: transparent` into
   inputs, which shows as a hydration warning on /admin/inventory — not a bug.
 
+## Fotos Kore — admin module 24 (owner, 11 Dec 2026)
+
+`/admin/kore` (sidebar → Mais → Catálogo): the 224 Kore shirts the store
+doesn't have (snapshot in `src/data/kore-missing.ts`, page 1 of their shop,
+compared on 11 Dec 2026; regenerate the file to refresh). Photos stay on
+Kore's Shopify CDN (`KORE_CDN`, CORS `*`), fetched as JPEG via `koreJpg()`
+(`?format=jpg&width=1080`). Same download scheme as the TikTok tab: each card's
+"Descarregar (N)" and "Descarregar todas (N fotos)" (follows the filters) build
+JPG files with random names (`randomName`) and hand them to `PhoneFiles auto`
+(real download links, one by one, no confirmation per photo; "Guardar na
+galeria" on request). It exists because a claude.ai artifact asks to confirm
+every saved file. Filters: 26/27 · Mundial 2026 · Especial · Retro, team,
+search.
+
 ## Admin: no mandatory fields (owner, Dec 2026)
 
 No admin form blocks on a blank field (no HTML `required`, no "X is required"

@@ -570,7 +570,7 @@ async function postFiles(post: ReadyPost, prefix = ""): Promise<{ name: string; 
   return files;
 }
 
-function saveFile(blob: Blob, name: string) {
+export function saveFile(blob: Blob, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -580,7 +580,7 @@ function saveFile(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 
-const isPhone = () => matchMedia("(pointer: coarse)").matches;
+export const isPhone = () => matchMedia("(pointer: coarse)").matches;
 
 /** Real download of one file (no share sheet): phone → Ficheiros/Transferências, computer → Downloads. */
 function downloadOne(f: File) {

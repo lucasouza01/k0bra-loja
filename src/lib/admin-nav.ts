@@ -42,6 +42,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { num: "21", slug: "reviews", title: "Avaliações", blurb: "Avaliações dos clientes", status: "live" },
   { num: "22", slug: "affiliates", title: "Afiliados", blurb: "Parceiros do Instagram, códigos e comissões", status: "live" },
   { num: "23", slug: "social", title: "Redes sociais", blurb: "Calendário, TikTok e Instagram num só sítio", status: "live" },
+  { num: "24", slug: "kore", title: "Fotos Kore", blurb: "Camisolas da Kore que não tens · fotos em JPG", status: "live" },
 ];
 
 export function moduleHref(slug: string): string {
