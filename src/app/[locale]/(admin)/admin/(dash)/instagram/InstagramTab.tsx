@@ -18,7 +18,7 @@ import { Panel } from "../_components/ui";
 import { IgPasteBox } from "./IgPasteBox";
 import { SetupWizard } from "./SetupWizard";
 import { getSettings } from "@/lib/settings";
-import { AppKit, CoverEditor, NewPost } from "./ReelTools";
+import { AllReels, AppKit, CoverEditor, NewPost } from "./ReelTools";
 import { ChangeTime, CoverPool, DownloadAll, ReadyDownload, type ReadyPost } from "../tiktok/CarouselTools";
 import { CaptionChips, CaptionChipsEdit } from "../tiktok/CaptionChips";
 import { TikTokSaver } from "../tiktok/TikTokSaver";
@@ -169,6 +169,11 @@ export async function InstagramTab({
       ? { id: p.id, when: p.scheduledAt.toISOString(), caption: p.caption, photos: p.photoIds.map((id) => mediaUrl(id)) }
       : null;
   const downloadable = (filter ? filtered : upcoming).map(readyOf).filter((r): r is ReadyPost => !!r);
+  // Reels waiting for the owner: every .mp4 in one tap (slot order).
+  const reelVideos = (filter ? filtered : upcoming)
+    .filter((p) => p.kind === "reel" && p.status === "APP" && p.videoUrl)
+    .sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime())
+    .map((p) => blobViewUrl(p.videoUrl!));
 
   const wizard = (
     <SetupWizard
@@ -226,7 +231,7 @@ export async function InstagramTab({
               </form>
             )}
             {p.status === "APP" && p.videoUrl && (
-              <AppKit videoUrl={blobViewUrl(p.videoUrl)} coverUrl={p.coverMediaId ? mediaUrl(p.coverMediaId) : null} />
+              <AppKit videoUrl={blobViewUrl(p.videoUrl)} />
             )}
             {p.status === "APP" && !reel && p.photoIds.length > 0 && (
               <ReadyDownload
@@ -415,9 +420,10 @@ export async function InstagramTab({
               </Link>
             ))}
         </nav>
-        {downloadable.length > 0 && (!filter || filter === "todo") && (
+        {(downloadable.length > 0 || reelVideos.length > 0) && (!filter || filter === "todo") && (
           <div className="mb-3 flex flex-wrap items-center gap-3 text-[12px] text-faint">
-            <DownloadAll posts={downloadable} markDone={false} />
+            {reelVideos.length > 0 && <AllReels videoUrls={reelVideos} />}
+            {downloadable.length > 0 && <DownloadAll posts={downloadable} markDone={false} />}
           </div>
         )}
         {filter ? (

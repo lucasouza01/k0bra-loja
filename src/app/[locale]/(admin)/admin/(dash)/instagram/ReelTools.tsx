@@ -334,35 +334,50 @@ export function CoverEditor({ postId, videoUrl, offsetMs }: { postId: string; vi
 }
 
 /** "Para a app": hand over video + cover (phone: download links, else downloads). Files only. */
-export function AppKit({ videoUrl, coverUrl }: { videoUrl: string; coverUrl: string | null }) {
+/** Fetches each video and names it at random ("qhwzkea.mp4") — the cover is never included. */
+async function videoFiles(urls: string[], onStep?: (i: number) => void): Promise<File[]> {
+  const files: File[] = [];
+  for (let i = 0; i < urls.length; i++) {
+    onStep?.(i);
+    const v = await fetch(urls[i]);
+    if (!v.ok) throw new Error("fetch");
+    files.push(new File([await v.blob()], randomName("mp4"), { type: "video/mp4" }));
+  }
+  return files;
+}
+
+/** Computer: every file straight to Downloads, one after the other. */
+function saveAll(files: File[]) {
+  files.forEach((f, i) =>
+    setTimeout(() => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(f);
+      a.download = f.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    }, i * 700),
+  );
+}
+
+const phone = () => matchMedia("(pointer: coarse)").matches;
+
+/** One reel: the .mp4 only, downloaded at once (phone: links / gallery stay as a fallback). */
+export function AppKit({ videoUrl }: { videoUrl: string }) {
   const [state, setState] = useState<string | null>(null);
   const [ready, setReady] = useState<File[] | null>(null);
 
   async function go() {
     setState("A preparar…");
     try {
-      const parts: File[] = [];
-      const v = await fetch(videoUrl);
-      if (!v.ok) throw new Error("fetch");
-      parts.push(new File([await v.blob()], randomName("mp4"), { type: "video/mp4" }));
-      if (coverUrl) {
-        const c = await fetch(coverUrl);
-        if (c.ok) parts.push(new File([await c.blob()], randomName("jpg"), { type: "image/jpeg" }));
-      }
-      if (matchMedia("(pointer: coarse)").matches) {
-        setReady(parts); // phone: downloads start at once (+ links / gallery as fallback)
+      const files = await videoFiles([videoUrl]);
+      if (phone()) {
+        setReady(files);
         setState(null);
         return;
       }
-      for (const f of parts) {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(f);
-        a.download = f.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-      }
+      saveAll(files);
       setState("✓ Descarregado.");
     } catch {
       window.open(videoUrl, "_blank", "noopener");
@@ -374,9 +389,39 @@ export function AppKit({ videoUrl, coverUrl }: { videoUrl: string; coverUrl: str
   return (
     <div className="flex flex-col gap-1">
       <button type="button" onClick={go} className={small}>
-        Descarregar vídeo + capa
+        Descarregar vídeo
       </button>
       {state && <p className="text-[12px] text-mute">{state}</p>}
+    </div>
+  );
+}
+
+/** Every reel waiting for the owner: all the .mp4 files in one tap (separate files, no zip). */
+export function AllReels({ videoUrls }: { videoUrls: string[] }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState<File[] | null>(null);
+
+  async function go() {
+    setError(null);
+    try {
+      const files = await videoFiles(videoUrls, (i) => setBusy(`A preparar ${i + 1} de ${videoUrls.length}…`));
+      if (phone()) setReady(files);
+      else saveAll(files);
+    } catch {
+      setError("Não deu para descarregar.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto />;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={go} disabled={!!busy} className={small}>
+        {busy ?? `Todos os vídeos (${videoUrls.length})`}
+      </button>
+      {error && <span className="text-[12px] text-[color:var(--danger-fg)]">{error}</span>}
     </div>
   );
 }
