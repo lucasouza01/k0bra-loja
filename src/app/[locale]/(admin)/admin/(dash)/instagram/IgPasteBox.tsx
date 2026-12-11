@@ -23,9 +23,9 @@ function lisbon(iso: string): string {
   });
 }
 
-const looksLikeTikTok = (v: string) => /tiktok\.com\//i.test(v);
+const looksLikeLink = (v: string) => /(https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.[a-z]{2,}\/\S*/i.test(v);
 
-/** Paste a TikTok carousel link → scheduled on Instagram in the next free slot. */
+/** Paste a link (TikTok carousel, Pinterest, shop, marketplace…) → scheduled on Instagram in the next free slot. */
 export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; prefs: ImportPrefs }) {
   const router = useRouter();
   const [link, setLink] = useState("");
@@ -59,7 +59,7 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
     try {
       const text = await navigator.clipboard.readText();
       setLink(text);
-      if (looksLikeTikTok(text)) go(text);
+      if (looksLikeLink(text)) go(text);
     } catch {
       field.current?.focus();
     }
@@ -92,15 +92,15 @@ export function IgPasteBox({ ready, prefs: initialPrefs }: { ready: boolean; pre
           onChange={(e) => setLink(e.target.value)}
           onPaste={(e) => {
             const text = e.clipboardData.getData("text");
-            if (looksLikeTikTok(text)) {
+            if (looksLikeLink(text)) {
               e.preventDefault();
               setLink(text);
               go(text);
             }
           }}
-          placeholder="Cola aqui o link do carrossel do TikTok"
+          placeholder="Cola um link: TikTok, Pinterest, loja, marketplace…"
           inputMode="url"
-          aria-label="Link do carrossel do TikTok"
+          aria-label="Link com as fotos"
           className={input}
           disabled={!ready || busy}
         />

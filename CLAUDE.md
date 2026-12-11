@@ -575,6 +575,17 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   Once connected, Definições → "Como publicar" picks `auto` (store publishes)
   or `app`. `effectiveMode()` / `canPublishHere()` in `instagram-post.ts`.
   Old files are freed even with no connection (`freeOldFiles`).
+- **Any link for carousels** (owner, Dec 2026): the carousel paste box takes a
+  TikTok carousel OR any public page — Pinterest pin, Shopify/other shop
+  product, marketplaces (AliExpress `imagePathList`, Amazon `hiRes`, eBay,
+  Vinted, Yupoo `data-origin-src`) or a direct image link. `src/lib/web-images.ts`
+  (`lookupWebImages`): server-side, every hop must resolve to a public IP (no
+  localhost/private nets), size-capped; strong sources first (Shopify
+  `<product>.json`, known gallery fields, JSON-LD, og:image; Pinterest = the pin
+  only), the loose "big images on the page" pass only when those give < 2;
+  photos < 350 px, banners and logos are dropped, CDN sizes upgraded to the
+  largest. "Apagar a 1.ª foto" only applies to TikTok links. Sites that block
+  bots (captcha / 403) give an honest error.
 - **Carousels**: "Novo post → Carrossel": TikTok carousel link → a cover from
   the **shared TikTok cover pool** (own rotation via `InstagramPost.coverId`) +
   up to **9 shuffled photos** (max 10 items), all **1:1 1080×1080** (owner,

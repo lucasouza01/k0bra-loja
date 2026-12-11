@@ -11,6 +11,7 @@ import { blobViewUrl, putBlob } from "./blob-access";
 import { fetchTikTokVideo, isTikTokCdnUrl, lookupTikTok } from "./tiktok";
 import { asImportOptions, downloadTikTokImage, importBundledCovers, mediaUrl, pickImages, type ImportOptions } from "./tiktok-carousel";
 import { notifyInstagramFailure } from "./automations";
+import { firstLink, lookupWebImages } from "./web-images";
 
 /**
  * Instagram autopilot (Admin → Instagram). Two kinds of post share one queue:
@@ -531,7 +532,42 @@ async function pickIgCover(): Promise<{ id: string } | null> {
 
 export type IgScheduled = { postId: string; scheduledAt: Date; mode: IgMode; photos: number; left: number; duplicateOf: Date | null };
 
-/** TikTok carousel link → cover + up to 9 shuffled 1:1 photos → scheduled Instagram post. */
+/** Photos of a TikTok carousel (TikTok order). */
+async function tiktokPhotos(link: string, how: ImportOptions) {
+  const post = await lookupTikTok(link);
+  if (post.kind !== "photo" || post.images.length === 0) {
+    throw new Error("Esse link do TikTok não é um carrossel de fotos (é um vídeo?). Cola o link de um post com fotos.");
+  }
+  const dup = await prisma.instagramPost.findFirst({
+    where: { kind: "carousel", status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/photo/${post.id}` } },
+    orderBy: { scheduledAt: "desc" },
+    select: { scheduledAt: true },
+  });
+  const { picked, available } = pickImages(post.images, how, IG_MAX_PHOTOS - 1);
+  const downloaded: Buffer[] = [];
+  for (const img of picked) downloaded.push((await downloadTikTokImage(img.url)).data);
+  return {
+    source: `https://www.tiktok.com/@${post.author || "i"}/photo/${post.id}`,
+    downloaded,
+    left: Math.max(0, available - picked.length),
+    dup: dup?.scheduledAt ?? null,
+  };
+}
+
+/** Photos of any other page (Pinterest, a shop / marketplace product, Yupoo, a direct image…), page order. */
+async function webPhotos(link: string, how: ImportOptions) {
+  const web = await lookupWebImages(link);
+  const dup = await prisma.instagramPost.findFirst({
+    where: { kind: "carousel", status: { not: "CANCELLED" }, sourceUrl: web.source },
+    orderBy: { scheduledAt: "desc" },
+    select: { scheduledAt: true },
+  });
+  // "Apagar a 1.ª foto" is about TikTok's text slide — a shop's 1st photo is the product itself.
+  const { picked, available } = pickImages(web.images, { ...how, skipFirst: false }, IG_MAX_PHOTOS - 1);
+  return { source: web.source, downloaded: picked, left: Math.max(0, available - picked.length), dup: dup?.scheduledAt ?? null };
+}
+
+/** A link (TikTok carousel, Pinterest, shop, marketplace…) → cover + up to 9 1:1 photos → scheduled Instagram post. */
 export async function scheduleInstagramFromLink(link: string, options?: Partial<ImportOptions>): Promise<IgScheduled> {
   const how = asImportOptions(options);
   await ensureSchema();
@@ -539,20 +575,9 @@ export async function scheduleInstagramFromLink(link: string, options?: Partial<
   const cover = await pickIgCover();
   if (!cover) throw new Error("Ainda não há capas. Adiciona-as na aba TikTok → Definições → Capas (são as mesmas).");
 
-  const post = await lookupTikTok(link);
-  if (post.kind !== "photo" || post.images.length === 0) {
-    throw new Error("Esse link não é um carrossel de fotos (é um vídeo?). Cola o link de um post com fotos.");
-  }
-  const source = `https://www.tiktok.com/@${post.author || "i"}/photo/${post.id}`;
-  const dup = await prisma.instagramPost.findFirst({
-    where: { kind: "carousel", status: { not: "CANCELLED" }, sourceUrl: { endsWith: `/photo/${post.id}` } },
-    orderBy: { scheduledAt: "desc" },
-    select: { scheduledAt: true },
-  });
-
-  const { picked, available } = pickImages(post.images, how, IG_MAX_PHOTOS - 1);
-  const downloaded: Buffer[] = [];
-  for (const img of picked) downloaded.push((await downloadTikTokImage(img.url)).data);
+  const host = firstLink(link).hostname.toLowerCase();
+  const fromTikTok = host === "tiktok.com" || host.endsWith(".tiktok.com");
+  const { source, downloaded, left, dup } = fromTikTok ? await tiktokPhotos(link, how) : await webPhotos(link, how);
 
   const coverRow = await prisma.tikTokMedia.findUniqueOrThrow({ where: { id: cover.id }, select: { data: true } });
   const ids = [await saveIgPhoto(Buffer.from(coverRow.data))];
@@ -572,14 +597,7 @@ export async function scheduleInstagramFromLink(link: string, options?: Partial<
       scheduledAt,
     },
   });
-  return {
-    postId: row.id,
-    scheduledAt,
-    mode,
-    photos: ids.length,
-    left: Math.max(0, available - picked.length),
-    duplicateOf: dup?.scheduledAt ?? null,
-  };
+  return { postId: row.id, scheduledAt, mode, photos: ids.length, left, duplicateOf: dup };
 }
 
 async function deleteIgPhotos(ids: string[]) {
