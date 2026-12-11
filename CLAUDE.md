@@ -60,6 +60,9 @@ refuses bodies over ~4.5 MB — and takes a **page link** too (TikTok carousel,
 shop, Pinterest…): "Buscar fotos" → thumbnails → the picked one is saved to
 Blob (`image-link-actions.ts`, `src/lib/link-photos.ts`, same safe fetchers
 as the Instagram import). A page link is never submitted as the image.
+Uploads go through `saveSiteImage` (`src/lib/site-image.ts`): Blob when its
+key works, else the database (`TikTokMedia` kind `site`, never cleaned up,
+served at `/api/tiktok/media/<id>.jpg`) — so uploading never depends on Blob.
 `src/components/ui/ProductImage.tsx`
 renders the photo when present and otherwise falls back to the parametric SVG
 `JerseyGraphic.tsx` (drawn from the `colorway`: `primary`, `secondary`,

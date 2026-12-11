@@ -45,8 +45,3 @@ export async function thumbOf(b: Buffer): Promise<string> {
   const t = await sharp(b).rotate().resize(240, 240, { fit: "inside" }).jpeg({ quality: 70 }).toBuffer();
   return `data:image/jpeg;base64,${t.toString("base64")}`;
 }
-
-/** The stored version: JPEG inside 1600 px, no metadata. */
-export function storedJpeg(b: Buffer): Promise<Buffer> {
-  return sharp(b).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
-}

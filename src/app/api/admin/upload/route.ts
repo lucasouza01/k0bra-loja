@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { blobViewUrl, putBlob } from "@/lib/blob-access";
 import { getSession } from "@/lib/auth";
-import { ensureBlobToken } from "@/lib/blob-token";
+import { saveSiteImage } from "@/lib/site-image";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -9,24 +8,13 @@ export const runtime = "nodejs";
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 
 /**
- * Upload a product/category image. Admin-only. Stores the file in Vercel Blob
- * when BLOB_READ_WRITE_TOKEN is configured and returns its public URL. When it
- * is not configured, responds with a clear message so the admin can either add
- * Vercel Blob or just paste an image URL instead — nothing fake is returned.
+ * Upload a product/category/review image. Admin-only. Vercel Blob when its key
+ * works, else the store's own database (`saveSiteImage`) — so uploading never
+ * depends on the Blob setup. Returns the image's public URL.
  */
 export async function POST(req: Request) {
   if (!(await getSession())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  ensureBlobToken();
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json(
-      {
-        error:
-          "Falta a chave do Blob na Vercel (Settings → Environment Variables → BLOB_READ_WRITE_TOKEN, depois Redeploy). Até lá, cola um link da imagem.",
-      },
-      { status: 501 },
-    );
+    return NextResponse.json({ error: "Sessão expirada. Entra de novo." }, { status: 401 });
   }
 
   const form = await req.formData();
@@ -41,13 +29,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Imagem grande demais (máx. 8 MB)." }, { status: 400 });
   }
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80) || "image";
-  const key = `products/${Date.now()}-${safeName}`;
-
   try {
-    const blob = await putBlob(key, file, { addRandomSuffix: true });
-    return NextResponse.json({ url: blobViewUrl(blob.url) });
-  } catch {
-    return NextResponse.json({ error: "Falhou o envio. Tenta de novo ou cola um link." }, { status: 500 });
+    const url = await saveSiteImage(Buffer.from(await file.arrayBuffer()), file.type);
+    return NextResponse.json({ url });
+  } catch (e) {
+    const msg = e instanceof Error && /SVG|JPG/.test(e.message) ? e.message : "Não consegui ler esta imagem. Tenta um JPG ou PNG.";
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 }

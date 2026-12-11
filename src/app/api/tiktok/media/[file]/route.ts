@@ -20,7 +20,7 @@ const THUMB_WIDTHS = new Set([160, 240, 480, 720]);
  */
 export async function GET(req: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
-  const id = file.replace(/\.(jpe?g|webp|png)$/i, "");
+  const id = file.replace(/\.(jpe?g|webp|png|gif)$/i, "");
   if (!/^[a-z0-9]{20,40}$/i.test(id)) return new Response("Not found", { status: 404 });
   const w = Number(new URL(req.url).searchParams.get("w"));
   await ensureSchema();
