@@ -313,9 +313,9 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - **Reviews section** (rebuilt Dec 2026, home + PDP + /recent):
   `ReviewSection` (server: eyebrow, title, average + count) → `ReviewWall`
   (client, owner's reference image Dec 2026: staggered masonry — 2 columns on
-  phones/tablets (2nd starts lower), 3 on desktop (middle starts higher);
+  phones (2nd starts lower), 3 from tablet up (≥640 px, middle starts higher);
   explicit columns filled shortest-first (`split`), both layouts rendered and
-  one hidden by CSS; compact cards on phones. Cards —
+  one hidden by CSS; compact cards below desktop (lg). Cards —
   stars, title, full text, the customer photo when there is one, small round
   avatar (review photo → shirt photo → initial) + name, "Verified purchase"
   only when the review came from an order link, links to the shirts. A wall

@@ -53,27 +53,27 @@ function Avatar({ r }: { r: ReviewCard }) {
 function Card({ r }: { r: ReviewCard }) {
   const t = useTranslations("reviews");
   return (
-    <li className="rounded-2xl border border-line bg-card p-3.5 sm:p-6">
+    <li className="rounded-2xl border border-line bg-card p-3.5 lg:p-6">
       <Stars rating={r.rating} size={12} />
       <span className="sr-only">{t("ratingOf", { rating: r.rating })}</span>
-      {r.title && <p className="mt-3 text-[13px] font-semibold leading-snug text-ink sm:mt-4 sm:text-[15px]">{r.title}</p>}
-      <p className={cn("break-words text-[13px] leading-relaxed text-ink/90 sm:text-[15px]", r.title ? "mt-1.5" : "mt-3 sm:mt-4")}>{r.text}</p>
+      {r.title && <p className="mt-3 text-[13px] font-semibold leading-snug text-ink lg:mt-4 lg:text-[15px]">{r.title}</p>}
+      <p className={cn("break-words text-[13px] leading-relaxed text-ink/90 lg:text-[15px]", r.title ? "mt-1.5" : "mt-3 lg:mt-4")}>{r.text}</p>
 
       {r.photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          {...imgProps(r.photo, "(min-width: 1024px) 380px, 45vw")}
+          {...imgProps(r.photo, "(min-width: 1024px) 380px, (min-width: 640px) 30vw, 45vw")}
           alt={t("photoBy", { author: r.author })}
           loading="lazy"
-          className="mt-3 max-h-56 w-full rounded-xl bg-cloud object-cover sm:mt-4 sm:max-h-80"
+          className="mt-3 max-h-56 w-full rounded-xl bg-cloud object-cover lg:mt-4 lg:max-h-80"
         />
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:mt-5">
+      <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:mt-5">
         <Avatar r={r} />
-        <span className="min-w-0 break-words text-[12px] font-medium text-ink sm:text-[13px]">{r.author}</span>
+        <span className="min-w-0 break-words text-[12px] font-medium text-ink lg:text-[13px]">{r.author}</span>
         {r.verified && (
-          <span className="inline-flex items-center gap-1 text-[10px] text-faint sm:text-[11px]">
+          <span className="inline-flex items-center gap-1 text-[10px] text-faint lg:text-[11px]">
             <CheckIcon width={11} height={11} aria-hidden />
             {t("verified")}
           </span>
@@ -81,7 +81,7 @@ function Card({ r }: { r: ReviewCard }) {
       </div>
 
       {(r.products.length > 0 || r.unmatched.length > 0) && (
-        <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 break-words font-mono text-[9px] uppercase tracking-[0.08em] text-faint sm:text-[10px] sm:tracking-[0.1em]">
+        <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 break-words font-mono text-[9px] uppercase tracking-[0.08em] text-faint lg:text-[10px] lg:tracking-[0.1em]">
           {r.products.map((p) => (
             <Link key={p.id} href={`/product/${p.slug}`} className="underline-offset-4 hover:text-ink hover:underline">
               {p.title} →
@@ -117,12 +117,12 @@ function split(reviews: ReviewCard[], n: number): ReviewCard[][] {
  * the 2nd starts lower; with 3 the middle one starts higher. */
 function Columns({ reviews, n, className }: { reviews: ReviewCard[]; n: 2 | 3; className: string }) {
   return (
-    <div className={cn("items-start gap-3 sm:gap-4", className)}>
+    <div className={cn("items-start gap-3 lg:gap-4", className)}>
       {split(reviews, n).map((col, i) => (
         <ul
           key={i}
           className={cn(
-            "flex min-w-0 flex-1 flex-col gap-3 sm:gap-4",
+            "flex min-w-0 flex-1 flex-col gap-3 lg:gap-4",
             n === 2 && i === 1 && "pt-10",
             n === 3 && i !== 1 && "pt-12",
           )}
@@ -137,8 +137,8 @@ function Columns({ reviews, n, className }: { reviews: ReviewCard[]; n: 2 | 3; c
 }
 
 /**
- * Reviews as a staggered masonry wall: 2 columns on phones and tablets, 3 on
- * desktop (both rendered, one hidden by CSS — no layout jump). Long walls
+ * Reviews as a staggered masonry wall: 2 columns on phones, 3 on
+ * tablets and desktop (both rendered, one hidden by CSS — no layout jump). Long walls
  * start collapsed with a soft fade at the bottom and a "See all" button.
  */
 export function ReviewWall({ reviews }: { reviews: ReviewCard[] }) {
@@ -170,8 +170,8 @@ export function ReviewWall({ reviews }: { reviews: ReviewCard[] }) {
         <div ref={ref}>
           {many ? (
             <>
-              <Columns reviews={reviews} n={2} className="flex lg:hidden" />
-              <Columns reviews={reviews} n={reviews.length > 2 ? 3 : 2} className="hidden lg:flex" />
+              <Columns reviews={reviews} n={2} className="flex sm:hidden" />
+              <Columns reviews={reviews} n={reviews.length > 2 ? 3 : 2} className="hidden sm:flex" />
             </>
           ) : (
             <ul className="mx-auto max-w-md">
