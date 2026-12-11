@@ -593,7 +593,18 @@ function downloadOne(f: File) {
  * opens the phone menu only on request (Meta Business Suite reads from the gallery —
  * it is not offered as a share target).
  */
-export function PhoneFiles({ files, onClose, auto }: { files: File[]; onClose: () => void; auto?: boolean }) {
+export function PhoneFiles({
+  files,
+  onClose,
+  auto,
+  gap = 700,
+}: {
+  files: File[];
+  onClose: () => void;
+  auto?: boolean;
+  /** ms between the one-by-one downloads. */
+  gap?: number;
+}) {
   const [urls] = useState(() => files.map((f) => URL.createObjectURL(f)));
   const [note, setNote] = useState<string | null>(null);
   const media = files.filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/")); // no .txt → "Guardar imagens" shows
@@ -602,7 +613,7 @@ export function PhoneFiles({ files, onClose, auto }: { files: File[]; onClose: (
   const video = files.some((f) => f.type.startsWith("video/"));
 
   function all() {
-    files.forEach((f, i) => setTimeout(() => downloadOne(f), i * 700)); // one by one, in order
+    files.forEach((f, i) => setTimeout(() => downloadOne(f), i * gap)); // one by one, in order
     setNote("Se o telemóvel perguntar, confirma cada um.");
   }
 

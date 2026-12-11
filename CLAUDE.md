@@ -396,6 +396,10 @@ JPG files with random names (`randomName`) and hand them to `PhoneFiles auto`
 galeria" on request). It exists because a claude.ai artifact asks to confirm
 every saved file. Filters: 26/27 · Mundial 2026 · Especial · Retro, team,
 search.
+Speed (owner, 11 Dec 2026: "demora muito até poder descarregar a próxima"):
+a shirt's photos are fetched in parallel, the fetch starts on pointer-down /
+hover (per-shirt promise cache) and `PhoneFiles` gets `gap={250}` (the TikTok
+tab keeps the default 700 ms) → ~1.5 s per shirt instead of 6–10 s.
 
 ## Admin: no mandatory fields (owner, Dec 2026)
 

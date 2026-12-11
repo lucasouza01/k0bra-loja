@@ -9,16 +9,34 @@ const btn =
   "inline-flex h-9 items-center justify-center rounded-md border border-line px-3 text-[12px] font-medium text-ink transition-colors hover:bg-cloud disabled:opacity-50";
 const KINDS = ["26/27", "Mundial 2026", "Especial", "Retro"];
 
-/** The shirt's photos as JPG files with random names (same scheme as the TikTok tab). */
-async function jpgFiles(item: KoreItem): Promise<File[]> {
-  const out: File[] = [];
-  for (const path of item.f) {
-    const res = await fetch(koreJpg(path));
-    if (!res.ok) throw new Error(`Uma foto não carregou (HTTP ${res.status}).`);
-    out.push(new File([await res.blob()], randomName("jpg"), { type: "image/jpeg" }));
-  }
-  return out;
+/** Gap between downloads: short, so a shirt's photos land in ~1–2 s. */
+const GAP = 250;
+
+/** The shirt's photos as JPG files with random names (same scheme as the TikTok tab), fetched in parallel. */
+async function fetchJpgs(item: KoreItem): Promise<File[]> {
+  return Promise.all(
+    item.f.map(async (path) => {
+      const res = await fetch(koreJpg(path));
+      if (!res.ok) throw new Error(`Uma foto não carregou (HTTP ${res.status}).`);
+      return new File([await res.blob()], randomName("jpg"), { type: "image/jpeg" });
+    }),
+  );
 }
+
+/** One fetch per shirt, started as soon as the finger touches the button (and reused). */
+const cache = new Map<string, Promise<File[]>>();
+function jpgFiles(item: KoreItem): Promise<File[]> {
+  let p = cache.get(item.h);
+  if (!p) {
+    p = fetchJpgs(item).catch((e) => {
+      cache.delete(item.h);
+      throw e;
+    });
+    cache.set(item.h, p);
+  }
+  return p;
+}
+const warm = (item: KoreItem) => () => void jpgFiles(item).catch(() => {});
 
 function ShirtDownload({ item }: { item: KoreItem }) {
   const [busy, setBusy] = useState(false);
@@ -37,10 +55,10 @@ function ShirtDownload({ item }: { item: KoreItem }) {
     }
   }
 
-  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto />;
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto gap={GAP} />;
   return (
     <>
-      <button type="button" onClick={go} disabled={busy} className={cn(btn, "w-full")}>
+      <button type="button" onClick={go} onPointerDown={warm(item)} onMouseEnter={warm(item)} disabled={busy} className={cn(btn, "w-full")}>
         {busy ? "A preparar…" : `Descarregar (${item.f.length})`}
       </button>
       {note && <p className="text-[12px] text-mute">{note}</p>}
@@ -75,7 +93,7 @@ function DownloadShown({ items }: { items: KoreItem[] }) {
         setBusy(`A preparar ${done} de ${items.length}…`);
       }
     };
-    await Promise.all(Array.from({ length: 4 }, worker));
+    await Promise.all(Array.from({ length: 3 }, worker));
     setBusy(null);
     const files = out.flat();
     if (!files.length) return setNote("Não deu para carregar as fotos.");
@@ -83,7 +101,7 @@ function DownloadShown({ items }: { items: KoreItem[] }) {
     setReady(files);
   }
 
-  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto />;
+  if (ready) return <PhoneFiles files={ready} onClose={() => setReady(null)} auto gap={GAP} />;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button
