@@ -581,20 +581,12 @@
     "eyebrow": "O que dizem os clientes",
     "title": "Avaliações de clientes",
     "count": "{count, plural, one {# avaliação} other {# avaliações}}",
-    "addToBag": "Adicionar ao carrinho",
-    "added": "Adicionado ✓",
-    "outOfStock": "Esgotado",
-    "prev": "Avaliações anteriores",
-    "next": "Mais avaliações",
-    "viewProduct": "Ver produto",
     "titleProduct": "Avaliações desta camisola",
     "verified": "Compra verificada",
-    "readMore": "Ler mais",
-    "readLess": "Ler menos",
-    "reviewed": "Avaliou",
-    "add": "Adicionar",
     "photoBy": "Foto de {author}",
-    "ratingOf": "{rating} de 5 estrelas"
+    "ratingOf": "{rating} de 5 estrelas",
+    "seeMore": "Ver todas as avaliações ({count})",
+    "seeLess": "Ver menos"
   },
   "search": {
     "title": "Pesquisar",

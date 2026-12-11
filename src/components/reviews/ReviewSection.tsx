@@ -1,6 +1,6 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { averageRating, type ReviewView } from "@/lib/reviews";
-import { ReviewRail, Stars, type ReviewCard } from "./ReviewRail";
+import { ReviewWall, Stars, type ReviewCard } from "./ReviewWall";
 
 function toCard(r: ReviewView): ReviewCard {
   return {
@@ -13,14 +13,12 @@ function toCard(r: ReviewView): ReviewCard {
     products: r.products,
     unmatched: r.unmatched,
     verified: !!r.orderNumber,
-    date: r.createdAt.toISOString(),
   };
 }
 
 /**
- * Customer reviews: heading + average rating, then a swipeable rail of review
- * cards (own photo, stars, words, author, the shirt they reviewed with a quick
- * add). Only published reviews from Admin → Reviews; nothing is made up, and
+ * Customer reviews: heading + average rating, then a masonry wall of review
+ * cards (stars, words, photo, small avatar + name, links to the shirts). Only published reviews from Admin → Reviews; nothing is made up, and
  * the section is not rendered when there are none.
  *
  * On the product page `own` holds this product's reviews: they come first and
@@ -37,7 +35,7 @@ export async function ReviewSection({
 }) {
   const all = [...own, ...reviews];
   if (all.length === 0) return null;
-  const [t, locale] = await Promise.all([getTranslations("reviews"), getLocale()]);
+  const t = await getTranslations("reviews");
   const basis = own.length > 0 ? own : all;
   const avg = averageRating(basis);
 
@@ -61,7 +59,7 @@ export async function ReviewSection({
         </div>
       </div>
 
-      <ReviewRail reviews={all.map(toCard)} locale={locale} />
+      <ReviewWall reviews={all.map(toCard)} />
     </section>
   );
 }

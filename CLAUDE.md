@@ -311,16 +311,18 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   each review (`updateReview`): the owner's own reviews change fully; a
   customer's keeps their text, name and stars — only product + photo change.
 - **Reviews section** (rebuilt Dec 2026, home + PDP + /recent):
-  `ReviewSection` (server: eyebrow, title, average + count) → `ReviewRail`
-  (client: swipeable cards, arrows on desktop; each card = customer photo,
-  else the reviewed shirt's photo, stars, "Verified purchase" only when the
-  review came from an order link, text with Read more, author · month, the
-  shirt + quick Add). EVERY published review shows: `matcher()` in
+  `ReviewSection` (server: eyebrow, title, average + count) → `ReviewWall`
+  (client, owner's reference image Dec 2026: masonry 1/2/3 columns of cards —
+  stars, title, full text, the customer photo when there is one, small round
+  avatar (review photo → shirt photo → initial) + name, "Verified purchase"
+  only when the review came from an order link, links to the shirts. A wall
+  taller than 640 px starts collapsed with a bottom fade + "See all reviews
+  (N)"; the height limit sits on a wrapper so the columns never re-flow). EVERY published review shows: `matcher()` in
   `src/lib/reviews.ts` finds the product (exact title/team → slug → closest
   title containing the name); no match = card without link. A review can
   name **several shirts** (`Review.moreProducts` + `productName` = first;
   admin `ProductNamesField` "+ Produto", catalogue suggestions via a
-  datalist, max 8): the card lists each with its own Add; the PDP counts it
+  datalist, max 8): the card links each; the PDP counts it
   as "own" when any of them is this product. The PDP uses
   `getReviewsForProduct` → `{own, others}`: own first, summary counts only
   own ("Reviews of this shirt"). Hidden when there are no published reviews.

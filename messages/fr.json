@@ -581,20 +581,12 @@
     "eyebrow": "Ce que disent nos clients",
     "title": "Avis clients",
     "count": "{count, plural, one {# avis} other {# avis}}",
-    "addToBag": "Ajouter au panier",
-    "added": "Ajouté ✓",
-    "outOfStock": "Épuisé",
-    "prev": "Avis précédents",
-    "next": "Plus d’avis",
-    "viewProduct": "Voir le produit",
     "titleProduct": "Avis sur ce maillot",
     "verified": "Achat vérifié",
-    "readMore": "Lire la suite",
-    "readLess": "Réduire",
-    "reviewed": "A noté",
-    "add": "Ajouter",
     "photoBy": "Photo de {author}",
-    "ratingOf": "{rating} sur 5 étoiles"
+    "ratingOf": "{rating} sur 5 étoiles",
+    "seeMore": "Voir tous les avis ({count})",
+    "seeLess": "Voir moins"
   },
   "search": {
     "title": "Rechercher",

@@ -581,20 +581,12 @@
     "eyebrow": "Lo que dicen los clientes",
     "title": "Opiniones de clientes",
     "count": "{count, plural, one {# opinión} other {# opiniones}}",
-    "addToBag": "Añadir al carrito",
-    "added": "Añadido ✓",
-    "outOfStock": "Agotado",
-    "prev": "Reseñas anteriores",
-    "next": "Más reseñas",
-    "viewProduct": "Ver producto",
     "titleProduct": "Opiniones de esta camiseta",
     "verified": "Compra verificada",
-    "readMore": "Leer más",
-    "readLess": "Leer menos",
-    "reviewed": "Valoró",
-    "add": "Añadir",
     "photoBy": "Foto de {author}",
-    "ratingOf": "{rating} de 5 estrellas"
+    "ratingOf": "{rating} de 5 estrellas",
+    "seeMore": "Ver todas las opiniones ({count})",
+    "seeLess": "Ver menos"
   },
   "search": {
     "title": "Buscar",
