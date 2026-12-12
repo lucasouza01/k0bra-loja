@@ -1,0 +1,5 @@
+# K0bra clock (UTC) — replaces Vercel Cron (vercel.json) and cron-job.org.
+SHELL=/bin/bash
+*/5 * * * * root /bin/bash /opt/k0bra/repo/deploy/server/cron.sh /api/cron/tiktok
+0 7 * * *   root /bin/bash /opt/k0bra/repo/deploy/server/cron.sh /api/cron/daily
+30 5 * * *  root /bin/bash /opt/k0bra/repo/deploy/server/cron.sh /api/cron/discover

@@ -1,0 +1,7 @@
+[Unit]
+Description=K0bra — build and switch to the latest commit of main
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/k0bra/repo/deploy/server/release.sh
+TimeoutStartSec=1800

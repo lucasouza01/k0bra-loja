@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { currencyForCountry } from "./currency";
+import { ipCountry } from "./geo";
 
 /**
  * EUR → other-currency rates for the approximate price display. Free, keyless
@@ -38,11 +39,11 @@ export type DisplayCurrency = {
 
 /**
  * The visitor's display currency: the one they picked in the footer selector
- * (cookie; "EUR" = euro only), else their country's (Vercel geo header).
+ * (cookie; "EUR" = euro only), else their country's (edge geo header).
  */
 export async function getDisplayCurrency(): Promise<DisplayCurrency> {
   const [h, c, rates] = await Promise.all([headers(), cookies(), getEurRates()]);
-  const country = h.get("x-vercel-ip-country");
+  const country = ipCountry(h);
   const picked = c.get(CURRENCY_COOKIE)?.value?.toUpperCase() || null;
   const options = Object.keys(rates).filter((k) => k !== "EUR").sort();
   const wanted = picked ?? currencyForCountry(country);

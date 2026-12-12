@@ -1,0 +1,20 @@
+[Unit]
+Description=K0bra store (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=k0bra
+Group=k0bra
+WorkingDirectory=/opt/k0bra/current
+EnvironmentFile=-/opt/k0bra/current/.release
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/local/bin/node deploy/server/with-env.mjs /opt/k0bra/.env /usr/local/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { claimScratchOffer } from "@/lib/scratch";
 import type { PromoRule } from "@/data/catalog";
+import { ipCountry } from "@/lib/geo";
 
 export type ScratchClaim = { ok: true; code: string; rule: PromoRule } | { ok: false; error: "email" | "unavailable" };
 
@@ -19,7 +20,7 @@ export async function claimScratchAction(email: string, marketingOptIn: boolean)
       email: clean,
       marketingOptIn: marketingOptIn === true,
       locale: await getLocale().catch(() => "en"),
-      country: h.get("x-vercel-ip-country"),
+      country: ipCountry(h),
     });
     return res ? { ok: true, ...res } : { ok: false, error: "unavailable" };
   } catch (e) {

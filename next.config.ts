@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Server Actions behind a proxy (Cloudflare Tunnel on the store's own server,
+  // see deploy/): accept the store's own hosts even if the Host header is rewritten.
+  experimental: {
+    serverActions: { allowedOrigins: ["www.k0bra.store", "k0bra.store"] },
+  },
   // NOTE: create-next-app enabled the experimental `cacheComponents` /
   // `partialPrefetching` flags. They make every request dynamic-by-default and
   // complicate next-intl's locale resolution without benefiting a largely

@@ -990,6 +990,41 @@ npm run db:seed
 
 `postinstall` runs `prisma generate`; `build` runs `prisma generate && next build`.
 
+## Self-hosting: Oracle Cloud + Cloudflare (owner, 12 Dec 2026: "0 euros")
+
+Vercel Hobby paused the project (402 `DEPLOYMENT_DISABLED`, usage limit) and
+the owner wants €0/month, so the store is prepared to run on an Oracle Cloud
+*Always Free* VM behind a **Cloudflare Tunnel** (no open ports, Cloudflare
+does HTTPS + DNS). Owner's step-by-step guide: `deploy/GUIA.md` (PT).
+The code still deploys on Vercel too — keep it working on both.
+- `deploy/oracle-cloud-init.sh` (pasted in Oracle's "Initialization script";
+  no secrets): Node 22 from nodejs.org (checksum), git, cloudflared (official
+  apt repo), user `k0bra`, 2 GB swap, `/usr/local/bin/k0bra-setup`.
+- `sudo k0bra-setup` → asks a read-only fine-grained GitHub token
+  (`/opt/k0bra/.github-token`, used via `k0bra-git-askpass`), clones to
+  `/opt/k0bra/repo`, runs `deploy/server/setup.sh`: `/opt/k0bra/.env` from
+  `env.template` (owner pastes the Vercel values in nano), `cloudflared service
+  install <tunnel token>`, systemd units, `/etc/cron.d/k0bra`, first build.
+- **Deploys**: `k0bra-update.timer` runs `deploy/server/release.sh` every 2 min:
+  new commit on main → `git archive` into `/opt/k0bra/releases/<sha>` → `npm ci`
+  + build → switch the `current` symlink → restart `k0bra.service` → wait for
+  `/api/version` to show the sha, else roll back (failed sha in `.failed`, not
+  retried). Keeps 3 builds. So after a push, **verify with
+  `https://www.k0bra.store/api/version`** (`sha` + `host: "server"|"vercel"`).
+- Env is loaded by `deploy/server/with-env.mjs` (Node `util.parseEnv`, no shell
+  expansion; blank template lines = unset) — `node --env-file` breaks Next
+  build workers (not allowed in NODE_OPTIONS).
+- Clock: `/etc/cron.d/k0bra` calls `/api/cron/tiktok` every 5 min,
+  `/api/cron/daily` 07:00 and `/api/cron/discover` 05:30 UTC on localhost with
+  `Authorization: Bearer $CRON_SECRET` (`deploy/server/cron.sh`), replacing
+  Vercel Cron and cron-job.org.
+- Geo: `ipCountry(headers)` (`src/lib/geo.ts`) reads `x-vercel-ip-country` or
+  Cloudflare's `cf-ipcountry` — use it for any new country lookup.
+  `next.config.ts` allows Server Actions from www/apex `k0bra.store`.
+- `/api/health` (DB/env diagnostic) is unchanged; `/api/version` is new.
+- Files stay on Vercel Blob for now (works off-Vercel with the token); if the
+  paused Vercel account blocks it, move to Cloudflare R2 (free 10 GB).
+
 ## Commands
 
 ```bash
