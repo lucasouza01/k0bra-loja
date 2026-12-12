@@ -57,7 +57,7 @@ export async function YouTubeTab({ searchParams: sp }: { searchParams: Record<st
       <>Ativa a <a className="underline" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noreferrer">YouTube Data API v3</a>.</>,
       <><a className="underline" href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noreferrer">Ecrã de consentimento</a>: Externo → depois &quot;Publicar app&quot; (Em produção).</>,
       <>
-        <a className="underline" href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noreferrer">Criar cliente OAuth</a>: Aplicação Web. Aplicação Web, URI de redirecionamento:quot;Origens JavaScriptAplicação Web, URI de redirecionamento:quot;: deixa vazio. Aplicação Web, URI de redirecionamento:quot;URIs de redirecionamento autorizadosAplicação Web, URI de redirecionamento:quot;:
+        <a className="underline" href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noreferrer">Criar cliente OAuth</a>: Aplicação Web. &quot;Origens JavaScript&quot;: deixa vazio. &quot;URIs de redirecionamento autorizados&quot;:
         <code className="mt-1 block break-all rounded bg-cloud px-2 py-1 text-[12px]">{youtubeRedirectUri()}</code>
       </>,
       <>Na Vercel → Settings → Environment Variables: <code>YOUTUBE_CLIENT_ID</code> e <code>YOUTUBE_CLIENT_SECRET</code> → Redeploy.</>,
