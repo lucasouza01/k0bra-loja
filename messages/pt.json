@@ -7,7 +7,8 @@
     "skip": "Saltar para o conteúdo"
   },
   "announcement": {
-    "message": "Envio grátis acima de €90 · Devoluções em 30 dias · Entrega mundial"
+    "message": "Envio grátis acima de €90 · Devoluções em 30 dias · Entrega mundial",
+    "bundle": "3 camisolas por €120"
   },
   "nav": {
     "primary": "Principal",
@@ -583,7 +584,9 @@
     "applyNote": "Aplica no checkout",
     "shopNow": "Comprar agora",
     "addMoreForShipping": "Adiciona mais {count, plural, one {# peça} other {# peças}} para desbloquear o envio grátis",
-    "addMoreForDiscount": "Adiciona mais {count, plural, one {# peça} other {# peças}} para desbloquear este código"
+    "addMoreForDiscount": "Adiciona mais {count, plural, one {# peça} other {# peças}} para desbloquear este código",
+    "bundle": "3 por €120",
+    "bundleMore": "Junta mais {count, plural, one {# peça} other {# peças}} e leva 3 por €120"
   },
   "reviews": {
     "eyebrow": "O que dizem os clientes",

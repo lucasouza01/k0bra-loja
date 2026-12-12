@@ -187,6 +187,49 @@ export function discountAmountEur(rule: PromoRule | null | undefined, subtotalEu
   return Math.max(0, Math.min(raw, subtotalEur));
 }
 
+// ---- Automatic "3 for €120" bundle (owner, Dec 2026) ----
+// No code needed: every full group of 3 units in the bag costs €120. Base unit
+// prices only (the +€3 personalisation stays on top). On/off in Admin →
+// Storefront (Setting `bundle3for120`, on unless "off"). Never stacks with a
+// code: the larger discount wins (a tie keeps the code — affiliates' 20%).
+
+export const BUNDLE = { size: 3, priceEur: 120, code: "3X120" } as const;
+
+/** Is the bundle on for this Setting value? (absent → on) */
+export function bundleOn(setting: string | null | undefined): boolean {
+  return setting !== "off";
+}
+
+/** Euros off for full groups of BUNDLE.size units. Dearest units are grouped
+ *  first; a group already ≤ €120 gives nothing. `unitPrices` = one entry per unit. */
+export function bundleDiscountEur(unitPrices: number[]): number {
+  const p = [...unitPrices].sort((a, b) => b - a);
+  let off = 0;
+  for (let i = 0; i + BUNDLE.size <= p.length; i += BUNDLE.size) {
+    const group = p.slice(i, i + BUNDLE.size).reduce((s, x) => s + x, 0);
+    off += Math.max(0, group - BUNDLE.priceEur);
+  }
+  return off;
+}
+
+/** Units still missing to complete the next group of 3 (0 = all groups full). */
+export function bundleMissing(itemCount: number): number {
+  const r = itemCount % BUNDLE.size;
+  return r === 0 ? 0 : BUNDLE.size - r;
+}
+
+/** One promo at a time: the larger of the code and the bundle (tie → code). */
+export function bestDeal(
+  rule: PromoRule | null | undefined,
+  subtotalEur: number,
+  itemCount: number,
+  bundleEur: number,
+): { discountEur: number; source: "code" | "bundle" | null } {
+  const code = discountAmountEur(rule, subtotalEur, itemCount);
+  if (bundleEur > code) return { discountEur: Math.min(bundleEur, subtotalEur), source: "bundle" };
+  return { discountEur: code, source: code > 0 ? "code" : null };
+}
+
 /** Stock for one size: the per-size count when tracked, else the product total. */
 export function sizeStock(j: Pick<Jersey, "stock" | "stockBySize">, size: string): number {
   if (j.stockBySize && typeof j.stockBySize[size] === "number") return j.stockBySize[size];

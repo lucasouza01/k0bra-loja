@@ -1,7 +1,10 @@
 "use server";
 
 import {
-  discountAmountEur,
+  BUNDLE,
+  bestDeal,
+  bundleDiscountEur,
+  bundleOn,
   promoFreeShipping,
   effectivePrice,
   personalizationEur,
@@ -17,6 +20,7 @@ import { createOrder, setOrderRevolutId } from "@/lib/orders";
 import { findActiveDiscount, redeemDiscount, validatePromo, type PromoReason } from "@/lib/discounts";
 import { createRevolutOrder, revolutConfigured, revolutMode } from "@/lib/revolut";
 import { getCurrentUser } from "@/lib/user-auth";
+import { getSettings } from "@/lib/settings";
 import { getLocale } from "next-intl/server";
 import { onOrderPlaced } from "@/lib/automations";
 
@@ -113,6 +117,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     // team hadn't earned. An invalid choice falls back to no patch.
     const patch = patchLabelFor({ title: p.title, season: p.season, collection: p.collection }, i.patch) ?? "No patch";
     return {
+      baseEur: base, // for the 3-for-€120 bundle (personalisation excluded)
       productId: p.id,
       team: p.team,
       kit,
@@ -133,10 +138,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   const subtotal = items.reduce((s, i) => s + i.priceEur * i.quantity, 0);
   const rule = input.promoCode ? await findActiveDiscount(input.promoCode, subtotal) : null;
   const itemCount = items.reduce((n, i) => n + i.quantity, 0);
-  const discountEur = discountAmountEur(rule, subtotal, itemCount);
+  // Automatic 3-for-€120 bundle (Admin → Storefront). One promo at a time: the
+  // larger of the code and the bundle wins (a tie keeps the code).
+  const bundleEur = bundleOn((await getSettings()).bundle3for120)
+    ? bundleDiscountEur(items.flatMap((i) => Array<number>(i.quantity).fill(i.baseEur)))
+    : 0;
+  const deal = bestDeal(rule, subtotal, itemCount, bundleEur);
+  const discountEur = deal.discountEur;
+  const codeUsed = deal.source === "code" ? rule : null; // only a code that applied is redeemed
   // Shipping is authoritative here (in cents) — free over the threshold or with a
   // free-shipping coupon, never trusted from the client.
-  const shippingCents = shippingCentsFor(input.deliveryMethod, subtotal, promoFreeShipping(rule, subtotal, itemCount));
+  const shippingCents = shippingCentsFor(input.deliveryMethod, subtotal, deal.source !== "bundle" && promoFreeShipping(rule, subtotal, itemCount));
   const payableCents = Math.max(0, subtotal - discountEur) * 100 + shippingCents;
 
   // Link the order to the signed-in customer (if any) — read from the session
@@ -156,17 +168,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     phone: typeof input.phone === "string" ? input.phone.replace(/[^\d+()\s-]/g, "").trim().slice(0, 40) : null,
     deliveryMethod: input.deliveryMethod,
     locale: await getLocale().catch(() => "en"),
-    discountCode: rule?.code ?? null,
+    discountCode: deal.source === "bundle" ? BUNDLE.code : rule?.code ?? null,
     discountEur,
     shippingEur: shippingCents, // column stores the cents value
-    items,
+    items: items.map(({ baseEur: _b, ...i }) => i), // eslint-disable-line @typescript-eslint/no-unused-vars
   });
 
   // Count the redemption once the order exists (a used-up code is then rejected
   // for the next customer). Best-effort — never block the order on it.
-  if (rule && discountEur > 0) {
+  if (codeUsed && discountEur > 0) {
     try {
-      await redeemDiscount(rule.code);
+      await redeemDiscount(codeUsed.code);
     } catch {
       /* non-critical */
     }

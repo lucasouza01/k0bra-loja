@@ -78,3 +78,12 @@ export async function updatePriceDisplayAction(formData: FormData) {
   revalidatePath("/", "layout");
   redirect("/admin/storefront?ok=prices");
 }
+
+export async function updateBundleAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  // Automatic 3-for-€120 bundle in the bag/checkout (re-validated in placeOrder).
+  await setSettings({ bundle3for120: formData.get("bundle3for120") === "on" ? "on" : "off" });
+  revalidatePath("/admin/storefront");
+  revalidatePath("/", "layout");
+  redirect("/admin/storefront?ok=bundle");
+}

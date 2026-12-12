@@ -7,7 +7,8 @@
     "skip": "Aller au contenu"
   },
   "announcement": {
-    "message": "Livraison offerte dès 90 € · Retours sous 30 jours · Livraison mondiale"
+    "message": "Livraison offerte dès 90 € · Retours sous 30 jours · Livraison mondiale",
+    "bundle": "3 maillots pour 120 €"
   },
   "nav": {
     "primary": "Principal",
@@ -583,7 +584,9 @@
     "applyNote": "À appliquer au paiement",
     "shopNow": "Acheter",
     "addMoreForShipping": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer la livraison offerte",
-    "addMoreForDiscount": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer ce code"
+    "addMoreForDiscount": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer ce code",
+    "bundle": "3 pour 120 €",
+    "bundleMore": "Ajoute encore {count, plural, one {# article} other {# articles}} : 3 pour 120 €"
   },
   "reviews": {
     "eyebrow": "Ce que disent nos clients",

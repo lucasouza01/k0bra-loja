@@ -10,7 +10,7 @@ import { PromoForm } from "@/components/cart/PromoForm";
 import { CheckIcon, TruckIcon, ChevronDownIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { useCart } from "@/cart/useCart";
-import { cartDiscount, cartSubtotal, cartTotal, clearCart, lineUnitPrice, removeLine } from "@/cart/store";
+import { cartDeal, cartSubtotal, clearCart, lineUnitPrice, removeLine } from "@/cart/store";
 import { shippingCentsFor, formatCents, promoFreeShipping } from "@/data/catalog";
 import { placeOrder } from "@/app/[locale]/(store)/checkout/actions";
 import { cn } from "@/lib/cn";
@@ -81,7 +81,7 @@ function Money({ value, className }: { value: number; className?: string }) {
   );
 }
 
-export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: boolean }) {
+export function CheckoutClient({ paymentEnabled = false, bundle = false }: { paymentEnabled?: boolean; bundle?: boolean }) {
   const t = useTranslations("checkout");
   const tkit = useTranslations("kit");
   const tpromo = useTranslations("promo");
@@ -144,11 +144,12 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
   const totalRef = useRef(0);
 
   const subtotal = cartSubtotal(state);
-  const discount = cartDiscount(state);
+  const deal = cartDeal(state, bundle); // code or 3-for-€120, the larger (never both)
+  const discount = deal.discountEur;
   const itemsInBag = lines.reduce((n, l) => n + l.quantity, 0);
-  const promoShipFree = promoFreeShipping(promo, subtotal, itemsInBag);
+  const promoShipFree = deal.source !== "bundle" && promoFreeShipping(promo, subtotal, itemsInBag);
   const shipping = shippingCentsFor(delivery, subtotal, promoShipFree) / 100; // euros
-  const total = cartTotal(state) + shipping; // subtotal − discount + shipping
+  const total = subtotal - discount + shipping; // subtotal − discount + shipping
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
   const missing = REQUIRED.filter((f) => !(form[f] ?? "").trim());
   // Pre-pick the visitor's country (from their IP) — they can change it.
@@ -679,9 +680,9 @@ export function CheckoutClient({ paymentEnabled = false }: { paymentEnabled?: bo
         <dl className="mt-5 space-y-2.5 border-t border-line pt-6 text-sm">
           <div className="flex items-center justify-between"><dt className="text-mute">{t("quantityLine")}</dt><dd className="font-mono text-ink">{String(itemCount).padStart(2, "0")}</dd></div>
           <div className="flex items-center justify-between"><dt className="text-mute">{t("subtotal")}</dt><dd><Money value={subtotal} className="text-[15px]" /></dd></div>
-          {discount > 0 && promo && (
+          {discount > 0 && (deal.source === "bundle" || promo) && (
             <div className="flex items-center justify-between">
-              <dt className="text-ink">{tpromo("discount")} ({promo.code})</dt>
+              <dt className="text-ink">{deal.source === "bundle" ? tpromo("bundle") : `${tpromo("discount")} (${promo?.code})`}</dt>
               <dd className="font-semibold text-ink">−<Money value={discount} /></dd>
             </div>
           )}

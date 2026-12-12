@@ -19,6 +19,7 @@ import { ScratchPopup } from "@/components/marketing/ScratchPopup";
 import { getScratchOffer } from "@/lib/scratch";
 import { fixCatalogTitlesOnce } from "@/lib/catalog-fixes";
 import { LanguageHint } from "@/components/layout/LanguageHint";
+import { bundleOn } from "@/data/catalog";
 
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
@@ -34,6 +35,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   after(runTikTokIfDue); // scheduled TikTok posts (throttled to ~1/min)
   after(runInstagramIfDue);
   after(fixCatalogTitlesOnce); // one-off typo fix (claimed; no-op afterwards)
+  const bundle = bundleOn(settings.bundle3for120); // automatic 3-for-€120 (Admin → Storefront)
   return (
     <CurrencyProvider value={{ currency: fx.currency, rate: fx.rate, country: fx.country }}>
       <a
@@ -44,7 +46,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       </a>
       {/* Above everything: the home hero pulls itself up under the navbar. */}
       <LanguageHint />
-      <AnnouncementBar />
+      <AnnouncementBar bundle={bundle} />
       <Navbar />
       {/* Compare-at / SALE marks are hidden unless the owner turns them on (Admin → Storefront). */}
       <main id="main" className="flex-1" data-sale={settings.showSaleMarks === "on" ? "shown" : "hidden"}>
@@ -54,7 +56,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
         logoGifUrl={settings.footerLogoGifUrl ?? null}
         currency={{ options: fx.options, current: fx.currency, chosen: fx.chosen }}
       />
-      <CartDrawer />
+      <CartDrawer bundle={bundle} />
       <Tracker />
       <RefCapture />
       <Pixels />

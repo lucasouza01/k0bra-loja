@@ -3,6 +3,8 @@ import { Container } from "@/components/ui/Container";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
 import { revolutConfigured } from "@/lib/revolut";
 import { routing } from "@/i18n/routing";
+import { getSettings } from "@/lib/settings";
+import { bundleOn } from "@/data/catalog";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -18,12 +20,13 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   setRequestLocale(locale);
   const paymentEnabled = revolutConfigured();
+  const bundle = bundleOn((await getSettings()).bundle3for120);
 
   return (
     <section className="bg-cloud/40 py-10 sm:py-16">
       <Container>
         <div className="mx-auto w-full max-w-2xl">
-          <CheckoutClient paymentEnabled={paymentEnabled} />
+          <CheckoutClient paymentEnabled={paymentEnabled} bundle={bundle} />
         </div>
       </Container>
     </section>

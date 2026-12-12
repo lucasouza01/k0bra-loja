@@ -7,7 +7,8 @@
     "skip": "Saltar al contenido"
   },
   "announcement": {
-    "message": "Envío gratis desde 90 € · Devoluciones en 30 días · Entrega mundial"
+    "message": "Envío gratis desde 90 € · Devoluciones en 30 días · Entrega mundial",
+    "bundle": "3 camisetas por 120 €"
   },
   "nav": {
     "primary": "Principal",
@@ -583,7 +584,9 @@
     "applyNote": "Aplícalo en el pago",
     "shopNow": "Comprar ahora",
     "addMoreForShipping": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear el envío gratis",
-    "addMoreForDiscount": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear este código"
+    "addMoreForDiscount": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear este código",
+    "bundle": "3 por 120 €",
+    "bundleMore": "Añade {count, plural, one {# prenda más} other {# prendas más}} y llévate 3 por 120 €"
   },
   "reviews": {
     "eyebrow": "Lo que dicen los clientes",

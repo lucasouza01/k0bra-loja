@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
  * so it loops without a jump. Each group repeats the message enough times to
  * fill wide screens. Hover pauses; reduced-motion users see it static.
  */
-export function AnnouncementBar() {
+export function AnnouncementBar({ bundle = false }: { bundle?: boolean }) {
   const t = useTranslations("announcement");
-  const message = t("message");
+  // The 3-for-€120 bundle leads the bar while it is on (Admin → Storefront).
+  const message = bundle ? `${t("bundle")} · ${t("message")}` : t("message");
   // One group repeats the message so even a wide group exceeds the viewport;
   // the whole group is then duplicated for the seamless -50% → 0 loop.
   const group = Array.from({ length: 6 }, (_, i) => (

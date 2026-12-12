@@ -7,7 +7,8 @@
     "skip": "Skip to content"
   },
   "announcement": {
-    "message": "Free shipping over €90 · 30-day returns · Worldwide delivery"
+    "message": "Free shipping over €90 · 30-day returns · Worldwide delivery",
+    "bundle": "3 shirts for €120"
   },
   "nav": {
     "primary": "Primary",
@@ -583,7 +584,9 @@
     "applyNote": "Apply at checkout",
     "shopNow": "Shop now",
     "addMoreForShipping": "Add {count, plural, one {# more item} other {# more items}} to unlock free shipping",
-    "addMoreForDiscount": "Add {count, plural, one {# more item} other {# more items}} to unlock this code"
+    "addMoreForDiscount": "Add {count, plural, one {# more item} other {# more items}} to unlock this code",
+    "bundle": "3 for €120",
+    "bundleMore": "Add {count, plural, one {# more item} other {# more items}} to get 3 for €120"
   },
   "reviews": {
     "eyebrow": "What customers say",

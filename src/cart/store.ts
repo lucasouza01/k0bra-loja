@@ -1,5 +1,6 @@
 import {
-  discountAmountEur,
+  bestDeal,
+  bundleDiscountEur,
   effectivePrice,
   personalizationEur,
   type Colorway,
@@ -218,9 +219,16 @@ export function cartSubtotal(state: CartState): number {
   return state.lines.reduce((sum, l) => sum + lineUnitPrice(l) * l.quantity, 0);
 }
 
-/** Euro amount the applied promo takes off the current subtotal (0 when none). */
-export function cartDiscount(state: CartState): number {
-  return discountAmountEur(state.promo, cartSubtotal(state), cartItemCount(state));
+/** The discount that applies: the promo code or the automatic 3-for-€120
+ *  bundle, whichever is larger (never both). Mirrors `placeOrder`. */
+export function cartDeal(state: CartState, bundle: boolean) {
+  const units = bundle ? state.lines.flatMap((l) => Array<number>(l.quantity).fill(l.priceEur)) : [];
+  return bestDeal(state.promo, cartSubtotal(state), cartItemCount(state), bundle ? bundleDiscountEur(units) : 0);
+}
+
+/** Euro amount taken off the current subtotal (0 when none). */
+export function cartDiscount(state: CartState, bundle = false): number {
+  return cartDeal(state, bundle).discountEur;
 }
 
 /** Items in the bag (total quantity) — for "min. items" promo conditions. */
@@ -229,6 +237,6 @@ export function cartItemCount(state: CartState): number {
 }
 
 /** Payable total: subtotal minus any promo discount (never below 0). */
-export function cartTotal(state: CartState): number {
-  return cartSubtotal(state) - cartDiscount(state);
+export function cartTotal(state: CartState, bundle = false): number {
+  return cartSubtotal(state) - cartDiscount(state, bundle);
 }

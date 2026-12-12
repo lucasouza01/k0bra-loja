@@ -4,7 +4,7 @@ import { listCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
-import { updateMediaAction, updatePromoAction, updateHomeMediaAction, updateScratchAction, updatePriceDisplayAction } from "./actions";
+import { updateMediaAction, updatePromoAction, updateHomeMediaAction, updateScratchAction, updatePriceDisplayAction, updateBundleAction } from "./actions";
 import { DEFAULT_SCRATCH_CODE, listLeads } from "@/lib/scratch";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export default async function StorefrontPage({
     <>
       <PageHeader module={mod} />
 
-      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch" || ok === "prices") && (
+      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch" || ok === "prices" || ok === "bundle") && (
         <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>
       )}
 
@@ -155,6 +155,33 @@ export default async function StorefrontPage({
               className="mt-5 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
             >
               Save homepage media
+            </button>
+          </form>
+        </Panel>
+      </div>
+
+      {/* Automatic 3-for-€120 bundle */}
+      <div className="mt-6">
+        <Panel title="Promoção 3 por €120">
+          <p className="mb-4 max-w-2xl text-[12px] leading-relaxed text-faint">
+            Automática, sem código: cada 3 peças no saco ficam a €120 (nome/número +€3 à parte). Não junta com códigos —
+            vale o desconto maior.
+          </p>
+          <form action={updateBundleAction} className="max-w-md">
+            <label className="flex items-center gap-2.5">
+              <input
+                name="bundle3for120"
+                type="checkbox"
+                defaultChecked={settings.bundle3for120 !== "off"}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+              <span className="text-[13px] text-ink">Ligada</span>
+            </label>
+            <button
+              type="submit"
+              className="mt-5 inline-flex h-10 items-center bg-ink px-5 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink transition-colors hover:opacity-90"
+            >
+              Guardar
             </button>
           </form>
         </Panel>

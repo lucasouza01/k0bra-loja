@@ -352,7 +352,22 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   pt/es/fr gets one dismissible bar (copy in the target language,
   `LanguageHint`) — never an automatic switch.
 - Owner actions left: replace the hotlinked Pinterest hero image with an own
-  photo; try a "3 for €120" Discount code (`minItems` 3) if wanted.
+  photo.
+
+## Promoção 3 por €120 (owner, 12 Dec 2026)
+
+Automatic, no code: every full group of 3 units in the bag costs €120 (base
+effective prices; the +€3 personalisation stays on top; dearest units grouped
+first, a group already ≤ €120 gives 0). Helpers `BUNDLE`, `bundleOn`,
+`bundleDiscountEur`, `bundleMissing`, `bestDeal` in `catalog.ts`; the bag uses
+`cartDeal(state, bundle)` (`store.ts`), `placeOrder` re-computes it from DB
+prices. **Never stacks**: the larger of the code and the bundle wins (tie →
+the code, so affiliate 20% keeps its commission); when the bundle wins the code
+is ignored (no redemption, no code free shipping) and the order stores
+`discountCode` "3X120". Shown as "3 por €120 −€X" in the bag and checkout, a
+"Junta mais N peças…" hint in the bag, and it leads the announcement bar.
+On/off: Admin → Storefront → "Promoção 3 por €120" (Setting `bundle3for120`,
+on unless "off"); the layout/checkout pass the flag as a `bundle` prop.
 
 ## Dec 2026 improvement pass (owner away: "trabalho real", 11 Dec 2026)
 

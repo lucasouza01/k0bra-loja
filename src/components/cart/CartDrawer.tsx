@@ -9,13 +9,13 @@ import { FreeShipBar } from "@/components/cart/FreeShipBar";
 import { BagSuggestions } from "@/components/cart/BagSuggestions";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
-import { cartDiscount, cartItemCount, cartSubtotal, cartTotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
-import { formatPrice, promoFreeShipping } from "@/data/catalog";
+import { cartDeal, cartItemCount, cartSubtotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
+import { bundleMissing, formatPrice, promoFreeShipping } from "@/data/catalog";
 import { ApproxPrice } from "@/components/currency/CurrencyProvider";
 import { cn } from "@/lib/cn";
 
 /** Slide-in mini-cart (bag) drawer. Global; opens when items are added. */
-export function CartDrawer() {
+export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
   const t = useTranslations("cart");
   const tkit = useTranslations("kit");
   const tpatch = useTranslations("patch");
@@ -41,8 +41,11 @@ export function CartDrawer() {
 
   if (!open) return null;
   const subtotal = cartSubtotal(state);
-  const discount = cartDiscount(state);
-  const total = cartTotal(state);
+  const count = cartItemCount(state);
+  const deal = cartDeal(state, bundle);
+  const discount = deal.discountEur;
+  const total = subtotal - discount;
+  const missing = bundle && deal.source !== "code" ? bundleMissing(count) : 0;
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={t("title")}>
@@ -157,16 +160,17 @@ export function CartDrawer() {
             </div>
 
             <div className="border-t border-line px-5 py-5">
-              <FreeShipBar subtotal={subtotal} free={promoFreeShipping(promo, subtotal, cartItemCount(state))} className="mb-4" />
+              <FreeShipBar subtotal={subtotal} free={deal.source !== "bundle" && promoFreeShipping(promo, subtotal, count)} className="mb-4" />
+              {missing > 0 && <p className="mb-4 text-xs text-ink">{tpromo("bundleMore", { count: missing })}</p>}
               <PromoForm compact />
               <div className="mt-4 flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-mute">{t("subtotal")}</span>
                 <span className="font-mono text-sm text-ink">{formatPrice(subtotal)}</span>
               </div>
-              {discount > 0 && promo && (
+              {discount > 0 && (deal.source === "bundle" || promo) && (
                 <div className="mt-2 flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">
-                    {tpromo("discount")} ({promo.code})
+                    {deal.source === "bundle" ? tpromo("bundle") : `${tpromo("discount")} (${promo?.code})`}
                   </span>
                   <span className="font-mono text-sm text-ink">−{formatPrice(discount)}</span>
                 </div>
