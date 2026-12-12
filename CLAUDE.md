@@ -369,6 +369,24 @@ is ignored (no redemption, no code free shipping) and the order stores
 On/off: Admin → Storefront → "Promoção 3 por €120" (Setting `bundle3for120`,
 on unless "off"); the layout/checkout pass the flag as a `bundle` prop.
 
+## Import + full prices (owner, 12 Dec 2026)
+
+- **16 new shirts** (26/27 season + 4 specials, from the owner's Shopify
+  export) in `src/data/import-2026-12.ts`, created once by `importDec2026Once`
+  (`catalog-fixes.ts`, claim `catalog.import.2026-12-12`; an existing slug is
+  left alone). Photos = the owner's, **background removed** (BiRefNet-lite,
+  transparent WebP ≤1080 px) in `public/products/2627/<slug>-<n>.webp`,
+  front/back pairs per kit. Stock 5 per size like the rest.
+- **Full prices** (`applyFullPricesOnce`, claim `catalog.prices.2026-12-12`):
+  every product selling at €45 keeps `salePriceEur` 45 (the price paid never
+  changed) and gets `priceEur` €85, or **€120** for iconic retro shirts
+  (`ICONIC_KITS` team + year, retro, not GK/outerwear — 27 shirts) or **€79**
+  for specials (`fullPriceTier`). The owner wants the full price **not struck
+  through** — the SALE marks stay off (Admin → Storefront). Old values in the
+  `catalog.prices.backup.2026-12-12` Setting (`{id: [priceEur, salePriceEur]}`)
+  to undo; counts in `catalog.prices.result.2026-12-12`. Both run from
+  `after(catalogDec2026Once)` in the store layout.
+
 ## Dec 2026 improvement pass (owner away: "trabalho real", 11 Dec 2026)
 
 - **Photo-less products last**: `famousFirst` puts products without a photo

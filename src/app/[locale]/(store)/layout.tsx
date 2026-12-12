@@ -17,7 +17,7 @@ import { getDisplayCurrency } from "@/lib/currency-rates";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 import { ScratchPopup } from "@/components/marketing/ScratchPopup";
 import { getScratchOffer } from "@/lib/scratch";
-import { fixCatalogTitlesOnce } from "@/lib/catalog-fixes";
+import { catalogDec2026Once, fixCatalogTitlesOnce } from "@/lib/catalog-fixes";
 import { LanguageHint } from "@/components/layout/LanguageHint";
 import { bundleOn } from "@/data/catalog";
 
@@ -35,6 +35,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
   after(runTikTokIfDue); // scheduled TikTok posts (throttled to ~1/min)
   after(runInstagramIfDue);
   after(fixCatalogTitlesOnce); // one-off typo fix (claimed; no-op afterwards)
+  after(catalogDec2026Once); // one-off: 16 new shirts + full-price tiers (claimed)
   const bundle = bundleOn(settings.bundle3for120); // automatic 3-for-€120 (Admin → Storefront)
   return (
     <CurrencyProvider value={{ currency: fx.currency, rate: fx.rate, country: fx.country }}>
