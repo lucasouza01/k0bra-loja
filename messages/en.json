@@ -126,7 +126,8 @@
       "track": "Track Order",
       "recent": "Recently ordered"
     },
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "followOn": "K0bra on {network}"
   },
   "pages": {
     "groups": {

@@ -27,3 +27,10 @@ export const FOOTER_LEGAL = [
   { key: "privacy", slug: "privacy" },
   { key: "cookies", slug: "cookies" },
 ] as const;
+
+/** The store's social accounts (owner, 12 Dec 2026) — icons in the footer. */
+export const SOCIAL_LINKS = [
+  { key: "instagram", label: "Instagram", href: "https://www.instagram.com/k0braclub/" },
+  { key: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@k0braclub" },
+  { key: "youtube", label: "YouTube", href: "https://www.youtube.com/@K0bracclub" },
+] as const;

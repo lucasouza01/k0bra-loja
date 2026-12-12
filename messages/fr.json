@@ -126,7 +126,8 @@
       "track": "Suivre la Commande",
       "recent": "Commandes récentes"
     },
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "followOn": "K0bra sur {network}"
   },
   "pages": {
     "groups": {

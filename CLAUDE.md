@@ -344,7 +344,9 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   fields), a 56 px Add to Bag; payment icons centred.
 - **Footer** (owner's reference image, Dec 2026): a charcoal card floating on
   the page with a darker inner card: logo (spinning-logo GIF if set, else the
-  wordmark) + brand line on the left, Shop / Support / Legal columns, then ©,
+  wordmark) + brand line + social icons (Instagram @k0braclub, TikTok
+  @k0braclub, YouTube @K0bracclub — `SOCIAL_LINKS` in `nav.ts`, owner 12 Dec
+  2026) on the left, Shop / Support / Legal columns, then ©,
   company line, currency and language. No CTA block (owner removed it) and no
   oversized "K0BRA" band.
 - **Scratch popup** waits for the cookie choice, 2+ page views and never opens

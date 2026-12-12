@@ -126,7 +126,8 @@
       "track": "Seguir Pedido",
       "recent": "Pedidos recientes"
     },
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "followOn": "K0bra en {network}"
   },
   "pages": {
     "groups": {
