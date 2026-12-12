@@ -458,7 +458,7 @@ customer fields save as typed. Still needed: the admin login, a partner's
 content="notranslate">` (and noindex), so browsers never auto-translate the
 admin. Admin copy is fixed (no next-intl in admin).
 
-## Redes sociais — admin module 23 (one tab: Calendário · TikTok · Instagram, in Portuguese)
+## Redes sociais — admin module 23 (one tab: Calendário · TikTok · Instagram · YouTube, in Portuguese)
 
 `/admin/social` is the single social tab (pinned in the sidebar), with three
 sections via `?tab=`: **Calendário** (default, `social/SocialCalendar.tsx`),
@@ -788,6 +788,33 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   (`job.instagram.lastRun` lock).
 - Captions never claim "official"/"original". Match footage is the owner's call.
 
+### YouTube section (owner, 12 Dec 2026: "mete no admin, tem como automatizar?")
+
+`/admin/social?tab=youtube` (`youtube/YouTubeTab.tsx`, `src/lib/youtube-post.ts`):
+every Instagram **Reel** also goes to the owner's channel as a **Short** via the
+official YouTube Data API (`videos.insert`, resumable upload, category 17).
+The mirror lives on the Reel row: `InstagramPost.ytStatus` (null | QUEUED |
+UPLOADING | DONE | FAILED | SKIP), `ytVideoId`, `ytError`, `ytAttempts`, `ytAt`.
+- Connect once: Google OAuth (`/api/youtube/connect` → `/api/youtube/callback`,
+  state cookie `k0bra_yt_state`, scopes youtube.upload + youtube.readonly,
+  offline). Refresh token AES-GCM sealed in the `yt.token` Setting. Env
+  `YOUTUBE_CLIENT_ID` / `YOUTUBE_CLIENT_SECRET`; redirect URI
+  `https://www.k0bra.store/api/youtube/callback`. The consent screen must be
+  "In production" or Google expires the refresh token after 7 days. Without the
+  env keys the tab shows the 5 setup steps.
+- `yt.auto` (on by default once connected): every Reel created after the
+  connection is QUEUED; older ones have "Enviar". "Não enviar" = SKIP.
+  `runDueYouTube` uploads max 2 per run (quota: ~1 600 units each, 10 000/day)
+  from the `/api/cron/tiktok` clock, `after(runYouTubeIfDue)` in the admin
+  layout and "Enviar agora". A slot > 15 min ahead → `private` + `publishAt` =
+  the Reel's slot (YouTube publishes it then); else public at once. 3 tries,
+  plain-PT hints for expired login / quota / bad keys / no channel.
+- Title/description: `yt.title` / `yt.description` (Definições in the tab).
+- A Reel waiting for YouTube (QUEUED/UPLOADING) keeps its video: `OLD_FILES`
+  in `instagram-post.ts` skips it (up to 7 days after the slot).
+- Google rule: an API project not yet audited uploads **private only** — the
+  tab links the audit form (`YT_AUDIT_URL`). No browser automation.
+
 ## Backend, admin & database
 
 - **DB**: PostgreSQL via **Prisma** (`prisma/schema.prisma`): `Product`, `Order`,
@@ -947,7 +974,7 @@ app tap). `src/lib/instagram-post.ts`. One queue, two kinds (`InstagramPost.kind
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ANTHROPIC_API_KEY` (enables the
   Claude-powered recommendations), `RESEND_API_KEY` / `EMAIL_FROM` / `SITE_URL` /
   `CRON_SECRET` (email automations + affiliate discovery), `META_ACCESS_TOKEN` /
-  `META_IG_USER_ID` (optional Instagram numbers for the affiliate CRM). `.env` is gitignored.
+  `META_IG_USER_ID` (optional Instagram numbers for the affiliate CRM), `YOUTUBE_CLIENT_ID` / `YOUTUBE_CLIENT_SECRET` (YouTube Shorts). `.env` is gitignored.
 
 ## Deployment (Vercel + Neon)
 

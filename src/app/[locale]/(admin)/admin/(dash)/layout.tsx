@@ -6,6 +6,7 @@ import { countPendingOrders } from "@/lib/analytics";
 import { after } from "next/server";
 import { runTikTokIfDue } from "@/lib/tiktok-post";
 import { runInstagramIfDue } from "@/lib/instagram-post";
+import { runYouTubeIfDue } from "@/lib/youtube-post";
 import { logout } from "../login/actions";
 import { AdminSidebar } from "./_components/AdminSidebar";
 import { BellIcon, SearchIcon } from "./_components/icons";
@@ -19,6 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   // After the page is sent: publish any due TikTok posts (throttled, never blocks).
   after(runTikTokIfDue);
   after(runInstagramIfDue);
+  after(runYouTubeIfDue);
 
   return (
     <div className="admin min-h-dvh bg-paper lg:pl-[260px]">

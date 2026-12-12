@@ -12,6 +12,7 @@ import { fetchTikTokVideo, isTikTokCdnUrl, lookupTikTok } from "./tiktok";
 import { asImportOptions, downloadTikTokImage, importBundledCovers, mediaUrl, pickImages, type ImportOptions } from "./tiktok-carousel";
 import { notifyInstagramFailure } from "./automations";
 import { firstLink, lookupWebImages } from "./web-images";
+import { YT_PENDING } from "./youtube-post";
 
 /**
  * Instagram autopilot (Admin → Instagram). Two kinds of post share one queue:
@@ -955,7 +956,11 @@ const OLD_FILES = (now: number): Prisma.InstagramPostWhereInput => ({
     { status: "PUBLISHED", postedAt: { lt: new Date(now - 2 * 86400_000) } },
     { status: { in: ["APP", "BOOKED"] }, scheduledAt: { lt: new Date(now - 2 * 86400_000) } },
   ],
-  AND: [{ OR: [{ NOT: { photoIds: { isEmpty: true } } }, { videoUrl: { not: null } }, { coverMediaId: { not: null } }] }],
+  AND: [
+    { OR: [{ NOT: { photoIds: { isEmpty: true } } }, { videoUrl: { not: null } }, { coverMediaId: { not: null } }] },
+    // A Reel still waiting for its YouTube Short keeps its video (up to 7 days after the slot).
+    { OR: [{ ytStatus: null }, { ytStatus: { notIn: YT_PENDING } }, { scheduledAt: { lt: new Date(now - 7 * 86400_000) } }] },
+  ],
 });
 
 /** Instagram keeps its own copy once published; "app" posts are done 2 days after their slot. */

@@ -448,6 +448,12 @@ model InstagramPost {
   error         String?
   attempts      Int       @default(0)
   postedAt      DateTime?
+  /// YouTube Short mirror of a Reel: null | QUEUED | UPLOADING | DONE | FAILED | SKIP
+  ytStatus      String?
+  ytVideoId     String?
+  ytError       String?
+  ytAttempts    Int       @default(0)
+  ytAt          DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

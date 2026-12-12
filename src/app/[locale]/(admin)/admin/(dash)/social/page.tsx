@@ -6,6 +6,7 @@ import { applyReelCaptionOnce } from "@/lib/instagram-post";
 import { PageHeader } from "../_components/ui";
 import { TikTokTab } from "../tiktok/TikTokTab";
 import { InstagramTab } from "../instagram/InstagramTab";
+import { YouTubeTab } from "../youtube/YouTubeTab";
 import { SocialCalendar } from "./SocialCalendar";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ const TABS = [
   ["calendario", "Calendário"],
   ["tiktok", "TikTok"],
   ["instagram", "Instagram"],
+  ["youtube", "YouTube"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -53,6 +55,8 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         <TikTokTab searchParams={sp} />
       ) : tab === "instagram" ? (
         <InstagramTab searchParams={sp} />
+      ) : tab === "youtube" ? (
+        <YouTubeTab searchParams={sp} />
       ) : (
         <SocialCalendar day={sp.day} edit={sp.edit === "1"} filter={sp.f} />
       )}
