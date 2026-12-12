@@ -6,6 +6,7 @@ import { effectivePrice, inCategory, isOuterwear, isRetro, jerseyYear, type Colo
 import { iconicIndex } from "@/lib/iconic";
 import { teamName } from "@/lib/ranking";
 import { IMPORT_DEC_2026 } from "@/data/import-2026-12";
+import { setSettings } from "@/lib/settings";
 
 /**
  * One-off (Dec 2026 audit, approved by the owner): fix misspelled product
@@ -167,4 +168,18 @@ export async function applyFullPricesOnce(): Promise<void> {
 export async function catalogDec2026Once(): Promise<void> {
   await importDec2026Once();
   await applyFullPricesOnce();
+  await showSaleMarksOnce();
+}
+
+// Owner, 12 Dec 2026: "quero que apareça o preço riscado e diga qual o desconto %".
+// Turns the SALE marks on once (Admin → Storefront can turn them off again).
+const SALE_MARKS_KEY = "catalog.salemarks.2026-12-12";
+let saleMarksDone = false;
+
+export async function showSaleMarksOnce(): Promise<void> {
+  if (saleMarksDone) return;
+  const claimed = await prisma.setting.createMany({ data: [{ key: SALE_MARKS_KEY, value: new Date().toISOString() }], skipDuplicates: true });
+  saleMarksDone = true;
+  if (!claimed.count) return;
+  await setSettings({ showSaleMarks: "on" });
 }

@@ -294,7 +294,7 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
   on home, listings, team/league pages and the PDP; PDP meta description +
   Product JSON-LD (price = effective price, availability from stock). Sitemap
   lists every locale as alternates + teams/leagues; robots `Host` on www.
-- **Sale marks**: the permanent €80 → €45 "SALE / −44%" is hidden by default
+- **Sale marks**: the permanent €80 → €45 "SALE / −44%" was hidden by default (turned on 12 Dec 2026, see "Import + full prices")
   (`.sale-ui` + `<main data-sale>`; Admin → Storefront → "Preços riscados /
   SALE", Setting `showSaleMarks`). Display only — prices never change.
 - **Bag/checkout**: `FreeShipBar` ("Add €X more for free shipping", same rule
@@ -381,8 +381,12 @@ on unless "off"); the layout/checkout pass the flag as a `bundle` prop.
   every product selling at €45 keeps `salePriceEur` 45 (the price paid never
   changed) and gets `priceEur` €85, or **€120** for iconic retro shirts
   (`ICONIC_KITS` team + year, retro, not GK/outerwear — 27 shirts) or **€79**
-  for specials (`fullPriceTier`). The owner wants the full price **not struck
-  through** — the SALE marks stay off (Admin → Storefront). Old values in the
+  for specials (`fullPriceTier`). Then (same day) the owner asked for the
+  struck-through full price + the discount %: `showSaleMarksOnce` (claim
+  `catalog.salemarks.2026-12-12`) set `showSaleMarks` on once; cards now show
+  "−47%" instead of "Promo", the PDP "Promo −47%" + struck price. The owner
+  was told about the EU rule (a struck price must be the lowest of the last
+  30 days); Admin → Storefront turns it off. Old values in the
   `catalog.prices.backup.2026-12-12` Setting (`{id: [priceEur, salePriceEur]}`)
   to undo; counts in `catalog.prices.result.2026-12-12`. Both run from
   `after(catalogDec2026Once)` in the store layout.

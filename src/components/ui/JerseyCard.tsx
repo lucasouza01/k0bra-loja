@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ProductImage } from "./ProductImage";
-import { effectivePrice, formatPrice, isOnSale, type Jersey } from "@/data/catalog";
+import { effectivePrice, formatPrice, isOnSale, salePercent, type Jersey } from "@/data/catalog";
 import { ApproxPrice } from "@/components/currency/CurrencyProvider";
 
 /**
@@ -35,7 +35,7 @@ export function JerseyCard({ jersey }: { jersey: Jersey }) {
           </span>
         ) : onSale ? (
           <span className="sale-ui absolute left-3 top-3 bg-black/55 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white backdrop-blur-sm">
-            {t("sale")}
+            −{salePercent(jersey)}%
           </span>
         ) : null}
 
