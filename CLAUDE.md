@@ -94,7 +94,7 @@ imagery is either the store's own uploads or the generated graphic.
   data — use the admin **Products → Import CSV → Replace catalog** to swap it.
   The storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
 - **i18n**: `en` (default, unprefixed), `pt`, `es`, `fr`; detection in
-  `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.ts`.
+  `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.tsx` (prefetch off by default).
 - Nav (`NAV_LINKS`, Dec 2026 audit): **Retro · National Teams (/nations) · Clubs ·
   Special Editions · Windbreakers**; right side Search / Account / Bag (live
   count, opens the cart drawer). Home "Featured now" opens on the Retro tab
