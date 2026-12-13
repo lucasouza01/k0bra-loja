@@ -15,7 +15,9 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "CRON_SECRET not configured" }, { status: 503 });
-  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  // Header (Vercel Cron) or ?key= (cron-job.org on other hosts, like /api/cron/tiktok).
+  const key = new URL(req.url).searchParams.get("key");
+  const given = Buffer.from(key ? `Bearer ${key}` : (req.headers.get("authorization") ?? ""));
   const expected = Buffer.from(`Bearer ${secret}`);
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });

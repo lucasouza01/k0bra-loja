@@ -2,15 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { loadPixels, pixelPageView } from "@/lib/pixels";
+import { loadPixels, pixelPageView, setPixelConfig, type PixelConfig } from "@/lib/pixels";
 
 /**
  * Loads the configured advertising pixels (Meta / Google / TikTok) once the
  * visitor has accepted analytics cookies, and sends a page view on each route
  * change. No pixels load until consent is given and at least one ID is set.
  */
-export function Pixels() {
+export function Pixels({ config }: { config?: PixelConfig }) {
   const pathname = usePathname();
+  if (config) setPixelConfig(config); // idempotent; before any pixel call below
   const first = useRef(true);
 
   useEffect(() => {

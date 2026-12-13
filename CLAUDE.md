@@ -1007,6 +1007,36 @@ The owner chose to stay on Vercel Hobby (€0) and cut usage instead of moving
   (`BAD_BOTS`: Ahrefs, Semrush, Bytespider, GPTBot, ClaudeBot… — never Google,
   Bing or social previews), and `robots.ts` disallows them.
 
+## Google Cloud Run (owner, 13 Dec 2026: chose "B" — €0, Vercel paused until 11 Jan 2027)
+
+Vercel paused the team for **Fluid Active CPU** (Hobby fair use) until
+11 Jan 2027, and the Oracle signup failed, so the store moves to **Cloud Run**
+(region **europe-west1**, Tier-1 free tier; Neon stays in London).
+Owner's guide: `deploy/CLOUD-RUN.md` (PT). The code still runs on Vercel.
+- `Dockerfile` (root): node:22-bookworm-slim, `npm ci` → `prisma generate` →
+  `next build` → `npm prune --omit=dev`, runs **`next start`** on `$PORT`
+  (8080). **Not** `output: "standalone"`: its server turned next-intl's
+  middleware rewrites into absolute `localhost` URLs → unprefixed English
+  pages 500 / redirect loop (tested). The build needs **no env vars**.
+- **Public config at request time**: `NEXT_PUBLIC_*` would be inlined at build
+  (empty on Cloud Build), so the server passes them: `publicPixelConfig()` →
+  `<Pixels config>` → `setPixelConfig` (`src/lib/pixels.ts`), and
+  `revolutPublicKey()` → `CheckoutClient revolutKey` (`src/lib/public-config.ts`).
+  Any new client-side public value must follow this pattern.
+- Continuous deploy: Cloud Run "deploy from repository" (Cloud Build GitHub
+  app, branch main, Dockerfile). Request-based billing, min 0 / max 2
+  instances, 1 vCPU / 1 GiB, timeout 300 s. Artifact Registry cleanup keeps 1
+  image (0.5 GB free). Domain: Cloud Run domain mapping (www CNAME
+  `ghs.googlehosted.com`, apex A/AAAA).
+- Clock: cron-job.org (`/api/cron/tiktok?key=`, every 10 min; `/api/cron/daily`
+  and `/api/cron/discover` now also accept `?key=`). CPU is throttled after a
+  response on request-based billing, so **never rely on `after()` for work
+  that must happen** — put it in a cron route.
+- `/api/version` → `host: "cloudrun"`, `revision` (K_REVISION), `build`
+  (.next/BUILD_ID), `startedAt`. No commit sha on Cloud Run — verify a deploy
+  by a new `build`/`revision` plus the change itself.
+- No geo header on Cloud Run → `ipCountry()` is null → prices in euro only.
+
 ## Self-hosting: Oracle Cloud + Cloudflare (owner, 12 Dec 2026: "0 euros")
 
 Vercel Hobby paused the project (402 `DEPLOYMENT_DISABLED`, usage limit) and

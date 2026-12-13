@@ -17,6 +17,7 @@ import { getScratchOffer } from "@/lib/scratch";
 import { catalogDec2026Once, fixCatalogTitlesOnce } from "@/lib/catalog-fixes";
 import { LanguageHint } from "@/components/layout/LanguageHint";
 import { bundleOn } from "@/data/catalog";
+import { publicPixelConfig } from "@/lib/public-config";
 
 /** Storefront chrome: announcement bar, sticky nav, footer and the cart drawer. */
 export default async function StoreLayout({ children }: { children: ReactNode }) {
@@ -55,7 +56,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <CartDrawer bundle={bundle} />
       <Tracker />
       <RefCapture />
-      <Pixels />
+      <Pixels config={publicPixelConfig()} />
       <CookieBanner />
       {scratch && <ScratchPopup offer={scratch} />}
     </CurrencyProvider>

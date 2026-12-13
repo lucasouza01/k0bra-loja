@@ -4,14 +4,29 @@
 // Google Ads) and TikTok. Standard events: PageView, AddToCart, Purchase.
 import { hasAnalyticsConsent } from "./consent";
 
-const META = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
-const GA = process.env.NEXT_PUBLIC_GA_ID?.trim(); // GA4: G-XXXXXXX
-const ADS = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim(); // Google Ads: AW-XXXXXXXXX
-const TIKTOK = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID?.trim();
+// IDs are read at build time (Vercel) and can be replaced at request time by
+// the server (`<Pixels config>` → `setPixelConfig`), so a host that builds
+// without env vars (Google Cloud Run, Dec 2026) still gets them.
+export type PixelConfig = { meta?: string; ga?: string; ads?: string; tiktok?: string; metricool?: string };
+let META = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+let GA = process.env.NEXT_PUBLIC_GA_ID?.trim(); // GA4: G-XXXXXXX
+let ADS = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim(); // Google Ads: AW-XXXXXXXXX
+let TIKTOK = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID?.trim();
 // Metricool web tracking (visits shown next to the social stats). The hash is
 // public (it sits in every page's HTML); an env var can replace or ("off") remove it.
-const METRICOOL_ENV = process.env.NEXT_PUBLIC_METRICOOL_HASH?.trim();
-const METRICOOL = METRICOOL_ENV === "off" ? "" : METRICOOL_ENV || "b7b9df025d3e641f9615ab8038a3193c";
+const DEFAULT_METRICOOL = "b7b9df025d3e641f9615ab8038a3193c";
+const metricoolFrom = (v?: string) => (v === "off" ? "" : v || DEFAULT_METRICOOL);
+let METRICOOL = metricoolFrom(process.env.NEXT_PUBLIC_METRICOOL_HASH?.trim());
+
+/** Server-side values (see `publicPixelConfig`) win over the build-time ones. */
+export function setPixelConfig(c: PixelConfig) {
+  if (c.meta) META = c.meta;
+  if (c.ga) GA = c.ga;
+  if (c.ads) ADS = c.ads;
+  if (c.tiktok) TIKTOK = c.tiktok;
+  if (c.metricool) METRICOOL = metricoolFrom(c.metricool);
+}
+
 const CURRENCY = "EUR";
 
 type W = Window & {

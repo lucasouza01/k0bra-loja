@@ -81,7 +81,16 @@ function Money({ value, className }: { value: number; className?: string }) {
   );
 }
 
-export function CheckoutClient({ paymentEnabled = false, bundle = false }: { paymentEnabled?: boolean; bundle?: boolean }) {
+export function CheckoutClient({
+  paymentEnabled = false,
+  bundle = false,
+  revolutKey = "",
+}: {
+  paymentEnabled?: boolean;
+  bundle?: boolean;
+  /** Revolut public key from the server (request time); falls back to the build-time value. */
+  revolutKey?: string;
+}) {
   const t = useTranslations("checkout");
   const tkit = useTranslations("kit");
   const tpromo = useTranslations("promo");
@@ -134,7 +143,7 @@ export function CheckoutClient({ paymentEnabled = false, bundle = false }: { pay
   const paymentsRef = useRef<RevolutPaymentsModuleInstance | null>(null);
   // Revolut Pay and Apple/Google Pay use the payments module, which needs the
   // public key. The card field only needs the order token.
-  const publicToken = process.env.NEXT_PUBLIC_REVOLUT_PUBLIC_KEY || "";
+  const publicToken = revolutKey || process.env.NEXT_PUBLIC_REVOLUT_PUBLIC_KEY || "";
   // Stable refs so the payment-mount effects don't re-run on every render
   // (useTranslations/useRouter return fresh identities each render). Synced in
   // an effect below — refs must not be written during render.

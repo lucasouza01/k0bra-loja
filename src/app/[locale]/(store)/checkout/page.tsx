@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
+import { revolutPublicKey } from "@/lib/public-config";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
 import { revolutConfigured } from "@/lib/revolut";
 import { routing } from "@/i18n/routing";
@@ -26,7 +27,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
     <section className="bg-cloud/40 py-10 sm:py-16">
       <Container>
         <div className="mx-auto w-full max-w-2xl">
-          <CheckoutClient paymentEnabled={paymentEnabled} bundle={bundle} />
+          <CheckoutClient paymentEnabled={paymentEnabled} bundle={bundle} revolutKey={revolutPublicKey()} />
         </div>
       </Container>
     </section>
