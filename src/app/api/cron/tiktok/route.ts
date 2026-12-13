@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { CRON_SEEN_KEY, runDueTikTokPosts } from "@/lib/tiktok-post";
 import { runDueInstagramPosts } from "@/lib/instagram-post";
 import { runDueYouTube } from "@/lib/youtube-post";
+import { runPaymentRemindersIfDue } from "@/lib/automations";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -25,6 +26,11 @@ export async function GET(req: Request) {
   await prisma.setting
     .upsert({ where: { key: CRON_SEEN_KEY }, create: { key: CRON_SEEN_KEY, value: now }, update: { value: now } })
     .catch(() => {});
-  const [result, instagram, youtube] = await Promise.all([runDueTikTokPosts(), runDueInstagramPosts(), runDueYouTube()]);
+  const [result, instagram, youtube] = await Promise.all([
+    runDueTikTokPosts(),
+    runDueInstagramPosts(),
+    runDueYouTube(),
+    runPaymentRemindersIfDue(), // unpaid-checkout reminders (own 10-min throttle)
+  ]);
   return NextResponse.json({ ok: true, ...result, instagram, youtube });
 }

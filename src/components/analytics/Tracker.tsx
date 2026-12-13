@@ -19,15 +19,20 @@ export function Tracker() {
     track("page_view", { path: pathname });
   }, [pathname]);
 
+  // Every 60 s while the tab is visible, and only for the first 10 min on the
+  // same page (each beat is a server call — Vercel free plan, Dec 2026).
   useEffect(() => {
+    let beats = 0;
     const beat = () => {
+      if (beats >= 10) return;
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        beats++;
         track("heartbeat", { path: pathRef.current });
       }
     };
-    const id = setInterval(beat, 20000);
+    const id = setInterval(beat, 60000);
     return () => clearInterval(id);
-  }, []);
+  }, [pathname]);
 
   // When the visitor accepts analytics cookies, count the page they're on now.
   useEffect(() => {

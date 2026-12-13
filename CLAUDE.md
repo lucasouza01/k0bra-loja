@@ -990,6 +990,23 @@ npm run db:seed
 
 `postinstall` runs `prisma generate`; `build` runs `prisma generate && next build`.
 
+## Vercel free-plan diet (owner, 13 Dec 2026: "tenta o 3 primeiro")
+
+The owner chose to stay on Vercel Hobby (€0) and cut usage instead of moving
+(Oracle signup failed). Keep these in place:
+- **Link prefetch is OFF by default** in the store: `Link` from
+  `src/i18n/navigation.tsx` is a wrapper with `prefetch={false}` (every store
+  page is dynamic, so each prefetched card was a server call). Pass `prefetch`
+  explicitly only where it's worth it.
+- **Heartbeat** (`Tracker`): every 60 s while visible, max 10 per page.
+- **No background jobs on shop visits**: payment reminders, TikTok,
+  Instagram, YouTube run from the clock (`/api/cron/tiktok`, cron-job.org;
+  payment reminders added there) and from admin visits only. The store layout
+  keeps only the claimed one-offs (no-ops after the first run).
+- **Scrapers blocked**: `src/proxy.ts` returns 403 to SEO/AI scrapers
+  (`BAD_BOTS`: Ahrefs, Semrush, Bytespider, GPTBot, ClaudeBot… — never Google,
+  Bing or social previews), and `robots.ts` disallows them.
+
 ## Self-hosting: Oracle Cloud + Cloudflare (owner, 12 Dec 2026: "0 euros")
 
 Vercel Hobby paused the project (402 `DEPLOYMENT_DISABLED`, usage limit) and

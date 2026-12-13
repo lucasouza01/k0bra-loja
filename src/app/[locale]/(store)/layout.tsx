@@ -10,9 +10,6 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { RefCapture } from "@/components/partner/RefCapture";
 import { getSettings } from "@/lib/settings";
 import { after } from "next/server";
-import { runPaymentRemindersIfDue } from "@/lib/automations";
-import { runTikTokIfDue } from "@/lib/tiktok-post";
-import { runInstagramIfDue } from "@/lib/instagram-post";
 import { getDisplayCurrency } from "@/lib/currency-rates";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 import { ScratchPopup } from "@/components/marketing/ScratchPopup";
@@ -29,11 +26,9 @@ export default async function StoreLayout({ children }: { children: ReactNode })
     getDisplayCurrency(),
     getScratchOffer(),
   ]);
-  // After the page is sent: send any due payment reminders for unpaid orders
-  // (throttled to once per ~10 min across instances; never delays the page).
-  after(runPaymentRemindersIfDue);
-  after(runTikTokIfDue); // scheduled TikTok posts (throttled to ~1/min)
-  after(runInstagramIfDue);
+  // Payment reminders and TikTok/Instagram/YouTube posts run from the clock
+  // (/api/cron/tiktok) and admin visits only — not on shop visits (Vercel
+  // free-plan usage, Dec 2026).
   after(fixCatalogTitlesOnce); // one-off typo fix (claimed; no-op afterwards)
   after(catalogDec2026Once); // one-off: 16 new shirts + full-price tiers (claimed)
   const bundle = bundleOn(settings.bundle3for120); // automatic 3-for-€120 (Admin → Storefront)
