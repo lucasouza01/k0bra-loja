@@ -1,6 +1,6 @@
 import "server-only";
-import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
+import { transcodeJpeg } from "@/lib/image-ops";
 import { ensureSchema } from "@/lib/db-bootstrap";
 import { blobViewUrl, putBlob } from "@/lib/blob-access";
 
@@ -16,16 +16,19 @@ const ORIGIN = "https://www.k0bra.store";
 export async function saveSiteImage(input: Buffer, mime: string): Promise<string> {
   const gif = mime === "image/gif";
   const svg = mime === "image/svg+xml";
-  const data =
+  const data: Uint8Array =
     gif || svg
       ? input
-      : await sharp(input).rotate().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+      : await transcodeJpeg(input, {
+          resize: { width: 1600, height: 1600, fit: "inside", withoutEnlargement: true },
+          quality: 85,
+        });
   const type = gif ? "image/gif" : svg ? "image/svg+xml" : "image/jpeg";
   const ext = gif ? "gif" : svg ? "svg" : "jpg";
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
-      const blob = await putBlob(`products/site-${Date.now()}.${ext}`, data, { addRandomSuffix: true, contentType: type });
+      const blob = await putBlob(`products/site-${Date.now()}.${ext}`, Buffer.from(data), { addRandomSuffix: true, contentType: type });
       return blobViewUrl(blob.url);
     } catch {
       /* fall back to the database */

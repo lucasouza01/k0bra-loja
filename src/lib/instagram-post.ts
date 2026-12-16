@@ -1,6 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } from "crypto";
-import sharp from "sharp";
+import { imageMeta, squareJpeg, transcodeJpeg } from "@/lib/image-ops";
 import { prisma } from "./prisma";
 import type { Prisma } from "@prisma/client";
 import { ensureSchema } from "./db-bootstrap";
@@ -35,7 +35,6 @@ const FB_GRAPH = "https://graph.facebook.com"; // Unified login (system-user tok
 const VERSION = "v23.0";
 const SCOPES = ["instagram_business_basic", "instagram_business_content_publish"];
 export const IG_MAX_PHOTOS = 10; // Instagram's carousel limit (cover + 9)
-const IG_SIDE = 1080; // carousel photos are 1:1 (owner, Dec 2026)
 const DEFAULT_CAROUSEL_HOURS = [17];
 const DEFAULT_REEL_HOURS = [13, 20];
 export const IG_MAX_VIDEO_BYTES = 300 * 1024 * 1024;
@@ -435,29 +434,6 @@ export async function nextIgSlot(kind: IgKind, now = Date.now(), hours?: number[
 // ------------------------------------------------------------ photos
 
 /**
- * 1080×1080 (1:1) JPEG without cutting the shirt, EXIF rotation applied, no
- * metadata. A near-square photo is cropped to the square on its interesting
- * part (sharp's attention); a taller/wider one is cropped at most to 4:5 and
- * the rest of the square is filled with the photo's own darkened blur.
- */
-async function toSquare(data: Buffer): Promise<Buffer> {
-  const rotated = await sharp(data).rotate().flatten({ background: "#ffffff" }).toBuffer();
-  const { width: w = IG_SIDE, height: h = IG_SIDE } = await sharp(rotated).metadata();
-  const short = Math.min(w, h);
-  const jpeg = (img: ReturnType<typeof sharp>) => img.jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-  if (Math.max(w, h) / short < 1.2) {
-    return jpeg(sharp(rotated).resize(IG_SIDE, IG_SIDE, { fit: "cover", position: sharp.strategy.attention }));
-  }
-  const long = Math.round(short * 1.25);
-  const scale = IG_SIDE / long;
-  const fw = Math.round((w > h ? long : short) * scale);
-  const fh = Math.round((h > w ? long : short) * scale);
-  const fg = await sharp(rotated).resize(fw, fh, { fit: "cover", position: sharp.strategy.attention }).toBuffer();
-  const bg = await sharp(rotated).resize(IG_SIDE, IG_SIDE, { fit: "cover" }).blur(40).modulate({ brightness: 0.6 }).toBuffer();
-  return jpeg(sharp(bg).composite([{ input: fg, left: Math.round((IG_SIDE - fw) / 2), top: Math.round((IG_SIDE - fh) / 2) }]));
-}
-
-/**
  * One-off (owner, Dec 2026: carousel photos must be 1:1): the photos of
  * carousels still waiting (made at 4:5) become square too — as new media rows,
  * since `/api/tiktok/media/<id>` is cached as immutable.
@@ -486,7 +462,7 @@ export async function squareQueuedIgPhotosOnce(): Promise<void> {
         next.push(id);
         continue;
       }
-      const meta = await sharp(Buffer.from(m.data)).metadata();
+      const meta = await imageMeta(Buffer.from(m.data));
       if (meta.width === meta.height) {
         next.push(id);
         continue;
@@ -502,7 +478,7 @@ export async function squareQueuedIgPhotosOnce(): Promise<void> {
 }
 
 async function saveIgPhoto(data: Buffer): Promise<string> {
-  const jpg = await toSquare(data);
+  const jpg = await squareJpeg(data);
   const row = await prisma.tikTokMedia.create({
     data: { kind: "ig", mime: "image/jpeg", data: new Uint8Array(jpg), size: jpg.length },
     select: { id: true },
@@ -693,12 +669,10 @@ export async function cancelInstagramPost(id: string) {
 
 /** A cover image → JPEG within 1080×1920, stored as TikTokMedia kind "igcover". */
 export async function saveReelCoverImage(data: Buffer): Promise<string> {
-  const jpg = await sharp(data)
-    .rotate()
-    .resize(1080, 1920, { fit: "inside", withoutEnlargement: true })
-    .flatten({ background: "#ffffff" })
-    .jpeg({ quality: 90, mozjpeg: true })
-    .toBuffer();
+  const jpg = await transcodeJpeg(data, {
+    resize: { width: 1080, height: 1920, fit: "inside", withoutEnlargement: true },
+    quality: 90,
+  });
   const row = await prisma.tikTokMedia.create({
     data: { kind: "igcover", mime: "image/jpeg", data: new Uint8Array(jpg), size: jpg.length },
     select: { id: true },
@@ -760,9 +734,10 @@ export async function addReelFromTikTok(
     orderBy: { scheduledAt: "desc" },
     select: { scheduledAt: true },
   });
-  const blob = await putBlob(`instagram/tiktok-${v.id}.mp4`, v.data, {
+  const blob = await putBlob(`instagram/tiktok-${v.id}.mp4`, v.stream, {
     contentType: v.mime,
     addRandomSuffix: true,
+    multipart: true,
   });
   let coverMediaId: string | null = null;
   if (v.cover) {

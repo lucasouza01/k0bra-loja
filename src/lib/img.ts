@@ -3,14 +3,15 @@
  *
  * The catalogue's photos live on the old shop's Shopify CDN, which sends Safari
  * (every iPhone) the full PNG — about 3 MB per photo, ~19 MB for the home page.
- * Photos from that shop go through our own `/api/img` route instead: resized to
- * the width asked, re-encoded as WebP and kept by the CDN for a year. Anything
- * else (uploads, the generated graphic, other hosts) is left untouched.
+ * Photos from that shop are requested with Shopify's `?width=` transform so the
+ * CDN resizes them and our runtime does no image work. Anything else (uploads,
+ * the generated graphic, other hosts) is left untouched. `/api/img` remains as
+ * a cached redirect for old clients.
  */
 export const IMG_WIDTHS = [240, 360, 480, 720, 1080, 1600] as const;
 export type ImgWidth = (typeof IMG_WIDTHS)[number];
 
-/** Only the store's own files on the old shop's CDN are resized (keeps the route from being an open proxy). */
+/** Only the store's own files on the old shop's CDN are transformed (keeps `/api/img` from being an open redirect). */
 export const RESIZABLE_PREFIX = "https://cdn.shopify.com/s/files/1/1070/5453/0905/";
 
 export function canResize(url: string | null | undefined): url is string {
@@ -19,7 +20,14 @@ export function canResize(url: string | null | undefined): url is string {
 
 /** One size of a photo (the original when it can't be resized). */
 export function imgSrc(url: string, w: ImgWidth): string {
-  return canResize(url) ? `/api/img?w=${w}&u=${encodeURIComponent(url)}` : url;
+  if (!canResize(url)) return url;
+  try {
+    const target = new URL(url);
+    target.searchParams.set("width", String(w));
+    return target.toString();
+  } catch {
+    return url;
+  }
 }
 
 /** A srcset for the browser to pick the size that fits the screen; undefined when not resizable. */

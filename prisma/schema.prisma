@@ -3,7 +3,8 @@
 // processed — orders are created as PENDING/unpaid).
 
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {

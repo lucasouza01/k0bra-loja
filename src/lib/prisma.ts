@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { after } from "next/server";
 
 /**
  * Find the Postgres connection URL, whatever it is named. Integrations (e.g. the
@@ -45,11 +47,92 @@ function resolveDatabaseUrl(): string | undefined {
   return url;
 }
 
+function createClient(connectionString?: string): PrismaClient {
+  const adapter = new PrismaPg(connectionString ? { connectionString } : {});
+  return new PrismaClient({ adapter });
+}
+
+/**
+ * Cloudflare Workers (OpenNext) exposes the bindings on a global symbol and a
+ * per-request async-local store; both are absent on Vercel / Cloud Run / Node.
+ */
+const CLOUDFLARE_CONTEXT = Symbol.for("__cloudflare-context__");
+const REQUEST_CLIENT = Symbol.for("k0bra.prismaClient");
+
+type CloudflareEnv = {
+  HYPERDRIVE?: { connectionString?: string };
+  DATABASE_URL?: string;
+};
+
+type CloudflareContext = {
+  env?: CloudflareEnv;
+};
+
+function getCloudflareContext(): CloudflareContext | undefined {
+  return (globalThis as Record<symbol, unknown>)[CLOUDFLARE_CONTEXT] as
+    | CloudflareContext
+    | undefined;
+}
+
+function getRequestStore(): Record<symbol, unknown> | undefined {
+  return (globalThis as { __openNextAls?: { getStore?: () => Record<symbol, unknown> } })
+    .__openNextAls?.getStore?.();
+}
+
+/**
+ * One Prisma client per request on Workers (Hyperdrive pool), cached on the
+ * OpenNext request store and disconnected once the response has been sent.
+ * Without a request scope (rare) fall back to a short-lived client.
+ */
+function workerClient(env: CloudflareEnv): PrismaClient {
+  const connectionString =
+    env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL ?? resolveDatabaseUrl();
+  if (!connectionString) {
+    throw new Error("No database connection string (HYPERDRIVE binding or DATABASE_URL)");
+  }
+
+  const store = getRequestStore();
+  if (!store) return createClient(connectionString);
+
+  let client = store[REQUEST_CLIENT] as PrismaClient | undefined;
+  if (!client) {
+    client = createClient(connectionString);
+    store[REQUEST_CLIENT] = client;
+    const created = client;
+    try {
+      after(async () => {
+        await created.$disconnect().catch(() => {});
+      });
+    } catch {
+      /* after() is unavailable outside a request; the isolate cleans up on eviction */
+    }
+  }
+  return client;
+}
+
 /** Prisma client singleton (avoids exhausting connections in dev / on reload). */
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-const url = resolveDatabaseUrl();
-export const prisma =
-  globalForPrisma.prisma ?? new PrismaClient(url ? { datasourceUrl: url } : undefined);
+function nodeClient(): PrismaClient {
+  if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = createClient(resolveDatabaseUrl());
+  }
+  return globalForPrisma.prisma;
+}
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+function getClient(): PrismaClient {
+  const cf = getCloudflareContext();
+  return cf?.env ? workerClient(cf.env) : nodeClient();
+}
+
+/**
+ * Proxy preserves every `prisma.model.…` call site while resolving the actual
+ * client per runtime (per-request on Workers, singleton in Node).
+ */
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = getClient();
+    const value = Reflect.get(client, prop, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});

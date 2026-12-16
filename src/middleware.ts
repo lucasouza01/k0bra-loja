@@ -3,11 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 
 /**
- * Next.js 16 renamed the `middleware` file convention to `proxy`. next-intl's
- * middleware still returns a standard handler, which we export as the default
- * proxy function. Locale auto-detection is disabled in the routing config, so
- * every visitor lands on English by default; it still handles redirects/rewrites
- * for the locale prefix when a visitor switches language.
+ * Next.js middleware (edge runtime). Next 16 renamed the convention to `proxy`
+ * (Node.js runtime), but OpenNext Cloudflare only supports edge middleware
+ * officially, so the entry lives here as `middleware.ts` while the handler is
+ * still the next-intl middleware. Locale auto-detection is disabled in the
+ * routing config, so every visitor lands on English by default; it still
+ * handles redirects/rewrites for the locale prefix when a visitor switches
+ * language.
  */
 const intl = createMiddleware(routing);
 
@@ -20,7 +22,7 @@ const intl = createMiddleware(routing);
 const BAD_BOTS =
   /Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|DataForSeoBot|BLEXBot|serpstatbot|Barkrowler|MegaIndex|SeekportBot|GPTBot|CCBot|ClaudeBot|anthropic-ai|Amazonbot|meta-externalagent|ImagesiftBot|Timpibot|omgili|Diffbot|PerplexityBot|YouBot|ISSCyberRiskCrawler|python-requests|Go-http-client|Scrapy/i;
 
-export default function proxy(req: NextRequest) {
+export default function middleware(req: NextRequest) {
   if (BAD_BOTS.test(req.headers.get("user-agent") ?? "")) {
     return new NextResponse(null, { status: 403 });
   }

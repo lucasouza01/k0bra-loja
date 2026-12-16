@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import sharp from "sharp";
+import { imageMeta } from "@/lib/image-ops";
 
 /**
  * Photos from any public web page (Pinterest, Shopify stores, marketplaces,
@@ -315,7 +315,7 @@ async function downloadOne(u: string, referer: string): Promise<Good | null> {
         timeout: 15_000,
       });
       if (type && !type.startsWith("image/") && type !== "application/octet-stream" && type !== "binary/octet-stream") continue;
-      const meta = await sharp(body).metadata();
+      const meta = await imageMeta(body);
       const w = meta.width ?? 0;
       const h = meta.height ?? 0;
       if (Math.min(w, h) < MIN_SIDE || Math.max(w, h) / Math.max(1, Math.min(w, h)) > 3) return null; // icon / banner

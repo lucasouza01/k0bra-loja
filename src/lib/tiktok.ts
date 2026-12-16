@@ -260,8 +260,8 @@ export type TikTokVideo = {
   cover: string | null;
   width: number | null;
   height: number | null;
-  /** The clean (no burned-in watermark) MP4 TikTok's web player streams. */
-  data: Buffer;
+  /** The clean (no burned-in watermark) MP4 TikTok's web player streams, as a stream (never buffered whole). */
+  stream: ReadableStream<Uint8Array>;
   mime: string;
 };
 
@@ -294,14 +294,32 @@ function cleanVideoUrls(video: Record<string, Json>): string[] {
 
 const MAX_VIDEO_BYTES = 300 * 1024 * 1024; // Instagram's Reels limit
 
-async function downloadVideo(raw: string, jar: Jar): Promise<{ data: Buffer; mime: string }> {
+function capVideoStream(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  let total = 0;
+  return body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        total += chunk.byteLength;
+        if (total > MAX_VIDEO_BYTES) {
+          controller.error(new TikTokError("O vídeo tem mais de 300 MB (limite do Instagram)."));
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+}
+
+async function downloadVideo(raw: string, jar: Jar): Promise<{ stream: ReadableStream<Uint8Array>; mime: string }> {
   let url = new URL(raw);
   for (let hop = 0; hop < 5; hop++) {
     if (!isTikTokVideoHost(url)) throw new TikTokError("The video link pointed outside TikTok.");
     const res = await fetch(url, {
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(45_000),
+      // The body is streamed into Blob after this fetch resolves, so the timeout
+      // has to cover the whole upload, not just the response headers.
+      signal: AbortSignal.timeout(600_000),
       headers: {
         "user-agent": UA,
         referer: "https://www.tiktok.com/",
@@ -315,12 +333,16 @@ async function downloadVideo(raw: string, jar: Jar): Promise<{ data: Buffer; mim
     }
     if (!res.ok) throw new TikTokError(`TikTok didn't return the video (HTTP ${res.status}).`, 502);
     const len = Number(res.headers.get("content-length") ?? 0);
-    if (len > MAX_VIDEO_BYTES) throw new TikTokError("O vídeo tem mais de 300 MB (limite do Instagram).");
-    const data = Buffer.from(await res.arrayBuffer());
-    if (data.length > MAX_VIDEO_BYTES) throw new TikTokError("O vídeo tem mais de 300 MB (limite do Instagram).");
+    if (len > MAX_VIDEO_BYTES) {
+      await res.body?.cancel().catch(() => {});
+      throw new TikTokError("O vídeo tem mais de 300 MB (limite do Instagram).");
+    }
     const mime = (res.headers.get("content-type") ?? "video/mp4").split(";")[0].trim();
-    if (!mime.startsWith("video/") && mime !== "application/octet-stream") throw new TikTokError("TikTok didn't return a video.");
-    return { data, mime: mime.startsWith("video/") ? mime : "video/mp4" };
+    if ((!mime.startsWith("video/") && mime !== "application/octet-stream") || !res.body) {
+      await res.body?.cancel().catch(() => {});
+      throw new TikTokError("TikTok didn't return a video.");
+    }
+    return { stream: capVideoStream(res.body), mime: mime.startsWith("video/") ? mime : "video/mp4" };
   }
   throw new TikTokError("Too many redirects for the video.", 502);
 }
@@ -353,7 +375,7 @@ export async function fetchTikTokVideo(input: string): Promise<TikTokVideo> {
   let lastErr: unknown = null;
   for (const u of urls) {
     try {
-      const { data, mime } = await downloadVideo(u, jar);
+      const { stream, mime } = await downloadVideo(u, jar);
       const w = Number(video.width);
       const h = Number(video.height);
       const cover =
@@ -366,7 +388,7 @@ export async function fetchTikTokVideo(input: string): Promise<TikTokVideo> {
         cover,
         width: Number.isFinite(w) && w > 0 ? w : null,
         height: Number.isFinite(h) && h > 0 ? h : null,
-        data,
+        stream,
         mime,
       };
     } catch (e) {

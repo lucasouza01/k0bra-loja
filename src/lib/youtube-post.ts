@@ -200,10 +200,12 @@ function cleanTitle(s: string): string {
  * goes public at once. Returns the YouTube video id.
  */
 async function uploadShort(p: { videoUrl: string; scheduledAt: Date }, s: YtSettings): Promise<string> {
-  const vid = await fetchBlob(p.videoUrl, { signal: AbortSignal.timeout(60_000) });
-  if (!vid.ok) throw new Error("O vídeo deste Reel já não está guardado.");
-  const type = vid.headers.get("content-type")?.startsWith("video/") ? vid.headers.get("content-type")! : "video/mp4";
-  const bytes = Buffer.from(await vid.arrayBuffer());
+  // HEAD first so the resumable session knows the size without buffering the video.
+  const head = await fetchBlob(p.videoUrl, { method: "HEAD", signal: AbortSignal.timeout(20_000) });
+  if (!head.ok) throw new Error("O vídeo deste Reel já não está guardado.");
+  const type = head.headers.get("content-type")?.startsWith("video/") ? head.headers.get("content-type")! : "video/mp4";
+  const length = Number(head.headers.get("content-length") ?? 0);
+  if (!Number.isFinite(length) || length <= 0) throw new Error("Não foi possível ler o tamanho do vídeo.");
 
   const later = p.scheduledAt.getTime() > Date.now() + 15 * 60_000;
   const meta = {
@@ -221,7 +223,7 @@ async function uploadShort(p: { videoUrl: string; scheduledAt: Date }, s: YtSett
       authorization: `Bearer ${at}`,
       "content-type": "application/json; charset=UTF-8",
       "x-upload-content-type": type,
-      "x-upload-content-length": String(bytes.length),
+      "x-upload-content-length": String(length),
     },
     body: JSON.stringify(meta),
     signal: AbortSignal.timeout(20_000),
@@ -231,12 +233,36 @@ async function uploadShort(p: { videoUrl: string; scheduledAt: Date }, s: YtSett
     const j = (await init.json().catch(() => ({}))) as { error?: { message?: string; errors?: { reason?: string }[] } };
     throw new Error(j.error?.errors?.[0]?.reason || j.error?.message || `upload ${init.status}`);
   }
-  const put = await fetch(location, {
+
+  // Stream the blob into the resumable upload; never hold the whole video in memory.
+  const vid = await fetchBlob(p.videoUrl, { signal: AbortSignal.timeout(300_000) });
+  if (!vid.ok || !vid.body) throw new Error("O vídeo deste Reel já não está guardado.");
+  const gotLength = Number(vid.headers.get("content-length") ?? 0);
+  if (gotLength && gotLength !== length) throw new Error("O vídeo mudou durante o envio.");
+
+  type FixedLengthCtor = new (expectedLength: number) => {
+    readable: ReadableStream<Uint8Array>;
+    writable: WritableStream<Uint8Array>;
+  };
+  const FixedLengthStream = (globalThis as unknown as { FixedLengthStream?: FixedLengthCtor }).FixedLengthStream;
+  let body: ReadableStream<Uint8Array> = vid.body;
+  const headers: Record<string, string> = { "content-type": type };
+  if (FixedLengthStream) {
+    // Workers: FixedLengthStream sets Content-Length while streaming.
+    const fixed = new FixedLengthStream(length);
+    void vid.body.pipeTo(fixed.writable).catch(() => {});
+    body = fixed.readable;
+  } else {
+    headers["content-length"] = String(length);
+  }
+  const putInit: RequestInit & { duplex?: "half" } = {
     method: "PUT",
-    headers: { "content-type": type, "content-length": String(bytes.length) },
-    body: new Uint8Array(bytes),
+    headers,
+    body,
     signal: AbortSignal.timeout(240_000),
-  });
+  };
+  if (!FixedLengthStream) putInit.duplex = "half";
+  const put = await fetch(location, putInit);
   const j = (await put.json().catch(() => ({}))) as { id?: string; error?: { message?: string; errors?: { reason?: string }[] } };
   if (!put.ok || !j.id) throw new Error(j.error?.errors?.[0]?.reason || j.error?.message || `upload ${put.status}`);
   return j.id;

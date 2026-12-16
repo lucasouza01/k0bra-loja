@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import sharp from "sharp";
+import { transcodeJpeg } from "@/lib/image-ops";
 import { lookupTikTok } from "@/lib/tiktok";
 import { downloadTikTokImage } from "@/lib/tiktok-carousel";
 import { firstLink, lookupWebImages } from "@/lib/web-images";
@@ -42,6 +42,9 @@ export const photoHash = (b: Buffer) => createHash("sha1").update(b).digest("hex
 
 /** Small JPEG data URL to pick from. */
 export async function thumbOf(b: Buffer): Promise<string> {
-  const t = await sharp(b).rotate().resize(240, 240, { fit: "inside" }).jpeg({ quality: 70 }).toBuffer();
-  return `data:image/jpeg;base64,${t.toString("base64")}`;
+  const t = await transcodeJpeg(b, {
+    resize: { width: 240, height: 240, fit: "inside" },
+    quality: 70,
+  });
+  return `data:image/jpeg;base64,${Buffer.from(t).toString("base64")}`;
 }

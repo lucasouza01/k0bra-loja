@@ -1,6 +1,6 @@
-import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { ensureSchema } from "@/lib/db-bootstrap";
+import { transcodeJpeg } from "@/lib/image-ops";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,11 +29,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
 
   if (THUMB_WIDTHS.has(w)) {
     try {
-      const out = await sharp(Buffer.from(m.data))
-        .rotate()
-        .resize({ width: w, height: w * 2, fit: "inside", withoutEnlargement: true })
-        .jpeg({ quality: 72, mozjpeg: true })
-        .toBuffer();
+      const out = await transcodeJpeg(m.data, {
+        resize: { width: w, height: w * 2, fit: "inside", withoutEnlargement: true },
+        quality: 72,
+      });
       return new Response(new Uint8Array(out), {
         headers: {
           "content-type": "image/jpeg",
