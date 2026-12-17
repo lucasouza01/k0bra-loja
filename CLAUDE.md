@@ -1037,6 +1037,9 @@ working from the same code — keep both paths green.
   carrier" that must unpack into a cache dir — Cloudflare's build image refuses
   (`ERR_SWC_NATIVE_CACHE`, world-writable parent). 1.16.2 is a plain `.node`.
   Don't lift the pin without a Workers Builds test.
+- `wrangler.jsonc` Hyperdrive has a placeholder `localConnectionString`:
+  `opennextjs-cloudflare deploy` starts a local platform proxy that throws
+  without one on Workers Builds. Never deployed; local dev overrides it.
 - `undici` is aliased to the global fetch (`src/lib/shims/undici.ts`,
   `turbopack.resolveAlias`) — @vercel/blob's undici compiles WASM at run time.
 - Big bodies stream (`src/lib/stream-upload.ts`): YouTube upload, TikTok

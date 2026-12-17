@@ -29,7 +29,12 @@
     {
       // Postgres (Neon) pool close to the database: config `k0bra-db`.
       "binding": "HYPERDRIVE",
-      "id": "26977701a8a546a3a5b5cd9077ac7ce8"
+      "id": "26977701a8a546a3a5b5cd9077ac7ce8",
+      // Placeholder for local emulation only (never deployed). `opennextjs-cloudflare
+      // deploy` starts a local platform proxy that refuses to run without it on
+      // Workers Builds. Local dev overrides it with
+      // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+      "localConnectionString": "postgresql://local:local@127.0.0.1:5432/local"
     }
   ],
   "kv_namespaces": [
