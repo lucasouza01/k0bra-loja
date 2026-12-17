@@ -27,27 +27,24 @@
   ],
   "hyperdrive": [
     {
-      // Postgres (Neon) pool close to the database. Replace with the real id in
-      // Phase 2 (`wrangler hyperdrive create k0bra-db --connection-string="..."`).
+      // Postgres (Neon) pool close to the database: config `k0bra-db`.
       "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000"
+      "id": "26977701a8a546a3a5b5cd9077ac7ce8"
     }
   ],
   "kv_namespaces": [
     {
-      // Incremental / data cache entries. Replace with the real id in Phase 2
-      // (`wrangler kv namespace create k0bra-inc-cache`).
+      // Incremental / data cache entries: namespace `k0bra-cache`.
       "binding": "NEXT_INC_CACHE_KV",
-      "id": "00000000000000000000000000000000"
+      "id": "3e6d15ee03ce4657a24a58b9b80b10f9"
     }
   ],
   "d1_databases": [
     {
-      // On-demand revalidation tags (`revalidateTag`). Replace with the real id
-      // in Phase 2 (`wrangler d1 create k0bra-tag-cache`).
+      // On-demand revalidation tags (`revalidateTag`): database `k0bra-tag-cache`.
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "k0bra-tag-cache",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "4cedc71b-f7bd-4377-9b73-39adc1ca1462"
     }
   ],
   "triggers": {

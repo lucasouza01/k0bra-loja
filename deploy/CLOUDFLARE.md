@@ -13,7 +13,7 @@ Ordem: **1 recursos → 2 ligar o GitHub → 3 teste (cópia da base de dados) �
 
 **a) Cópia da base de dados para o teste (Neon)**
 console.neon.tech → projeto → **Branches → Create branch** → nome `staging`,
-a partir de `main` → Create. Depois **Connect** → escolhe o branch `staging`,
+a partir de `production` → Create. Depois **Connect** → escolhe o branch `staging`,
 **desliga "Connection pooling"** → copia o endereço (`postgresql://…`).
 
 **b) Hyperdrive** (ligação rápida à base de dados)
@@ -24,8 +24,7 @@ nome `k0bra-db` → cola o endereço do branch `staging` → Create.
 
 **d) D1** → *Storage & databases → D1 → Create* → nome `k0bra-tag-cache`.
 
-👉 **Manda-me os 3 IDs** (Hyperdrive, KV, D1 — aparecem na página de cada
-um). Eu ponho-os no `wrangler.jsonc` e envio para o GitHub.
+✅ Feito (17 dez): os 3 IDs já estão no `wrangler.jsonc`.
 
 ## 2. Ligar o GitHub (5 min) — depois de eu pôr os IDs
 
@@ -68,7 +67,7 @@ Manda-me fotos se algo falhar.
 ## 4. Produção
 
 1. **Hyperdrive → k0bra-db → Settings → Edit** → troca pelo endereço do
-   branch **`main`** (sem pooling).
+   branch **`production`** (sem pooling).
 2. **Variables and Secrets** → muda `AUTH_SECRET` para o **mesmo valor da
    Vercel** (senão as contas do TikTok/YouTube ligadas deixam de abrir) e
    `SITE_URL` = `https://www.k0bra.store`. Acrescenta **todas as outras da
