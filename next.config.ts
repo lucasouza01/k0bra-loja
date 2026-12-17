@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   env: { K0BRA_BUILD_ID: buildId },
   // Tailwind v4 is wired through the Turbopack CSS loader (added by create-next-app).
   turbopack: {
+    // @vercel/blob's `undici` import can't run on Workers; use the global fetch.
+    resolveAlias: { undici: "./src/lib/shims/undici.ts" },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

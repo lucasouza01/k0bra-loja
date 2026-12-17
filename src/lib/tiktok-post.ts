@@ -6,6 +6,7 @@ import { deleteSlides, photoUrls, releaseStaleCleaning } from "./tiktok-carousel
 import { notifyTikTokFailure } from "./automations";
 import { fetchBlob } from "./blob-access";
 import { resetSocialQueuesOnce } from "./social";
+import { streamedBody } from "./stream-upload";
 
 /**
  * TikTok Scheduler — the store owner connects the store's TikTok account
@@ -375,16 +376,14 @@ async function publish(post: {
     const start = i * chunkSize;
     const end = i === count - 1 ? size - 1 : start + chunkSize - 1;
     const part = await fetchBlob(post.videoUrl, { headers: { Range: `bytes=${start}-${end}` }, cache: "no-store" });
-    if (!part.ok) throw new Error(`Couldn't read the video (part ${i + 1}).`);
-    const bytes = Buffer.from(await part.arrayBuffer());
+    if (!part.ok || !part.body) throw new Error(`Couldn't read the video (part ${i + 1}).`);
+    // Streamed: a 64 MB part never sits in memory (Cloudflare Workers: 128 MB).
     const put = await fetch(init.upload_url, {
       method: "PUT",
-      headers: {
+      ...streamedBody(part.body, end - start + 1, {
         "Content-Type": post.videoType || "video/mp4",
-        "Content-Length": String(bytes.length),
         "Content-Range": `bytes ${start}-${end}/${size}`,
-      },
-      body: bytes,
+      }),
     });
     if (!put.ok) throw new Error(`Upload to TikTok failed (part ${i + 1}: HTTP ${put.status}).`);
   }

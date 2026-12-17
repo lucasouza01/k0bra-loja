@@ -6,6 +6,14 @@
   "main": "./worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Run next to the database (Neon, London) instead of next to each visitor:
+  // a page makes several queries, so this is faster than the nearest edge.
+  "placement": { "mode": "smart" },
+  // CPU per request. Pages use ~20-60 ms; importing a 10-photo carousel
+  // (WebAssembly image work) can take ~15-20 s. 2 min caps a runaway request.
+  "limits": { "cpu_ms": 120000 },
+  // Logs + metrics in the dashboard (Workers → k0bra-store → Observability).
+  "observability": { "enabled": true },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

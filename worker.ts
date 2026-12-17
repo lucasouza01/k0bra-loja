@@ -1,6 +1,17 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore `.open-next/worker.js` is generated at build time by `opennextjs-cloudflare build`.
 import { default as handler } from "./.open-next/worker.js";
+// Image codecs for src/lib/image-ops.ts. Workers only run WebAssembly that was
+// compiled at upload time (an import), never bytes compiled at run time.
+import jpegDec from "./node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm";
+import jpegEnc from "./node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm";
+// @ts-expect-error the package types describe the wasm-bindgen exports; Wrangler gives a Module.
+import png from "./node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm";
+import webpDec from "./node_modules/@jsquash/webp/codec/dec/webp_dec.wasm";
+// @ts-expect-error the package types describe the wasm-bindgen exports; Wrangler gives a Module.
+import resize from "./node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm";
+
+(globalThis as Record<string, unknown>).__K0BRA_IMAGE_WASM = { jpegDec, jpegEnc, png, webpDec, resize };
 
 /**
  * Cloudflare Cron Triggers (see `triggers.crons` in wrangler.jsonc) mapped to

@@ -1,7 +1,7 @@
 # Migração para Cloudflare — auditoria e plano (14 dez 2026)
 
-Estado: **só auditoria**. Nada foi mudado na loja, no DNS, na base de dados nem
-em contas. O teste de construção foi feito numa cópia à parte.
+Estado (17 dez): **Fase 1 feita e testada** — ver `deploy/CLOUDFLARE.md` para
+os passos na conta. Nada mudou ainda na loja online, no DNS nem na base de dados.
 
 ## 1. Veredicto
 

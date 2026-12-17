@@ -27,11 +27,18 @@ export async function GET() {
     /(DATABASE_URL|POSTGRES_URL|POSTGRES_PRISMA_URL)/.test(k),
   );
 
+  // Cloudflare Workers: the database comes from the HYPERDRIVE binding.
+  const cf = (globalThis as Record<symbol, { env?: { HYPERDRIVE?: unknown } } | undefined>)[
+    Symbol.for("__cloudflare-context__")
+  ];
+  const hyperdrive = Boolean(cf?.env?.HYPERDRIVE);
+
   const report: Record<string, unknown> = {
     envVars: {
       // Which DB connection variables exist (names only).
       databaseUrlVariablesFound: dbUrlVarNames,
-      hasAnyDatabaseUrl: dbUrlVarNames.length > 0,
+      hyperdrive,
+      hasAnyDatabaseUrl: dbUrlVarNames.length > 0 || hyperdrive,
       // Admin / auth: booleans only.
       AUTH_SECRET: Boolean(env.AUTH_SECRET),
       ADMIN_EMAIL: Boolean(env.ADMIN_EMAIL),
@@ -92,7 +99,7 @@ export async function GET() {
     report.database = {
       connected: false,
       error: redact(String(e)).slice(0, 400),
-      hint: dbUrlVarNames.length
+      hint: dbUrlVarNames.length || hyperdrive
         ? "A database URL variable exists but the connection failed. Check the value is the POOLED Neon URL and the DB is active."
         : "No DATABASE_URL-style variable is set on this deployment. Add the Neon connection and redeploy.",
     };

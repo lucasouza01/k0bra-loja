@@ -94,7 +94,7 @@ imagery is either the store's own uploads or the generated graphic.
   data — use the admin **Products → Import CSV → Replace catalog** to swap it.
   The storefront reads products via `src/lib/products.ts`. Nav in `src/lib/nav.ts`.
 - **i18n**: `en` (default, unprefixed), `pt`, `es`, `fr`; detection in
-  `src/proxy.ts`. Use the locale-aware `Link` from `src/i18n/navigation.tsx` (prefetch off by default).
+  `src/middleware.ts`. Use the locale-aware `Link` from `src/i18n/navigation.tsx` (prefetch off by default).
 - Nav (`NAV_LINKS`, Dec 2026 audit): **Retro · National Teams (/nations) · Clubs ·
   Special Editions · Windbreakers**; right side Search / Account / Bag (live
   count, opens the cart drawer). Home "Featured now" opens on the Retro tab
@@ -1003,9 +1003,45 @@ The owner chose to stay on Vercel Hobby (€0) and cut usage instead of moving
   Instagram, YouTube run from the clock (`/api/cron/tiktok`, cron-job.org;
   payment reminders added there) and from admin visits only. The store layout
   keeps only the claimed one-offs (no-ops after the first run).
-- **Scrapers blocked**: `src/proxy.ts` returns 403 to SEO/AI scrapers
+- **Scrapers blocked**: `src/middleware.ts` returns 403 to SEO/AI scrapers
   (`BAD_BOTS`: Ahrefs, Semrush, Bytespider, GPTBot, ClaudeBot… — never Google,
   Bing or social previews), and `robots.ts` disallows them.
+
+## Cloudflare Workers (owner, 14–17 Dec 2026: "Workers Paid", migration)
+
+The store also runs on **Cloudflare Workers via OpenNext** (`@opennextjs/cloudflare`,
+Workers Paid, $5/mo; the free plan's 3 MB limit is too small — the Worker is
+~5.5 MB gzip). Owner's steps: `deploy/CLOUDFLARE.md` (PT); audit:
+`deploy/CLOUDFLARE-AUDITORIA.md`. Vercel / Cloud Run / `next start` keep
+working from the same code — keep both paths green.
+- Build `npm run cf:build`, local run `npx wrangler dev` (needs `.dev.vars`,
+  `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE`, and once
+  `opennextjs-cloudflare populateCache local` for the D1 tag table). Workers
+  Builds: build `npx opennextjs-cloudflare build`, deploy
+  `npx opennextjs-cloudflare deploy`, previews `… upload`.
+- `wrangler.jsonc` (name `k0bra-store`): Hyperdrive (Postgres), KV (data
+  cache) + D1 (tags) for `unstable_cache`/`bust()`, smart placement (near
+  Neon), `limits.cpu_ms` 120000, observability, Cron Triggers. `worker.ts` is
+  the entry: wraps `.open-next/worker.js`, maps crons → `/api/cron/*` with
+  `Bearer CRON_SECRET`, and imports the image WASM codecs.
+- **Prisma**: `engineType = "client"` + `@prisma/adapter-pg` everywhere.
+  `prisma` (src/lib/prisma.ts) is a Proxy: one client per request on Workers
+  (Workers can't reuse a socket across requests), a singleton on Node.
+- **Images**: `src/lib/image-ops.ts` — sharp (lazy `createRequire`) on Node,
+  jSquash WASM on Workers. Workers refuse `WebAssembly.compile(bytes)`, so the
+  codecs are imported in `worker.ts` and passed on
+  `globalThis.__K0BRA_IMAGE_WASM`. Catalogue photos use Shopify's own
+  `?width=` resize (`imgSrc`), `/api/img` only redirects there (0 CPU).
+- `undici` is aliased to the global fetch (`src/lib/shims/undici.ts`,
+  `turbopack.resolveAlias`) — @vercel/blob's undici compiles WASM at run time.
+- Big bodies stream (`src/lib/stream-upload.ts`): YouTube upload, TikTok
+  video chunks, TikTok video download. 128 MB memory per Worker.
+- `src/middleware.ts` (edge) replaces `proxy.ts` — OpenNext only supports edge
+  middleware officially. Same bot block + next-intl.
+- `/api/version` → `host: "cloudflare"`, `build` = `K0BRA_BUILD_ID` (inlined
+  at build); `/api/health` counts the Hyperdrive binding as the DB.
+- Cloudflare sends the visitor's country (`cf-ipcountry`) → local-currency
+  hint works again.
 
 ## Google Cloud Run (owner, 13 Dec 2026: chose "B" — €0, Vercel paused until 11 Jan 2027)
 
