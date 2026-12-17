@@ -53,5 +53,8 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "wrangler": "^4.174.0"
+  },
+  "overrides": {
+    "@swc/core": "1.16.2"
   }
 }

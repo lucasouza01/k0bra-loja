@@ -1032,6 +1032,11 @@ working from the same code — keep both paths green.
   codecs are imported in `worker.ts` and passed on
   `globalThis.__K0BRA_IMAGE_WASM`. Catalogue photos use Shopify's own
   `?width=` resize (`imgSrc`), `/api/img` only redirects there (0 CPU).
+- `@swc/core` is pinned to **1.16.2** (`overrides` in package.json): next-intl's
+  plugin requires it when next.config loads, and 1.16.12+ ship a "compressed
+  carrier" that must unpack into a cache dir — Cloudflare's build image refuses
+  (`ERR_SWC_NATIVE_CACHE`, world-writable parent). 1.16.2 is a plain `.node`.
+  Don't lift the pin without a Workers Builds test.
 - `undici` is aliased to the global fetch (`src/lib/shims/undici.ts`,
   `turbopack.resolveAlias`) — @vercel/blob's undici compiles WASM at run time.
 - Big bodies stream (`src/lib/stream-upload.ts`): YouTube upload, TikTok
