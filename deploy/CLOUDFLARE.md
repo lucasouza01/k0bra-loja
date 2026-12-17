@@ -24,7 +24,7 @@ nome `k0bra-db` → cola o endereço do branch `staging` → Create.
 
 **d) D1** → *Storage & databases → D1 → Create* → nome `k0bra-tag-cache`.
 
-✅ Feito (17 dez): os 3 IDs já estão no `wrangler.jsonc`.
+✅ Feito (17 dez): os 3 IDs já estão no `wrangler.jsonc`. Passo 2 ✅ (deploy Ready).
 
 ## 2. Ligar o GitHub (5 min) — depois de eu pôr os IDs
 
@@ -45,8 +45,9 @@ pré-visualização.
 
 ## 3. Teste com a cópia da base de dados
 
-*Workers & Pages → k0bra-loja → Settings → Variables and Secrets → Add*
-(tipo **Secret**). **Só estas**, de propósito (sem pagamentos, emails nem
+*Workers & Pages → k0bra-loja → Settings → **Runtime variables and secrets**
+(separador Production) → + Add variable*, tipo **Secret** — não em "Build"
+(a loja não as vê) nem como Text (cada deploy apaga-as). **Só estas**, de propósito (sem pagamentos, emails nem
 redes sociais — assim o teste não cobra, não envia emails nem publica nada):
 
 | Nome | Valor |
