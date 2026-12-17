@@ -1040,6 +1040,14 @@ working from the same code — keep both paths green.
 - `wrangler.jsonc` Hyperdrive has a placeholder `localConnectionString`:
   `opennextjs-cloudflare deploy` starts a local platform proxy that throws
   without one on Workers Builds. Never deployed; local dev overrides it.
+- **New AUTH_SECRET on Cloudflare** (Vercel's values are "Sensitive", unreadable):
+  stored private-photo links (`/api/media/blob/…&s=`) are re-signed by
+  `resignBlobLinksIfNeeded` (`src/lib/blob-resign.ts`) from the
+  `/api/cron/tiktok` clock (Product.imageUrl/images, Category/Review.imageUrl,
+  every Setting value; fingerprint in `blob.resign.secret`). TikTok/YouTube/
+  Instagram OAuth tokens (sealed with AUTH_SECRET) need one reconnect; old
+  pay/review/unsubscribe links in sent emails stop working. Revolut webhook
+  secret: Admin → Pagamentos → register webhook shows a new one.
 - `undici` is aliased to the global fetch (`src/lib/shims/undici.ts`,
   `turbopack.resolveAlias`) — @vercel/blob's undici compiles WASM at run time.
 - Big bodies stream (`src/lib/stream-upload.ts`): YouTube upload, TikTok

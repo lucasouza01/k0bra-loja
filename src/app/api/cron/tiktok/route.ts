@@ -4,6 +4,7 @@ import { CRON_SEEN_KEY, runDueTikTokPosts } from "@/lib/tiktok-post";
 import { runDueInstagramPosts } from "@/lib/instagram-post";
 import { runDueYouTube } from "@/lib/youtube-post";
 import { runPaymentRemindersIfDue } from "@/lib/automations";
+import { resignBlobLinksIfNeeded } from "@/lib/blob-resign";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -26,11 +27,16 @@ export async function GET(req: Request) {
   await prisma.setting
     .upsert({ where: { key: CRON_SEEN_KEY }, create: { key: CRON_SEEN_KEY, value: now }, update: { value: now } })
     .catch(() => {});
+  // Re-sign stored private-photo links after an AUTH_SECRET change (one query otherwise).
+  const resigned = await resignBlobLinksIfNeeded().catch((e) => {
+    console.error("[resign]", e);
+    return 0;
+  });
   const [result, instagram, youtube] = await Promise.all([
     runDueTikTokPosts(),
     runDueInstagramPosts(),
     runDueYouTube(),
     runPaymentRemindersIfDue(), // unpaid-checkout reminders (own 10-min throttle)
   ]);
-  return NextResponse.json({ ok: true, ...result, instagram, youtube });
+  return NextResponse.json({ ok: true, ...result, instagram, youtube, resigned });
 }
