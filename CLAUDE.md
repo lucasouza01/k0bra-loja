@@ -1019,7 +1019,7 @@ working from the same code — keep both paths green.
   `opennextjs-cloudflare populateCache local` for the D1 tag table). Workers
   Builds: build `npx opennextjs-cloudflare build`, deploy
   `npx opennextjs-cloudflare deploy`, previews `… upload`.
-- `wrangler.jsonc` (name `k0bra-store`): Hyperdrive (Postgres), KV (data
+- `wrangler.jsonc` (name `k0bra-loja`): Hyperdrive (Postgres), KV (data
   cache) + D1 (tags) for `unstable_cache`/`bust()`, smart placement (near
   Neon), `limits.cpu_ms` 120000, observability, Cron Triggers. `worker.ts` is
   the entry: wraps `.open-next/worker.js`, maps crons → `/api/cron/*` with

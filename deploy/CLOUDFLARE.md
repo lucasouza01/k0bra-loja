@@ -33,7 +33,7 @@ nome `k0bra-db` → cola o endereço do branch `staging` → Create.
 
 | Campo | Valor |
 |---|---|
-| Project name | `k0bra-store` (tem de ser este) |
+| Project name | `k0bra-loja` (tem de ser este) |
 | Production branch | `main` |
 | Build command | `npx opennextjs-cloudflare build` |
 | Deploy command | `npx opennextjs-cloudflare deploy` |
@@ -45,7 +45,7 @@ pré-visualização.
 
 ## 3. Teste com a cópia da base de dados
 
-*Workers & Pages → k0bra-store → Settings → Variables and Secrets → Add*
+*Workers & Pages → k0bra-loja → Settings → Variables and Secrets → Add*
 (tipo **Secret**). **Só estas**, de propósito (sem pagamentos, emails nem
 redes sociais — assim o teste não cobra, não envia emails nem publica nada):
 
@@ -54,7 +54,7 @@ redes sociais — assim o teste não cobra, não envia emails nem publica nada):
 | `AUTH_SECRET` | uma frase longa nova, **diferente** da Vercel |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | os teus |
 | `CRON_SECRET` | uma frase qualquer |
-| `SITE_URL` | o endereço `https://k0bra-store.<…>.workers.dev` |
+| `SITE_URL` | o endereço `https://k0bra-loja.<…>.workers.dev` |
 
 Carrega **Deploy** (aplica logo). Depois abre:
 - `…workers.dev/api/version` → `"host":"cloudflare"`
@@ -91,7 +91,7 @@ Manda-me fotos se algo falhar.
    (`cname.vercel-dns.com` / `76.76.21.21`).
 3. Na **Hostinger** → Domínios → k0bra.store → **Nameservers** → muda para
    os 2 que a Cloudflare mostra. Espera o email "active" (minutos a horas).
-4. *Workers → k0bra-store → Settings → Domains & Routes → Add → Custom
+4. *Workers → k0bra-loja → Settings → Domains & Routes → Add → Custom
    domain* → `www.k0bra.store`, e de novo para `k0bra.store`.
 5. Teste: `https://www.k0bra.store/api/version` → `"host":"cloudflare"`.
 
