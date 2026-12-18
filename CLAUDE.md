@@ -946,7 +946,10 @@ UPLOADING | DONE | FAILED | SKIP), `ytVideoId`, `ytError`, `ytAttempts`, `ytAt`.
   the title wins over the `season` field (some imported jackets carry a wrong
   "25/26" season).
 - **Scratch-card popup** (`ScratchPopup`, store layout; `src/lib/scratch.ts`):
-  scratch a canvas (or "tap to reveal" for a11y) → the offer → email + an
+  **three steps** with a "Step n of 3" bar (owner, 18 Dec 2026: it used to
+  jump to the email by itself 1.6 s after scratching — never again):
+  1 scratch a canvas (or "tap to reveal" for a11y) → 2 the offer ("It's
+  yours!", stays until "Claim my discount" is tapped) → 3 email + an
   optional, unticked marketing-consent box → the code with Copy / "Add to my
   bag". Same offer for everyone — never framed as luck. The code is only sent
   after the email (`claimScratchAction`), saved as a `Lead` (email unique,

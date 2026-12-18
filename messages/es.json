@@ -904,7 +904,14 @@
     "codeNoteWithCondition": "Válido {condition}. Úsalo en el checkout — o añádelo ya a tu bolsa.",
     "apply": "Añadir a mi bolsa",
     "applied": "Añadido a tu bolsa ✓",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "stepOf": "Paso {n} de 3",
+    "stepScratch": "Rascar",
+    "stepReveal": "Tu oferta",
+    "stepEmail": "Tu código",
+    "revealTitle": "¡Es tuyo!",
+    "revealText": "Tu descuento está listo. Recibe el código en el siguiente paso.",
+    "claim": "Quiero mi descuento"
   },
   "seo": {
     "teamTitle": "Camisetas de {name}",

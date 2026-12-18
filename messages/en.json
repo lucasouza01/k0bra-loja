@@ -904,7 +904,14 @@
     "codeNoteWithCondition": "Valid {condition}. Use it at checkout — or add it to your bag now.",
     "apply": "Add to my bag",
     "applied": "Added to your bag ✓",
-    "close": "Close"
+    "close": "Close",
+    "stepOf": "Step {n} of 3",
+    "stepScratch": "Scratch",
+    "stepReveal": "Your offer",
+    "stepEmail": "Your code",
+    "revealTitle": "It's yours!",
+    "revealText": "Your discount is ready. Get your code in the next step.",
+    "claim": "Claim my discount"
   },
   "seo": {
     "teamTitle": "{name} football shirts",
