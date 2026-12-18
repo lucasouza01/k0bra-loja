@@ -14,7 +14,7 @@ import { getConsent } from "@/lib/consent";
 const KEY = "k0bra.scratch";
 const VIEWS_KEY = "k0bra.views";
 const DAY = 86_400_000;
-type Step = "scratch" | "email" | "code";
+type Step = "scratch" | "reveal" | "email" | "code";
 
 function readState(): { claimed?: boolean; dismissedAt?: number } {
   try {
@@ -32,9 +32,11 @@ function writeState(v: { claimed?: boolean; dismissedAt?: number }) {
 }
 
 /**
- * Scratch-card welcome popup: scratch (finger / mouse, or a "reveal" button for
- * keyboard & screen-reader users) → the offer → email (+ optional, unticked
- * marketing consent) → the code, with Copy and Apply-to-bag. Same offer for
+ * Scratch-card welcome popup in three steps (owner, 18 Dec 2026), with a
+ * "Step n of 3" bar: 1 scratch (finger / mouse, or a "reveal" button for
+ * keyboard & screen-reader users) → 2 the offer, which stays on screen until
+ * the visitor taps "Claim" (never an automatic jump) → 3 email (+ optional,
+ * unticked marketing consent) → the code, with Copy and Apply-to-bag. Same offer for
  * everyone; never framed as luck. Shown once, from the 2nd page of a visit and
  * after the cookie choice (never over the cookie banner or a product page), never on
  * checkout / account / partner pages or when the bag already has a code;
@@ -103,12 +105,10 @@ export function ScratchPopup({ offer }: { offer: ScratchOffer }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
 
-  // After the reveal, move on to the email step.
-  useEffect(() => {
-    if (!revealed || step !== "scratch") return;
-    const id = setTimeout(() => setStep("email"), 1600);
-    return () => clearTimeout(id);
-  }, [revealed, step]);
+  const reveal = useCallback(() => {
+    setRevealed(true);
+    setStep((s) => (s === "scratch" ? "reveal" : s));
+  }, []);
 
   if (!open) return null;
 
@@ -190,17 +190,26 @@ export function ScratchPopup({ offer }: { offer: ScratchOffer }) {
         )}
 
         <div className="px-6 pb-7 pt-7 text-center sm:px-8">
-          {step === "scratch" && (
+          <Steps
+            current={step === "scratch" ? 1 : step === "reveal" ? 2 : 3}
+            labels={[t("stepScratch"), t("stepReveal"), t("stepEmail")]}
+            of={(n) => t("stepOf", { n })}
+            clearClose={!offer.imageUrl || step === "code"}
+          />
+
+          {(step === "scratch" || step === "reveal") && (
             <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">{t("eyebrow")}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">
+                {t("eyebrow")}
+              </p>
               <h2 id="scratch-title" className="mt-2 text-[28px] font-extrabold uppercase leading-none tracking-tight">
-                {t("title")}
+                {step === "scratch" ? t("title") : t("revealTitle")}
               </h2>
-              <p className="mt-3 text-sm text-mute">{t("subtitle")}</p>
+              <p className="mt-3 text-sm text-mute">{step === "scratch" ? t("subtitle") : t("revealText")}</p>
               <ScratchCard
                 label={t("scratchHere")}
                 revealed={revealed}
-                onReveal={() => setRevealed(true)}
+                onReveal={reveal}
               >
                 <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-mute">{t("unlocked")}</p>
                 <p className="mt-1 text-[30px] font-extrabold uppercase leading-none tracking-tight">{headline}</p>
@@ -210,7 +219,7 @@ export function ScratchPopup({ offer }: { offer: ScratchOffer }) {
               {!revealed ? (
                 <p className="mt-3 text-[12px] text-faint">
                   {t("hint")}{" "}
-                  <button type="button" onClick={() => setRevealed(true)} className="underline underline-offset-2 hover:text-ink">
+                  <button type="button" onClick={reveal} className="underline underline-offset-2 hover:text-ink">
                     {t("revealNoScratch")}
                   </button>
                 </p>
@@ -220,7 +229,7 @@ export function ScratchPopup({ offer }: { offer: ScratchOffer }) {
                   onClick={() => setStep("email")}
                   className="mt-4 h-12 w-full rounded-full bg-ink font-semibold text-on-ink transition-opacity hover:opacity-90"
                 >
-                  {t("continue")}
+                  {t("claim")}
                 </button>
               )}
             </>
@@ -309,6 +318,40 @@ export function ScratchPopup({ offer }: { offer: ScratchOffer }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** "Step n of 3": three segments, the current and done ones filled, with the current label. */
+function Steps({
+  current,
+  labels,
+  of,
+  clearClose,
+}: {
+  current: number;
+  labels: string[];
+  of: (n: number) => string;
+  /** No banner image above: keep clear of the close button in the corner. */
+  clearClose?: boolean;
+}) {
+  return (
+    <div className={cn("mb-5", clearClose && "-mt-2 mr-9")} aria-label={`${of(current)} · ${labels[current - 1]}`} role="group">
+      <div className="flex gap-1.5" aria-hidden>
+        {labels.map((l, i) => (
+          <span
+            key={l}
+            className={cn("h-1 flex-1 rounded-full transition-colors duration-500", i < current ? "bg-ink" : "bg-line")}
+          />
+        ))}
+      </div>
+      <p className="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.14em]" aria-hidden>
+        {labels.map((l, i) => (
+          <span key={l} className={cn(i + 1 === current ? "text-ink" : "text-faint", i === 1 && "text-center", i === 2 && "text-right", "flex-1")}>
+            {l}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }

@@ -904,7 +904,14 @@
     "codeNoteWithCondition": "Valable {condition}. Utilisez-le au paiement — ou ajoutez-le à votre panier maintenant.",
     "apply": "Ajouter à mon panier",
     "applied": "Ajouté au panier ✓",
-    "close": "Fermer"
+    "close": "Fermer",
+    "stepOf": "Étape {n} sur 3",
+    "stepScratch": "Gratter",
+    "stepReveal": "Votre offre",
+    "stepEmail": "Votre code",
+    "revealTitle": "C'est à vous !",
+    "revealText": "Votre réduction est prête. Recevez le code à l'étape suivante.",
+    "claim": "Je veux ma réduction"
   },
   "seo": {
     "teamTitle": "Maillots {name}",
