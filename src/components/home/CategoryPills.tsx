@@ -1,45 +1,24 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/Container";
-import { getActiveProducts } from "@/lib/products";
-import { getSettings } from "@/lib/settings";
+import { getCollectionCovers } from "@/lib/collection-covers";
 import { imgProps } from "@/lib/img";
 
-type Col = { href: string; key: string; setting: string; sample: (title: string, category: string) => boolean; fallback?: string };
-
-const COLLECTIONS: Col[] = [
-  { href: "/retro", key: "retro", setting: "catImgRetro", sample: (_t, c) => c === "retro" },
-  {
-    href: "/nations",
-    key: "nations",
-    setting: "catImgNational",
-    sample: (_t, c) => c === "national",
-    fallback: "/browse/nations.webp",
-  },
-  { href: "/specials", key: "specials", setting: "catImgSpecials", sample: (t) => /\bspecial\b/i.test(t) },
-  {
-    href: "/windbreakers",
-    key: "windbreakers",
-    setting: "catImgWindbreakers",
-    sample: (t, c) => c === "windbreakers" || /jacket|windbreak|track|hoodie/i.test(t),
-  },
-];
-
 /**
- * "Shop by collection": a 2×2 grid of large image cards (Retro, National,
+ * "Shop by collection": a grid of large image cards (Retro, National,
  * Special, Windbreakers) with a title, a short description and a Shop-now link.
- * The cover is admin-set per collection, else a sample product photo from it.
+ * Cover = the collection's most famous shirt, or the owner's pick
+ * (Admin → Storefront → "Capas das coleções"; `src/lib/collection-covers.ts`).
  */
 export async function CategoryPills() {
   const t = await getTranslations("shopCollections");
-  const [settings, products] = await Promise.all([getSettings(), getActiveProducts()]);
-  const withImg = products.filter((p) => p.imageUrl);
+  const covers = await getCollectionCovers();
 
-  const cards = COLLECTIONS.map((c) => ({
+  const cards = covers.map((c) => ({
     href: c.href,
     title: t(`${c.key}.title`),
     desc: t(`${c.key}.desc`),
-    image: settings[c.setting] || withImg.find((p) => c.sample(p.title, p.category))?.imageUrl || c.fallback || withImg[0]?.imageUrl || null,
+    image: c.image,
   }));
 
   return (
