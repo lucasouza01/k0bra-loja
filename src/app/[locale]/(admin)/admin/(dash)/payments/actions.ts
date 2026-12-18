@@ -41,14 +41,19 @@ export async function registerApplePayDomainsAction(): Promise<ApplePayDomainRes
   if (!(await getSession())) return { file: { ok: false, detail: "Not authorised." }, domains: [] };
   const h = await headers();
   const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(":")[0];
-  // Register the host the store is actually served from (k0bra.store redirects
-  // to www, and Apple's verification does not follow redirects).
-  const domains = host ? [host] : [];
+  // Register the public store domain (SITE_URL, i.e. www — k0bra.store
+  // redirects there and Apple's verification does not follow redirects) and
+  // the host this admin was opened on, when different (e.g. a workers.dev URL).
+  let siteHost = "";
+  try {
+    siteHost = process.env.SITE_URL ? new URL(process.env.SITE_URL).hostname : "";
+  } catch { /* bad SITE_URL → host only */ }
+  const domains = [...new Set([siteHost, host].filter(Boolean))];
 
   // 1) The file Apple will fetch must be reachable on this site.
   let file: ApplePayDomainResult["file"];
   try {
-    const r = await fetch(`https://${host}/.well-known/apple-developer-merchantid-domain-association`, { cache: "no-store" });
+    const r = await fetch(`https://${domains[0] ?? host}/.well-known/apple-developer-merchantid-domain-association`, { cache: "no-store" });
     const text = await r.text();
     file = r.ok && text.length > 100
       ? { ok: true, detail: `Served (${text.length} bytes).` }
