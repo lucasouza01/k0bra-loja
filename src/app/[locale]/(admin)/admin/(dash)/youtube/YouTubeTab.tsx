@@ -60,7 +60,7 @@ export async function YouTubeTab({ searchParams: sp }: { searchParams: Record<st
         <a className="underline" href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noreferrer">Criar cliente OAuth</a>: Aplicação Web. &quot;Origens JavaScript&quot;: deixa vazio. &quot;URIs de redirecionamento autorizados&quot;:
         <code className="mt-1 block break-all rounded bg-cloud px-2 py-1 text-[12px]">{youtubeRedirectUri()}</code>
       </>,
-      <>Na Vercel → Settings → Environment Variables: <code>YOUTUBE_CLIENT_ID</code> e <code>YOUTUBE_CLIENT_SECRET</code> → Redeploy.</>,
+      <>Na Cloudflare → Workers → k0bra-loja → Settings → Variables and secrets → Add (tipo Secret): <code>YOUTUBE_CLIENT_ID</code> e <code>YOUTUBE_CLIENT_SECRET</code> → Deploy.</>,
     ];
     return (
       <div className="flex flex-col gap-4">
