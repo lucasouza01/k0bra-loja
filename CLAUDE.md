@@ -356,6 +356,21 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - Owner actions left: replace the hotlinked Pinterest hero image with an own
   photo.
 
+## Shop-by-collection covers (owner, 18 Dec 2026)
+
+The home "Shop by collection" cards (`CategoryPills`: Retro · National ·
+Special · Windbreakers) take their cover from `src/lib/collection-covers.ts`:
+by default the collection's **most famous shirt** — the first photographed
+product of `famousFirst(getProductsForListing(slug), sales)`, i.e. what the
+listing page opens with — never repeating a shirt used by an earlier card.
+Admin → Storefront → **"Capas das coleções"** (`CollectionCovers.tsx`, at the
+top) changes it per card: Automático · one of the 8 most famous shirts
+(thumbnails) · another shirt of that collection by name (datalist) · an own
+photo (`ImageField`). Stored as the Setting `cover.<key>`: absent = auto,
+`p:<slug>`, `img:<url>`; a picked shirt that leaves the collection falls back
+to auto. The old `catImg*` settings are no longer read (only offered as the
+starting value of "Outra foto").
+
 ## Promoção 3 por €120 (owner, 12 Dec 2026)
 
 Automatic, no code: every full group of 3 units in the bag costs €120 (base

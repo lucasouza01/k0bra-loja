@@ -6,6 +6,7 @@ import { ImageField } from "@/components/admin/ImageField";
 import { PageHeader, Panel } from "../_components/ui";
 import { updateMediaAction, updatePromoAction, updateHomeMediaAction, updateScratchAction, updatePriceDisplayAction, updateBundleAction } from "./actions";
 import { DEFAULT_SCRATCH_CODE, listLeads } from "@/lib/scratch";
+import { CollectionCovers } from "./CollectionCovers";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin — Storefront" };
@@ -27,9 +28,14 @@ export default async function StorefrontPage({
     <>
       <PageHeader module={mod} />
 
-      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch" || ok === "prices" || ok === "bundle") && (
+      {(ok === "media" || ok === "promo" || ok === "homemedia" || ok === "scratch" || ok === "prices" || ok === "bundle" || ok === "cover") && (
         <p className="mb-5 font-mono text-[12px] text-ink">Saved ✓</p>
       )}
+
+      {/* Shop-by-collection covers */}
+      <div className="mb-6">
+        <CollectionCovers />
+      </div>
 
       {/* Photos / hero image */}
       <Panel title="Photos — hero & store images">
@@ -127,23 +133,6 @@ export default async function StorefrontPage({
             <div className="mt-2">
               <ImageField name="browseNationsImageUrl" defaultValue={settings.browseNationsImageUrl ?? ""} />
             </div>
-
-            {/* Collection cards ("Shop by collection") */}
-            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Shop-by-collection cards</p>
-            <p className="mb-2 mt-1 text-[11px] text-faint">Cover photo per collection. Empty = a sample product photo is used.</p>
-            {[
-              { name: "catImgRetro", label: "Retro" },
-              { name: "catImgNational", label: "National" },
-              { name: "catImgSpecials", label: "Special" },
-              { name: "catImgWindbreakers", label: "Windbreakers" },
-            ].map((f) => (
-              <div key={f.name} className="mt-3">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-mute">{f.label}</span>
-                <div className="mt-2">
-                  <ImageField name={f.name} defaultValue={settings[f.name] ?? ""} />
-                </div>
-              </div>
-            ))}
 
             {/* Footer logo GIF */}
             <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.12em] text-ink">Footer logo (GIF)</p>

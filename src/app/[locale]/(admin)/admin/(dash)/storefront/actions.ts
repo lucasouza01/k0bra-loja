@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { setSettings } from "@/lib/settings";
 import { getSession } from "@/lib/auth";
+import { COVER_COLLECTIONS, coverSettingKey, rankedCollections, type CoverKey } from "@/lib/collection-covers";
 
 export async function updateMediaAction(formData: FormData) {
   if (!(await getSession())) redirect("/admin/login");
@@ -31,13 +32,7 @@ export async function updateHomeMediaAction(formData: FormData) {
     // All-jerseys funnel tiles (Clubs / Nations).
     browseClubsImageUrl: str("browseClubsImageUrl"),
     browseNationsImageUrl: str("browseNationsImageUrl"),
-    // Category cards under the hero.
-    catImgJerseys: str("catImgJerseys"),
-    catImgWindbreakers: str("catImgWindbreakers"),
-    catImgClubs: str("catImgClubs"),
-    catImgNational: str("catImgNational"),
-    catImgRetro: str("catImgRetro"),
-    catImgSpecials: str("catImgSpecials"),
+    // (Shop-by-collection covers moved to updateCollectionCoverAction.)
   });
   revalidatePath("/admin/storefront");
   revalidatePath("/", "layout");
@@ -86,4 +81,30 @@ export async function updateBundleAction(formData: FormData) {
   revalidatePath("/admin/storefront");
   revalidatePath("/", "layout");
   redirect("/admin/storefront?ok=bundle");
+}
+
+/** Admin → Storefront → "Capas das coleções": one collection's cover. */
+export async function updateCollectionCoverAction(formData: FormData) {
+  if (!(await getSession())) redirect("/admin/login");
+  const key = String(formData.get("key") ?? "") as CoverKey;
+  if (!COVER_COLLECTIONS.some((c) => c.key === key)) redirect("/admin/storefront");
+  const choice = String(formData.get("choice") ?? "auto");
+  const custom = String(formData.get("customUrl") ?? "").trim().slice(0, 2000);
+  const before = String(formData.get("customBefore") ?? "").trim();
+  const other = String(formData.get("other") ?? "").trim().toLowerCase();
+
+  let value = ""; // automatic
+  if (other) {
+    // "Outra camisola": typed / picked from the list by title (or slug).
+    const list = (await rankedCollections())[key];
+    const p = list.find((x) => x.title.toLowerCase() === other || x.slug === other) ?? list.find((x) => x.title.toLowerCase().includes(other));
+    if (p) value = `p:${p.slug}`;
+  } else if (choice.startsWith("p:")) value = choice.slice(0, 200);
+  // A newly uploaded / pasted photo wins even if "Outra foto" wasn't ticked.
+  else if (custom && (choice === "custom" || custom !== before)) value = `img:${custom}`;
+
+  await setSettings({ [coverSettingKey(key)]: value });
+  revalidatePath("/admin/storefront");
+  revalidatePath("/", "layout");
+  redirect(`/admin/storefront?ok=cover#capa-${key}`);
 }
