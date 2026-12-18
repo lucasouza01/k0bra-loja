@@ -1058,6 +1058,13 @@ working from the same code — keep both paths green.
   at build); `/api/health` counts the Hyperdrive binding as the DB.
 - Cloudflare sends the visitor's country (`cf-ipcountry`) → local-currency
   hint works again.
+- **Live since 18 Dec 2026**: k0bra.store DNS on Cloudflare (nameservers
+  apollo/margot; before: Vercel's), `www` + apex = Worker custom domains,
+  Hyperdrive → Neon production branch. Vercel cron jobs disabled,
+  cron-job.org jobs left (old key → refused). `keep_vars: true` in
+  wrangler.jsonc so dashboard text vars survive deploys (one deploy wiped
+  EMAIL_FROM). Still unset on Cloudflare: Revolut (owner: later), TikTok /
+  YouTube / Meta / Anthropic keys, pixels.
 
 ## Google Cloud Run (owner, 13 Dec 2026: chose "B" — €0, Vercel paused until 11 Jan 2027)
 
