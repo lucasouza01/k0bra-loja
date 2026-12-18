@@ -1081,8 +1081,13 @@ working from the same code — keep both paths green.
   Hyperdrive → Neon production branch. Vercel cron jobs disabled,
   cron-job.org jobs left (old key → refused). `keep_vars: true` in
   wrangler.jsonc so dashboard text vars survive deploys (one deploy wiped
-  EMAIL_FROM). Still unset on Cloudflare: Revolut (owner: later), TikTok /
-  YouTube / Meta / Anthropic keys, pixels.
+  EMAIL_FROM). Revolut set 18 Dec (same secret/public key as Vercel,
+  production, new webhook secret; the old Vercel-era webhook still exists in
+  Revolut — its deliveries fail the signature, harmless). Apple Pay domain
+  `www.k0bra.store` registered (the admin action now always registers the
+  SITE_URL host). The apex `k0bra.store` 308-redirects pages to www in
+  `src/middleware.ts` (Vercel used to do it). Still unset: TikTok / YouTube /
+  Meta / Anthropic keys, pixels.
 
 ## Google Cloud Run (owner, 13 Dec 2026: chose "B" — €0, Vercel paused until 11 Jan 2027)
 
