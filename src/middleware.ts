@@ -26,6 +26,13 @@ export default function middleware(req: NextRequest) {
   if (BAD_BOTS.test(req.headers.get("user-agent") ?? "")) {
     return new NextResponse(null, { status: 403 });
   }
+  // The bare domain sends every page to www (one canonical address; Apple Pay
+  // is registered for www). Vercel did this in its domain settings; on
+  // Cloudflare the apex is a Worker custom domain, so it happens here.
+  if ((req.headers.get("host") ?? "").toLowerCase() === "k0bra.store") {
+    const url = new URL(req.url);
+    return NextResponse.redirect(`https://www.k0bra.store${url.pathname}${url.search}`, 308);
+  }
   return intl(req);
 }
 
