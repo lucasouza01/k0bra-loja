@@ -376,7 +376,12 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - **Bag drawer**: slide-in + fade (`.drawer-in` / `.fade-in` in globals.css,
   off under reduced motion), promo code behind "Have a promo code?"
   (`PromoForm collapsible`), Subtotal only shown when a discount applies,
-  empty bag → "Shop retro shirts" CTA.
+  empty bag → "Shop retro shirts" CTA. Small phones (owner, 18 Dec 2026):
+  tighter paddings below `sm`, 48 px Checkout, one meta line per item
+  ("Size M · Home · 02/03", patch only when chosen), a trash icon instead of
+  "Remove item", "Continue shopping" only on screens ≥ 740 px tall (the ✕
+  and the backdrop close it), safe-area bottom padding. PDP grid is
+  `grid-cols-1` on phones (was 4 px wider than a 320 px screen).
 - **Mobile menu**: help links (size guide, shipping, returns, track, FAQ,
   contact) from `FOOTER_SUPPORT`.
 - Phones: form fields are 16 px so iOS doesn't zoom on focus.

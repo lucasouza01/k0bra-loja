@@ -37,7 +37,7 @@ export function BagSuggestions({ productId, size, inBag }: { productId: string; 
   if (!shown.length) return null;
 
   return (
-    <div className="border-t border-line px-5 py-4">
+    <div className="border-t border-line px-4 py-3 sm:px-5 sm:py-4">
       <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-mute">{t("suggestTitle")}</p>
       <ul className="grid grid-cols-3 gap-3">
         {shown.map((j) => (

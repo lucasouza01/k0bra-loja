@@ -7,7 +7,7 @@ import { ProductImage } from "@/components/ui/ProductImage";
 import { PromoForm } from "@/components/cart/PromoForm";
 import { FreeShipBar } from "@/components/cart/FreeShipBar";
 import { BagSuggestions } from "@/components/cart/BagSuggestions";
-import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
+import { CloseIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/Icons";
 import { useCart } from "@/cart/useCart";
 import { cartDeal, cartItemCount, cartSubtotal, closeCart, lineUnitPrice, removeLine, setLineQty } from "@/cart/store";
 import { bundleMissing, formatPrice, promoFreeShipping } from "@/data/catalog";
@@ -57,7 +57,7 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
         tabIndex={-1}
       />
       <div className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between border-b border-line px-4 py-2.5 sm:px-5 sm:py-4">
           <h2 className="font-mono text-sm uppercase tracking-[0.16em] text-ink">
             {t("title")} ({lines.reduce((n, l) => n + l.quantity, 0)})
           </h2>
@@ -93,31 +93,31 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
         ) : (
           <>
             <div className="flex-1 overflow-y-auto">
-            <ul className="divide-y divide-line px-5">
+            <ul className="divide-y divide-line px-4 sm:px-5">
               {lines.map((line) => (
-                <li key={line.lineId} className="flex gap-4 py-5">
-                  <div className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-cloud">
+                <li key={line.lineId} className="flex gap-3 py-4 sm:gap-4 sm:py-5">
+                  <div className="h-20 w-16 shrink-0 overflow-hidden rounded-2xl bg-cloud sm:h-24 sm:w-20">
                     <ProductImage
                       imageUrl={line.imageUrl}
                       colorway={line.number ? { ...line.colorway, number: line.number } : line.colorway}
                       title={line.team}
                       seed={line.lineId}
                       sizes="80px"
-                      className="h-full w-full p-2"
+                      className="h-full w-full p-1.5 sm:p-2"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col">
+                  <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-semibold text-ink">{line.team}</p>
-                        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-                          {tkit(line.kitChoice ?? line.kit)} · {line.season}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-                          {t("size")} {line.size} · {tpatch(line.patch)}
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 text-sm font-semibold text-ink">{line.team}</p>
+                        {/* One short line: size first (what people check), then kit · season; the patch only when there is one. */}
+                        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-faint">
+                          {[`${t("size")} ${line.size}`, tkit(line.kitChoice ?? line.kit), line.season, line.patch !== "none" ? tpatch(line.patch) : null]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
                         {(line.name || line.number) && (
-                          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink">
+                          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink">
                             {t("personalization")}: {[line.name, line.number].filter(Boolean).join(" ")}
                           </p>
                         )}
@@ -125,12 +125,14 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
                       <button
                         type="button"
                         onClick={() => removeLine(line.lineId)}
-                        className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 transition-colors hover:text-ink"
+                        aria-label={`${t("remove")}: ${line.team}`}
+                        title={t("remove")}
+                        className="-mr-2 -mt-2 inline-flex h-9 w-9 shrink-0 items-center justify-center text-mute transition-colors hover:text-ink"
                       >
-                        {t("remove")}
+                        <TrashIcon width={16} height={16} />
                       </button>
                     </div>
-                    <div className="mt-auto flex items-center justify-between pt-3">
+                    <div className="mt-auto flex items-center justify-between pt-2 sm:pt-3">
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
@@ -166,9 +168,9 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
             />
             </div>
 
-            <div className="border-t border-line px-5 py-5">
-              <FreeShipBar subtotal={subtotal} free={deal.source !== "bundle" && promoFreeShipping(promo, subtotal, count)} className="mb-4" />
-              {missing > 0 && <p className="mb-4 text-xs text-ink">{tpromo("bundleMore", { count: missing })}</p>}
+            <div className="border-t border-line px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:py-5">
+              <FreeShipBar subtotal={subtotal} free={deal.source !== "bundle" && promoFreeShipping(promo, subtotal, count)} className="mb-3 sm:mb-4" />
+              {missing > 0 && <p className="-mt-1 mb-3 text-xs text-mute sm:mb-4">{tpromo("bundleMore", { count: missing })}</p>}
               <PromoForm compact collapsible />
               {/* Subtotal only matters when a discount sits between it and the total. */}
               {discount > 0 && (deal.source === "bundle" || promo) && (
@@ -192,12 +194,12 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
                   <ApproxPrice eur={total} />
                 </span>
               </div>
-              <p className="mt-2 text-xs text-faint">{t("note")}</p>
+              <p className="mt-1 text-[11px] text-faint sm:mt-2 sm:text-xs">{t("note")}</p>
               <Link
                 href="/checkout"
                 onClick={closeCart}
                 className={cn(
-                  "mt-4 flex h-14 w-full items-center justify-center rounded-full text-sm font-semibold transition-colors",
+                  "mt-3 flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold transition-colors sm:mt-4 sm:h-14",
                   "bg-ink text-on-ink hover:bg-ink-2",
                 )}
               >
@@ -206,7 +208,7 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
               <button
                 type="button"
                 onClick={closeCart}
-                className="mt-3 w-full text-center font-mono text-[11px] uppercase tracking-[0.14em] text-mute underline underline-offset-4 hover:text-ink"
+                className="mt-3 hidden w-full text-center font-mono text-[11px] uppercase tracking-[0.14em] text-mute underline underline-offset-4 hover:text-ink [@media(min-height:740px)]:block"
               >
                 {t("continue")}
               </button>

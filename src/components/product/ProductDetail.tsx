@@ -117,7 +117,7 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-14">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:gap-14">
       {/* Gallery — stays in view on desktop while the buy box scrolls */}
       <div className="lg:sticky lg:top-24 lg:self-start">
         <nav aria-label="Breadcrumb" className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-faint">
