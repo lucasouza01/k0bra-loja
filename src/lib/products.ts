@@ -7,6 +7,7 @@ import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 import { rankSimilar } from "./similarity";
 import { famousFirst } from "./ranking";
 import { salesByProduct } from "./sales";
+import { fold, matchesTerms, queryTerms } from "./search-terms";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { bust, TAGS } from "./cache";
@@ -110,45 +111,30 @@ const loadActiveProducts = unstable_cache(
 export const getActiveProducts = cache(loadActiveProducts);
 
 /**
- * Storefront search over active products. Matches each whitespace-separated
- * term (case-insensitive) against the title, team, collection and league, so a
- * multi-word query like "milan retro" narrows results. Empty query → [].
+ * Storefront search over the cached active catalogue. Each word of the query
+ * must match the title, team, collection, league or kit — accent-insensitive
+ * and through nicknames / PT·ES·FR names ("barca", "alemanha", see
+ * `search-terms.ts`), so "milan retro" narrows results. Empty query → [].
  */
-export async function searchProducts(query: string, limit = 60): Promise<Jersey[]> {
-  await ensureSeeded();
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+function searchHits(all: Jersey[], query: string): Jersey[] {
+  const terms = queryTerms(query);
   if (terms.length === 0) return [];
-  const rows = await prisma.product.findMany({
-    where: {
-      status: "active",
-      AND: terms.map((term) => ({
-        OR: [
-          { title: { contains: term, mode: "insensitive" } },
-          { team: { contains: term, mode: "insensitive" } },
-          { collection: { contains: term, mode: "insensitive" } },
-          { league: { contains: term, mode: "insensitive" } },
-        ],
-      })),
-    },
-    orderBy: ORDER,
-    take: limit,
-  });
-  return rows.map(mapProduct);
+  return all.filter((p) =>
+    matchesTerms(fold([p.title, p.team, p.collection ?? "", p.league ?? "", p.kit ?? ""].join(" ")), terms),
+  );
+}
+
+export async function searchProducts(query: string, limit = 60): Promise<Jersey[]> {
+  return searchHits(await getActiveProducts(), query).slice(0, limit);
 }
 
 /**
  * Instant search suggestions (navbar / menu search box): the same matching as
- * `searchProducts`, but over the cached active catalogue — no DB round-trip per
- * keystroke. Most famous first; photo-less and sold-out items go last.
+ * `searchProducts`. Most famous first; photo-less and sold-out items go last.
  */
 export async function suggestProducts(query: string, limit = 6): Promise<Jersey[]> {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
-  if (terms.length === 0) return [];
-  const hay = (p: Jersey) => [p.title, p.team, p.collection ?? "", p.league ?? ""].join(" ").toLowerCase();
-  const hits = (await getActiveProducts()).filter((p) => {
-    const h = hay(p);
-    return terms.every((t) => h.includes(t));
-  });
+  const hits = searchHits(await getActiveProducts(), query);
+  if (hits.length === 0) return [];
   // Most famous first (like the listings), sold-out last.
   const ranked = famousFirst(hits, await salesByProduct());
   return [...ranked.filter((p) => p.stock > 0), ...ranked.filter((p) => p.stock <= 0)].slice(0, limit);

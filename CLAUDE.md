@@ -360,9 +360,14 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 
 - **Instant search**: `SearchBox` (navbar + mobile) shows up to 6 suggestions
   while typing (debounced 220 ms) from `GET /api/search?q=` →
-  `suggestProducts()` in `products.ts` (every term must match title/team/
-  collection/league; `famousFirst` order, sold-out last; CDN-cached 5 min).
-  "See all results" → `/search`. The /search page itself uses `suggest={false}`.
+  `suggestProducts()` in `products.ts` (`famousFirst` order, sold-out last;
+  CDN-cached 5 min). "See all results" → `/search` (`searchProducts`, same
+  matching, cached catalogue). The /search page itself uses `suggest={false}`.
+  Matching (`src/lib/search-terms.ts`): every word must match title/team/
+  collection/league/kit, accent-insensitive (`fold`), directly or via
+  `ALIASES` — nicknames ("barca", "spurs", "man utd", "atleti", "psg") and
+  PT/ES/FR country names ("brasil", "alemanha", "holanda", "japão"…); filler
+  words like "camisola"/"camiseta" are ignored. Add new aliases there.
 - **Product cards** (`JerseyCard`): the team name + price sit **below** the
   photo (they used to overlay it and were hard to read on full-bleed photos).
 - **PDP**: under the payment icons a short list — stock dot, "Free shipping
