@@ -10,6 +10,19 @@ export function pickLegalDoc(docs: LegalDocByLocale, locale: string): LegalDoc {
   return docs[locale] ?? docs.en ?? Object.values(docs)[0];
 }
 
+/** Turns bare https:// links in a policy paragraph into real links. */
+function linkify(text: string) {
+  return text.split(/(https:\/\/[^\s)]+[^\s).,])/g).map((part, i) =>
+    i % 2 === 1 ? (
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="break-all text-ink underline underline-offset-2">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+}
+
 /**
  * Renders a legal/policy document (privacy, terms, returns…) in the storefront
  * chrome: a heading, a last-updated line and a sequence of sections with
@@ -29,13 +42,13 @@ export function LegalArticle({ doc, groupLabel }: { doc: LegalDoc; groupLabel?: 
               {b.h && <h2 className="text-lg font-semibold text-ink">{b.h}</h2>}
               {b.p?.map((para, j) => (
                 <p key={j} className="text-[15px] leading-relaxed text-mute">
-                  {para}
+                  {linkify(para)}
                 </p>
               ))}
               {b.ul && (
                 <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-mute">
                   {b.ul.map((li, j) => (
-                    <li key={j}>{li}</li>
+                    <li key={j}>{linkify(li)}</li>
                   ))}
                 </ul>
               )}

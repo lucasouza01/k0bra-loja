@@ -152,6 +152,16 @@ export async function connectYouTube(code: string): Promise<void> {
 }
 
 export async function disconnectYouTube(): Promise<void> {
+  // Revoke the grant at Google too (best effort), then forget the token.
+  const t = await readToken().catch(() => null);
+  if (t?.refresh) {
+    await fetch("https://oauth2.googleapis.com/revoke", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: t.refresh }),
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => undefined);
+  }
   await prisma.setting.deleteMany({ where: { key: TOKEN_KEY } });
 }
 

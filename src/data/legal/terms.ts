@@ -5,7 +5,7 @@ import type { LegalDoc, LegalDocByLocale } from "@/components/legal/LegalArticle
  *  have it reviewed. ES/FR fall back to EN. */
 const en: LegalDoc = {
   title: "Terms & Conditions",
-  updated: "Last updated: 25 November 2026",
+  updated: "Last updated: 18 December 2026",
   blocks: [
     {
       p: [
@@ -55,6 +55,12 @@ const en: LegalDoc = {
       ],
     },
     {
+      h: "YouTube",
+      p: [
+        "We publish videos of our products on our YouTube channel, uploaded from our store's admin panel through YouTube API Services. When you watch or interact with our videos on YouTube, you agree to be bound by the YouTube Terms of Service: https://www.youtube.com/t/terms. See our Privacy Policy and the Google Privacy Policy (https://policies.google.com/privacy) for how data is handled.",
+      ],
+    },
+    {
       h: "Limitation of liability",
       p: [
         "To the extent permitted by law, we are not liable for indirect or consequential losses arising from your use of the store. Nothing in these terms limits your statutory consumer rights.",
@@ -77,7 +83,7 @@ const en: LegalDoc = {
 
 const pt: LegalDoc = {
   title: "Termos e Condições",
-  updated: "Última atualização: 25 de novembro de 2026",
+  updated: "Última atualização: 18 de dezembro de 2026",
   blocks: [
     {
       p: [
@@ -124,6 +130,12 @@ const pt: LegalDoc = {
       h: "Propriedade intelectual",
       p: [
         "Todo o conteúdo da loja — incluindo os nossos designs, gráficos, textos e o nome K0bra — pertence-nos ou aos nossos licenciadores e não pode ser copiado ou usado sem a nossa autorização.",
+      ],
+    },
+    {
+      h: "YouTube",
+      p: [
+        "Publicamos vídeos dos nossos produtos no nosso canal do YouTube, enviados a partir do painel de administração da loja através dos Serviços de API do YouTube. Ao veres ou interagires com os nossos vídeos no YouTube, aceitas ficar sujeito aos Termos de Serviço do YouTube: https://www.youtube.com/t/terms. Vê a nossa Política de Privacidade e a Política de Privacidade da Google (https://policies.google.com/privacy) para saber como os dados são tratados.",
       ],
     },
     {

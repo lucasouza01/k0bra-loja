@@ -8,7 +8,7 @@ import type { LegalDoc, LegalDocByLocale } from "@/components/legal/LegalArticle
  */
 const en: LegalDoc = {
   title: "Privacy Policy",
-  updated: "Last updated: 25 November 2026",
+  updated: "Last updated: 18 December 2026",
   blocks: [
     {
       p: [
@@ -78,6 +78,14 @@ const en: LegalDoc = {
       ],
     },
     {
+      h: "YouTube API Services",
+      p: [
+        "K0bra uses YouTube API Services. Our store's private admin panel uses them only to upload our own short videos to our own YouTube channel and to read that channel's name. Customers and visitors never sign in with Google or YouTube on our store, and we do not access, collect, store or share any YouTube or Google data about you.",
+        "For the store owner's own account we keep only the channel's name and ID and an encrypted access token, used solely to upload our videos. They are deleted, and the access is revoked at Google, when the account is disconnected in our admin panel. Access can also be revoked at any time on the Google security settings page: https://myaccount.google.com/permissions",
+        "By watching or interacting with our videos on YouTube you are bound by the YouTube Terms of Service (https://www.youtube.com/t/terms). Google's handling of data is described in the Google Privacy Policy: https://policies.google.com/privacy",
+      ],
+    },
+    {
       h: "Third-party sites and links",
       p: [
         "The store may link to third-party websites. If you follow those links, you should review their privacy policies and terms. We are not responsible for the privacy or content of sites we don't control.",
@@ -136,7 +144,7 @@ const en: LegalDoc = {
 
 const pt: LegalDoc = {
   title: "Política de Privacidade",
-  updated: "Última atualização: 25 de novembro de 2026",
+  updated: "Última atualização: 18 de dezembro de 2026",
   blocks: [
     {
       p: [
@@ -203,6 +211,14 @@ const pt: LegalDoc = {
         "A parceiros de negócio e de marketing, que usarão os dados de acordo com as suas próprias políticas de privacidade, com o teu consentimento quando aplicável.",
         "Quando nos pedes ou autorizas a partilhar certa informação com terceiros (por exemplo para te enviar os produtos).",
         "No âmbito de uma operação societária (fusão, insolvência), para cumprir obrigações legais, fazer cumprir termos aplicáveis e proteger os nossos direitos e os de terceiros.",
+      ],
+    },
+    {
+      h: "Serviços de API do YouTube",
+      p: [
+        "A K0bra usa os Serviços de API do YouTube. O painel de administração privado da loja usa-os apenas para enviar os nossos próprios vídeos curtos para o nosso próprio canal do YouTube e para ler o nome desse canal. Clientes e visitantes nunca entram com Google ou YouTube na nossa loja, e não acedemos, recolhemos, guardamos nem partilhamos dados do YouTube ou da Google sobre ti.",
+        "Da conta do próprio dono da loja guardamos apenas o nome e o ID do canal e um token de acesso encriptado, usado só para enviar os nossos vídeos. São apagados, e o acesso é revogado na Google, quando a conta é desligada no painel de administração. O acesso também pode ser revogado a qualquer momento na página de segurança da Google: https://myaccount.google.com/permissions",
+        "Ao veres ou interagires com os nossos vídeos no YouTube ficas sujeito aos Termos de Serviço do YouTube (https://www.youtube.com/t/terms). O tratamento de dados pela Google está descrito na Política de Privacidade da Google: https://policies.google.com/privacy",
       ],
     },
     {

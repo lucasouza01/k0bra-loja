@@ -861,6 +861,13 @@ UPLOADING | DONE | FAILED | SKIP), `ytVideoId`, `ytError`, `ytAttempts`, `ytAt`.
   in `instagram-post.ts` skips it (up to 7 days after the slot).
 - Google rule: an API project not yet audited uploads **private only** — the
   tab links the audit form (`YT_AUDIT_URL`). No browser automation.
+- Audit requirements (owner filled the form 18 Dec 2026): the Privacy Policy
+  and Terms (`src/data/legal/`, EN + PT) have a "YouTube API Services" /
+  "YouTube" section (what the admin uploads, owner-only token, revocation at
+  myaccount.google.com/permissions, links to YouTube ToS + Google Privacy
+  Policy; `LegalArticle` linkifies bare https links). "Desligar" also revokes
+  the grant at Google (`oauth2.googleapis.com/revoke`). Endpoints used:
+  `videos.insert`, `channels.list`. Keys live on Cloudflare as Secrets.
 
 ## Backend, admin & database
 
