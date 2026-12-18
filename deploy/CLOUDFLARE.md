@@ -96,6 +96,15 @@ Manda-me fotos se algo falhar.
    domain* → `www.k0bra.store`, e de novo para `k0bra.store`.
 5. Teste: `https://www.k0bra.store/api/version` → `"host":"cloudflare"`.
 
+✅ Feito (18 dez 2026): nameservers `apollo` / `margot.ns.cloudflare.com`
+(antes `ns1/ns2.vercel-dns.com`, postos na Hostinger). A cópia automática
+encheu a zona (200/200) com registos A falsos do "wildcard" da Vercel —
+foram todos apagados, mais o CNAME `_domainconnect` e os 3 CAA. Ficaram os
+2 TXT (Google, `resend._domainkey`) + os CNAME do Resend `rsend` e `send`
+(**DNS only**, nuvem cinzenta). Sem MX (a loja não recebe emails no
+domínio). `www` e `k0bra.store` = Custom domains do Worker. Sem Revolut
+por agora (encomendas ficam "Por pagar").
+
 ## 6. Proteções e relógio (5 min)
 
 - **Alertas de gastos**: *Manage account → Notifications → Add →
@@ -112,7 +121,8 @@ Manda-me fotos se algo falhar.
 ## Voltar atrás
 
 - Uma mudança má: *Deployments → versão anterior → Rollback* (segundos).
-- Tudo: na Hostinger repõe os nameservers antigos. A Vercel volta a 11 jan
+- Tudo: na Hostinger repõe os nameservers antigos (`ns1.vercel-dns.com`,
+  `ns2.vercel-dns.com`). A Vercel volta a 11 jan
   2027 e o código continua a funcionar lá e no Cloud Run.
 
 ## O que foi testado (17 dez 2026, motor da Cloudflare em local)
