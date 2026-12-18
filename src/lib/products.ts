@@ -5,6 +5,8 @@ import { ensureSchema } from "./db-bootstrap";
 import { inCategory, isRetro, isOuterwear, type CategoryId, type Colorway, type Jersey, type Kit, type ProductStatus } from "@/data/catalog";
 import { REAL_PRODUCTS as SEED } from "@/data/real-catalog";
 import { rankSimilar } from "./similarity";
+import { famousFirst } from "./ranking";
+import { salesByProduct } from "./sales";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { bust, TAGS } from "./cache";
@@ -132,6 +134,24 @@ export async function searchProducts(query: string, limit = 60): Promise<Jersey[
     take: limit,
   });
   return rows.map(mapProduct);
+}
+
+/**
+ * Instant search suggestions (navbar / menu search box): the same matching as
+ * `searchProducts`, but over the cached active catalogue — no DB round-trip per
+ * keystroke. Most famous first; photo-less and sold-out items go last.
+ */
+export async function suggestProducts(query: string, limit = 6): Promise<Jersey[]> {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+  if (terms.length === 0) return [];
+  const hay = (p: Jersey) => [p.title, p.team, p.collection ?? "", p.league ?? ""].join(" ").toLowerCase();
+  const hits = (await getActiveProducts()).filter((p) => {
+    const h = hay(p);
+    return terms.every((t) => h.includes(t));
+  });
+  // Most famous first (like the listings), sold-out last.
+  const ranked = famousFirst(hits, await salesByProduct());
+  return [...ranked.filter((p) => p.stock > 0), ...ranked.filter((p) => p.stock <= 0)].slice(0, limit);
 }
 
 export async function getProductBySlug(slug: string): Promise<Jersey | null> {

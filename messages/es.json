@@ -244,7 +244,8 @@
     "total": "Total",
     "freeShipLeft": "Te faltan {amount} para el envío gratis",
     "freeShipDone": "Tu pedido tiene envío gratis",
-    "suggestTitle": "Completa el look"
+    "suggestTitle": "Completa el look",
+    "emptyCta": "Ver camisetas retro"
   },
   "pdp": {
     "home": "Inicio",
@@ -275,7 +276,10 @@
     "kit": "Equipación",
     "youSave": "Ahorras {amount}",
     "sizeHelp": "¿Dudas con la talla? Escríbenos por",
-    "chooseSize": "Elige la talla"
+    "chooseSize": "Elige la talla",
+    "perkShipping": "Envío gratis a partir de {amount}",
+    "perkReturns": "Devoluciones en 30 días",
+    "perkSecure": "Pago seguro con Revolut"
   },
   "patch": {
     "none": "Sin Parches",
@@ -587,7 +591,8 @@
     "addMoreForShipping": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear el envío gratis",
     "addMoreForDiscount": "Añade {count, plural, one {# prenda más} other {# prendas más}} para desbloquear este código",
     "bundle": "3 por 120 €",
-    "bundleMore": "Añade {count, plural, one {# prenda más} other {# prendas más}} y llévate 3 por 120 €"
+    "bundleMore": "Añade {count, plural, one {# prenda más} other {# prendas más}} y llévate 3 por 120 €",
+    "toggle": "¿Tienes un código promocional?"
   },
   "reviews": {
     "eyebrow": "Lo que dicen los clientes",
@@ -607,7 +612,10 @@
     "submit": "Buscar",
     "prompt": "Escribe un club, selección o temporada para buscar en el catálogo.",
     "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
-    "noResults": "Ningún producto coincide con “{query}”."
+    "noResults": "Ningún producto coincide con “{query}”.",
+    "suggestions": "Sugerencias",
+    "seeAll": "Ver todos los resultados de “{query}”",
+    "soldOut": "Agotado"
   },
   "paymentReturn": {
     "title": "Pago",

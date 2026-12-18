@@ -34,7 +34,7 @@ export default async function SearchPage({
         <h1 className="display text-4xl text-ink sm:text-5xl">{t("title")}</h1>
 
         <div className="mt-8 max-w-xl">
-          <SearchBox initialQuery={query} autoFocus />
+          <SearchBox initialQuery={query} autoFocus suggest={false} />
         </div>
 
         {query ? (

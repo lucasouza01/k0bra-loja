@@ -8,13 +8,14 @@ import { JerseyGraphic } from "@/components/ui/JerseyGraphic";
 import { Badge } from "@/components/ui/Badge";
 import { SizeGuideModal } from "./SizeGuideModal";
 import { DeliveryTimeline } from "./DeliveryTimeline";
-import { CartIcon, MinusIcon, PlusIcon } from "@/components/ui/Icons";
+import { CartIcon, MinusIcon, PlusIcon, ReturnIcon, ShieldIcon, TruckIcon } from "@/components/ui/Icons";
 import { CardBrands } from "@/components/ui/CardBrands";
 import { addToCart } from "@/cart/store";
 import {
   CAT_SLUG,
   effectivePrice,
   formatPrice,
+  FREE_SHIPPING_OVER,
   galleryImages,
   isOnSale,
   PERSONALIZATION_EUR,
@@ -388,9 +389,31 @@ export function ProductDetail({ jersey }: { jersey: Jersey }) {
         {/* Accepted card brands */}
         <CardBrands className="mt-4 justify-center" />
 
-        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-          {jersey.stock > 0 ? t("inStock") : t("outOfStock")}
-        </p>
+        {/* Stock + the shop's real policies, right under the button (no claims beyond them). */}
+        <ul className="mt-5 grid gap-2.5 border-t border-line pt-5 text-[13px] text-mute">
+          <li className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className={cn("ml-1 mr-0.5 h-2 w-2 rounded-full", jersey.stock > 0 ? "bg-[#3fa66b]" : "bg-faint")}
+            />
+            <span className={jersey.stock > 0 ? "text-ink" : undefined}>
+              {jersey.stock > 0 ? t("inStock") : t("outOfStock")}
+            </span>
+          </li>
+          <li>
+            <Link href="/shipping" className="flex items-center gap-2.5 transition-colors hover:text-ink">
+              <TruckIcon width={16} height={16} className="shrink-0" aria-hidden /> {t("perkShipping", { amount: formatPrice(FREE_SHIPPING_OVER) })}
+            </Link>
+          </li>
+          <li>
+            <Link href="/returns" className="flex items-center gap-2.5 transition-colors hover:text-ink">
+              <ReturnIcon width={16} height={16} className="shrink-0" aria-hidden /> {t("perkReturns")}
+            </Link>
+          </li>
+          <li className="flex items-center gap-2.5">
+            <ShieldIcon width={16} height={16} className="shrink-0" aria-hidden /> {t("perkSecure")}
+          </li>
+        </ul>
 
         <DeliveryTimeline />
       </div>

@@ -53,10 +53,10 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
         type="button"
         aria-label={t("close")}
         onClick={closeCart}
-        className="absolute inset-0 bg-black/50"
+        className="fade-in absolute inset-0 bg-black/50"
         tabIndex={-1}
       />
-      <div className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl">
+      <div className="drawer-in absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="font-mono text-sm uppercase tracking-[0.16em] text-ink">
             {t("title")} ({lines.reduce((n, l) => n + l.quantity, 0)})
@@ -75,10 +75,17 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <p className="text-mute">{t("empty")}</p>
+            <Link
+              href="/retro"
+              onClick={closeCart}
+              className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-7 text-sm font-semibold text-on-ink transition-colors hover:bg-ink-2"
+            >
+              {t("emptyCta")}
+            </Link>
             <button
               type="button"
               onClick={closeCart}
-              className="border border-line-strong px-5 py-3 font-mono text-xs uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-on-ink"
+              className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute underline underline-offset-4 hover:text-ink"
             >
               {t("continue")}
             </button>
@@ -162,11 +169,14 @@ export function CartDrawer({ bundle = false }: { bundle?: boolean }) {
             <div className="border-t border-line px-5 py-5">
               <FreeShipBar subtotal={subtotal} free={deal.source !== "bundle" && promoFreeShipping(promo, subtotal, count)} className="mb-4" />
               {missing > 0 && <p className="mb-4 text-xs text-ink">{tpromo("bundleMore", { count: missing })}</p>}
-              <PromoForm compact />
-              <div className="mt-4 flex items-center justify-between">
-                <span className="font-mono text-xs uppercase tracking-[0.14em] text-mute">{t("subtotal")}</span>
-                <span className="font-mono text-sm text-ink">{formatPrice(subtotal)}</span>
-              </div>
+              <PromoForm compact collapsible />
+              {/* Subtotal only matters when a discount sits between it and the total. */}
+              {discount > 0 && (deal.source === "bundle" || promo) && (
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-mute">{t("subtotal")}</span>
+                  <span className="font-mono text-sm text-ink">{formatPrice(subtotal)}</span>
+                </div>
+              )}
               {discount > 0 && (deal.source === "bundle" || promo) && (
                 <div className="mt-2 flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink">

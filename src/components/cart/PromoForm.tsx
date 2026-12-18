@@ -19,11 +19,13 @@ import { cn } from "@/lib/cn";
  * the discount it yields is re-validated again when the order is placed, so
  * this is display-only and never the authoritative charge.
  */
-export function PromoForm({ compact = false }: { compact?: boolean }) {
+export function PromoForm({ compact = false, collapsible = false }: { compact?: boolean; collapsible?: boolean }) {
   const t = useTranslations("promo");
   const state = useCart();
   const { promo } = state;
   const [code, setCode] = useState("");
+  // Collapsed behind a small link (bag drawer) so the bag stays short on phones.
+  const [openForm, setOpenForm] = useState(!collapsible);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<
     null | "invalid" | "expired" | "usedUp" | "minSubtotal"
@@ -96,10 +98,23 @@ export function PromoForm({ compact = false }: { compact?: boolean }) {
     );
   }
 
+  if (!openForm) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpenForm(true)}
+        className="font-mono text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 transition-colors hover:text-ink"
+      >
+        {t("toggle")}
+      </button>
+    );
+  }
+
   return (
     <div>
       <div className="flex gap-2">
         <input
+          autoFocus={collapsible}
           type="text"
           value={code}
           onChange={(e) => {

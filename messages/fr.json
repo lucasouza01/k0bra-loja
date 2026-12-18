@@ -244,7 +244,8 @@
     "total": "Total",
     "freeShipLeft": "Plus que {amount} pour la livraison offerte",
     "freeShipDone": "Votre commande est livrée gratuitement",
-    "suggestTitle": "Complétez le look"
+    "suggestTitle": "Complétez le look",
+    "emptyCta": "Voir les maillots rétro"
   },
   "pdp": {
     "home": "Accueil",
@@ -275,7 +276,10 @@
     "kit": "Maillot",
     "youSave": "Vous économisez {amount}",
     "sizeHelp": "Un doute sur la taille ? Écrivez-nous sur",
-    "chooseSize": "Choisir la taille"
+    "chooseSize": "Choisir la taille",
+    "perkShipping": "Livraison offerte dès {amount}",
+    "perkReturns": "Retours sous 30 jours",
+    "perkSecure": "Paiement sécurisé via Revolut"
   },
   "patch": {
     "none": "Sans Badges",
@@ -587,7 +591,8 @@
     "addMoreForShipping": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer la livraison offerte",
     "addMoreForDiscount": "Ajoutez encore {count, plural, one {# article} other {# articles}} pour débloquer ce code",
     "bundle": "3 pour 120 €",
-    "bundleMore": "Ajoute encore {count, plural, one {# article} other {# articles}} : 3 pour 120 €"
+    "bundleMore": "Ajoute encore {count, plural, one {# article} other {# articles}} : 3 pour 120 €",
+    "toggle": "Vous avez un code promo ?"
   },
   "reviews": {
     "eyebrow": "Ce que disent nos clients",
@@ -607,7 +612,10 @@
     "submit": "Rechercher",
     "prompt": "Saisissez un club, une nation ou une saison pour chercher dans le catalogue.",
     "resultsFor": "{count, plural, one {# résultat} other {# résultats}} pour « {query} »",
-    "noResults": "Aucun produit ne correspond à « {query} »."
+    "noResults": "Aucun produit ne correspond à « {query} ».",
+    "suggestions": "Suggestions",
+    "seeAll": "Voir tous les résultats pour « {query} »",
+    "soldOut": "Épuisé"
   },
   "paymentReturn": {
     "title": "Paiement",

@@ -356,6 +356,28 @@ paid on **day 5** of the month once **≥ €16**, `?ref=` link keeps the code f
 - Owner actions left: replace the hotlinked Pinterest hero image with an own
   photo.
 
+## UI/UX pass (owner, 18 Dec 2026: "auditoria e melhoria completa da UI/UX")
+
+- **Instant search**: `SearchBox` (navbar + mobile) shows up to 6 suggestions
+  while typing (debounced 220 ms) from `GET /api/search?q=` →
+  `suggestProducts()` in `products.ts` (every term must match title/team/
+  collection/league; `famousFirst` order, sold-out last; CDN-cached 5 min).
+  "See all results" → `/search`. The /search page itself uses `suggest={false}`.
+- **Product cards** (`JerseyCard`): the team name + price sit **below** the
+  photo (they used to overlay it and were hard to read on full-bleed photos).
+- **PDP**: under the payment icons a short list — stock dot, "Free shipping
+  over €90" (→ /shipping, same `FREE_SHIPPING_OVER`), "30-day returns"
+  (→ /returns), "Secure payment via Revolut". Facts from the policies only.
+- **Bag drawer**: slide-in + fade (`.drawer-in` / `.fade-in` in globals.css,
+  off under reduced motion), promo code behind "Have a promo code?"
+  (`PromoForm collapsible`), Subtotal only shown when a discount applies,
+  empty bag → "Shop retro shirts" CTA.
+- **Mobile menu**: help links (size guide, shipping, returns, track, FAQ,
+  contact) from `FOOTER_SUPPORT`.
+- Phones: form fields are 16 px so iOS doesn't zoom on focus.
+- A price sort on listings was tried and dropped (almost every shirt costs
+  the same).
+
 ## Shop-by-collection covers (owner, 18 Dec 2026)
 
 The home "Shop by collection" cards (`CategoryPills`: Retro · National ·

@@ -244,7 +244,8 @@
     "total": "Total",
     "freeShipLeft": "Add {amount} more for free shipping",
     "freeShipDone": "Your order ships free",
-    "suggestTitle": "Complete the look"
+    "suggestTitle": "Complete the look",
+    "emptyCta": "Shop retro shirts"
   },
   "pdp": {
     "home": "Home",
@@ -275,7 +276,10 @@
     "kit": "Kit",
     "youSave": "You save {amount}",
     "sizeHelp": "Unsure of your size? Message us on",
-    "chooseSize": "Choose size"
+    "chooseSize": "Choose size",
+    "perkShipping": "Free shipping over {amount}",
+    "perkReturns": "30-day returns",
+    "perkSecure": "Secure payment via Revolut"
   },
   "patch": {
     "none": "No Patches",
@@ -587,7 +591,8 @@
     "addMoreForShipping": "Add {count, plural, one {# more item} other {# more items}} to unlock free shipping",
     "addMoreForDiscount": "Add {count, plural, one {# more item} other {# more items}} to unlock this code",
     "bundle": "3 for €120",
-    "bundleMore": "Add {count, plural, one {# more item} other {# more items}} to get 3 for €120"
+    "bundleMore": "Add {count, plural, one {# more item} other {# more items}} to get 3 for €120",
+    "toggle": "Have a promo code?"
   },
   "reviews": {
     "eyebrow": "What customers say",
@@ -607,7 +612,10 @@
     "submit": "Search",
     "prompt": "Type a club, nation or season to search the catalogue.",
     "resultsFor": "{count, plural, one {# result} other {# results}} for “{query}”",
-    "noResults": "No products match “{query}”."
+    "noResults": "No products match “{query}”.",
+    "suggestions": "Suggestions",
+    "seeAll": "See all results for “{query}”",
+    "soldOut": "Sold out"
   },
   "paymentReturn": {
     "title": "Payment",

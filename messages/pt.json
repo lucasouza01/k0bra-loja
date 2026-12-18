@@ -244,7 +244,8 @@
     "total": "Total",
     "freeShipLeft": "Faltam {amount} para teres envio grátis",
     "freeShipDone": "A tua encomenda tem envio grátis",
-    "suggestTitle": "Completa o look"
+    "suggestTitle": "Completa o look",
+    "emptyCta": "Ver camisolas retro"
   },
   "pdp": {
     "home": "Início",
@@ -275,7 +276,10 @@
     "kit": "Equipamento",
     "youSave": "Poupas {amount}",
     "sizeHelp": "Dúvidas no tamanho? Fala connosco no",
-    "chooseSize": "Escolhe o tamanho"
+    "chooseSize": "Escolhe o tamanho",
+    "perkShipping": "Envio grátis acima de {amount}",
+    "perkReturns": "Devoluções em 30 dias",
+    "perkSecure": "Pagamento seguro com Revolut"
   },
   "patch": {
     "none": "Sem Emblemas",
@@ -587,7 +591,8 @@
     "addMoreForShipping": "Adiciona mais {count, plural, one {# peça} other {# peças}} para desbloquear o envio grátis",
     "addMoreForDiscount": "Adiciona mais {count, plural, one {# peça} other {# peças}} para desbloquear este código",
     "bundle": "3 por €120",
-    "bundleMore": "Junta mais {count, plural, one {# peça} other {# peças}} e leva 3 por €120"
+    "bundleMore": "Junta mais {count, plural, one {# peça} other {# peças}} e leva 3 por €120",
+    "toggle": "Tens um código promocional?"
   },
   "reviews": {
     "eyebrow": "O que dizem os clientes",
@@ -607,7 +612,10 @@
     "submit": "Pesquisar",
     "prompt": "Escreve um clube, seleção ou época para pesquisar o catálogo.",
     "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para “{query}”",
-    "noResults": "Nenhum produto corresponde a “{query}”."
+    "noResults": "Nenhum produto corresponde a “{query}”.",
+    "suggestions": "Sugestões",
+    "seeAll": "Ver todos os resultados para “{query}”",
+    "soldOut": "Esgotado"
   },
   "paymentReturn": {
     "title": "Pagamento",

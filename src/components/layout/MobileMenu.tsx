@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { NAV_LINKS } from "@/lib/nav";
+import { FOOTER_SUPPORT, NAV_LINKS } from "@/lib/nav";
+
+const HELP_LINKS = ["sizeGuide", "shipping", "returns", "track", "faq", "contact"] as const;
 import { Wordmark } from "./Wordmark";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { SearchBox } from "./SearchBox";
@@ -12,6 +14,7 @@ import { CloseIcon, UserIcon } from "@/components/ui/Icons";
 /** Full-screen mobile navigation (light). Locks scroll, closes on Escape. */
 export function MobileMenu({ onClose }: { onClose: () => void }) {
   const t = useTranslations("nav");
+  const tf = useTranslations("footer");
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -75,6 +78,20 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
             <UserIcon /> {t("account")}
           </Link>
         </div>
+
+        {/* Help links customers look for before buying (also in the footer). */}
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-6">
+          {HELP_LINKS.map((key) => {
+            const link = FOOTER_SUPPORT.find((l) => l.key === key)!;
+            return (
+              <li key={key}>
+                <Link href={`/${link.slug}`} onClick={onClose} className="text-sm text-mute transition-colors hover:text-ink">
+                  {tf(`links.${key}`)}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
       <div className="border-t border-line px-4 py-5">
